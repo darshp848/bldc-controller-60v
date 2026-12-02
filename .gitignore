@@ -11,3 +11,5 @@ sim/out/*.raw
 sim/out/*.mat
 sim/out/*.log
 sim/out/*.net
+hardware/review/
+hardware/base/*.kicad_prl
