@@ -1,0 +1,115 @@
+"""Gate drive: DRV8353 (U4, F.Cu, rot 0 at 145.0, 97.3) to the six FETs and both shunts.
+
+Escapes: pins 1-10 (left column) to two via columns at x 140.2 (outer) / 140.9 (inner); pins 13-17 (bottom row) to
+vias at y 101.2 / 101.9; pins 18-20 on F.Cu to vias (GLC, SPC) or straight to the RS3 Kelvin pad (SNC).
+Lanes through the DC-link via band (y 104-113):
+  channel A  x 141.4-144.3: In2 GHA 141.9, GLA 142.6; In3 SHA 141.9
+  channel B1 x 146.7-148.6: In2 SPA 147.05, GLB 147.75
+  channel B2 x 152.4-155.0: In2 GHB 152.85; In3 SHB 152.85, GLC 153.5, SPC 154.05
+  channel C  x 157.6-159.6: In2 GHC 158.1, SHC 158.9, then east under Q5
+In2 lanes from the bottom-row vias drop, then turn right: the leftmost via drops deepest, so no two cross.
+Gate resistors sit on B.Cu between a lane via and a via at the FET gate pin.
+"""
+from rconst import VS, WE, WG, WK, U4p
+
+
+def gate_drive(B):
+    B.solid("U4", pads={"11", "12", "25", "39", "41"})
+    # HV nets keep 0.15 mm (not 0.2) inside the 0.5 mm-pitch fan-out: rules.kicad_dru selects this area by name
+    B.rule_area("FINEPITCH_U4", "*", [(138.9, 93.5), (148.6, 93.5), (148.6, 104.5), (138.9, 104.5)])
+
+    # ---- GND pins and the exposed pad (7 vias to In1)
+    B.trk("GND", [U4p(11), (142.75, 99.6), (143.0, 99.35)], WE)
+    B.trk("GND", [U4p(12), (143.25, 99.3)], WE)
+    B.trk("GND", [U4p(39), (143.25, 95.3)], WE)
+    B.trk("GND", [U4p(25), (147.0, 97.55)], WE)
+    for x, y in ((143.6, 96.0), (143.6, 97.0), (144.6, 97.0), (143.6, 98.0), (144.6, 98.0), (145.6, 98.0)):
+        B.via("GND", x, y)
+
+    # ---- top-row supply pins: DVDD and VGLS caps on F
+    B.trk("DVDD", [U4p(38), (143.75, 93.75), ("C46", "1")], 0.2)
+    B.trk("VGLS", [U4p(40), (142.75, 94.05), (141.95, 94.05), (141.95, 92.0), ("C45", "1")], 0.2)
+
+    # ---- left column: charge pump on F to C43; pins 3-9 to the via columns
+    B.trk("CPL", [U4p(1), (141.62, 95.05), (141.2, 94.63), ("C43", "2")], WE)
+    B.trk("CPH", [U4p(2), (140.8, 95.55), (139.625, 94.375), ("C43", "1")], WE)
+    XO, XI = 140.2, 140.9
+    for n, net, x in ((3, "+12V", XI), (4, "VBUS", XO), (5, "VCP", XI), (6, "GHA", XO), (7, "PHA", XI),
+                      (8, "GLA", XO), (9, "SPA", XI)):
+        y = 95.05 + 0.5 * (n - 1)
+        B.trk(net, [U4p(n), (x, y)], WE)
+        B.via(net, x, y, **VS)
+    B.trk("SNA", [U4p(10), (141.55, 99.55), (141.1, 100.0), (141.1, 104.6), (143.73, 104.6), ("RS1", "3")], WK)
+    # VM (pin 3) caps and VCP / VDRAIN cap on B.Cu; VDRAIN's via lands in the In4 VBUS plane
+    B.trk("+12V", [(XI, 96.05), (XI, 95.4), (140.35, 94.85), ("C41", "1")], 0.3, "B.Cu")
+    B.trk("+12V", [("C41", "1"), (136.0, 94.82), ("C40", "1")], 0.3, "B.Cu")
+    B.trk("VCP", [(XI, 97.05), ("C44", "1")], WE, "B.Cu")
+    B.trk("VBUS", [("C44", "2"), (137.4, 98.15)], 0.3, "B.Cu")
+    B.via("VBUS", 137.4, 98.15)
+
+    # ---- phase A lanes
+    B.trk("GHA", [(XO, 97.55), (139.3, 98.45), (139.3, 101.0), (141.9, 103.6), (141.9, 113.95), (142.52, 114.25),
+                  (142.82, 114.25)], WG, "In2.Cu")
+    B.trk("GLA", [(XO, 98.55), (139.9, 98.85), (139.9, 100.6), (142.6, 103.3), (142.6, 113.0), (142.82, 113.3)],
+          WG, "In2.Cu")
+    B.trk("SPA", [(XI, 99.05), (XI, 100.3), (143.2, 102.6), (143.2, 105.35), (143.45, 105.6), (146.8, 105.6),
+                  (147.05, 105.85), (147.05, 116.4), (146.3, 117.15)], WK, "In2.Cu")
+    B.trk("PHA", [(XI, 98.05), (141.5, 98.65), (141.5, 101.0), (141.9, 101.4), (141.9, 116.8), (140.9, 117.36)],
+          WG, "In3.Cu")
+    B.via("GHA", 142.82, 114.25, **VS)
+    B.via("GLA", 142.82, 113.3, **VS)
+    B.via("SPA", 146.3, 117.15, **VS)
+    B.trk("SPA", [(146.3, 117.15), ("RS1", "2")], WK)
+    B.trk("GHA", [(142.82, 114.25), ("R20", "1")], WG, "B.Cu")
+    B.trk("GHA_G", [("R20", "2"), (142.75, 116.5)], WG, "B.Cu")
+    B.via("GHA_G", 142.75, 116.5, **VS)
+    B.trk("GHA_G", [(142.75, 116.5), ("Q1", "4")], WG)
+    B.trk("GLA", [(142.82, 113.3), ("R21", "1")], WG, "B.Cu")
+    B.trk("GLA_G", [("R21", "2"), (143.85, 116.9), (142.9, 117.4)], WG, "B.Cu")
+    B.via("GLA_G", 142.9, 117.4, **VS)
+    B.trk("GLA_G", [(142.9, 117.4), ("Q2", "4")], WG)
+
+    # ---- bottom row, pins 13-17: vias at y 101.2 (GLB, GHB, SHC) and 101.9 (SHB, GHC)
+    for n, net, y in ((13, "GLB", 101.2), (14, "PHB", 101.9), (15, "GHB", 101.2), (16, "GHC", 101.9),
+                      (17, "PHC", 101.2)):
+        x = 143.75 + 0.5 * (n - 13)
+        B.trk(net, [U4p(n), (x, y)], WE)
+        B.via(net, x, y, **VS)
+    # In2: drop (narrow, between the vias), then right; depths GLB 104.65, GHB 104.1, GHC 103.55, SHC 103.0
+    for net, x, y, rest, w in (
+            ("GLB", 143.75, 104.65, [(147.75, 104.65), (147.75, 117.9), (147.45, 118.2), (147.45, 122.9)], 0.25),
+            ("GHB", 144.75, 104.1, [(152.85, 104.1), (152.85, 113.6)], WG),
+            ("GHC", 145.25, 103.55, [(158.1, 103.55), (158.1, 112.6), (162.85, 112.6), (162.85, 113.35),
+                                     (162.6, 113.6)], WG),
+            ("PHC", 145.75, 103.0, [(158.9, 103.0), (158.9, 111.9), (163.35, 111.9), (163.35, 118.25),
+                                    (163.7, 118.6)], WG)):
+        y0 = 101.2 if net in ("GLB", "GHB", "PHC") else 101.9
+        B.trk(net, [(x, y0), (x, y - 0.3)], WE, "In2.Cu")
+        B.trk(net, [(x, y - 0.3), (x, y)] + rest, w, "In2.Cu")
+    # In3: SHB to a phase-B via beside the high-side source pins
+    B.trk("PHB", [(144.25, 101.9), (144.25, 103.0), (152.85, 103.0), (152.85, 112.9), (151.6, 112.9),
+                  (151.6, 115.6), (151.0, 116.2)], WG, "In3.Cu")
+    B.via("PHB", 151.0, 116.2, **VS)
+
+    # ---- pins 18-20 on F.Cu: GLC and SPC to In3 vias, SNC straight to the RS3 Kelvin pad
+    B.trk("GLC", [U4p(18), (146.25, 102.3), (148.6, 102.3)], WE)
+    B.via("GLC", 148.6, 102.3, **VS)
+    B.trk("SPC", [U4p(19), (146.75, 101.8), (149.4, 101.8)], WE)
+    B.via("SPC", 149.4, 101.8, **VS)
+    B.trk("SNC", [U4p(20), (147.25, 101.3), (153.73, 101.3), ("RS3", "3")], WK)
+    B.trk("GLC", [(148.6, 102.3), (153.5, 102.3), (153.5, 117.2), (155.1, 117.6), (155.1, 118.4)], 0.25, "In3.Cu")
+    B.trk("SPC", [(149.4, 101.8), (154.05, 101.8), (154.05, 113.3), (156.45, 113.3), (156.45, 113.6)], WK,
+          "In3.Cu")
+
+    # ---- FET ends: lane via -> gate resistor (B.Cu) -> via at the gate pin -> F.Cu to the pin
+    for lane, res, gvia, fet, net in (((152.85, 113.6), "R22", (152.85, 116.5), "Q3", "GHB"),
+                                      ((162.6, 113.6), "R24", (162.55, 116.75), "Q5", "GHC"),
+                                      ((155.1, 118.4), "R25", (156.0, 122.15), "Q6", "GLC"),
+                                      ((147.45, 122.9), "R23", (146.1, 122.9), "Q4", "GLB")):
+        B.via(net, *lane, **VS)
+        B.trk(net, [lane, (res, "1")], WG, "B.Cu")
+        B.trk(net + "_G", [(res, "2"), gvia], WG, "B.Cu")
+        B.via(net + "_G", *gvia, **VS)
+        B.trk(net + "_G", [gvia, (fet, "4")], WG)
+    B.via("SPC", 156.45, 113.6, **VS)
+    B.trk("SPC", [(156.45, 113.6), (156.3, 114.0), ("RS3", "2")], WK)

@@ -13,6 +13,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from pcbbase import Board  # noqa: E402
+import r_gate  # noqa: E402
+import r_mcu  # noqa: E402
 
 HW = os.path.normpath(os.path.join(HERE, "..", "hardware"))
 B = Board(os.path.join(HW, "base", "revB_parts.kicad_pcb"), os.path.join(HW, "better-md80.net"),
@@ -57,13 +59,13 @@ def placement():
     mv("R25", 155.1, 120.0, 270, "B")    # GLC -> Q6 gate
     # gate driver: rotated so pins 1-10 (charge pump, VDRAIN, phase A) face the bridge, 11-20 (phase B/C) face
     # their channel, 21-30 (current-sense outputs, SPI) face the MCU. Support caps on the pins they serve.
-    mv("U4", 145.0, 97.3, 90, "F")
-    mv("C43", 142.65, 102.1, 180, "F")   # CPH/CPL, pins 2/1
-    mv("C44", 144.4, 103.9, 180, "F")    # VCP/VDRAIN, pins 5/4
-    mv("C45", 140.25, 101.8, 270, "F")   # VGLS, pin 40
-    mv("C46", 140.7, 99.3, 270, "F")     # DVDD, pin 38
-    mv("C40", 141.6, 103.4, 0, "B")      # VM (+12V) 10 uF, pin 3 via
-    mv("C41", 139.2, 101.0, 90, "B")     # VM 100 nF
+    mv("U4", 145.0, 97.3, 0, "F")
+    mv("C43", 140.4, 92.8, 0, "F")       # CPH/CPL, pins 2/1 (top-left corner)
+    mv("C46", 143.0, 93.15, 180, "F")    # DVDD, pin 38 (pad 1 east, GND pad over pin 39)
+    mv("C45", 142.0, 91.2, 0, "F")       # VGLS, pin 40
+    mv("C44", 138.3, 97.05, 180, "B")    # VCP/VBUS, pins 5/4 through vias
+    mv("C41", 138.9, 95.3, 270, "B")     # VM 100 nF, pin 3 through a via (pad 1 +12V on top)
+    mv("C40", 135.6, 96.2, 270, "B")     # VM 10 uF
     # MCU support on the bottom side under/around U5 (MD80 keeps its MCU caps there too)
     mv("Y1", 155.0, 94.0, 90, "B")       # 8 MHz crystal under HSE pins 5/6
     mv("C68", 155.0, 91.3, 0, "B")
@@ -91,9 +93,9 @@ def placement():
     mv("C72", 149.6, 90.6, 0, "B")       # U6 decoupling
     mv("C73", 163.9, 90.6, 90, "B")      # U8 decoupling
     mv("R81", 145.5, 99.9, 90, "B")      # encoder supply link, between U7 pins 11 and 12
-    mv("R40", 144.7, 92.7, 90, "F")      # nFAULT pull-up, above U4 pin 26
-    mv("R41", 143.6, 92.7, 90, "F")      # MISO pull-up, above U4 pin 27
-    mv("C47", 145.9, 92.7, 90, "F")
+    mv("R40", 160.0, 88.0, 0, "F")       # nFAULT pull-up, at the MCU end (pin 39 via)
+    mv("R41", 157.6, 101.6, 0, "F")      # MISO pull-up, at the MCU end
+    mv("C47", 145.2, 95.4, 90, "B")      # AREF bypass, under U4 beside U6's GND pin (fed from pin 24's via)
     # 12 V buck (LM5164): inductor at the MD80's inductor spot, SW and BST loops short, feedback network beside
     # pin 5, input caps on VIN
     mv("L1", 139.3, 77.9, 0, "F")
@@ -167,7 +169,7 @@ def power_stage():
     B.zone("GND", "F.Cu", [(154.9, 106.3), (157.3, 106.3), (157.3, 112.85), (154.3, 112.85), (154.3, 110.3),
                            (154.9, 110.3)], priority=3, thermal=False, name="GND_RS3")
     # ---- In4: VBUS plane from the Micro-Fits to the bridge, phase copper under the FETs
-    B.zone("VBUS", "In4.Cu", [(125.5, 94.4), (137.0, 94.4), (137.0, 102.0), (145.0, 102.0), (145.0, 104.4),
+    B.zone("VBUS", "In4.Cu", [(125.5, 94.4), (140.55, 94.4), (140.55, 102.0), (145.0, 102.0), (145.0, 104.4),
                               (155.0, 104.4), (155.0, 102.0), (173.0, 102.0), (173.0, 111.0), (168.3, 112.6),
                               (163.7, 112.6), (162.4, 115.2), (137.6, 115.2), (136.3, 112.6), (131.5, 112.6),
                               (125.5, 111.5)], priority=3, thermal=False, name="VBUS_In4")
@@ -211,109 +213,8 @@ def power_stage():
         B.via("GND", x, 105.72, **V8)
 
 
-VS = dict(d=0.45, drill=0.2)     # signal via
-WE = 0.15                         # escape width at 0.5 mm-pitch pads
-WG = 0.3                          # gate / source-return lanes
-WK = 0.2                          # Kelvin current-sense lanes
-
-
-def U4p(n):
-    return ("U4", str(n))
-
-
 def gate_drive():
-    """DRV8353 (U4, rot 90 at 145.0, 97.3) to the six FETs and both shunts.
-    Lane plan, layers and channels through the DC-link via band (y 104-113):
-      channel A  x 141.4-144.3: In2 GHA 141.9, GLA 142.6; In3 SHA 141.9 (under GHA)
-      channel B1 x 146.7-148.6: In2 SPA 147.05, GLB 147.75
-      channel B2 x 152.4-155.0: In2 GHB 152.85, GLC 153.45, SPC 154.0, SNC 154.5; In3 SHB 152.85
-      channel C  x 157.6-159.6: In3 GHC 158.1, SHC 158.9, then east under Q5
-    SNA runs on F.Cu. Lanes leave U4's right pin column in the left-to-right order of their destinations, so no
-    two lanes on one layer cross. Gate resistors sit on B.Cu between a lane via and a via at the FET gate pin."""
-    # ---- bottom row: charge pump, VM, VDRAIN, VCP on F; phase A to vias
-    B.solid("U4", pads={"11", "12", "25", "39", "41"})
-    B.trk("CPL", [U4p(1), (142.75, 100.9), ("C43", "2")], WE)
-    B.trk("CPH", [U4p(2), (143.25, 101.7), ("C43", "1")], WE)
-    B.trk("+12V", [U4p(3), (143.75, 101.15)], WE)
-    B.via("+12V", 143.75, 101.15, **VS)
-    B.trk("VBUS", [U4p(4), (144.25, 103.0), ("C44", "2")], WE)
-    B.trk("VCP", [U4p(5), (144.75, 102.4), ("C44", "1")], WE)
-    B.trk("VBUS", [("C44", "2"), (140.8, 103.9), (140.8, 107.2), ("C22", "1")], 0.3)
-    # phase A escapes: vias kept clear of encoder U7's pads on B.Cu (x >= 146.4 for y < 102.2)
-    for n, net, pts in ((6, "GHA", [(145.25, 101.2)]), (7, "PHA", [(145.75, 101.95)]),
-                        (8, "GLA", [(146.25, 102.25), (146.0, 102.7)]), (9, "SPA", [(146.75, 103.4)])):
-        B.trk(net, [U4p(n)] + pts, WE)
-        B.via(net, *pts[-1], **VS)
-    B.trk("SNA", [U4p(10), (147.25, 101.6), (147.35, 101.7), (147.35, 104.8), (143.73, 104.8), ("RS1", "3")],
-          WK)
-    # VM decoupling on B.Cu
-    B.trk("+12V", [(143.75, 101.15), (141.0, 101.9), ("C40", "1")], 0.3, "B.Cu")
-    B.trk("+12V", [("C41", "1"), ("C40", "1")], 0.3, "B.Cu")
-    # phase A lanes
-    B.trk("GHA", [(145.25, 101.2), (141.9, 104.55), (141.9, 113.95), (142.52, 114.25), (142.82, 114.25)],
-          WG, "In2.Cu")
-    B.via("GHA", 142.82, 114.25, **VS)
-    B.trk("GLA", [(146.0, 102.7), (142.6, 106.1), (142.6, 113.0), (142.82, 113.3)], WG, "In2.Cu")
-    B.via("GLA", 142.82, 113.3, **VS)
-    B.trk("PHA", [(145.75, 101.95), (142.2, 105.5), (141.9, 105.8), (141.9, 116.8), (140.9, 117.36)],
-          WG, "In3.Cu")
-    # gate resistors and gate-pin vias
-    B.trk("GHA", [(142.82, 114.25), ("R20", "1")], WG, "B.Cu")
-    B.trk("GHA_G", [("R20", "2"), (142.75, 116.5)], WG, "B.Cu")
-    B.via("GHA_G", 142.75, 116.5, **VS)
-    B.trk("GHA_G", [(142.75, 116.5), ("Q1", "4")], WG)
-    B.trk("GLA", [(142.82, 113.3), ("R21", "1")], WG, "B.Cu")
-    B.trk("GLA_G", [("R21", "2"), (143.85, 116.9), (142.9, 117.4)], WG, "B.Cu")
-    B.via("GLA_G", 142.9, 117.4, **VS)
-    B.trk("GLA_G", [(142.9, 117.4), ("Q2", "4")], WG)
-    # SPA: In2 down channel B1 to a via under RS1 pad 2
-    B.trk("SPA", [(146.75, 103.4), (147.05, 103.7), (147.05, 116.4), (146.3, 117.15)], WK, "In2.Cu")
-    B.via("SPA", 146.3, 117.15, **VS)
-    B.trk("SPA", [(146.3, 117.15), ("RS1", "2")], WK)
-
-    # ---- right column (pins 11-20): GND pins to the exposed pad; the rest to two staggered via columns
-    B.trk("GND", [U4p(11), (147.3, 99.55)], WE)
-    B.trk("GND", [U4p(12), (147.3, 99.05)], WE)
-    XA, XB = 148.95, 149.65
-    esc = {13: ("GLB", XA), 14: ("PHB", XB), 15: ("GHB", XA), 16: ("GHC", XB), 17: ("PHC", XA), 18: ("GLC", XB),
-           19: ("SPC", XA), 20: ("SNC", XB)}
-    for n, (net, x) in esc.items():
-        y = 99.55 - 0.5 * (n - 11)
-        B.trk(net, [U4p(n), (x, y)], WE)
-        B.via(net, x, y, **VS)
-    # In2 (left to right in the order of the destinations): GLB, GHB, GLC, SPC, SNC
-    B.trk("GLB", [(XA, 98.55), (XA, 103.4), (147.75, 104.6), (147.75, 117.9), (147.45, 118.2), (147.45, 122.9)],
-          0.25, "In2.Cu")
-    B.trk("GHB", [(XA, 97.55), (150.1, 97.55)], WE, "In2.Cu")
-    B.trk("GHB", [(150.1, 97.55), (152.85, 97.55), (152.85, 113.6)], WG, "In2.Cu")
-    B.trk("GLC", [(XB, 96.05), (150.3, 96.05)], WE, "In2.Cu")
-    B.trk("GLC", [(150.3, 96.05), (153.5, 96.05), (153.5, 117.2), (155.1, 117.6), (155.1, 118.4)], 0.25, "In2.Cu")
-    B.trk("SPC", [(XA, 95.55), (154.05, 95.55), (154.05, 113.3), (156.45, 113.3), (156.45, 113.6)], WK, "In2.Cu")
-    B.trk("SNC", [(XB, 95.05), (154.55, 95.05), (154.55, 107.4)], WK, "In2.Cu")
-    # In3: SHB, GHC, SHC
-    B.trk("PHB", [(XB, 98.05), (150.3, 98.05)], WE, "In3.Cu")
-    B.trk("PHB", [(150.3, 98.05), (153.6, 98.05), (153.6, 118.5)], WG, "In3.Cu")
-    B.trk("GHC", [(XB, 97.05), (150.3, 97.05)], WE, "In3.Cu")
-    B.trk("GHC", [(150.3, 97.05), (158.1, 97.05), (158.1, 112.6), (162.85, 112.6), (162.85, 113.35),
-                  (162.6, 113.6)], WG, "In3.Cu")
-    B.trk("PHC", [(XA, 96.55), (150.1, 96.55)], WE, "In3.Cu")
-    B.trk("PHC", [(150.1, 96.55), (158.9, 96.55), (158.9, 111.9), (163.35, 111.9), (163.35, 118.25),
-                  (163.7, 118.6)], WG, "In3.Cu")
-    # FET ends: lane via -> gate resistor (B.Cu) -> via at the gate pin -> F.Cu to the pin
-    for lane, res, gvia, fet, net in (((152.85, 113.6), "R22", (152.85, 116.5), "Q3", "GHB"),
-                                      ((162.6, 113.6), "R24", (162.55, 116.75), "Q5", "GHC"),
-                                      ((155.1, 118.4), "R25", (156.0, 122.15), "Q6", "GLC"),
-                                      ((147.45, 122.9), "R23", (146.1, 122.9), "Q4", "GLB")):
-        B.via(net, *lane, **VS)
-        B.trk(net, [lane, (res, "1")], WG, "B.Cu")
-        B.trk(net + "_G", [(res, "2"), gvia], WG, "B.Cu")
-        B.via(net + "_G", *gvia, **VS)
-        B.trk(net + "_G", [gvia, (fet, "4")], WG)
-    # Kelvin ends at RS3
-    B.via("SPC", 156.45, 113.6, **VS)
-    B.trk("SPC", [(156.45, 113.6), (156.3, 114.0), ("RS3", "2")], WK)
-    B.via("SNC", 154.55, 107.4, **VS)
-    B.trk("SNC", [(154.55, 107.4), (153.73, 108.3), ("RS3", "3")], WK)
+    r_gate.gate_drive(B)
 
 
 def planes():
@@ -323,7 +224,8 @@ def planes():
         B.zone("GND", layer, BOARD_BOX, priority=0, thermal=True, name=f"GND_fill_{layer[:-3]}")
 
 
-SECTIONS = [("placement", placement), ("power", power_stage), ("gate", gate_drive), ("planes", planes)]
+SECTIONS = [("placement", placement), ("power", power_stage), ("gate", gate_drive),
+            ("mcu", lambda: r_mcu.route(B)), ("planes", planes)]
 
 for name, fn in SECTIONS:
     fn()
