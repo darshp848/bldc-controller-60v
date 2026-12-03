@@ -17,6 +17,7 @@ import r_gate  # noqa: E402
 import r_mcu  # noqa: E402
 import r_pwr  # noqa: E402
 import silk  # noqa: E402
+import stackup  # noqa: E402
 
 HW = os.path.normpath(os.path.join(HERE, "..", "hardware"))
 B = Board(os.path.join(HW, "base", "revB_parts.kicad_pcb"), os.path.join(HW, "better-md80.net"),
@@ -40,7 +41,7 @@ def placement():
     # 100 nF high-frequency caps: phases A and C at the inner end of their capacitor row, phase B's on the bottom
     # VBUS strip (the RS3 Kelvin lane channel takes its row-end spot)
     mv("C22", 141.7, 106.6, 90, "F")
-    mv("C26", 160.5, 111.4, 270, "B")
+    mv("C26", 145.9, 111.0, 270, "B")    # phase B's: VBUS pad on the bottom VBUS strip, GND pad on RS1's GND via
     mv("C30", 158.6, 106.6, 90, "F")
     # snubbers (DNP): R on a phase via under the low-side tab, C to the bottom GND fill
     mv("R30", 138.2, 119.9, 270, "B")
@@ -67,7 +68,9 @@ def placement():
     mv("C45", 142.0, 91.2, 0, "F")       # VGLS, pin 40
     mv("C44", 138.3, 97.05, 180, "B")    # VCP/VBUS, pins 5/4 through vias
     mv("C41", 138.9, 95.3, 270, "B")     # VM 100 nF, pin 3 through a via (pad 1 +12V on top)
-    mv("C40", 135.6, 96.2, 270, "B")     # VM 10 uF
+    mv("R82", 138.45, 99.9, 180, "B")    # VDRAIN slew filter: 22 ohm from VBUS (pad 1 east) ...
+    mv("C76", 135.65, 100.35, 90, "B")   # ... and 2.2 uF to GND (VDRAIN pad 1 south)
+    mv("C40", 135.6, 96.2, 270, "B")     # VM 22 uF 0805
     # MCU support on the bottom side under/around U5 (MD80 keeps its MCU caps there too)
     mv("Y1", 155.0, 94.0, 90, "B")       # 8 MHz crystal under HSE pins 5/6
     mv("C68", 155.0, 91.3, 0, "B")
@@ -169,6 +172,18 @@ def power_stage():
                            (157.65, 121.35),
                            (154.2, 121.35), (154.2, 118.1), (153.35, 117.25)], priority=3, thermal=False,
            name="LSC_F")
+    # ... doubled on the inner layers (F.Cu alone was a 2 mm, 70 um neck at 80 A): LSA on In2 and In3, LSC on In2
+    # (In3 carries the GLC / SPC / TEMP_FET lanes there), tied by 0.6/0.3 vias at the shunt end and the FET end
+    for lay in ("In2.Cu", "In3.Cu"):
+        B.zone("LSA", lay, [(143.4, 116.9), (145.5, 116.9), (145.5, 121.85), (143.4, 121.85)], priority=3,
+               thermal=False, name="LSA_" + lay[:3])
+    B.zone("LSC", "In2.Cu", [(154.2, 113.6), (157.2, 113.6), (157.2, 121.3), (154.2, 121.3)], priority=3,
+           thermal=False, name="LSC_In2")
+    for x, y in ((144.3, 117.4), (145.0, 117.4), (143.85, 118.5), (143.85, 119.5), (143.85, 120.5),
+                 (143.85, 121.5)):
+        B.via("LSA", x, y)
+    for x, y in ((155.0, 117.2), (156.2, 117.25), (156.0, 119.0), (156.0, 120.2)):
+        B.via("LSC", x, y)
     B.zone("GND", "F.Cu", [(145.95, 117.15), (148.1, 117.15), (148.1, 122.45), (145.95, 122.45)],
            priority=3, thermal=False, name="GND_Q4")
     B.zone("GND", "F.Cu", [(144.3, 106.3), (146.9, 106.3), (146.9, 112.85), (144.3, 112.85)],
@@ -193,24 +208,25 @@ def power_stage():
     # ---- via arrays (0.8/0.4): VBUS F <-> In4 <-> B, phase F <-> In4, ground ends -> In1
     V8 = dict(d=0.8, drill=0.4)
     # VBUS row under the HS tabs; gaps left at x 140.3-148.6, 152.4-155 and 157.6-159.6 for the gate lanes
-    # (channels A, B1, B2, C), and at x 162.4-163.6 for the phase C gate lane
-    for x in [132.9 + i for i in range(8)] + [149.0 + i for i in range(4)] + [160.0, 161.0, 162.0] + \
-             [164.0 + i for i in range(4)]:
-        B.via("VBUS", round(x, 2), 109.7, **V8)
+    # (channels A, B1, B2, C), and at x 162.4-163.6 for the phase C gate lane.
+    # Pitch 1.5 mm (and the second row 1.5 mm away): each 0.8 mm via clears In1 by 0.2 mm (60 V class), so at
+    # 1.0 mm pitch the antipads merged into slots across the commutation loop; 1.5 mm leaves 0.3 mm In1 webs.
+    for x in (132.9, 134.4, 135.9, 137.4, 138.9, 149.0, 150.5, 152.0, 160.0, 161.5, 164.0, 165.5, 167.0):
+        B.via("VBUS", x, 109.7, **V8)
     for x in (135.0, 138.0, 150.0, 165.0):
-        B.via("VBUS", x, 108.7, **V8)
-    for x0, x1, n in ((137.3, 140.9, 5), (148.6, 151.3, 4), (158.25, 160.95, 4)):
-        net = "PHA" if x0 < 145 else ("PHB" if x0 < 155 else "PHC")
-        for i in range(n):
-            B.via(net, round(x0 + (x1 - x0) * i / (n - 1), 3), 117.36, **V8)
+        B.via("VBUS", x, 108.2, **V8)
+    # phase F <-> In4 rows under the high-side sources, also at 1.5 mm pitch
+    for net, xs in (("PHA", (137.3, 138.8, 140.3)), ("PHB", (148.6, 150.1, 151.6)), ("PHC", (158.25, 159.75, 161.25))):
+        for x in xs:
+            B.via(net, x, 117.36, **V8)
     for y in (119.0, 120.0, 121.0, 122.0):
         B.via("PHA", 135.9, y, **V8)
         B.via("PHB", 153.6, y - 0.5, **V8)
         B.via("PHC", 163.7, y - 0.4, **V8)
     for x in (144.7, 145.5, 146.3):      # RS1 ground end
         B.via("GND", x, 106.9, **V8)
-        B.via("GND", x, 112.45, **V8)
-    for x, y in ((155.4, 106.9), (156.2, 106.9), (155.4, 112.45), (156.2, 112.45), (157.0, 112.45)):   # RS3
+        B.via("GND", x, 112.6, **V8)
+    for x, y in ((155.4, 106.9), (156.2, 106.9), (155.4, 112.6), (156.2, 112.6), (157.0, 112.6)):   # RS3
         B.via("GND", x, y, **V8)
     for y in (118.2, 119.15, 120.1, 121.05):   # phase B low-side source -> In1, 0.8/0.4 west of the pins ...
         B.via("GND", 146.15, y, **V8)
@@ -218,6 +234,13 @@ def power_stage():
         B.via("GND", 148.05, y)
     for x in (131.9, 135.0, 138.0, 150.0, 162.0, 165.0):   # DC-link capacitor ground ends -> In1
         B.via("GND", x, 105.72, **V8)
+    # 100 nF commutation caps: solid pads, each GND end with its own via (thermal spokes and fill alone were
+    # 0.4 mm wide); phase B's C26 sits on the bottom VBUS strip with its GND pad on RS1's GND via
+    B.solid("C22", "C26", "C30")
+    for ref, x, y, side in (("C22", 140.85, 105.62, "F.Cu"), ("C30", 157.5, 105.62, "F.Cu")):
+        B.via("GND", x, y, d=0.45, drill=0.2)
+        B.trk("GND", [(ref, "2"), (x, y)], 0.3, side)
+    B.trk("GND", [("C26", "2"), (145.5, 112.6)], 0.3, "B.Cu")
 
 
 def gate_drive():
@@ -243,3 +266,4 @@ for name, fn in SECTIONS:
 
 DRU = open(os.path.join(HERE, "rules.kicad_dru"), encoding="utf-8").read()
 B.save(rules=DRU, fill=False)
+stackup.write(os.path.join(HW, "better-md80.kicad_pcb"))

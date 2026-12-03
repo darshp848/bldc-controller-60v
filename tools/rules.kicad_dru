@@ -5,6 +5,11 @@
 # REQUIRES conformal coating over the power stage and gate-drive area.
 # Around the DRV8353's 0.5 mm-pitch pins the package pitch sets the spacing (the LM5164's
 # 1.27 mm pitch clears 0.2 mm, so it needs no area of its own).
+# 60 V pours and tracks keep 0.5 mm off the routed edge (router tolerance, metal housing). Pads are
+# exempt: the phase-wire and connector pads sit where the MD80 has them.
+(rule "HV off the edge"
+	(condition "A.NetClass == 'HV_60V' && A.Type != 'Pad'")
+	(constraint edge_clearance (min 0.5mm)))
 (rule "HV at fine-pitch fan-out"
 	(condition "A.NetClass == 'HV_60V' && (A.intersectsArea('FINEPITCH_U4') || A.memberOfFootprint('Q*'))")
 	(constraint clearance (min 0.15mm)))
