@@ -1,6 +1,104 @@
 # Simulation report
 
-## Layout rev B (current board)
+## Layout rev C (current board): switching loop and ringing
+
+Run 2-3 Dec 2026 on the routed rev C copper. Scripts: `sim/revc_extract.py` (KiCad python, dumps the
+power-stage copper), `sim/loop_revc.py` (FastHenry2 3.0 model built from that copper),
+`sim/double_pulse_revc.py` (LTspice 26 double pulse), `sim/run_revc_batch.sh`, `sim/run_dp_revc.sh`.
+Results in `sim/out/revc_*.txt` and `sim/out/double_pulse_revc_*`.
+
+### What changed in the method
+
+The rev A / B loop numbers came from hand-drawn stick models. Rev C is extracted from the board: every
+copper layer of VBUS, the phase, the low-side net and GND is rasterised (zone fills, tracks, pads), every
+via becomes a barrel, and the MOSFETs, shunts and all 27 DC-link / commutation capacitors become straps.
+A second port follows the routed GLx trace, the gate resistor, C45 (VGLS) and U4, which gives the
+low-side gate loop and the inductance it shares with the power loop (common-source inductance).
+That shared inductance matters because the DRV8353 sources turn-on gate current from VGLS, which is
+ground referenced, while it sinks turn-off current into SPx (Kelvin at the low-side source on A and C;
+SPB is grounded at U4, so phase B has no Kelvin return).
+
+Checks before use:
+- **Raster vs solid strip.** A shorted F.Cu / In1.Cu strip pair, per mm (end effects cancelled by
+  two lengths): solid segments 0.0534 nH/mm; raster 0.0597 (0.5 mm grid) and 0.0564 (0.25 mm). That is
+  first-order convergence onto the solid answer (Richardson 0.0531). Palmer's fringing formula gives
+  0.0580. A raster reads high by about 12 % at 0.5 mm and 18 % at 0.75 mm; the board numbers below are
+  corrected by that.
+- **MOSFET model against the ISC022N10NM6 datasheet (Rev 2.1).** Gate charge at 50 V / 25 A:
+  Qgs 21.8 nC (24 typ), Qgd 11.4 nC (11.9), Qg 71.9 nC (73), plateau 4.37 V (4.4). The rev A / B fit
+  put the plateau at 3.35 V, which made turn-off too slow, and is replaced (Vto 3.6, Kp 85,
+  Cgdmax 1.5n, Cjo 11.5n). Body diode at VR 50 V, IF 25 A, 1000 A/us: Qrr 379 nC, trr 35 ns
+  (325 / 28 typ, 488 / 42 max).
+- **Second MOSFET model.** Infineon's own LTspice model of the BSC027N10NS5 (OptiMOS 5, SuperSO8,
+  100 V, 2.7 mOhm, the closest part in a vendor library on hand). Its body diode has no
+  reverse-recovery charge, so it is a lower bound on the diode-recovery spike, and an independent
+  check on turn-off.
+
+### Loop inductance (FastHenry, 100 MHz)
+
+| Phase | Full board, 0.75 mm | Phase strip, 0.75 mm | Phase strip, 0.5 mm | Estimate | Rev B (hand model) |
+|---|---|---|---|---|---|
+| A | 3.57 nH | 3.60 | 3.35 | **3.0 nH** (2.5-3.6) | 2.96 |
+| B | 2.28 nH | 2.70 | 2.42 | **2.0 nH** (1.7-2.4) | 2.70 |
+| C | 3.53 nH | 3.39 | 3.22 | **2.95 nH** (2.5-3.5) | 2.96 |
+
+The ranges include the MOSFET package: modelling the clip at 0.35 mm instead of 0.6 mm above the board
+lowers phase A by 0.46 nH. The 1.0 mm grid (A 5.29 nH) broke thin copper apart and is not used.
+
+Low-side turn-on gate loop (phase strip, 0.75 mm): A 16.9 nH, shared with the power loop 1.53 nH;
+B 18.6 nH, 0.27 nH; C 21.7 nH, 1.14 nH. Phase B's low-side source goes straight into the ground
+plane, so almost none of its power loop is in its gate loop. Its turn-on edge is therefore the fastest.
+
+### Double pulse, 60 V, 80 A (the 2 s peak), worst of the best and high estimates
+
+| IDRIVEP / IDRIVEN | High-side spike at low-side turn-on (diode recovery), A / B / C | Low-side turn-off, A / B / C | Vendor model turn-off, A / B / C |
+|---|---|---|---|
+| 50 / 100 mA | 56 / 56 / 56 V | 67 / 65 / 67 V | |
+| 100 / 200 mA | 58 / 58 / 58 V | 73 / 68 / 73 V | |
+| **150 / 300 mA** | **60 / 70 / 61 V** | **77 / 72 / 78 V** | 86 / 80 / 87 V |
+| 300 / 600 mA (rev B setting) | 75 / **101** / 84 V | 86 / 79 / 88 V | 99 / 91 / **101** V |
+| 450 / 900 mA | 86 / **101** / 98 V | 92 / 85 / 96 V | 108 / 98 / 109 V |
+
+"101 V" is the model's avalanche clamp: the diode snaps off and the voltage sits on the clamp.
+
+Sensitivity:
+- **Diode recovery charge (TT 8 / 12 / 18 ns, about 0.7x / 1x / 1.5x the fitted value).**
+  - At 300 / 600 mA phase B reads 82-91 / 101 / 101 V, and A and C 64-68 / 73-84 / 98-101 V.
+  - At 150 / 300 mA, with 18 ns, A reads 72 V, B 88-98 V and C 79-80 V.
+- **RC snubbers fitted (2.2 Ohm + 2.2 nF, R30-R32 / C23 / C27 / C31).**
+  - At 150 / 300 mA: 58 / 61-68 / 58 V.
+  - At 300 / 600 mA: A 62-64 V, C 74-76 V, but phase B stays on the clamp.
+- **20 A instead of 80 A, at 300 / 600 mA:** turn-on 65-75 V, turn-off 64-66 V on every phase.
+- **Ringing:** 73-104 MHz, highest on phase B.
+
+### What this means
+
+- The rev C re-route did not make the switching loop worse. It is 2-3 nH, the same as the rev B estimate.
+- The rev B gate-drive setting (IDRIVEP 300 / IDRIVEN 600 mA) is not safe for 80 A peaks at 60 V.
+  - Phase B's turn-on edge is fast enough (4.4 A/ns) that its high-side spike depends on how softly the
+    real body diode recovers, which no model here captures.
+  - The vendor model puts low-side turn-off at 99-101 V.
+  - At 20 A it is fine.
+- **Start at IDRIVEP 150 mA / IDRIVEN 300 mA** (docs/firmware.md).
+  - The worst 80 A case is then 72-78 V at turn-off (80-87 V with the vendor model) and 60-70 V at
+    turn-on. Only the slow-recovery bracket on phase B reaches 88-98 V.
+  - With the snubbers fitted, the spike is 58-68 V.
+  - Fit the snubbers on the first boards.
+- **Cost: switching loss.** Slower edges roughly double it. By the docs/thermal_layout.md method
+  (48 V, 20 A rms, 40 kHz) it goes from about 1.2 W to about 2.4 W per phase, about +3.5 W for the
+  board. This is a hand estimate, not simulated.
+- IDRIVE can be changed over SPI while running, so firmware could use 300 / 600 mA below about 40 A and
+  drop to 150 / 300 mA above it. Not modelled.
+- **Measure before trusting any of this.** Run a double pulse at 60 V on a built board, with a short
+  ground spring on the probe, at phase B's high side. Raise IDRIVE only if the measured spike leaves
+  margin.
+
+Not covered: temperature (hot R_DS(on), hot recovery charge), the high-side turn-on / low-side
+recovery event (the mirror case, assumed similar), DRV8353 output resistance beyond the Thevenin
+IDRIVE model, and Infineon's OptiMOS 6 model (not on hand; worth downloading for a recovery-accurate
+check if Infineon models recovery for this family).
+
+## Layout rev B
 
 Changes driven by the rev A results below: D1 is now a 5.0SMDJ60A (SMC), the power stage
 uses two top-side shunts (phases A and C) standing between the high-side FETs, and phase
@@ -18,7 +116,9 @@ B's low side returns straight into the GND plane.
 The shorter loop raises the ringing frequency (about 70 -> 95 MHz) but does not lower the 80 A
 peak, which is set by the body-diode recovery of the ISC022N10NM6 at this gate drive. The
 100 V FETs keep about 14 V of margin at the worst case; keep IDRIVEP at 300 mA and fit the
-snubbers on the first boards.
+snubbers on the first boards. (Superseded by the rev C section above: this netlist returned the
+gate drive through 60 % of the loop inductance and used a MOSFET fit with a 3.35 V plateau, both of
+which slowed the edges.)
 
 Remaining layout weaknesses in rev B: crystal traces 18 / 26 mm (the MCU surroundings are full
 of fan-out vias), gate traces 24-31 mm, and 52 reference designators hidden for lack of room.

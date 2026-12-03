@@ -1,0 +1,1 @@
+rev C phase B grid 1.00 mm: L=2.817 nH R=2.23 mOhm @ 100 MHz  (163 s, 6772 segments)

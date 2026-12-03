@@ -1,0 +1,1 @@
+diode test (VR 50 V, IF 25 A): di/dt 1008 A/us, IRRM 17.8 A, trr 35.2 ns, Qrr 379 nC (datasheet typ 28 ns, 325 nC; max 42 ns, 488 nC)
