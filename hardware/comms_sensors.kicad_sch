@@ -5208,6 +5208,17 @@
 				)
 			)
 		)
+		(property "MPN" "Panasonic ERJ-3EKF1100V"
+			(at 226.06 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Note" "110 + K1 on-resistance (16 ohm max) <= 130 ohm"
 			(at 226.06 45.72 0)
 			(hide yes)
@@ -5298,6 +5309,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
+			(at 354.33 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "caca2e1f-4b83-5253-9eea-4ed13a560a2b")
 		)
@@ -5367,6 +5389,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 71.12 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2RKF33R0X"
 			(at 71.12 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -5575,6 +5608,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
+			(at 325.12 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "a2ec3638-261a-54ae-9d7e-975506e36260")
 		)
@@ -5747,7 +5791,18 @@
 				)
 			)
 		)
-		(property "Note" "RX termination"
+		(property "MPN" "Panasonic ERJ-PA3F1200V"
+			(at 203.2 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "RX termination; 0.33 W part: a 3 V differential idle line is 75 mW"
 			(at 203.2 107.95 0)
 			(hide yes)
 			(show_name no)
@@ -5944,6 +5999,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
+			(at 100.33 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "5c9a8c2b-b932-5e94-b031-822e02b997a7")
 		)
@@ -6013,6 +6079,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 80.01 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
 			(at 80.01 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -6239,6 +6316,17 @@
 				)
 			)
 		)
+		(property "MPN" "Vishay CRCW0402100RFKED"
+			(at 267.97 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "1602f3b7-dd44-50e4-b90c-45dd2f0ff797")
 		)
@@ -6392,6 +6480,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 50.8 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2RKF33R0X"
 			(at 50.8 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -6600,6 +6699,17 @@
 				)
 			)
 		)
+		(property "MPN" "Panasonic ERJ-2RKF33R0X"
+			(at 111.76 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "e67ea9be-4081-5b28-b132-9958851395ea")
 		)
@@ -6669,6 +6779,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 304.8 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2GE0R00X"
 			(at 304.8 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -6769,6 +6890,17 @@
 				)
 			)
 		)
+		(property "MPN" "Panasonic ERJ-2RKF6800X"
+			(at 205.74 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "3ecb082f-161a-5559-929f-48ac54a8ac3a")
 		)
@@ -6838,6 +6970,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 345.44 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Cal-Chip GMC04X7R105K10NT"
 			(at 345.44 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -6927,6 +7070,17 @@
 				)
 			)
 		)
+		(property "MPN" "Vishay CRCW040210K0FKED"
+			(at 313.69 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "4cc68873-2500-5928-84b0-77f146725ea4")
 		)
@@ -7006,6 +7160,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
+			(at 182.88 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "887bdb4b-be5b-506e-8741-3940c98fbbcc")
 		)
@@ -7075,6 +7240,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 334.01 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2RKF1001X"
 			(at 334.01 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -7277,6 +7453,17 @@
 				)
 			)
 		)
+		(property "MPN" "Vishay CRCW0402100RFKED"
+			(at 247.65 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "6240ff14-6eb3-5b64-a954-b124c38deb24")
 		)
@@ -7436,6 +7623,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 91.44 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2RKF33R0X"
 			(at 91.44 110.49 0)
 			(hide yes)
 			(show_name no)
