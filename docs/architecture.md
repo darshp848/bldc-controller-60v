@@ -72,7 +72,7 @@ which is needed anyway for the logic rails.
 VBUS 12-60 V --+-- 6x ISC022N10NM6 half-bridges -- motor
                +-- DRV8353 VDRAIN (HS drain sense + charge-pump reference)
                +-- 5.0SMDJ60A, 24x 2.2 uF/100 V, 100k/5.1k VBUS sense
-               +-- LM5164 (400 kHz, UVLO ~10.8 V) --> +12V
+               +-- LM5164 (1 MHz, UVLO ~10.8 V) --> +12V
                         +-- DRV8353 VM (gate drive)
                         +-- TPS62163 --> +5V --+-- TCAN1044 VCC, AUX1/AUX2 5 V out
                                                +-- TLV75533 --> +3V3 --+-- MCU, AS5047P, MAX3490, CAN VIO
@@ -104,6 +104,9 @@ Items marked "verify" in the MPN column were chosen from memory of the product l
 have not been checked against a distributor listing yet:
 
 - Vishay WSK2512 at 0.5 mOhm (if unavailable, a 0.5 mOhm 2512 Kelvin shunt from another series needs a footprint change)
-- Bourns SRN4018-470M saturation current (needs >= 0.8 A; the 12 V rail draws ~0.25 A)
+- L1 is a Wurth 74438356220 (22 uH, Isat 2.45 A at 30 % drop, 1.1 A at 10 %, 4.1 x 4.1 x 2.1 mm), above the
+  LM5164's 1.75 A max current limit; the buck runs at 1 MHz (R5 30.1k, R8 137k) so 22 uH keeps the ripple at
+  0.41 A p-p. The earlier SRN4018-470M saturated at 0.62 A, and 47 uH parts with enough Isat are 6 x 6 x 4.2 mm,
+  over the MD80's 4.0 mm top-side height envelope. Hot Isat (85-100 C) is not in the datasheet.
 - Murata GRM188R72A473KA01D (47 nF 100 V 0603 charge-pump capacitor)
 - Abracon ABM8-8.000MHZ-B2-T load capacitance vs the 10 pF load caps

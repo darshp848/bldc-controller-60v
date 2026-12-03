@@ -93,14 +93,18 @@ sheet("regulators", "Auxiliary supplies: 60V->12V->5V->3.3V", [
     C("C6", "100n 100V", "VBUS", "GND", "0603", "Murata GRM188R72A104KA35D"),
     R("R3", "100k", "VBUS", "UVLO12", "0603", note="UVLO on ~10.8 V"),
     R("R4", "16.2k", "UVLO12", "GND"),
-    R("R5", "75k", "RON12", "GND", note="fsw = 12*2500/75k = 400 kHz"),
+    # 1 MHz (the LM5164 maximum) so a 22 uH part with Isat above the 1.75 A max current limit fits the MD80's
+    # 4 x 4 mm inductor spot and 4.0 mm height envelope (47 uH parts with that Isat are 6 x 6 x 4.2-4.5 mm).
+    # tON at 60 V = 12 / (60 V x 1 MHz) = 200 ns > 50 ns tON(min); ripple 0.41 A p-p at 48 V (41 % of 1 A).
+    R("R5", "30.1k", "RON12", "GND", note="fsw = 12*2500/30.1k = 997 kHz (LM5164 eq. 15)"),
     C("C7", "2.2n 50V", "BST12", "SW12", "0402", note="LM5164 datasheet: 2.2 nF 50 V X7R"),
-    Part("L1", "Device:L", "47u", {"1": "SW12", "2": "+12V"}, "Inductor_SMD:L_Bourns-SRN4018",
-         "Bourns SRN4018-470M (verify Isat)"),
+    Part("L1", "Device:L", "22u", {"1": "SW12", "2": "+12V"}, "Inductor_SMD:L_Wuerth_MAPI-4020",
+         "Wurth 74438356220", note="WE-MAPI 4020, 22 uH, Isat 2.45 A (30 % drop), Irms 1.85 A, 2.1 mm tall"),
     R("R6", "453k", "+12V", "FB12", note="Vout = 1.2*(1+453/49.9) = 12.1 V"),
     R("R7", "49.9k", "FB12", "GND"),
-    R("R8", "340k", "SW12", "RIPL12", "0603",
-      note="Ripple injection (Type 3): 340k x 3.3n gives 20 mV at 48 V in, 13 mV at 24 V (>= 12 mV) at 400 kHz"),
+    R("R8", "137k", "SW12", "RIPL12", "0603",
+      note="Ripple injection (Type 3, LM5164 eq. 8): 137k x 3.3n = 452 us gives 20 mV at 48 V in, 13 mV at 24 V "
+           "at 1 MHz; CA 3.3n >= 10 / (fsw x RFB1||RFB2) = 222 pF (eq. 7)"),
     C("C8", "3.3n", "RIPL12", "+12V"),
     C("C9", "56p", "RIPL12", "FB12"),
     C("C10", "22u 25V", "+12V", "GND", "1210", "Taiyo Yuden TMK325B7226KMHT"),

@@ -38,9 +38,9 @@ def route(B):
     B.via("SW12", 144.3, 84.6, **VS)
     B.trk("SW12", [(144.3, 84.6), ("R8", "1")], 0.2)
     # bootstrap: U1.7 -> via between L1 and U1 -> C7.1 (B.Cu)
-    B.trk("BST12", [("U1", "7"), (140.35, 80.15)], 0.25)
-    B.via("BST12", 140.35, 80.15, **VS)
-    B.trk("BST12", [(140.35, 80.15), ("C7", "1")], 0.25, "B.Cu")
+    B.trk("BST12", [("U1", "7"), (140.35, 80.25)], 0.25)
+    B.via("BST12", 140.35, 80.25, **VS)          # 0.2 mm (60 V class) south of L1's +12V pad
+    B.trk("BST12", [(140.35, 80.25), ("C7", "1")], 0.25, "B.Cu")
 
     # ---- +12V: L1.2 / C11 (F.Cu) and C10 (B.Cu) meet at via E1; In4 lanes to R6 (E2), C12 / U2 (E3), C8 (E4)
     # and the gate driver's VM via (XI, 140.9 / 96.05)

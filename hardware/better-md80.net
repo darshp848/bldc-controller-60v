@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "C:\\Users\\darsh\\Projects\\bldc-controller-60v\\hardware\\better-md80.kicad_sch")
-		(date "2026-12-02T20:17:40")
+		(date "2026-12-02T20:41:08")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -2960,14 +2960,16 @@
 		)
 		(comp
 			(ref "L1")
-			(value "47u")
-			(footprint "Inductor_SMD:L_Bourns-SRN4018")
+			(value "22u")
+			(footprint "Inductor_SMD:L_Wuerth_MAPI-4020")
 			(description "Inductor")
 			(fields
 				(field
-					(name "MPN") "Bourns SRN4018-470M (verify Isat)")
+					(name "MPN") "Wurth 74438356220")
 				(field
-					(name "Footprint") "Inductor_SMD:L_Bourns-SRN4018")
+					(name "Note") "WE-MAPI 4020, 22 uH, Isat 2.45 A (30 % drop), Irms 1.85 A, 2.1 mm tall")
+				(field
+					(name "Footprint") "Inductor_SMD:L_Wuerth_MAPI-4020")
 				(field
 					(name "Datasheet")
 				)
@@ -2981,7 +2983,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Bourns SRN4018-470M (verify Isat)")
+				(value "Wurth 74438356220")
+			)
+			(property
+				(name "Note")
+				(value "WE-MAPI 4020, 22 uH, Isat 2.45 A (30 % drop), Irms 1.85 A, 2.1 mm tall")
 			)
 			(property
 				(name "Sheetname")
@@ -3194,12 +3200,12 @@
 		)
 		(comp
 			(ref "R5")
-			(value "75k")
+			(value "30.1k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "Note") "fsw = 12*2500/75k = 400 kHz")
+					(name "Note") "fsw = 12*2500/30.1k = 997 kHz (LM5164 eq. 15)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -3215,7 +3221,7 @@
 			)
 			(property
 				(name "Note")
-				(value "fsw = 12*2500/75k = 400 kHz")
+				(value "fsw = 12*2500/30.1k = 997 kHz (LM5164 eq. 15)")
 			)
 			(property
 				(name "Sheetname")
@@ -3368,12 +3374,12 @@
 		)
 		(comp
 			(ref "R8")
-			(value "340k")
+			(value "137k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "Note") "Ripple injection (Type 3): 340k x 3.3n gives 20 mV at 48 V in, 13 mV at 24 V (>= 12 mV) at 400 kHz")
+					(name "Note") "Ripple injection (Type 3, LM5164 eq. 8): 137k x 3.3n = 452 us gives 20 mV at 48 V in, 13 mV at 24 V at 1 MHz; CA 3.3n >= 10 / (fsw x RFB1||RFB2) = 222 pF (eq. 7)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -3389,7 +3395,7 @@
 			)
 			(property
 				(name "Note")
-				(value "Ripple injection (Type 3): 340k x 3.3n gives 20 mV at 48 V in, 13 mV at 24 V (>= 12 mV) at 400 kHz")
+				(value "Ripple injection (Type 3, LM5164 eq. 8): 137k x 3.3n = 452 us gives 20 mV at 48 V in, 13 mV at 24 V at 1 MHz; CA 3.3n >= 10 / (fsw x RFB1||RFB2) = 222 pF (eq. 7)")
 			)
 			(property
 				(name "Sheetname")
