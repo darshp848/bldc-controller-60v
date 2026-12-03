@@ -13,6 +13,7 @@ encoder position, with the MD80's 20 A continuous / 80 A peak phase current.
 | Schematic (KiCad 10, 6 sheets, 137 symbols) | done, ERC 0 errors 0 warnings |
 | PCB outline, holes, connectors vs MAB STEP | done, 36 holes match to 0.000 mm (`mech/fit_check.txt`) |
 | PCB rev B (144 footprints, 6 layers) | routed; DRC: 0 unconnected, 1 error (MD80-inherent AUX1/screw overlap); two-shunt power stage, 5.0SMDJ60A TVS |
+| PCB rev C (branch `rev-c-hand-route`) | hand-routed from `tools/make_pcb.py`; DRC 0 unconnected, parity 0, same single MD80-inherent error; status and placement deviations in `tools/ROUTING_PLAN.md` |
 | Simulation | loop inductance, double pulse, bus surge, current loop: docs/simulation.md |
 | Firmware | not started; pin map and bring-up values in docs/firmware.md |
 | Bench validation | none; loss figures are estimates |
