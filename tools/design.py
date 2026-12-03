@@ -172,7 +172,9 @@ for i, ph in enumerate("ABC"):
     if ph in SHUNTED:
         stage.append(Part("RS%d" % (i + 1), "Device:R_Shunt", "0.5m",
                           {"1": "LS%s" % ph, "4": "GND", "2": "SP%s" % ph, "3": "SN%s" % ph}, FP["SHUNT"],
-                          "Vishay WSK2512 0.5 mOhm 1% (verify)", note="Kelvin 4-terminal, top side between the FETs"))
+                          "Vishay WSK2512L5000FEA",
+                          note="Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal "
+                               "(WSK2512 datasheet rev 11-Dec-2023)"))
 stage += [
     Part("TH1", "Device:Thermistor_NTC", "10k NTC", {"1": "TEMP_FET", "2": "GND"}, "Resistor_SMD:R_0603_1608Metric",
          "Murata NCP18XH103F03RB", note="Place between phase B FETs"),
@@ -194,12 +196,13 @@ sheet("gate_driver", "DRV8353S gate driver and current-sense amplifiers", [
           "23": "SOA", "22": "SOB", "21": "SOC"},
          "Package_DFN_QFN:Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm", "TI DRV8353SRTAR",
          note="VM from 12 V rail so gate-drive losses do not scale with VBUS"),
-    C("C40", "22u 25V", "+12V", "GND", "0805", "Samsung CL21A226MAQNNNE (verify stock)",
-      note="0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; with DC bias "
-           "this keeps roughly 5 uF, C41 and C10 (22 uF 1210) add the rest"),
+    C("C40", "10u 25V", "+12V", "GND", "0805", "Cal-Chip GMC21X7R106K25NT",
+      note="0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; C41 and C10 "
+           "(22 uF 1210) add to it. No 22 uF 25 V 0805 was in stock at any authorized distributor on 3 Dec 2026 "
+           "(the X5R part it replaced is obsolete); Murata GRM21BC81E226ME44L (22 uF X6S) fits when it returns"),
     C("C41", "100n 25V", "+12V", "GND", mpn="Murata GRM155R71E104KE14J"),
     C("C42", "100n 100V", "VBUS", "GND", "0603", "Murata GRM188R72A104KA35D", note="VBUS HF bypass at U1's input"),
-    C("C43", "47n 100V", "CPH", "CPL", "0603", "Murata GRM188R72A473KA01D (verify)"),
+    C("C43", "47n 100V", "CPH", "CPL", "0603", "Yageo CC0603KRX7R0BB473"),
     C("C44", "1u 25V", "VCP", "VDRAIN", "0603", MLCC_1U_25V),
     # VDRAIN is rated 2 V/us max (DRV8353 abs. max table); a hot-plug edge reaches ~10 V/us. 22 ohm x ~1 uF
     # (2.2 uF 100 V at 60 V bias) slows it to about that; 1.9-4 mA VDRAIN current puts 40-90 mV on the VDS

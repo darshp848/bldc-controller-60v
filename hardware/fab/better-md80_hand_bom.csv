@@ -7,15 +7,14 @@ Qty,Top,Bottom,Value,MPN,Footprint,DNP,Note
 1,C9,,56p,Murata GRM1555C1H560JA01D,C_0402_1005Metric,,
 1,,C10,22u 25V,Taiyo Yuden TMK325B7226KMHT,C_1210_3225Metric,,
 3,C11 C45,C44,1u 25V,Yageo CC0603KRX7R8BB105,C_0603_1608Metric,,
-1,,C12,10u 25V,Cal-Chip GMC21X7R106K25NT,C_0805_2012Metric,,X7R; Murata GRM21BZ71E106KE15L is the same grade
+2,,C12 C40,10u 25V,Cal-Chip GMC21X7R106K25NT,C_0805_2012Metric,,0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; C41 and C10 (22 uF 1210) add to it. No 22 uF 25 V 0805 was in stock at any authorized distributor on 3 Dec 2026 (the X5R part it replaced is obsolete); Murata GRM21BC81E226ME44L (22 uF X6S) fits when it returns; X7R; Murata GRM21BZ71E106KE15L is the same grade
 1,,C13,22u 10V,Cal-Chip GMC21X7R226M10NT,C_0805_2012Metric,,X7R; Murata GRM21BZ71A226ME15L is the same grade
 5,C16 C46 C65,C14 C73,1u,Cal-Chip GMC04X7R105K10NT,C_0402_1005Metric,,VDDA
 1,,C15,2.2u,Murata GRM188R71A225KE15D,C_0603_1608Metric,,
 14,C17 C32 C61 C66 C67 C70 C75,C47 C60 C62 C63 C71 C72 C74,100n,Murata GRM155R71C104KA88J,C_0402_1005Metric,,VBAT; VREF; VREF+
 3,,C23 C27 C31,2.2n 100V,,C_0603_1608Metric,DNP,
-1,,C40,22u 25V,Samsung CL21A226MAQNNNE (verify stock),C_0805_2012Metric,,"0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; with DC bias this keeps roughly 5 uF, C41 and C10 (22 uF 1210) add the rest"
 1,,C41,100n 25V,Murata GRM155R71E104KE14J,C_0402_1005Metric,,
-1,C43,,47n 100V,Murata GRM188R72A473KA01D (verify),C_0603_1608Metric,,
+1,C43,,47n 100V,Yageo CC0603KRX7R0BB473,C_0603_1608Metric,,
 3,C48 C49 C50,,470p,Murata GRM1555C1H471JA01D,C_0402_1005Metric,,"CSA output filter, at MCU pin"
 1,C64,,4.7u,Cal-Chip GMC10X7R475K10NT,C_0603_1608Metric,,
 2,,C68 C69,12p,Murata GRM1555C1H120JA01D,C_0402_1005Metric,,
@@ -55,7 +54,7 @@ Qty,Top,Bottom,Value,MPN,Footprint,DNP,Note
 1,R76,,120,Panasonic ERJ-PA3F1200V,R_0603_1608Metric,,RX termination; 0.33 W part: a 3 V differential idle line is 75 mW
 2,,R77 R78,100,Vishay CRCW0402100RFKED,R_0402_1005Metric,,
 1,,R82,22,Rohm ESR03EZPF22R0,R_0603_1608Metric,,"VDRAIN slew filter, anti-surge"
-2,RS1 RS3,,0.5m,Vishay WSK2512 0.5 mOhm 1% (verify),R_Shunt_Vishay_WSK2512_6332Metric_T2.66mm,,"Kelvin 4-terminal, top side between the FETs"
+2,RS1 RS3,,0.5m,Vishay WSK2512L5000FEA,R_Shunt_Vishay_WSK2512_6332Metric_T2.66mm,,"Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)"
 1,,TH1,10k NTC,Murata NCP18XH103F03RB,R_0603_1608Metric,,Place between phase B FETs
 1,U1,,LM5164DDAR,TI LM5164DDAR,Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm,,"100 V, 1 A COT sync buck; 12 V rail for gate drive"
 1,,U2,TPS62163DSGR,TI TPS62163DSGR,Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm,,"Fixed 5.0 V, 1 A; FB tied to GND for fixed version"

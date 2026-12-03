@@ -3453,7 +3453,7 @@
 				)
 			)
 		)
-		(property "MPN" "Murata GRM188R72A473KA01D (verify)"
+		(property "MPN" "Yageo CC0603KRX7R0BB473"
 			(at 160.02 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -4650,7 +4650,7 @@
 				)
 			)
 		)
-		(property "Value" "22u 25V"
+		(property "Value" "10u 25V"
 			(at 99.31 43.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4693,7 +4693,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL21A226MAQNNNE (verify stock)"
+		(property "MPN" "Cal-Chip GMC21X7R106K25NT"
 			(at 99.06 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -4704,7 +4704,7 @@
 				)
 			)
 		)
-		(property "Note" "0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; with DC bias this keeps roughly 5 uF, C41 and C10 (22 uF 1210) add the rest"
+		(property "Note" "0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; C41 and C10 (22 uF 1210) add to it. No 22 uF 25 V 0805 was in stock at any authorized distributor on 3 Dec 2026 (the X5R part it replaced is obsolete); Murata GRM21BC81E226ME44L (22 uF X6S) fits when it returns"
 			(at 99.06 41.91 0)
 			(hide yes)
 			(show_name no)

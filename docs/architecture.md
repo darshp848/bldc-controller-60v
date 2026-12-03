@@ -98,15 +98,18 @@ in KiCad and stop using the generator. Pick one; mixing them loses edits.
 ## BOM
 
 `docs/bom.csv` is exported from the schematic (grouped, with MPN and notes, DNP marked).
-Parts without an MPN are generic passives: use X7R/X7S, and at least 16 V for anything on
-3.3 V/5 V nets, 25 V on the 12 V rail, 100 V on VBUS/phase nets (those already carry an MPN).
-Items marked "verify" in the MPN column were chosen from memory of the product line and
-have not been checked against a distributor listing yet:
+Every fitted part has an MPN except the board features (holes, wire pads, Tag-Connect). Part numbers and stock were
+checked on DigiKey's API on 3 Dec 2026; re-read stock on the order day. Small passives are X7R or C0G; see
+`hardware/fab/README.md` for sourcing notes.
 
-- Vishay WSK2512 at 0.5 mOhm (if unavailable, a 0.5 mOhm 2512 Kelvin shunt from another series needs a footprint change)
+- Shunts RS1/RS3: Vishay WSK2512L5000FEA (0.5 mOhm, T = 2.66 mm terminal, which the footprint matches). Vishay lists
+  it as active, but no authorized distributor had stock on 3 Dec 2026, only two independents. The in-stock
+  alternative, WSK1216L5000FEA (0.5 mOhm, 5 W, 4-terminal), is a 3.1 x 3.8 mm part and needs a new footprint and
+  re-routed shunt copper on both phases.
+- C40 (VM bulk) is 10 uF 25 V X7R 0805: no 22 uF 25 V 0805 was in stock at an authorized distributor.
 - L1 is a Wurth 74438356220 (22 uH, Isat 2.45 A at 30 % drop, 1.1 A at 10 %, 4.1 x 4.1 x 2.1 mm), above the
   LM5164's 1.75 A max current limit; the buck runs at 1 MHz (R5 30.1k, R8 137k) so 22 uH keeps the ripple at
   0.41 A p-p. The earlier SRN4018-470M saturated at 0.62 A, and 47 uH parts with enough Isat are 6 x 6 x 4.2 mm,
   over the MD80's 4.0 mm top-side height envelope. Hot Isat (85-100 C) is not in the datasheet.
-- Murata GRM188R72A473KA01D (47 nF 100 V 0603 charge-pump capacitor)
-- Abracon ABM8-8.000MHZ-B2-T load capacitance vs the 10 pF load caps
+- Y1 is an ECS ECS-80-10-33-CGN-TR3 (ECX-32, 8 MHz, CL 10 pF, ESR 400 ohm max, C0 5 pF max) with 12 pF load caps;
+  gm_crit 0.91 mA/V against the STM32G474 HSE Gmcritmax of 1.5 mA/V.

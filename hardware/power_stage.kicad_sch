@@ -3552,7 +3552,7 @@
 				)
 			)
 		)
-		(property "MPN" "Vishay WSK2512 0.5 mOhm 1% (verify)"
+		(property "MPN" "Vishay WSK2512L5000FEA"
 			(at 220.98 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -3563,7 +3563,7 @@
 				)
 			)
 		)
-		(property "Note" "Kelvin 4-terminal, top side between the FETs"
+		(property "Note" "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)"
 			(at 220.98 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -3749,7 +3749,7 @@
 				)
 			)
 		)
-		(property "MPN" "Vishay WSK2512 0.5 mOhm 1% (verify)"
+		(property "MPN" "Vishay WSK2512L5000FEA"
 			(at 200.66 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -3760,7 +3760,7 @@
 				)
 			)
 		)
-		(property "Note" "Kelvin 4-terminal, top side between the FETs"
+		(property "Note" "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)"
 			(at 200.66 43.18 0)
 			(hide yes)
 			(show_name no)
