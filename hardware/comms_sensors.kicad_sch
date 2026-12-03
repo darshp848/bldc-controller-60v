@@ -5165,7 +5165,7 @@
 				)
 			)
 		)
-		(property "Value" "120"
+		(property "Value" "110"
 			(at 227.84 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5198,6 +5198,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 226.06 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "110 + K1 on-resistance (16 ohm max) <= 130 ohm"
 			(at 226.06 45.72 0)
 			(hide yes)
 			(show_name no)

@@ -1,9 +1,9 @@
 (export
 	(version "E")
 	(design
-		(source "C:\\Users\\darsh\\Projects\\better-md80\\hardware\\better-md80.kicad_sch")
-		(date "2026-09-28T23:22:42")
-		(tool "Eeschema 10.0.6")
+		(source "C:\\Users\\darsh\\Projects\\bldc-controller-60v\\hardware\\better-md80.kicad_sch")
+		(date "2026-12-02T20:17:40")
+		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
 			(name "/")
@@ -2294,10 +2294,12 @@
 		)
 		(comp
 			(ref "C7")
-			(value "2.2n")
+			(value "2.2n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
+				(field
+					(name "Note") "LM5164 datasheet: 2.2 nF 50 V X7R")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -2310,6 +2312,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Note")
+				(value "LM5164 datasheet: 2.2 nF 50 V X7R")
 			)
 			(property
 				(name "Sheetname")
@@ -3362,12 +3368,12 @@
 		)
 		(comp
 			(ref "R8")
-			(value "453k")
+			(value "340k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "Note") "Ripple injection (Type 3), per LM5164 EVM")
+					(name "Note") "Ripple injection (Type 3): 340k x 3.3n gives 20 mV at 48 V in, 13 mV at 24 V (>= 12 mV) at 400 kHz")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -3383,7 +3389,7 @@
 			)
 			(property
 				(name "Note")
-				(value "Ripple injection (Type 3), per LM5164 EVM")
+				(value "Ripple injection (Type 3): 340k x 3.3n gives 20 mV at 48 V in, 13 mV at 24 V (>= 12 mV) at 400 kHz")
 			)
 			(property
 				(name "Sheetname")
@@ -5014,7 +5020,9 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W")
+					(name "MPN") "Vishay CRCW12062R20FKEAHP")
+				(field
+					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -5029,8 +5037,12 @@
 				(description "Resistor, small symbol")
 			)
 			(property
+				(name "MPN")
+				(value "Vishay CRCW12062R20FKEAHP")
+			)
+			(property
 				(name "Note")
-				(value "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W")
+				(value "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
 			)
 			(property
 				(name "Sheetname")
@@ -5077,7 +5089,9 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W")
+					(name "MPN") "Vishay CRCW12062R20FKEAHP")
+				(field
+					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -5092,8 +5106,12 @@
 				(description "Resistor, small symbol")
 			)
 			(property
+				(name "MPN")
+				(value "Vishay CRCW12062R20FKEAHP")
+			)
+			(property
 				(name "Note")
-				(value "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W")
+				(value "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
 			)
 			(property
 				(name "Sheetname")
@@ -5140,7 +5158,9 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W")
+					(name "MPN") "Vishay CRCW12062R20FKEAHP")
+				(field
+					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -5155,8 +5175,12 @@
 				(description "Resistor, small symbol")
 			)
 			(property
+				(name "MPN")
+				(value "Vishay CRCW12062R20FKEAHP")
+			)
+			(property
 				(name "Note")
-				(value "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W")
+				(value "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
 			)
 			(property
 				(name "Sheetname")
@@ -5462,10 +5486,14 @@
 		)
 		(comp
 			(ref "C40")
-			(value "10u 25V")
+			(value "22u 25V")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
+				(field
+					(name "MPN") "Samsung CL21A226MAQNNNE (verify stock)")
+				(field
+					(name "Note") "0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; with DC bias this keeps roughly 5 uF, C41 and C10 (22 uF 1210) add the rest")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
@@ -5478,6 +5506,14 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Samsung CL21A226MAQNNNE (verify stock)")
+			)
+			(property
+				(name "Note")
+				(value "0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; with DC bias this keeps roughly 5 uF, C41 and C10 (22 uF 1210) add the rest")
 			)
 			(property
 				(name "Sheetname")
@@ -5577,7 +5613,7 @@
 				(field
 					(name "MPN") "Murata GRM188R72A104KA35D")
 				(field
-					(name "Note") "VDRAIN local")
+					(name "Note") "VBUS HF bypass at U1's input")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -5597,7 +5633,7 @@
 			)
 			(property
 				(name "Note")
-				(value "VDRAIN local")
+				(value "VBUS HF bypass at U1's input")
 			)
 			(property
 				(name "Sheetname")
@@ -6085,6 +6121,72 @@
 			)
 		)
 		(comp
+			(ref "C76")
+			(value "2.2u 100V")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "TDK C3216X7S2A225K160AB")
+				(field
+					(name "Note") "VDRAIN slew filter")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "TDK C3216X7S2A225K160AB")
+			)
+			(property
+				(name "Note")
+				(value "VDRAIN slew filter")
+			)
+			(property
+				(name "Sheetname")
+				(value "DRV8353S gate driver and current-sense amplifiers")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gate_driver.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/DRV8353S gate driver and current-sense amplifiers/")
+				(tstamps "/090160dc-4659-577d-b44a-f2aa86e6f696/")
+			)
+			(tstamps "b8d536c1-8252-549f-9204-084f25d189cf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "R40")
 			(value "10k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
@@ -6232,6 +6334,72 @@
 				(tstamps "/090160dc-4659-577d-b44a-f2aa86e6f696/")
 			)
 			(tstamps "fd440f14-fbd1-557e-b5d1-d8f57c9c65a6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R82")
+			(value "22")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Rohm ESR03EZPF22R0")
+				(field
+					(name "Note") "VDRAIN slew filter, anti-surge")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Rohm ESR03EZPF22R0")
+			)
+			(property
+				(name "Note")
+				(value "VDRAIN slew filter, anti-surge")
+			)
+			(property
+				(name "Sheetname")
+				(value "DRV8353S gate driver and current-sense amplifiers")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gate_driver.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/DRV8353S gate driver and current-sense amplifiers/")
+				(tstamps "/090160dc-4659-577d-b44a-f2aa86e6f696/")
+			)
+			(tstamps "b35dc307-56b7-5a01-8828-4f02c3859ce5")
 			(units
 				(unit
 					(name "A")
@@ -6988,6 +7156,8 @@
 				(field
 					(name "MPN") "Kingbright APTD1608LZGCK")
 				(field
+					(name "Note") "Active low: PC13 sinks")
+				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -7003,6 +7173,10 @@
 			(property
 				(name "MPN")
 				(value "Kingbright APTD1608LZGCK")
+			)
+			(property
+				(name "Note")
+				(value "Active low: PC13 sinks")
 			)
 			(property
 				(name "Sheetname")
@@ -8392,10 +8566,12 @@
 		)
 		(comp
 			(ref "R71")
-			(value "120")
+			(value "110")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Resistor, small symbol")
 			(fields
+				(field
+					(name "Note") "110 + K1 on-resistance (16 ohm max) <= 130 ohm")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -8408,6 +8584,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Note")
+				(value "110 + K1 on-resistance (16 ohm max) <= 130 ohm")
 			)
 			(property
 				(name "Sheetname")
@@ -11055,6 +11235,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "D60")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "FB1")
 				(pin "1")
 				(pintype "passive")
@@ -12368,15 +12554,14 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D1")
+				(ref "C76")
 				(pin "2")
-				(pinfunction "A_2")
 				(pintype "passive")
 			)
 			(node
-				(ref "D60")
-				(pin "1")
-				(pinfunction "K_1")
+				(ref "D1")
+				(pin "2")
+				(pinfunction "A_2")
 				(pintype "passive")
 			)
 			(node
@@ -12792,12 +12977,12 @@
 		)
 		(net
 			(code "55")
-			(name "LED_G_A")
+			(name "LED_G_K")
 			(class "Default")
 			(node
 				(ref "D60")
-				(pin "2")
-				(pinfunction "A_2")
+				(pin "1")
+				(pinfunction "K_1")
 				(pintype "passive")
 			)
 			(node
@@ -13785,11 +13970,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "C44")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
 				(ref "C5")
 				(pin "1")
 				(pintype "passive")
@@ -13858,15 +14038,14 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R82")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U1")
 				(pin "2")
 				(pinfunction "VIN_2")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U4")
-				(pin "4")
-				(pinfunction "VDRAIN_4")
 				(pintype "power_in")
 			)
 		)
@@ -13914,6 +14093,32 @@
 		)
 		(net
 			(code "98")
+			(name "VDRAIN")
+			(class "HV_60V")
+			(node
+				(ref "C44")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C76")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R82")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "4")
+				(pinfunction "VDRAIN_4")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "99")
 			(name "VGLS")
 			(class "Default")
 			(node
@@ -13929,7 +14134,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "100")
 			(name "unconnected-(J6-SWO-Pad6)")
 			(class "Default")
 			(node
@@ -13940,7 +14145,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "101")
 			(name "unconnected-(U1-PGOOD-Pad6)")
 			(class "Default")
 			(node
@@ -13951,7 +14156,7 @@
 			)
 		)
 		(net
-			(code "101")
+			(code "102")
 			(name "unconnected-(U2-PG-Pad8)")
 			(class "Default")
 			(node
@@ -13962,7 +14167,7 @@
 			)
 		)
 		(net
-			(code "102")
+			(code "103")
 			(name "unconnected-(U3-NC-Pad4)")
 			(class "Default")
 			(node
@@ -13973,7 +14178,7 @@
 			)
 		)
 		(net
-			(code "103")
+			(code "104")
 			(name "unconnected-(U5-PB2-Pad19)")
 			(class "Default")
 			(node
@@ -13984,7 +14189,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "105")
 			(name "unconnected-(U5-PC4-Pad16)")
 			(class "Default")
 			(node
@@ -13995,7 +14200,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "106")
 			(name "unconnected-(U5-PC14-Pad3)")
 			(class "Default")
 			(node
@@ -14006,7 +14211,7 @@
 			)
 		)
 		(net
-			(code "106")
+			(code "107")
 			(name "unconnected-(U5-PC15-Pad4)")
 			(class "Default")
 			(node
@@ -14017,7 +14222,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "108")
 			(name "unconnected-(U7-A-Pad7)")
 			(class "Default")
 			(node
@@ -14028,7 +14233,7 @@
 			)
 		)
 		(net
-			(code "108")
+			(code "109")
 			(name "unconnected-(U7-B-Pad6)")
 			(class "Default")
 			(node
@@ -14039,7 +14244,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "110")
 			(name "unconnected-(U7-I{slash}PWM-Pad14)")
 			(class "Default")
 			(node
@@ -14050,7 +14255,7 @@
 			)
 		)
 		(net
-			(code "110")
+			(code "111")
 			(name "unconnected-(U7-U-Pad10)")
 			(class "Default")
 			(node
@@ -14061,7 +14266,7 @@
 			)
 		)
 		(net
-			(code "111")
+			(code "112")
 			(name "unconnected-(U7-V-Pad9)")
 			(class "Default")
 			(node
@@ -14072,7 +14277,7 @@
 			)
 		)
 		(net
-			(code "112")
+			(code "113")
 			(name "unconnected-(U7-W{slash}PWM-Pad8)")
 			(class "Default")
 			(node

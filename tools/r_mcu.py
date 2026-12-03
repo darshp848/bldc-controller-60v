@@ -40,7 +40,7 @@ def place(B):
     mv("R75", 151.85, 80.9, 180, "F")   # AUX_nCS reaches it on F.Cu; AUX_nCS_C pad west toward J3.3
     # status LEDs beside their MCU pins (top side): green pair over pin 2, red pair over pin 40
     mv("R61", 154.35, 87.8, 90, "F")
-    mv("D60", 154.35, 84.95, 270, "F")
+    mv("D60", 154.35, 84.95, 90, "F")     # cathode (pad 1) south to R61: PC13 sinks the LED current
     mv("R62", 159.0, 88.1, 90, "F")
     mv("D61", 159.0, 85.35, 270, "F")
     mv("R60", 156.4, 88.4, 90, "F")     # BOOT0 pull-down, BOOT0 pad toward pin 46
@@ -216,9 +216,10 @@ def north(B):
     w = WS
     # ---- LEDs and BOOT0 on F.Cu
     B.trk("LED_GREEN", [U5p(2), (153.0, 92.25), (153.0, 89.4), (153.6, 88.8), ("R61", "1")], w)
-    B.trk("LED_G_A", [("R61", "2"), ("D60", "2")], 0.2)
-    B.trk("GND", [("D60", "1"), (153.6, 83.3)], 0.25)
-    B.via("GND", 153.6, 83.3, **VS)
+    # green LED sinks into PC13 (it must not source): +3V3 -> D60 anode (north) -> cathode -> R61 -> pin 2;
+    # the anode joins the LDO's +3V3 lane at its via (153.5, 87.0)
+    B.trk("LED_G_K", [("R61", "2"), ("D60", "1")], 0.2)
+    B.trk("+3V3", [("D60", "2"), (153.4, 84.16), (153.4, 86.9), (153.5, 87.0)], 0.2)
     B.trk("LED_RED", [U5p(40), (159.25, 89.3), ("R62", "1")], w)
     B.trk("LED_R_A", [("R62", "2"), ("D61", "2")], 0.2)
     B.trk("GND", [("D61", "1"), (159.0, 83.4)], 0.25)
@@ -403,3 +404,13 @@ def route(B):
     drv_spi(B)
     north(B)
     east(B)
+    returns(B)
+
+
+def returns(B):
+    """GND vias for decoupling and ESD parts whose return otherwise ran millimetres through the bottom fill."""
+    for ref, pad, x, y in (("C62", "2", 152.97, 88.75),     # U5 pins 1 / 48
+                           ("D70", "3", 129.79, 86.55)):    # CAN ESD, solid pad
+        B.via("GND", x, y, **VS)
+        B.trk("GND", [(ref, pad), (x, y)], 0.3, "B.Cu")
+    B.solid("D70", pads={"3"})

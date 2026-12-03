@@ -3535,7 +3535,7 @@
 				)
 			)
 		)
-		(property "Value" "2.2n"
+		(property "Value" "2.2n 50V"
 			(at 181.86 43.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3568,6 +3568,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 181.61 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "LM5164 datasheet: 2.2 nF 50 V X7R"
 			(at 181.61 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -4702,7 +4713,7 @@
 				)
 			)
 		)
-		(property "Value" "453k"
+		(property "Value" "340k"
 			(at 264.67 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4745,7 +4756,7 @@
 				)
 			)
 		)
-		(property "Note" "Ripple injection (Type 3), per LM5164 EVM"
+		(property "Note" "Ripple injection (Type 3): 340k x 3.3n gives 20 mV at 48 V in, 13 mV at 24 V (>= 12 mV) at 400 kHz"
 			(at 262.89 43.18 0)
 			(hide yes)
 			(show_name no)

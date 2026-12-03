@@ -71,6 +71,12 @@ def route(B):
     B.via("GND", 145.25, 88.15, **VS)
     B.trk("GND", [("R5", "2"), (145.25, 88.15)], 0.25)
     B.trk("GND", [(145.25, 88.15), ("U3", "2")], 0.3, "B.Cu")
+    # U1's exposed pad: solid, two vias to In1 east of U2 (under it on the bottom); U1's input cap C5 its own via
+    B.solid("U1", pads={"9"})
+    for y in (83.95, 84.95):
+        B.via("GND", 140.75, y, **VS)
+    B.via("GND", 140.53, 90.1, **VS)
+    B.trk("GND", [("C5", "2"), (140.53, 90.1)], 0.3)
     # C15's GND pad is boxed in by U3, R40 and the +5V via: its own via
     B.via("GND", 148.3, 86.9, **VS)
     B.trk("GND", [(148.3, 86.9), ("C15", "2")], 0.3, "B.Cu")
@@ -80,8 +86,10 @@ def route(B):
     B.trk("VBUS", [("U1", "2"), (139.865, 87.75), ("C5", "1"), ("C6", "1"), ("C42", "1")], 0.5)
     B.trk("VBUS", [("C42", "1"), (133.6, 93.8), (133.6, 94.9)], 0.5)
     B.via("VBUS", 133.6, 94.9)
-    B.trk("VBUS", [("D1", "1"), (133.6, 102.4)], 0.5)
-    B.via("VBUS", 133.6, 102.4)
+    # TVS D1 (51.6 A clamp): four 0.6/0.3 vias into the In4 VBUS plane, two each side of its VBUS pad
+    for x, y in ((133.6, 101.5), (133.6, 102.4), (138.4, 101.7), (138.4, 102.6)):
+        B.trk("VBUS", [("D1", "1"), (x, y)], 0.6)
+        B.via("VBUS", x, y)
     B.trk("VBUS", [("C5", "1"), (139.9, 89.45)], 0.4)
     B.via("VBUS", 139.9, 89.45)
     B.trk("VBUS", [(139.9, 89.45), (147.325, 89.45), (147.325, 89.95)], 0.3, "In3.Cu")
@@ -123,6 +131,9 @@ def route(B):
     B.trk("DRV_MISO", [("R41", "2"), (155.75, 99.53)], 0.15)
     # U8 decoupling C74 under U8 from U8.1
     B.trk("+3V3", [("U8", "1"), (168.0, 92.505), (168.0, 96.3), ("C74", "1")], 0.25, "B.Cu")
+    B.via("GND", 168.65, 97.13, **VS)                      # C74's own return via
+    B.trk("GND", [("C74", "2"), (168.65, 97.13)], 0.3, "B.Cu")
+    B.solid("C74", pads={"2"})
 
 
 def sense(B):
@@ -172,7 +183,7 @@ def sense(B):
     B.via("+3V3A", 154.55, 102.4, **VS)
     B.trk("+3V3A", [(154.55, 102.4), (155.5, 102.4), ("C16", "1")], w)
     # DNP snubbers: phase via -> R3x -> C2x (B.Cu)
-    for ph, r, c, v in (("PHA", "R30", "C23", (138.2, 117.36)), ("PHB", "R31", "C27", (149.5, 117.36)),
-                        ("PHC", "R32", "C31", (160.05, 117.36))):
+    for ph, r, c, v in (("PHA", "R30", "C23", (138.8, 117.36)), ("PHB", "R31", "C27", (150.1, 117.36)),
+                        ("PHC", "R32", "C31", (159.75, 117.36))):
         B.trk(ph, [v, (r, "1")], 0.4, "B.Cu")
         B.trk("SNUB" + ph[-1], [(r, "2"), (c, "1")], 0.4, "B.Cu")

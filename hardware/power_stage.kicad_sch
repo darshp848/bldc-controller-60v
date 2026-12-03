@@ -3162,7 +3162,18 @@
 				)
 			)
 		)
-		(property "Note" "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W"
+		(property "MPN" "Vishay CRCW12062R20FKEAHP"
+			(at 139.7 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W"
 			(at 139.7 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -3252,7 +3263,18 @@
 				)
 			)
 		)
-		(property "Note" "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W"
+		(property "MPN" "Vishay CRCW12062R20FKEAHP"
+			(at 160.02 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W"
 			(at 160.02 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -5750,7 +5772,18 @@
 				)
 			)
 		)
-		(property "Note" "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W"
+		(property "MPN" "Vishay CRCW12062R20FKEAHP"
+			(at 331.47 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W"
 			(at 331.47 41.91 0)
 			(hide yes)
 			(show_name no)
