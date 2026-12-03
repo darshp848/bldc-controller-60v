@@ -10,6 +10,8 @@ GND fill | B.Cu parts + low-side/GND pours. Units mm, KiCad page coordinates (ro
 import os
 import sys
 
+import pcbnew
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from pcbbase import Board  # noqa: E402
@@ -247,6 +249,29 @@ def gate_drive():
     r_gate.gate_drive(B)
 
 
+def fiducials():
+    """Three global fiducials per side (0.5 mm-pitch QFNs on top, WSON / TSSOP on the bottom), board-only parts,
+    at the widest triangle of clear spots tools/fid_spots.py found (no pad within 1.6 mm, no track or via within
+    1.3 mm, 4.5 mm from the screws)."""
+    lib = os.path.join(os.path.dirname(os.path.dirname(sys.executable)), "share", "kicad", "footprints",
+                       "Fiducial.pretty")
+    spots = {"F": ((122.5, 99.8), (164.5, 78.8), (172.0, 113.3)), "B": ((125.0, 111.3), (156.0, 75.3), (172.0, 113.3))}
+    n = 1
+    for side, pts in spots.items():
+        for x, y in pts:
+            f = pcbnew.FootprintLoad(lib, "Fiducial_1mm_Mask2mm")
+            f.SetFPID(pcbnew.LIB_ID("Fiducial", "Fiducial_1mm_Mask2mm"))
+            f.SetReference(f"FID{n}")
+            f.SetBoardOnly(True)
+            f.SetExcludedFromBOM(True)
+            f.Reference().SetVisible(False)
+            B.b.Add(f)
+            if side == "B":
+                f.Flip(f.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+            f.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)))
+            n += 1
+
+
 def planes():
     """In1 solid GND reference plane; GND fill on every other layer at the lowest priority."""
     B.zone("GND", "In1.Cu", BOARD_BOX, priority=1, thermal=False, name="GND_In1")
@@ -257,7 +282,7 @@ def planes():
 SECTIONS = [("placement", placement), ("power", power_stage), ("gate", gate_drive),
             ("mcu", lambda: r_mcu.route(B)),
             ("supplies", lambda: (r_pwr.place(B), r_pwr.route(B), r_pwr.sense(B))),
-            ("planes", planes), ("silk", lambda: silk.place_refs(B.b))]
+            ("planes", planes), ("fiducials", lambda: fiducials()), ("silk", lambda: silk.place_refs(B.b))]
 
 for name, fn in SECTIONS:
     fn()

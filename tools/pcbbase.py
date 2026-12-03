@@ -122,6 +122,13 @@ class Board(kipcb.Pcb):
         self.via(net, x2, y2, d, drill)
         return (x2, y2)
 
+    def no_pour(self, ref, pads):
+        """Keep pours off these pads (their traces connect them): a small part with one pad solid in a pour and
+        the other on a thin trace heats unevenly in reflow and can tombstone."""
+        for p in self.fp[ref].Pads():
+            if p.GetNumber() in pads:
+                p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_NONE)
+
     def solid(self, *refs, pads=None):
         """Connect these parts' pads to pours with solid copper (no thermal spokes): power parts."""
         for r in refs:
