@@ -3263,6 +3263,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM1555C1H560JA01D"
+			(at 303.53 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "cf0801f0-f370-5e15-9fed-a6f7860eefed")
 		)
@@ -3420,6 +3431,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM1555C1H332JE01D"
+			(at 283.21 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "b116a68d-cc5f-5061-aeac-d33c64d6220d")
 		)
@@ -3499,6 +3521,28 @@
 				)
 			)
 		)
+		(property "MPN" "Cal-Chip GMC21X7R226M10NT"
+			(at 111.76 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "X7R; Murata GRM21BZ71A226ME15L is the same grade"
+			(at 111.76 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "c0d2c6fc-dc09-504d-b090-36adef89c192")
 		)
@@ -3568,6 +3612,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 181.61 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Murata GRM155R71H222KA01D"
 			(at 181.61 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -3836,6 +3891,17 @@
 				)
 			)
 		)
+		(property "MPN" "Yageo CC0603KRX7R8BB105"
+			(at 344.17 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "149eba65-066b-54be-9849-27edcde8b593")
 		)
@@ -4027,6 +4093,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 242.57 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2RKF4992X"
 			(at 242.57 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -4328,6 +4405,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM188R71A225KE15D"
+			(at 189.23 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "6f635330-3347-5691-b5a2-26582a5b98cb")
 		)
@@ -4407,6 +4495,28 @@
 				)
 			)
 		)
+		(property "MPN" "Cal-Chip GMC21X7R106K25NT"
+			(at 71.12 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "X7R; Murata GRM21BZ71E106KE15L is the same grade"
+			(at 71.12 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "49f40411-7231-5282-9786-286a8c6d4bcf")
 		)
@@ -4476,6 +4586,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 222.25 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2RKF4533X"
 			(at 222.25 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -4666,6 +4787,17 @@
 				)
 			)
 		)
+		(property "MPN" "Vishay CRCW0603100KFKEA"
+			(at 120.65 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Note" "UVLO on ~10.8 V"
 			(at 120.65 43.18 0)
 			(hide yes)
@@ -4756,7 +4888,18 @@
 				)
 			)
 		)
-		(property "Note" "Ripple injection (Type 3, LM5164 eq. 8): 137k x 3.3n = 452 us gives 20 mV at 48 V in, 13 mV at 24 V at 1 MHz; CA 3.3n >= 10 / (fsw x RFB1||RFB2) = 222 pF (eq. 7)"
+		(property "MPN" "Panasonic ERJ-3EKF1373V"
+			(at 262.89 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Ripple injection (Type 3, LM5164 eq. 8): 137k x 3.3n = 452 us gives 20 mV at 48 V in, 13 mV at 24 V at 1 MHz; CA 3.3n >= 10 / (fsw x RFB1||RFB2) = 222 pF (eq. 7). Up to 48 V across it; 0603 is rated 75 V"
 			(at 262.89 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -4836,6 +4979,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 250.19 87.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
 			(at 250.19 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -5114,6 +5268,17 @@
 				)
 			)
 		)
+		(property "MPN" "Panasonic ERJ-2RKF1622X"
+			(at 140.97 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "53f71bd8-da32-5462-92f8-e3da9218e0d5")
 		)
@@ -5271,6 +5436,17 @@
 				)
 			)
 		)
+		(property "MPN" "Panasonic ERJ-2RKF3012X"
+			(at 161.29 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Note" "fsw = 12*2500/30.1k = 997 kHz (LM5164 eq. 15)"
 			(at 161.29 41.91 0)
 			(hide yes)
@@ -5361,6 +5537,17 @@
 				)
 			)
 		)
+		(property "MPN" "Cal-Chip GMC04X7R105K10NT"
+			(at 168.91 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "a98166ae-5e26-5c7e-9482-637761ae0895")
 		)
@@ -5430,6 +5617,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 229.87 87.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Cal-Chip GMC04X7R105K10NT"
 			(at 229.87 87.63 0)
 			(hide yes)
 			(show_name no)

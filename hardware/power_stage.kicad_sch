@@ -3364,6 +3364,17 @@
 				)
 			)
 		)
+		(property "MPN" "Panasonic ERJ-2GE0R00X"
+			(at 78.74 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Note" "Gate resistor, tune for ringing"
 			(at 78.74 41.91 0)
 			(hide yes)
@@ -3648,6 +3659,17 @@
 				)
 			)
 		)
+		(property "MPN" "Panasonic ERJ-2GE0R00X"
+			(at 99.06 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "80c1ce73-bc7e-5653-8146-4d1782da67fe")
 		)
@@ -3824,6 +3846,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 119.38 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2GE0R00X"
 			(at 119.38 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -4103,6 +4136,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 290.83 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2GE0R00X"
 			(at 290.83 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -4490,6 +4534,17 @@
 				)
 			)
 		)
+		(property "MPN" "Panasonic ERJ-2GE0R00X"
+			(at 99.06 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Note" "Gate resistor, tune for ringing"
 			(at 99.06 81.28 0)
 			(hide yes)
@@ -4657,6 +4712,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 270.51 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2GE0R00X"
 			(at 270.51 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -5412,6 +5478,17 @@
 				)
 			)
 		)
+		(property "MPN" "Vishay CRCW040210K0FKED"
+			(at 261.62 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "1c349fc5-b39d-53b8-a699-e675028e9511")
 		)
@@ -5683,6 +5760,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 281.94 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
 			(at 281.94 85.09 0)
 			(hide yes)
 			(show_name no)

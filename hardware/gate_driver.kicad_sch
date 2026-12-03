@@ -3082,6 +3082,17 @@
 				)
 			)
 		)
+		(property "MPN" "Vishay CRCW040210K0FKED"
+			(at 342.9 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "9ff9f4c1-e92c-5384-b402-dacc52b8fc49")
 		)
@@ -3262,6 +3273,17 @@
 				)
 			)
 		)
+		(property "MPN" "Yageo CC0603KRX7R8BB105"
+			(at 180.34 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "f80af89d-5bdb-5c5f-8494-761e4b798b44")
 		)
@@ -3331,6 +3353,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 261.62 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Yageo CC0603KRX7R8BB105"
 			(at 261.62 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -3510,6 +3543,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM1555C1H471JA01D"
+			(at 48.26 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Note" "CSA output filter, at MCU pin"
 			(at 48.26 121.92 0)
 			(hide yes)
@@ -3590,6 +3634,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 68.58 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Murata GRM1555C1H471JA01D"
 			(at 68.58 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -3858,6 +3913,17 @@
 				)
 			)
 		)
+		(property "MPN" "Vishay CRCW040210K0FKED"
+			(at 322.58 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "b7bc4c77-b4fc-5278-8b2b-bdb46465caf8")
 		)
@@ -4038,6 +4104,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
+			(at 302.26 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Note" "VREF"
 			(at 302.26 41.91 0)
 			(hide yes)
@@ -4128,6 +4205,17 @@
 				)
 			)
 		)
+		(property "MPN" "Cal-Chip GMC04X7R105K10NT"
+			(at 281.94 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "cadcb870-e006-5035-b8a0-506f13d4a759")
 		)
@@ -4197,6 +4285,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 88.9 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Murata GRM1555C1H471JA01D"
 			(at 88.9 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -4504,6 +4603,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM155R71E104KE14J"
+			(at 119.38 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "51d20383-fa30-5bbc-b62b-52a6a660a1ee")
 		)
@@ -4674,6 +4784,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 27.94 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2RKF1003X"
 			(at 27.94 125.73 0)
 			(hide yes)
 			(show_name no)

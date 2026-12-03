@@ -2700,7 +2700,18 @@
 				)
 			)
 		)
-		(property "Note" "VBUS divider 20.6:1, 68 V -> 3.30 V"
+		(property "MPN" "Vishay CRCW0603100KFKEA"
+			(at 271.78 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "VBUS divider 20.6:1, 68 V -> 3.30 V; 0603 for its 75 V rating"
 			(at 271.78 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -3622,6 +3633,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM155R71H103KA88D"
+			(at 312.42 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "15fe061b-2495-5eb5-b970-a3d167177678")
 		)
@@ -4051,6 +4073,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 292.1 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2RKF5101X"
 			(at 292.1 80.01 0)
 			(hide yes)
 			(show_name no)
