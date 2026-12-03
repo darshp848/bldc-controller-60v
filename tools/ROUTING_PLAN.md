@@ -37,6 +37,8 @@ Check loop: `bash tools/check.sh` (rebuild, kicad-cli DRC with refill and parity
   copper hygiene 0 / 0 / 0 / 0; `tools/screw_rings.py` 4 holes clear (2.88 mm head ring, GND allowed); `dru_lint` 0
   problems; neck checks: VBUS J1 -> Q1/Q3/Q5, PHA/PHB/PHC (both FETs -> phase pad) and GND J1 -> RS1/RS3 survive
   3.0 mm; LSA / LSC survive 2.0 mm (cut at 2.5: the shunt pad is 2.03 mm wide).
-- Not done: silkscreen clean-up (13 silk overlaps, 34 silk-over-copper warnings), fab package, an independent review.
+- Silkscreen: `tools/silk.py` (last board-script section) moves each clashing reference to a free spot beside its
+  part and drops footprint silk within 0.3 mm of the board edge (L1's outline). 0 silk warnings, no reference hidden.
+- Not done: fab package, an independent review.
 - Helpers: `tools/vias_in.py`, `tools/tracks_in.py` (copper in a rectangle), `tools/gnd_islands.py` (outer GND
   islands with no via).

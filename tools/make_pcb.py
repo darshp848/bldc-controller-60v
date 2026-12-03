@@ -16,6 +16,7 @@ from pcbbase import Board  # noqa: E402
 import r_gate  # noqa: E402
 import r_mcu  # noqa: E402
 import r_pwr  # noqa: E402
+import silk  # noqa: E402
 
 HW = os.path.normpath(os.path.join(HERE, "..", "hardware"))
 B = Board(os.path.join(HW, "base", "revB_parts.kicad_pcb"), os.path.join(HW, "better-md80.net"),
@@ -233,7 +234,7 @@ def planes():
 SECTIONS = [("placement", placement), ("power", power_stage), ("gate", gate_drive),
             ("mcu", lambda: r_mcu.route(B)),
             ("supplies", lambda: (r_pwr.place(B), r_pwr.route(B), r_pwr.sense(B))),
-            ("planes", planes)]
+            ("planes", planes), ("silk", lambda: silk.place_refs(B.b))]
 
 for name, fn in SECTIONS:
     fn()
