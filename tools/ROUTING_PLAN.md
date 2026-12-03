@@ -53,9 +53,9 @@ analog cap row and U1's exposed pad; SPA under SNA; SHC at Q5's source; 60 V cop
 pour notched under the bottom-side encoder / SPI3 / nFAULT lanes; vias out of U3.2's and R3.1's pads; C64 / R7 pads
 kept out of pours (tombstoning); six fiducials.
 Not fixed, with reason:
-- L1 (SRN4018-470M, Isat 0.62 A) is below the LM5164's 1.25-1.75 A current limit. The only in-stock 47 uH part
-  that clears it is 6 x 6 mm (Bourns SRN6045TA-470M, Isat 2.0 A, footprint L_Bourns_SRN6045TA); it does not fit at
-  the rim beside U1 (board edge, U1 pins, MECH1 screw ring), so the 12 V buck needs re-placing to take it.
+- (Fixed in a follow-up the same day: L1 is now a Wurth 74438356220, 22 uH, Isat 2.45 A, in the same 4 x 4 mm spot,
+  with the buck at 1 MHz. Re-placing the buck for a 6 x 6 mm 47 uH part was dropped: those parts are 4.2-4.5 mm
+  tall, over the MD80's 4.0 mm top-side envelope.)
 - CAN has no CAN-to-VBUS fault tolerance (TCAN1044A +/-58 V); docs/mechanical.md says so. Check the Micro-Fit
   orientation against a real MD80 before power-up.
 - MCU analog caps (C65/C66/C17, C61) stay 5-7 mm from pins 20/21/23: no room on either side at the pins without
