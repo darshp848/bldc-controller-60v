@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "C:\\Users\\darsh\\Projects\\bldc-controller-60v\\hardware\\better-md80.kicad_sch")
-		(date "2026-12-02T20:41:08")
+		(date "2026-12-03T09:00:23")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -8176,9 +8176,9 @@
 			(description "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			(fields
 				(field
-					(name "MPN") "Molex 53048-0650")
+					(name "MPN") "Molex 53048-0610")
 				(field
-					(name "Note") "MD80 AUX1 pinout")
+					(name "Note") "MD80 AUX1 pinout; tin (the gold -0650 is obsolete)")
 				(field
 					(name "Footprint") "Connector_Molex:Molex_PicoBlade_53048-0610_1x06_P1.25mm_Horizontal")
 				(field
@@ -8194,11 +8194,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Molex 53048-0650")
+				(value "Molex 53048-0610")
 			)
 			(property
 				(name "Note")
-				(value "MD80 AUX1 pinout")
+				(value "MD80 AUX1 pinout; tin (the gold -0650 is obsolete)")
 			)
 			(property
 				(name "Sheetname")
@@ -8254,9 +8254,9 @@
 			(description "Generic connector, single row, 01x08, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			(fields
 				(field
-					(name "MPN") "Molex 53048-0850")
+					(name "MPN") "Molex 53048-0810")
 				(field
-					(name "Note") "MD80 AUX2 pinout")
+					(name "Note") "MD80 AUX2 pinout; tin (the gold -0850 is obsolete)")
 				(field
 					(name "Footprint") "Connector_Molex:Molex_PicoBlade_53048-0810_1x08_P1.25mm_Horizontal")
 				(field
@@ -8272,11 +8272,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Molex 53048-0850")
+				(value "Molex 53048-0810")
 			)
 			(property
 				(name "Note")
-				(value "MD80 AUX2 pinout")
+				(value "MD80 AUX2 pinout; tin (the gold -0850 is obsolete)")
 			)
 			(property
 				(name "Sheetname")

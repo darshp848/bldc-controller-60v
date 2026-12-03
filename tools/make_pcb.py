@@ -137,6 +137,28 @@ def placement():
     mv("C17", 159.15, 97.6, 0, "B")
 
 
+def fab_rings():
+    """Widen through-hole pads whose annular ring is under JLCPCB's 0.254 mm for 2 oz copper.
+    J3 / J4 (PicoBlade 53048): the stock footprint has 0.8 x 1.3 mm pads on Molex's 0.5 +/-0.05 mm hole (drawing
+    530480001-SD), a 0.15 mm ring. 1.02 x 1.4 mm gives 0.26 mm and leaves 0.23 mm between pads at the 1.25 mm pitch,
+    over JLC's 0.20 mm solder-mask bridge for 2 oz. J5 (motor NTC): 0.25 -> 0.30 mm."""
+    def widen(ref, size):
+        for p in B.fp[ref].Pads():
+            if p.GetDrillSizeX() == 0:
+                continue
+            s = p.GetSize(pcbnew.F_Cu)
+            ox, oy = s.x, s.y     # copy: GetSize returns a reference that SetSize overwrites
+            new = pcbnew.VECTOR2I(max(ox, pcbnew.FromMM(size[0])), max(oy, pcbnew.FromMM(size[1])))
+            p.SetSize(pcbnew.F_Cu, new)
+            print(f"fab_rings: {ref}.{p.GetNumber()} {pcbnew.ToMM(ox):.3f} x {pcbnew.ToMM(oy):.3f} -> "
+                  f"{pcbnew.ToMM(new.x):.3f} x {pcbnew.ToMM(new.y):.3f}, drill {pcbnew.ToMM(p.GetDrillSizeX()):.3f}")
+    widen("J3", (1.02, 1.4))
+    widen("J4", (1.02, 1.4))
+    j5 = next(p for p in B.fp["J5"].Pads() if p.GetDrillSizeX() > 0)
+    d = pcbnew.ToMM(j5.GetDrillSizeX())
+    widen("J5", (d + 0.6, d + 0.6))
+
+
 def power_stage():
     """DC link, half-bridges, shunts and phase pads. All power copper is pours with solid pad connections; layers
     change through 0.8/0.4 mm via arrays. Polygons keep >= 0.25 mm between different nets."""
@@ -279,7 +301,7 @@ def planes():
         B.zone("GND", layer, BOARD_BOX, priority=0, thermal=True, name=f"GND_fill_{layer[:-3]}")
 
 
-SECTIONS = [("placement", placement), ("power", power_stage), ("gate", gate_drive),
+SECTIONS = [("placement", placement), ("rings", fab_rings), ("power", power_stage), ("gate", gate_drive),
             ("mcu", lambda: r_mcu.route(B)),
             ("supplies", lambda: (r_pwr.place(B), r_pwr.route(B), r_pwr.sense(B))),
             ("planes", planes), ("fiducials", lambda: fiducials()), ("silk", lambda: silk.place_refs(B.b))]

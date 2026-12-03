@@ -5089,7 +5089,7 @@
 				)
 			)
 		)
-		(property "MPN" "Molex 53048-0850"
+		(property "MPN" "Molex 53048-0810"
 			(at 241.3 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -5100,7 +5100,7 @@
 				)
 			)
 		)
-		(property "Note" "MD80 AUX2 pinout"
+		(property "Note" "MD80 AUX2 pinout; tin (the gold -0850 is obsolete)"
 			(at 241.3 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -7164,7 +7164,7 @@
 				)
 			)
 		)
-		(property "MPN" "Molex 53048-0650"
+		(property "MPN" "Molex 53048-0610"
 			(at 44.45 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -7175,7 +7175,7 @@
 				)
 			)
 		)
-		(property "Note" "MD80 AUX1 pinout"
+		(property "Note" "MD80 AUX1 pinout; tin (the gold -0650 is obsolete)"
 			(at 44.45 102.87 0)
 			(hide yes)
 			(show_name no)
