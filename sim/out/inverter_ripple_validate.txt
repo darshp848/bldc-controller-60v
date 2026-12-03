@@ -1,0 +1,4 @@
+M 0.30  cos(phi) 0.716  switched model 6.37 A rms  Kolar 6.33 A rms  (+0.7 %)
+M 0.60  cos(phi) 0.937  switched model 8.78 A rms  Kolar 8.84 A rms  (-0.7 %)
+M 0.90  cos(phi) 0.973  switched model 8.06 A rms  Kolar 8.06 A rms  (+0.0 %)
+M 1.10  cos(phi) 0.982  switched model 5.69 A rms  Kolar 5.66 A rms  (+0.4 %)

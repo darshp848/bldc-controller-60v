@@ -39,13 +39,18 @@ which 170 MHz would not.
 
 ## PWM, sensing, control
 
-- TIM1 centre-aligned, ARR = 2000 at 160 MHz -> 40 kHz. DRV8353 in 6x PWM mode; MCU dead time
-  ~150 ns on top of the driver's handshake dead time.
+- TIM1 centre-aligned, ARR = 1600 at 160 MHz -> 50 kHz (was 2000 -> 40 kHz). For the CubeMars
+  motors, 48-50 kHz keeps the current ripple at 13-16 % (37 % on the AK70-10) and the bus ripple at
+  or below 2.2 V on 1-2 m leads, except the AK10-9 at full current (up to 3.4 V). See
+  docs/simulation.md, "DC-bus resonance and PWM frequency". Use 60 kHz (ARR 1333) for the AK70-10 if
+  its ripple must stay under 30 %, or for the AK10-9 if its bus ripple must stay under 2.4 V. Keep
+  20-32 kHz out. DRV8353 in 6x PWM mode; MCU dead time ~150 ns on top of the
+  driver's handshake dead time.
 - **Two-shunt sensing (layout rev B):** shunts on phases A and C only; phase B's low side goes
   straight to GND, so ib = -(ia + ic). Sample SOA and SOC at the counter underflow (all
   low-side FETs on), ADC1+ADC2 dual simultaneous, triggered from TIM1 TRGO2. Both measured
-  phases need their low side on for about 2 us, so limit the A and C duty to about 92 %; phase B can
-  go to 100 %. With 0.5 mOhm shunts and CSA gain 20: 10 mV/A, +/-140 A range,
+  phases need their low side on for about 2 us, so limit the A and C duty to about 90 % at 50 kHz
+  (92 % at 40 kHz, 88 % at 60 kHz); phase B can go to 100 %. With 0.5 mOhm shunts and CSA gain 20: 10 mV/A, +/-140 A range,
   ~80 mA per LSB.
 - Loop rates to match the MD80: current/torque and impedance 40 kHz, velocity 5 kHz,
   position 1 kHz. CORDIC for sin/cos, FMAC optional.
