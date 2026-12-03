@@ -55,8 +55,8 @@ which 170 MHz would not.
 | Register field | Value | Reason |
 |---|---|---|
 | PWM_MODE | 6x | independent HS/LS from TIM1 |
-| IDRIVEP_HS/LS | 300 mA | ~50 ns Miller plateau on ISC022N10NM6, tune for ringing |
-| IDRIVEN_HS/LS | 600 mA | |
+| IDRIVEP_HS/LS | 150 mA | rev C double pulse (docs/simulation.md): 300 mA lets phase B's diode-recovery spike reach the 100 V clamp at 80 A / 60 V; 150 mA keeps 60-70 V. ~80 ns Miller time (11.9 nC / 150 mA). Raise only after measuring |
+| IDRIVEN_HS/LS | 300 mA | at 600 mA the vendor model puts low-side turn-off at 99-101 V (80 A / 60 V); 300 mA keeps 72-87 V |
 | TDRIVE | 1000 ns | |
 | VDS_LVL | 0.45 V | trips at ~130 A hot / ~200 A cold R_DS(on); VDRAIN sits 40-90 mV below VBUS behind its 22 ohm slew filter (R82), which makes the high-side VDS monitor read that much low |
 | OCP_MODE | latched fault | report over CAN, clear with ENABLE pulse |

@@ -11,5 +11,7 @@ sim/out/*.raw
 sim/out/*.mat
 sim/out/*.log
 sim/out/*.net
+sim/out/revc_*.inp
+sim/out/revc_copper.json
 hardware/review/
 hardware/base/*.kicad_prl
