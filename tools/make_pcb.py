@@ -1,0 +1,316 @@
+"""Rev C board script: hand placement changes and hand routing of hardware/better-md80.kicad_pcb.
+
+  <KiCad python> tools/make_pcb.py            (vibe_pcb.py hardware pcb review   runs it and every check)
+
+Starts from hardware/base/revB_parts.kicad_pcb (rev B's parts, outline and MD80-fixed positions, no copper) and
+the netlist hardware/better-md80.net. Every track and via below is written out by hand: no autorouter.
+Layer use: F.Cu parts + power pours | In1 solid GND | In2, In3 signals + GND fill | In4 VBUS plane + phase copper +
+GND fill | B.Cu parts + low-side/GND pours. Units mm, KiCad page coordinates (rotor axis at 150, 100).
+"""
+import os
+import sys
+
+import pcbnew
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from pcbbase import Board  # noqa: E402
+import r_gate  # noqa: E402
+import r_mcu  # noqa: E402
+import r_pwr  # noqa: E402
+import silk  # noqa: E402
+import stackup  # noqa: E402
+
+HW = os.path.normpath(os.path.join(HERE, "..", "hardware"))
+B = Board(os.path.join(HW, "base", "revB_parts.kicad_pcb"), os.path.join(HW, "better-md80.net"),
+          os.path.join(HW, "better-md80.kicad_pcb"))
+P = B.P
+STOP = os.environ.get("STOP", "")   # stop after a named section while developing
+
+
+BOARD_BOX = [(119.0, 71.0), (179.0, 71.0), (179.0, 129.0), (119.0, 129.0)]   # fills clip to the outline
+# Screw keep-outs (MD80: no copper but GND inside the standoff / screw-head area). Power pours below are drawn to
+# stay >= 3.0 mm from the hole centres at (134.5, 115.5) and (165.5, 115.5) and from the notch at (130.55, 119.45).
+
+
+def placement():
+    """Rev B kept the MD80-fixed parts; rev C moves parts so each sits next to the pins it serves, and clears the
+    bottom side under the power stage for via arrays."""
+    mv = B.move
+    # DC-link: three extra bulk caps under Q3, VBUS pad up on the bottom VBUS strip
+    for ref, x in (("C109", 148.4), ("C110", 150.9), ("C111", 158.5)):
+        mv(ref, x, 111.9, 270, "B")
+    # 100 nF high-frequency caps: phases A and C at the inner end of their capacitor row, phase B's on the bottom
+    # VBUS strip (the RS3 Kelvin lane channel takes its row-end spot)
+    mv("C22", 141.7, 106.6, 90, "F")
+    mv("C26", 145.9, 111.0, 270, "B")    # phase B's: VBUS pad on the bottom VBUS strip, GND pad on RS1's GND via
+    mv("C30", 158.6, 106.6, 90, "F")
+    # snubbers (DNP): R on a phase via under the low-side tab, C to the bottom GND fill
+    mv("R30", 138.2, 119.9, 270, "B")
+    mv("C23", 141.0, 122.4, 0, "B")
+    mv("R31", 149.5, 119.9, 270, "B")
+    mv("C27", 151.9, 121.9, 270, "B")
+    mv("R32", 159.6, 120.2, 270, "B")
+    mv("C31", 161.9, 120.4, 90, "B")
+    # FET temperature NTC under the phase A low-side source copper
+    mv("TH1", 144.9, 120.8, 90, "B")
+    # gate resistors: bottom side, next to each FET's gate pin (as on the MD80), between the gate-lane via and
+    # the via at the gate pin
+    mv("R20", 142.8, 115.4, 270, "B")    # GHA -> Q1 gate (pad 1, driver side, on top)
+    mv("R21", 143.85, 114.0, 270, "B")   # GLA -> Q2 gate
+    mv("R22", 152.95, 115.45, 270, "B")  # GHB -> Q3 gate
+    mv("R23", 146.95, 123.6, 180, "B")   # GLB -> Q4 gate (pad 1 east)
+    mv("R24", 161.9, 114.9, 270, "B")    # GHC -> Q5 gate
+    mv("R25", 155.1, 120.0, 270, "B")    # GLC -> Q6 gate
+    # gate driver: rotated so pins 1-10 (charge pump, VDRAIN, phase A) face the bridge, 11-20 (phase B/C) face
+    # their channel, 21-30 (current-sense outputs, SPI) face the MCU. Support caps on the pins they serve.
+    mv("U4", 145.0, 97.3, 0, "F")
+    mv("C43", 140.4, 92.8, 0, "F")       # CPH/CPL, pins 2/1 (top-left corner)
+    mv("C46", 143.0, 93.15, 180, "F")    # DVDD, pin 38 (pad 1 east, GND pad over pin 39)
+    mv("C45", 142.0, 91.2, 0, "F")       # VGLS, pin 40
+    mv("C44", 138.3, 97.05, 180, "B")    # VCP/VBUS, pins 5/4 through vias
+    mv("C41", 138.9, 95.3, 270, "B")     # VM 100 nF, pin 3 through a via (pad 1 +12V on top)
+    mv("R82", 138.45, 99.9, 180, "B")    # VDRAIN slew filter: 22 ohm from VBUS (pad 1 east) ...
+    mv("C76", 135.65, 100.35, 90, "B")   # ... and 2.2 uF to GND (VDRAIN pad 1 south)
+    mv("C40", 135.6, 96.2, 270, "B")     # VM 22 uF 0805
+    # MCU support on the bottom side under/around U5 (MD80 keeps its MCU caps there too)
+    mv("Y1", 155.0, 94.0, 90, "B")       # 8 MHz crystal under HSE pins 5/6
+    mv("C68", 155.0, 91.3, 0, "B")
+    mv("C69", 155.0, 96.7, 0, "B")
+    mv("C60", 162.6, 92.3, 90, "B")      # VDD pin 35
+    mv("C62", 155.9, 89.9, 0, "B")       # VDD pins 1/48
+    mv("C63", 160.9, 89.9, 0, "B")
+    mv("C64", 158.4, 89.9, 0, "B")       # 4.7 uF bulk
+    mv("C67", 153.0, 92.2, 90, "F")      # NRST
+    mv("R60", 156.25, 89.4, 90, "F")     # BOOT0
+    for ref, x in (("C48", 95.25), ("C49", 96.25), ("C50", 97.25)):   # current-sense ADC filters at the MCU
+        mv(ref, 152.85, x, 0, "F")
+    row1 = (("C32", 154.9), ("R33", 156.8), ("C66", 158.7), ("C61", 160.6), ("C75", 162.5))
+    row2 = (("R2", 154.9), ("C4", 156.8), ("C65", 158.7), ("R79", 160.6), ("R80", 162.5))
+    for ref, x in row1:
+        mv(ref, x, 99.35, 0, "B")
+    for ref, x in row2:
+        mv(ref, x, 100.75, 0, "B")
+    mv("R1", 164.6, 102.4, 0, "B")       # VBUS sense divider top (100k), next to the In4 VBUS plane
+    # CAN transceiver and RS-422 transceiver where the MD80 has them; CAN ESD by the Micro-Fit CAN pins
+    mv("U6", 149.4, 94.0, 0, "B")
+    mv("U8", 168.2, 90.6, 0, "B")
+    mv("D70", 129.6, 85.9, 0, "B")
+    B.solid("J5", "U7", pads={"2", "5", "13"})
+    mv("C72", 149.6, 90.6, 0, "B")       # U6 decoupling
+    mv("C73", 163.9, 90.6, 90, "B")      # U8 decoupling
+    mv("R81", 145.5, 99.9, 90, "B")      # encoder supply link, between U7 pins 11 and 12
+    mv("R40", 160.0, 88.0, 0, "F")       # nFAULT pull-up, at the MCU end (pin 39 via)
+    mv("R41", 157.6, 101.6, 0, "F")      # MISO pull-up, at the MCU end
+    mv("C47", 145.2, 95.4, 90, "B")      # AREF bypass, under U4 beside U6's GND pin (fed from pin 24's via)
+    # 12 V buck (LM5164): inductor at the MD80's inductor spot, SW and BST loops short, feedback network beside
+    # pin 5, input caps on VIN
+    mv("L1", 139.3, 77.9, 0, "F")
+    mv("C10", 139.3, 77.6, 0, "B")       # 22 uF output cap under the inductor
+    mv("C11", 143.0, 78.6, 90, "F")
+    mv("C7", 139.2, 82.0, 180, "B")      # BST cap under pins 7/8
+    mv("C5", 139.9, 89.1, 0, "F")
+    mv("C6", 136.7, 88.9, 90, "F")
+    mv("R7", 144.0, 82.2, 90, "F")
+    mv("R6", 145.0, 82.2, 90, "F")
+    mv("C9", 146.0, 82.2, 90, "F")
+    mv("R8", 146.4, 84.6, 0, "F")
+    mv("C8", 146.0, 86.0, 0, "F")
+    mv("R5", 144.4, 88.0, 90, "F")
+    mv("R4", 143.2, 89.4, 90, "F")
+    mv("R3", 146.5, 89.4, 0, "F")
+    # 5 V buck and 3.3 V LDO on the bottom, next to each other; CAN termination relay at the MD80's spot
+    mv("L2", 138.8, 87.65, 0, "B")
+    B.solid("U2")
+    # AUX1 SPI series resistors in a row under the AUX1 connector pins
+    for ref, x in (("R73", 146.15), ("R74", 148.05), ("R72", 149.95), ("R75", 151.85)):
+        mv(ref, x, 80.9, 0, "B")
+    mv("C12", 141.9, 84.5, 90, "B")
+    mv("C13", 142.4, 87.9, 90, "B")
+    mv("U3", 145.5, 87.4, 90, "B")
+    mv("C15", 148.3, 88.4, 90, "B")
+    mv("C14", 145.5, 90.4, 0, "B")
+    mv("K1", 138.7, 92.0, 180, "B")
+    # analogue 3.3 V ferrite and caps by the MCU's VDDA pins
+    mv("FB1", 163.6, 97.6, 0, "B")
+    mv("C16", 161.05, 97.6, 0, "B")
+    mv("C17", 159.15, 97.6, 0, "B")
+
+
+def fab_rings():
+    """Widen through-hole pads whose annular ring is under JLCPCB's 0.254 mm for 2 oz copper.
+    J3 / J4 (PicoBlade 53048): the stock footprint has 0.8 x 1.3 mm pads on Molex's 0.5 +/-0.05 mm hole (drawing
+    530480001-SD), a 0.15 mm ring. 1.02 x 1.4 mm gives 0.26 mm and leaves 0.23 mm between pads at the 1.25 mm pitch,
+    over JLC's 0.20 mm solder-mask bridge for 2 oz. J5 (motor NTC): 0.25 -> 0.30 mm."""
+    def widen(ref, size):
+        for p in B.fp[ref].Pads():
+            if p.GetDrillSizeX() == 0:
+                continue
+            s = p.GetSize(pcbnew.F_Cu)
+            ox, oy = s.x, s.y     # copy: GetSize returns a reference that SetSize overwrites
+            new = pcbnew.VECTOR2I(max(ox, pcbnew.FromMM(size[0])), max(oy, pcbnew.FromMM(size[1])))
+            p.SetSize(pcbnew.F_Cu, new)
+            print(f"fab_rings: {ref}.{p.GetNumber()} {pcbnew.ToMM(ox):.3f} x {pcbnew.ToMM(oy):.3f} -> "
+                  f"{pcbnew.ToMM(new.x):.3f} x {pcbnew.ToMM(new.y):.3f}, drill {pcbnew.ToMM(p.GetDrillSizeX()):.3f}")
+    widen("J3", (1.02, 1.4))
+    widen("J4", (1.02, 1.4))
+    j5 = next(p for p in B.fp["J5"].Pads() if p.GetDrillSizeX() > 0)
+    d = pcbnew.ToMM(j5.GetDrillSizeX())
+    widen("J5", (d + 0.6, d + 0.6))
+
+
+def power_stage():
+    """DC link, half-bridges, shunts and phase pads. All power copper is pours with solid pad connections; layers
+    change through 0.8/0.4 mm via arrays. Polygons keep >= 0.25 mm between different nets."""
+    B.solid("Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "RS1", "RS3", "J10", "J11", "J12", "D1")
+    B.solid(*[f"C{n}" for n in range(100, 124)])
+    for j in ("J1", "J2"):
+        B.solid(j, pads={"2", "3", "5", "6"})
+    # ---- F.Cu: VBUS islands (caps + high-side tab), one per half-bridge
+    B.zone("VBUS", "F.Cu", [(127.2, 107.9), (141.0, 107.9), (141.0, 107.0), (142.45, 107.0), (142.45, 115.2),
+                            (137.6, 115.2), (136.3, 112.6), (132.5, 112.6), (130.0, 111.8), (127.2, 111.8)],
+           priority=3, thermal=False, name="VBUS_FA")
+    B.zone("VBUS", "F.Cu", [(147.2, 107.85), (152.55, 107.85), (152.55, 115.2), (147.2, 115.2)],
+           priority=3, thermal=False, name="VBUS_FB")
+    B.zone("VBUS", "F.Cu", [(157.55, 107.0), (159.3, 107.0), (159.3, 107.85), (171.5, 107.9), (171.5, 111.8),
+                            (170.0, 111.8), (167.5, 112.6),
+                            (163.7, 112.6), (162.4, 115.2), (157.55, 115.2)], priority=3, thermal=False,
+           name="VBUS_FC")
+    # ---- F.Cu: phase copper from HS sources / LS drain tab to the phase-wire pad
+    B.zone("PHA", "F.Cu", [(137.55, 115.55), (141.35, 115.55), (141.35, 117.05), (142.1, 117.05), (142.1, 122.7),
+                           (146.3, 122.7), (146.3, 127.8), (133.4, 127.8), (133.4, 118.4), (134.5, 118.6),
+                           (135.7, 118.4), (136.65, 117.7), (137.55, 116.6)], priority=3, thermal=False,
+           name="PHA_F")   # (137.55, 116.6) keeps the chamfer 3.0 mm from the (134.5, 115.5) screw
+    # (NE corner chamfered so LSC can reach RS3.1 at full pad width, as LSA reaches RS1.1)
+    B.zone("PHB", "F.Cu", [(147.55, 115.55), (151.35, 115.55), (151.35, 117.25), (153.0, 117.25), (153.9, 118.15),
+                           (153.9, 122.7),
+                           (153.3, 122.7), (153.3, 127.8), (147.75, 127.8), (147.75, 122.75), (148.4, 122.75),
+                           (148.4, 116.9), (147.55, 116.9)], priority=3, thermal=False, name="PHB_F")
+    B.zone("PHC", "F.Cu", [(157.6, 115.55), (161.35, 115.55), (161.35, 117.25), (162.5, 117.25), (163.4, 117.7),
+                           (164.3, 118.5), (164.3, 127.8), (153.8, 127.8), (153.8, 122.7), (158.0, 122.7),
+                           (158.0, 116.95), (157.6, 116.95)], priority=3, thermal=False, name="PHC_F")
+    # ---- F.Cu: low-side source copper (shunt top) and phase B's grounded source
+    B.zone("LSA", "F.Cu", [(143.2, 113.25), (145.55, 113.25), (145.55, 122.4), (142.4, 122.4), (142.4, 118.75),
+                           (143.5, 118.75), (143.5, 117.0), (143.2, 117.0)], priority=3, thermal=False, name="LSA_F")
+    B.zone("LSC", "F.Cu", [(153.35, 113.25), (155.6, 113.25), (155.6, 116.5), (156.0, 116.9), (157.65, 116.9),
+                           (157.65, 121.35),
+                           (154.2, 121.35), (154.2, 118.1), (153.35, 117.25)], priority=3, thermal=False,
+           name="LSC_F")
+    # ... doubled on the inner layers (F.Cu alone was a 2 mm, 70 um neck at 80 A): LSA on In2 and In3, LSC on In2
+    # (In3 carries the GLC / SPC / TEMP_FET lanes there), tied by 0.6/0.3 vias at the shunt end and the FET end
+    for lay in ("In2.Cu", "In3.Cu"):
+        B.zone("LSA", lay, [(143.4, 116.9), (145.5, 116.9), (145.5, 121.85), (143.4, 121.85)], priority=3,
+               thermal=False, name="LSA_" + lay[:3])
+    B.zone("LSC", "In2.Cu", [(154.2, 113.6), (157.2, 113.6), (157.2, 121.3), (154.2, 121.3)], priority=3,
+           thermal=False, name="LSC_In2")
+    for x, y in ((144.3, 117.4), (145.0, 117.4), (143.85, 118.5), (143.85, 119.5), (143.85, 120.5),
+                 (143.85, 121.5)):
+        B.via("LSA", x, y)
+    for x, y in ((155.0, 117.2), (156.2, 117.25), (156.0, 119.0), (156.0, 120.2)):
+        B.via("LSC", x, y)
+    B.zone("GND", "F.Cu", [(145.95, 117.15), (148.1, 117.15), (148.1, 122.45), (145.95, 122.45)],
+           priority=3, thermal=False, name="GND_Q4")
+    B.zone("GND", "F.Cu", [(144.3, 106.3), (146.9, 106.3), (146.9, 112.85), (144.3, 112.85)],
+           priority=3, thermal=False, name="GND_RS1")
+    B.zone("GND", "F.Cu", [(154.9, 106.3), (157.3, 106.3), (157.3, 112.85), (154.3, 112.85), (154.3, 110.3),
+                           (154.9, 110.3)], priority=3, thermal=False, name="GND_RS3")
+    # ---- In4: VBUS plane from the Micro-Fits to the bridge, phase copper under the FETs
+    B.zone("VBUS", "In4.Cu", [(125.5, 94.4), (140.55, 94.4), (140.55, 102.0), (145.0, 102.0), (145.0, 104.4),
+                              (155.0, 104.4), (155.0, 102.0), (173.0, 102.0), (173.0, 111.0), (168.3, 112.6),
+                              (163.7, 112.6), (162.4, 115.2), (137.6, 115.2), (136.3, 112.6), (131.5, 112.6),
+                              (125.5, 111.5)], priority=3, thermal=False, name="VBUS_In4")
+    B.zone("PHA", "In4.Cu", [(137.55, 115.55), (146.0, 115.55), (146.0, 127.8), (133.4, 127.8), (133.4, 118.4),
+                             (134.5, 118.6), (135.7, 118.4), (136.65, 117.7)], priority=3, thermal=False,
+           name="PHA_In4")
+    B.zone("PHB", "In4.Cu", [(146.5, 115.55), (153.6, 115.55), (153.6, 127.8), (146.5, 127.8)],
+           priority=3, thermal=False, name="PHB_In4")
+    B.zone("PHC", "In4.Cu", [(154.1, 115.55), (162.4, 115.55), (163.4, 117.7), (164.3, 118.5), (164.3, 127.8),
+                             (154.1, 127.8)], priority=3, thermal=False, name="PHC_In4")
+    # ---- B.Cu: VBUS strip under the second capacitor row and to the J2 VBUS pins
+    B.zone("VBUS", "B.Cu", [(125.5, 107.85), (171.5, 107.85), (171.5, 109.95), (125.5, 109.95)],
+           priority=3, thermal=False, name="VBUS_B")
+    # ---- via arrays (0.8/0.4): VBUS F <-> In4 <-> B, phase F <-> In4, ground ends -> In1
+    V8 = dict(d=0.8, drill=0.4)
+    # VBUS row under the HS tabs; gaps left at x 140.3-148.6, 152.4-155 and 157.6-159.6 for the gate lanes
+    # (channels A, B1, B2, C), and at x 162.4-163.6 for the phase C gate lane.
+    # Pitch 1.5 mm (and the second row 1.5 mm away): each 0.8 mm via clears In1 by 0.2 mm (60 V class), so at
+    # 1.0 mm pitch the antipads merged into slots across the commutation loop; 1.5 mm leaves 0.3 mm In1 webs.
+    for x in (132.9, 134.4, 135.9, 137.4, 138.9, 149.0, 150.5, 152.0, 160.0, 161.5, 164.0, 165.5, 167.0):
+        B.via("VBUS", x, 109.7, **V8)
+    for x in (135.0, 138.0, 150.0, 165.0):
+        B.via("VBUS", x, 108.2, **V8)
+    # phase F <-> In4 rows under the high-side sources, also at 1.5 mm pitch
+    for net, xs in (("PHA", (137.3, 138.8, 140.3)), ("PHB", (148.6, 150.1, 151.6)), ("PHC", (158.25, 159.75, 161.25))):
+        for x in xs:
+            B.via(net, x, 117.36, **V8)
+    for y in (119.0, 120.0, 121.0, 122.0):
+        B.via("PHA", 135.9, y, **V8)
+        B.via("PHB", 153.6, y - 0.5, **V8)
+        B.via("PHC", 163.7, y - 0.4, **V8)
+    for x in (144.7, 145.5, 146.3):      # RS1 ground end
+        B.via("GND", x, 106.9, **V8)
+        B.via("GND", x, 112.6, **V8)
+    for x, y in ((155.4, 106.9), (156.2, 106.9), (155.4, 112.6), (156.2, 112.6), (157.0, 112.6)):   # RS3
+        B.via("GND", x, y, **V8)
+    for y in (118.2, 119.15, 120.1, 121.05):   # phase B low-side source -> In1, 0.8/0.4 west of the pins ...
+        B.via("GND", 146.15, y, **V8)
+    for y in (118.83, 120.1, 121.37):            # ... and 0.6/0.3 between pins and tab
+        B.via("GND", 148.05, y)
+    for x in (131.9, 135.0, 138.0, 150.0, 162.0, 165.0):   # DC-link capacitor ground ends -> In1
+        B.via("GND", x, 105.72, **V8)
+    # 100 nF commutation caps: solid pads, each GND end with its own via (thermal spokes and fill alone were
+    # 0.4 mm wide); phase B's C26 sits on the bottom VBUS strip with its GND pad on RS1's GND via
+    B.solid("C22", "C26", "C30")
+    for ref, x, y, side in (("C22", 140.85, 105.62, "F.Cu"), ("C30", 157.5, 105.62, "F.Cu")):
+        B.via("GND", x, y, d=0.45, drill=0.2)
+        B.trk("GND", [(ref, "2"), (x, y)], 0.3, side)
+    B.trk("GND", [("C26", "2"), (145.5, 112.6)], 0.3, "B.Cu")
+
+
+def gate_drive():
+    r_gate.gate_drive(B)
+
+
+def fiducials():
+    """Three global fiducials per side (0.5 mm-pitch QFNs on top, WSON / TSSOP on the bottom), board-only parts,
+    at the widest triangle of clear spots tools/fid_spots.py found (no pad within 1.6 mm, no track or via within
+    1.3 mm, 4.5 mm from the screws)."""
+    lib = os.path.join(os.path.dirname(os.path.dirname(sys.executable)), "share", "kicad", "footprints",
+                       "Fiducial.pretty")
+    spots = {"F": ((122.5, 99.8), (164.5, 78.8), (172.0, 113.3)), "B": ((125.0, 111.3), (156.0, 75.3), (172.0, 113.3))}
+    n = 1
+    for side, pts in spots.items():
+        for x, y in pts:
+            f = pcbnew.FootprintLoad(lib, "Fiducial_1mm_Mask2mm")
+            f.SetFPID(pcbnew.LIB_ID("Fiducial", "Fiducial_1mm_Mask2mm"))
+            f.SetReference(f"FID{n}")
+            f.SetBoardOnly(True)
+            f.SetExcludedFromBOM(True)
+            f.Reference().SetVisible(False)
+            B.b.Add(f)
+            if side == "B":
+                f.Flip(f.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+            f.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)))
+            n += 1
+
+
+def planes():
+    """In1 solid GND reference plane; GND fill on every other layer at the lowest priority."""
+    B.zone("GND", "In1.Cu", BOARD_BOX, priority=1, thermal=False, name="GND_In1")
+    for layer in ("F.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"):
+        B.zone("GND", layer, BOARD_BOX, priority=0, thermal=True, name=f"GND_fill_{layer[:-3]}")
+
+
+SECTIONS = [("placement", placement), ("rings", fab_rings), ("power", power_stage), ("gate", gate_drive),
+            ("mcu", lambda: r_mcu.route(B)),
+            ("supplies", lambda: (r_pwr.place(B), r_pwr.route(B), r_pwr.sense(B))),
+            ("planes", planes), ("fiducials", lambda: fiducials()), ("silk", lambda: silk.place_refs(B.b))]
+
+for name, fn in SECTIONS:
+    fn()
+    if STOP == name:
+        break
+
+DRU = open(os.path.join(HERE, "rules.kicad_dru"), encoding="utf-8").read()
+B.save(rules=DRU, fill=False)
+stackup.write(os.path.join(HW, "better-md80.kicad_pcb"))

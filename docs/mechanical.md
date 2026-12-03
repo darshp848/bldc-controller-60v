@@ -41,7 +41,9 @@ are SOIC-8 (1.75 mm) and SOP-4 (2.1 mm). All fit inside the MD80 envelope.
    board uses: edge row (x = -21.98) CAN H / GND / VBUS at y = +10 / +7 / +4, rear row
    CAN L / GND / VBUS. Check continuity against a genuine MD80 or a MAB cable before power-up;
    getting this wrong puts 60 V on CAN. The mapping is one line (`MICROFIT_PINS` in
-   `tools/design.py`).
+   `tools/design.py`). The CAN side has no CAN-to-VBUS fault tolerance: the TCAN1044A is
+   rated +/-58 V on the bus pins, the PESD2CAN ESD diode 24 V and the CPC1017N termination
+   switch 60 V, so a mis-wired cable or a short in the harness destroys them.
 2. **AUX pin order.** Pin 1 = +5 V is assumed at the end shown on MAB's AUX photos
    (+x end for AUX1, -y end for AUX2). Same check with a MAB encoder cable.
 3. **Screw notch next to AUX1.** The only remaining DRC error is J3's courtyard touching the

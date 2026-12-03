@@ -1,0 +1,1 @@
+rev C phase B grid 0.75 mm, 100 MHz: L11 (power loop) 2.849 nH, L22 (gate loop) 18.615 nH, L12 (common source) -0.270 nH  (534 s, 8310 segments)

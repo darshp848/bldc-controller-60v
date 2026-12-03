@@ -1,6 +1,228 @@
 # Simulation report
 
-## Layout rev B (current board)
+## Layout rev C (current board): switching loop and ringing
+
+Run 2-3 Dec 2026 on the routed rev C copper. Scripts: `sim/revc_extract.py` (KiCad python, dumps the
+power-stage copper), `sim/loop_revc.py` (FastHenry2 3.0 model built from that copper),
+`sim/double_pulse_revc.py` (LTspice 26 double pulse), `sim/run_revc_batch.sh`, `sim/run_dp_revc.sh`.
+Results in `sim/out/revc_*.txt` and `sim/out/double_pulse_revc_*`.
+
+### What changed in the method
+
+The rev A / B loop numbers came from hand-drawn stick models. Rev C is extracted from the board: every
+copper layer of VBUS, the phase, the low-side net and GND is rasterised (zone fills, tracks, pads), every
+via becomes a barrel, and the MOSFETs, shunts and all 27 DC-link / commutation capacitors become straps.
+A second port follows the routed GLx trace, the gate resistor, C45 (VGLS) and U4, which gives the
+low-side gate loop and the inductance it shares with the power loop (common-source inductance).
+That shared inductance matters because the DRV8353 sources turn-on gate current from VGLS, which is
+ground referenced, while it sinks turn-off current into SPx (Kelvin at the low-side source on A and C;
+SPB is grounded at U4, so phase B has no Kelvin return).
+
+Checks before use:
+- **Raster vs solid strip.** A shorted F.Cu / In1.Cu strip pair, per mm (end effects cancelled by
+  two lengths): solid segments 0.0534 nH/mm; raster 0.0597 (0.5 mm grid) and 0.0564 (0.25 mm). That is
+  first-order convergence onto the solid answer (Richardson 0.0531). Palmer's fringing formula gives
+  0.0580. A raster reads high by about 12 % at 0.5 mm and 18 % at 0.75 mm; the board numbers below are
+  corrected by that.
+- **MOSFET model against the ISC022N10NM6 datasheet (Rev 2.1).** Gate charge at 50 V / 25 A:
+  Qgs 21.8 nC (24 typ), Qgd 11.4 nC (11.9), Qg 71.9 nC (73), plateau 4.37 V (4.4). The rev A / B fit
+  put the plateau at 3.35 V, which made turn-off too slow, and is replaced (Vto 3.6, Kp 85,
+  Cgdmax 1.5n, Cjo 11.5n). Body diode at VR 50 V, IF 25 A, 1000 A/us: Qrr 379 nC, trr 35 ns
+  (325 / 28 typ, 488 / 42 max).
+- **Second MOSFET model.** Infineon's own LTspice model of the BSC027N10NS5 (OptiMOS 5, SuperSO8,
+  100 V, 2.7 mOhm, the closest part in a vendor library on hand). Its body diode has no
+  reverse-recovery charge, so it is a lower bound on the diode-recovery spike, and an independent
+  check on turn-off.
+
+### Loop inductance (FastHenry, 100 MHz)
+
+| Phase | Full board, 0.75 mm | Phase strip, 0.75 mm | Phase strip, 0.5 mm | Estimate | Rev B (hand model) |
+|---|---|---|---|---|---|
+| A | 3.57 nH | 3.60 | 3.35 | **3.0 nH** (2.5-3.6) | 2.96 |
+| B | 2.28 nH | 2.70 | 2.42 | **2.0 nH** (1.7-2.4) | 2.70 |
+| C | 3.53 nH | 3.39 | 3.22 | **2.95 nH** (2.5-3.5) | 2.96 |
+
+The ranges include the MOSFET package: modelling the clip at 0.35 mm instead of 0.6 mm above the board
+lowers phase A by 0.46 nH. The 1.0 mm grid (A 5.29 nH) broke thin copper apart and is not used.
+
+Low-side turn-on gate loop (phase strip, 0.75 mm): A 16.9 nH, shared with the power loop 1.53 nH;
+B 18.6 nH, 0.27 nH; C 21.7 nH, 1.14 nH. Phase B's low-side source goes straight into the ground
+plane, so almost none of its power loop is in its gate loop. Its turn-on edge is therefore the fastest.
+
+### Double pulse, 60 V, 80 A (the 2 s peak), worst of the best and high estimates
+
+| IDRIVEP / IDRIVEN | High-side spike at low-side turn-on (diode recovery), A / B / C | Low-side turn-off, A / B / C | Vendor model turn-off, A / B / C |
+|---|---|---|---|
+| 50 / 100 mA | 56 / 56 / 56 V | 67 / 65 / 67 V | |
+| 100 / 200 mA | 58 / 58 / 58 V | 73 / 68 / 73 V | |
+| **150 / 300 mA** | **60 / 70 / 61 V** | **77 / 72 / 78 V** | 86 / 80 / 87 V |
+| 300 / 600 mA (rev B setting) | 75 / **101** / 84 V | 86 / 79 / 88 V | 99 / 91 / **101** V |
+| 450 / 900 mA | 86 / **101** / 98 V | 92 / 85 / 96 V | 108 / 98 / 109 V |
+
+"101 V" is the model's avalanche clamp: the diode snaps off and the voltage sits on the clamp.
+
+Sensitivity:
+- **Diode recovery charge (TT 8 / 12 / 18 ns, about 0.7x / 1x / 1.5x the fitted value).**
+  - At 300 / 600 mA phase B reads 82-91 / 101 / 101 V, and A and C 64-68 / 73-84 / 98-101 V.
+  - At 150 / 300 mA, with 18 ns, A reads 72 V, B 88-98 V and C 79-80 V.
+- **RC snubbers fitted (2.2 Ohm + 2.2 nF, R30-R32 / C23 / C27 / C31).**
+  - At 150 / 300 mA: 58 / 61-68 / 58 V.
+  - At 300 / 600 mA: A 62-64 V, C 74-76 V, but phase B stays on the clamp.
+- **20 A instead of 80 A, at 300 / 600 mA:** turn-on 65-75 V, turn-off 64-66 V on every phase.
+- **Ringing:** 73-104 MHz, highest on phase B.
+
+### What this means
+
+- The rev C re-route did not make the switching loop worse. It is 2-3 nH, the same as the rev B estimate.
+- The rev B gate-drive setting (IDRIVEP 300 / IDRIVEN 600 mA) is not safe for 80 A peaks at 60 V.
+  - Phase B's turn-on edge is fast enough (4.4 A/ns) that its high-side spike depends on how softly the
+    real body diode recovers, which no model here captures.
+  - The vendor model puts low-side turn-off at 99-101 V.
+  - At 20 A it is fine.
+- **Start at IDRIVEP 150 mA / IDRIVEN 300 mA** (docs/firmware.md).
+  - The worst 80 A case is then 72-78 V at turn-off (80-87 V with the vendor model) and 60-70 V at
+    turn-on. Only the slow-recovery bracket on phase B reaches 88-98 V.
+  - With the snubbers fitted, the spike is 58-68 V.
+  - Fit the snubbers on the first boards.
+- **Cost: switching loss.** Slower edges roughly double it. By the docs/thermal_layout.md method
+  (48 V, 20 A rms, 40 kHz) it goes from about 1.2 W to about 2.4 W per phase, about +3.5 W for the
+  board. This is a hand estimate, not simulated.
+- IDRIVE can be changed over SPI while running, so firmware could use 300 / 600 mA below about 40 A and
+  drop to 150 / 300 mA above it. Not modelled.
+- **Measure before trusting any of this.** Run a double pulse at 60 V on a built board, with a short
+  ground spring on the probe, at phase B's high side. Raise IDRIVE only if the measured spike leaves
+  margin.
+
+Not covered: temperature (hot R_DS(on), hot recovery charge), the high-side turn-on / low-side
+recovery event (the mirror case, assumed similar), DRV8353 output resistance beyond the Thevenin
+IDRIVE model, the DRV8353 pin stresses (SHx / VDRAIN to the pins the datasheet names, guard D9),
+one-element LTspice checks of Coss and R_DS(on) (checked by hand only), and Infineon's OptiMOS 6
+model (not on hand; worth downloading for a recovery-accurate check if Infineon models recovery for
+this family). The turn-on gate current returning through ground is an inference: the DRV8353
+datasheet says the gate loop returns at SPx, but the pull-up current comes from VGLS, whose
+capacitor (C45) is tied to ground.
+
+## DC-bus resonance and PWM frequency for the CubeMars motors (3 Dec 2026)
+
+Method from an earlier 48 V inverter DC-link resonance study (unpublished). Scripts: `sim/inverter_ripple.py` (ideal SVPWM
+inverter and motor), `sim/bus_ripple.py` (bus network, poles, ripple), `sim/fsw_select.py`
+(selection). Results: `sim/out/bus_poles.log`, `bus_sweep.json`, `fsw_select.txt` / `.png`.
+
+**Model.**
+- **Inverter:** an ideal switched SVPWM inverter (centre aligned, min-max injection) drives each motor
+  as R, L and back-EMF. Its DC-link current is solved per harmonic, up to 1 MHz, through the bus
+  network.
+- **Bus network:** board bank, Micro-Fit lead, supply, and optionally other boards on a daisy chain
+  with their carriers aligned.
+- **Modes:** poles and Q come from the generalised eigenvalues of the network, not from the width of
+  the |Z| peak.
+
+**Checks.**
+- **DC-link RMS current:** within 0.7 % of Kolar & Round (IEE Proc. EPA 2006) for M 0.3-1.1.
+- **Eigenvalues:** exact against a closed-form R-L-C case.
+- **Bus impedance:** matches LTspice AC exactly (0.00 %, 1 kHz-1 MHz).
+- **Step size:** 200 to 800 points per PWM period changes the ripple by 1.4 % (400 used).
+- **Inputs:** an independent agent re-derived every datasheet input. That check moved the
+  capacitor bias range to TDK's own data.
+- **Bus ripple hand check:** Î/(8 C fsw) gives about 1.0 V p-p for the bank alone at 40 kHz,
+  against 1.9 V simulated for battery 1 m. The cable resonance below fsw accounts for the rest.
+
+**Inputs.**
+
+| Input | Value | Source |
+|---|---|---|
+| Motors, R_LL / L_LL | AK70-10 KV100 272 mOhm / 113 uH; AK10-9 V2 KV60 195 mOhm / 181 uH; AK70-9 V3 KV60 475 mOhm / 408 uH; AK60-6 V3 KV80 595 mOhm / 676 uH | DATASHEET, cubemars.com product pages |
+| Motor current | rated / peak "ADC", taken as phase amplitude | CubeMars does not state the basis |
+| Board bank | 24x C3216X7S2A225K160AB: 0.80 uF at 48 V, 0.62 uF at 60 V (TDK data), 0.90 uF upper corner; ESR 27 mOhm per part at 40 kHz | DATASHEET (TDK reference data); upper corner ASSUMED |
+| Lead | Micro-Fit 3.0, two 18 AWG wires per pole, 0.3 / 1 / 2 m | ASSUMED (no MAB cable spec published) |
+| Lead loop inductance | 0.50 / 0.75 / 1.30 uH/m: bundled / twisted / loose | (mu0/pi) acosh(D/2a) x 1.138, FHWA measured-to-formula calibration |
+| Lead resistance | 20.9 mOhm/m (x 1.5 for skin and proximity effect in the nominal case) | DATASHEET; factor ASSUMED |
+| Contacts | 4-20 mOhm | Micro-Fit 10 mOhm max per contact, DATASHEET |
+| Battery | 25-80 mOhm, 0.4-3 uH | 13S Li-ion pack, ASSUMED |
+| MAB PDS | 282 uF hybrid polymer, 1.35 mOhm path | PUBLISHED-DESIGN; bank ESR 3-8 mOhm ASSUMED |
+| Bench supply | 0.72-6.12 mF output, ESR 3-30 mOhm | EA PSI 9000 datasheet values |
+
+**Bus modes.** With only about 19 uF on the board, the board / lead resonance sits at 17-77 kHz for
+one board and 60-136 kHz between boards on a chain.
+
+| Damping | One board, Q | Chained boards, Q | Criterion |
+|---|---|---|---|
+| Nominal | 3.2-6 | up to 8.7 | Q <= 1.5 |
+| Least damped: every loss term at its minimum, DC wire resistance | 8-16 | about 20 | |
+
+Every network fails Q <= 1.5, as the MD80's own ceramic-only DC link would. The MAB PDS's polymer
+bank adds a well-damped 8 kHz mode (Q 1.3) but does not damp the lead mode.
+
+The 10x rule (two-sided reading): the lead mode can never be 10x away from fsw in either
+direction. The mode between the motor inductance and the board bank is 1 / (2 pi sqrt(L_LL C_bank)):
+
+| Motor | Motor / bank mode | Rule needs fsw >= |
+|---|---|---|
+| AK70-10 | 3.42 kHz | 34 kHz |
+| AK10-9 | 2.70 kHz | 27 kHz |
+| AK70-9 | 1.80 kHz | 18 kHz |
+| AK60-6 | 1.40 kHz | 14 kHz |
+
+**Results, 48 V, rated current, nominal damping.**
+
+Bus-ripple ranges run from the lowest-current motor (AK60-6, 3.8 A) to the highest (AK10-9, 10.6 A);
+ripple scales with motor current. Each value is the worst over bank C, lead L' and M for that motor
+(`sim/fsw_table_check.py`).
+
+| PWM | AK70-10 current ripple | AK10-9 / AK70-9 / AK60-6 current ripple | Bus ripple, battery or PDS on a 1-2 m lead | Bus ripple, one board on a 0.3 m lead to a bench supply or PDS | Board + motor loss vs 40 kHz |
+|---|---|---|---|---|---|
+| 20-28 kHz | 63-88 % | 21-39 % | 3.1-16 V p-p | 6.6-26 V p-p | -0.2 to -1.2 W |
+| 32 kHz | 55 % | 19-25 % | 2.8-7.7 V | 4.2-12 V | -0.2 to -0.5 W |
+| 40 kHz | 44 % | 15-20 % | 1.4-3.8 V | 2.6-7.4 V | 0 |
+| 48 kHz | 37 % | 13-16 % | 1.3-3.4 V | 2.0-5.6 V | +0.2 to +0.5 W |
+| 60 kHz | 29 % | 10-13 % | 0.9-2.4 V | 1.3-3.7 V | +0.4 to +1.2 W |
+
+At 48 kHz, the motors other than the AK10-9 stay at or below 2.2 V on 1-2 m leads. The AK10-9 at its
+10.6 A rated current reaches 3.4 V, on a PDS with a 1 m lead.
+
+- **Audible-tone floor:** fsw - 5 fe at no-load speed > 20 kHz. It needs at least
+  28.4 kHz for the AK70-10 (fe 1680 Hz) and 25 kHz for the others.
+- **Capacitor ripple current:** 0.2-1.6 A rms per bank part, under 0.1 W each.
+- **Lead ripple current:** reaches 5.5-15 A rms on the worst short-lead network at 48 kHz (AK60-6 to
+  AK10-9). That is comparable to the MD80's 10 A RMS connector rating, so short stiff leads also heat
+  the connector.
+
+**Choice.**
+- **Default 48-50 kHz for all four motors.** It passes the tone floor and the 10x rule on every
+  motor. Current ripple is 13-16 % of rated on the AK10-9 / AK70-9 / AK60-6 and 37 % on the AK70-10.
+  - AK70-10, AK70-9 and AK60-6: bus ripple is at most 2.2 V p-p on 1-2 m leads and in chains.
+  - AK10-9 at its full rated current: 2.0-2.3 V on most 1-2 m networks, but 3.4 V on a PDS with a
+    1 m lead.
+  - Short 0.3 m leads to a stiff supply: 2.0-5.6 V.
+  - The AK10-9 needs 60 kHz to stay under 2.4 V on every 1-2 m network. That costs about 0.7 W more
+    than 48 kHz.
+- **Firmware timer:** TIM1 ARR 1600 at 160 MHz gives 50.0 kHz.
+- **Cost against 40 kHz:** 0.2-0.5 W more loss at these motors' rated currents. The duty limit for
+  two-shunt sensing drops from about 92 % to about 90 %.
+- **AK70-10 at 60 kHz** if its ripple must stay under 30 %. That costs about 0.5 W more and caps duty
+  near 88 %. Check the current-sense window first.
+- **40 kHz (the MD80's loop rate)** is fine for the AK70-9 and AK60-6: current ripple 15 %, bus at
+  most 2.6 V on 1-2 m leads. The AK10-9 at rated current reaches 3.2-3.8 V there. Short stiff leads
+  see 2.6-7.4 V.
+- **Avoid 20-32 kHz:** 2 fsw lands on the short-lead modes. It also breaks the tone floor and the
+  10x rule for the AK70-10.
+- **Wiring rule:** do not feed one board through a 0.3 m lead straight from a stiff low-ESR supply.
+  Use 1 m or more, or a chain. Damping (an RC damper at the supply or on the board) was not studied.
+  The MD80 height envelope leaves no room for one on the board, and the earlier study found that damping at the
+  far end fails when the lead inductance sits outside it.
+
+**Not covered:**
+- dead time;
+- current-loop bandwidth against fsw;
+- motor iron loss from ripple, which favours higher fsw;
+- regen and load steps;
+- hot-plug;
+- the motor-lead resonance;
+- a measured cable.
+
+None of this has been measured.
+
+## Layout rev B
 
 Changes driven by the rev A results below: D1 is now a 5.0SMDJ60A (SMC), the power stage
 uses two top-side shunts (phases A and C) standing between the high-side FETs, and phase
@@ -18,7 +240,9 @@ B's low side returns straight into the GND plane.
 The shorter loop raises the ringing frequency (about 70 -> 95 MHz) but does not lower the 80 A
 peak, which is set by the body-diode recovery of the ISC022N10NM6 at this gate drive. The
 100 V FETs keep about 14 V of margin at the worst case; keep IDRIVEP at 300 mA and fit the
-snubbers on the first boards.
+snubbers on the first boards. (Superseded by the rev C section above: this netlist returned the
+gate drive through 60 % of the loop inductance and used a MOSFET fit with a 3.35 V plateau, both of
+which slowed the edges.)
 
 Remaining layout weaknesses in rev B: crystal traces 18 / 26 mm (the MCU surroundings are full
 of fan-out vias), gate traces 24-31 mm, and 52 reference designators hidden for lack of room.

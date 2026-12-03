@@ -1,9 +1,9 @@
 (export
 	(version "E")
 	(design
-		(source "C:\\Users\\darsh\\Projects\\better-md80\\hardware\\better-md80.kicad_sch")
-		(date "2026-09-28T23:22:42")
-		(tool "Eeschema 10.0.6")
+		(source "C:\\Users\\darsh\\Projects\\bldc-controller-60v\\hardware\\better-md80.kicad_sch")
+		(date "2026-12-03T12:05:05")
+		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
 			(name "/")
@@ -349,6 +349,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71H103KA88D")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -360,6 +362,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71H103KA88D")
 			)
 			(property
 				(name "Sheetname")
@@ -2065,7 +2071,9 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "Note") "VBUS divider 20.6:1, 68 V -> 3.30 V")
+					(name "MPN") "Vishay CRCW0603100KFKEA")
+				(field
+					(name "Note") "VBUS divider 20.6:1, 68 V -> 3.30 V; 0603 for its 75 V rating")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2080,8 +2088,12 @@
 				(description "Resistor, small symbol")
 			)
 			(property
+				(name "MPN")
+				(value "Vishay CRCW0603100KFKEA")
+			)
+			(property
 				(name "Note")
-				(value "VBUS divider 20.6:1, 68 V -> 3.30 V")
+				(value "VBUS divider 20.6:1, 68 V -> 3.30 V; 0603 for its 75 V rating")
 			)
 			(property
 				(name "Sheetname")
@@ -2125,6 +2137,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2RKF5101X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -2136,6 +2150,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF5101X")
 			)
 			(property
 				(name "Sheetname")
@@ -2294,10 +2312,14 @@
 		)
 		(comp
 			(ref "C7")
-			(value "2.2n")
+			(value "2.2n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
+				(field
+					(name "MPN") "Murata GRM155R71H222KA01D")
+				(field
+					(name "Note") "LM5164 datasheet: 2.2 nF 50 V X7R")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -2310,6 +2332,14 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71H222KA01D")
+			)
+			(property
+				(name "Note")
+				(value "LM5164 datasheet: 2.2 nF 50 V X7R")
 			)
 			(property
 				(name "Sheetname")
@@ -2353,6 +2383,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM1555C1H332JE01D")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -2364,6 +2396,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM1555C1H332JE01D")
 			)
 			(property
 				(name "Sheetname")
@@ -2407,6 +2443,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM1555C1H560JA01D")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -2418,6 +2456,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM1555C1H560JA01D")
 			)
 			(property
 				(name "Sheetname")
@@ -2521,6 +2563,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Yageo CC0603KRX7R8BB105")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2532,6 +2576,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Yageo CC0603KRX7R8BB105")
 			)
 			(property
 				(name "Sheetname")
@@ -2575,6 +2623,10 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Cal-Chip GMC21X7R106K25NT")
+				(field
+					(name "Note") "X7R; Murata GRM21BZ71E106KE15L is the same grade")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
 					(name "Datasheet")
@@ -2586,6 +2638,14 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Cal-Chip GMC21X7R106K25NT")
+			)
+			(property
+				(name "Note")
+				(value "X7R; Murata GRM21BZ71E106KE15L is the same grade")
 			)
 			(property
 				(name "Sheetname")
@@ -2629,6 +2689,10 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Cal-Chip GMC21X7R226M10NT")
+				(field
+					(name "Note") "X7R; Murata GRM21BZ71A226ME15L is the same grade")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
 					(name "Datasheet")
@@ -2640,6 +2704,14 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Cal-Chip GMC21X7R226M10NT")
+			)
+			(property
+				(name "Note")
+				(value "X7R; Murata GRM21BZ71A226ME15L is the same grade")
 			)
 			(property
 				(name "Sheetname")
@@ -2683,6 +2755,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Cal-Chip GMC04X7R105K10NT")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -2694,6 +2768,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Cal-Chip GMC04X7R105K10NT")
 			)
 			(property
 				(name "Sheetname")
@@ -2737,6 +2815,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM188R71A225KE15D")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -2748,6 +2828,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM188R71A225KE15D")
 			)
 			(property
 				(name "Sheetname")
@@ -2791,6 +2875,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Cal-Chip GMC04X7R105K10NT")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -2802,6 +2888,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Cal-Chip GMC04X7R105K10NT")
 			)
 			(property
 				(name "Sheetname")
@@ -2845,6 +2935,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -2856,6 +2948,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Sheetname")
@@ -2954,14 +3050,16 @@
 		)
 		(comp
 			(ref "L1")
-			(value "47u")
-			(footprint "Inductor_SMD:L_Bourns-SRN4018")
+			(value "22u")
+			(footprint "Inductor_SMD:L_Wuerth_MAPI-4020")
 			(description "Inductor")
 			(fields
 				(field
-					(name "MPN") "Bourns SRN4018-470M (verify Isat)")
+					(name "MPN") "Wurth 74438356220")
 				(field
-					(name "Footprint") "Inductor_SMD:L_Bourns-SRN4018")
+					(name "Note") "WE-MAPI 4020, 22 uH, Isat 2.45 A (30 % drop), Irms 1.85 A, 2.1 mm tall")
+				(field
+					(name "Footprint") "Inductor_SMD:L_Wuerth_MAPI-4020")
 				(field
 					(name "Datasheet")
 				)
@@ -2975,7 +3073,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Bourns SRN4018-470M (verify Isat)")
+				(value "Wurth 74438356220")
+			)
+			(property
+				(name "Note")
+				(value "WE-MAPI 4020, 22 uH, Isat 2.45 A (30 % drop), Irms 1.85 A, 2.1 mm tall")
 			)
 			(property
 				(name "Sheetname")
@@ -3079,6 +3181,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Vishay CRCW0603100KFKEA")
+				(field
 					(name "Note") "UVLO on ~10.8 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3092,6 +3196,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Vishay CRCW0603100KFKEA")
 			)
 			(property
 				(name "Note")
@@ -3139,6 +3247,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2RKF1622X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -3150,6 +3260,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF1622X")
 			)
 			(property
 				(name "Sheetname")
@@ -3188,12 +3302,14 @@
 		)
 		(comp
 			(ref "R5")
-			(value "75k")
+			(value "30.1k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "Note") "fsw = 12*2500/75k = 400 kHz")
+					(name "MPN") "Panasonic ERJ-2RKF3012X")
+				(field
+					(name "Note") "fsw = 12*2500/30.1k = 997 kHz (LM5164 eq. 15)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -3208,8 +3324,12 @@
 				(description "Resistor, small symbol")
 			)
 			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF3012X")
+			)
+			(property
 				(name "Note")
-				(value "fsw = 12*2500/75k = 400 kHz")
+				(value "fsw = 12*2500/30.1k = 997 kHz (LM5164 eq. 15)")
 			)
 			(property
 				(name "Sheetname")
@@ -3253,6 +3373,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2RKF4533X")
+				(field
 					(name "Note") "Vout = 1.2*(1+453/49.9) = 12.1 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
@@ -3266,6 +3388,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF4533X")
 			)
 			(property
 				(name "Note")
@@ -3313,6 +3439,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2RKF4992X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -3324,6 +3452,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF4992X")
 			)
 			(property
 				(name "Sheetname")
@@ -3362,12 +3494,14 @@
 		)
 		(comp
 			(ref "R8")
-			(value "453k")
+			(value "137k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "Note") "Ripple injection (Type 3), per LM5164 EVM")
+					(name "MPN") "Panasonic ERJ-3EKF1373V")
+				(field
+					(name "Note") "Ripple injection (Type 3, LM5164 eq. 8): 137k x 3.3n = 452 us gives 20 mV at 48 V in, 13 mV at 24 V at 1 MHz; CA 3.3n >= 10 / (fsw x RFB1||RFB2) = 222 pF (eq. 7). Up to 48 V across it; 0603 is rated 75 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -3382,8 +3516,12 @@
 				(description "Resistor, small symbol")
 			)
 			(property
+				(name "MPN")
+				(value "Panasonic ERJ-3EKF1373V")
+			)
+			(property
 				(name "Note")
-				(value "Ripple injection (Type 3), per LM5164 EVM")
+				(value "Ripple injection (Type 3, LM5164 eq. 8): 137k x 3.3n = 452 us gives 20 mV at 48 V in, 13 mV at 24 V at 1 MHz; CA 3.3n >= 10 / (fsw x RFB1||RFB2) = 222 pF (eq. 7). Up to 48 V across it; 0603 is rated 75 V")
 			)
 			(property
 				(name "Sheetname")
@@ -4039,6 +4177,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -4050,6 +4190,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Sheetname")
@@ -4672,6 +4816,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2GE0R00X")
+				(field
 					(name "Note") "Gate resistor, tune for ringing")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
@@ -4685,6 +4831,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2GE0R00X")
 			)
 			(property
 				(name "Note")
@@ -4732,6 +4882,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2GE0R00X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -4743,6 +4895,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2GE0R00X")
 			)
 			(property
 				(name "Sheetname")
@@ -4786,6 +4942,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2GE0R00X")
+				(field
 					(name "Note") "Gate resistor, tune for ringing")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
@@ -4799,6 +4957,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2GE0R00X")
 			)
 			(property
 				(name "Note")
@@ -4846,6 +5008,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2GE0R00X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -4857,6 +5021,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2GE0R00X")
 			)
 			(property
 				(name "Sheetname")
@@ -4900,6 +5068,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2GE0R00X")
+				(field
 					(name "Note") "Gate resistor, tune for ringing")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
@@ -4913,6 +5083,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2GE0R00X")
 			)
 			(property
 				(name "Note")
@@ -4960,6 +5134,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2GE0R00X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -4971,6 +5147,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2GE0R00X")
 			)
 			(property
 				(name "Sheetname")
@@ -5014,7 +5194,9 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W")
+					(name "MPN") "Vishay CRCW12062R20FKEAHP")
+				(field
+					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -5029,8 +5211,12 @@
 				(description "Resistor, small symbol")
 			)
 			(property
+				(name "MPN")
+				(value "Vishay CRCW12062R20FKEAHP")
+			)
+			(property
 				(name "Note")
-				(value "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W")
+				(value "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
 			)
 			(property
 				(name "Sheetname")
@@ -5077,7 +5263,9 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W")
+					(name "MPN") "Vishay CRCW12062R20FKEAHP")
+				(field
+					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -5092,8 +5280,12 @@
 				(description "Resistor, small symbol")
 			)
 			(property
+				(name "MPN")
+				(value "Vishay CRCW12062R20FKEAHP")
+			)
+			(property
 				(name "Note")
-				(value "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W")
+				(value "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
 			)
 			(property
 				(name "Sheetname")
@@ -5140,7 +5332,9 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W")
+					(name "MPN") "Vishay CRCW12062R20FKEAHP")
+				(field
+					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -5155,8 +5349,12 @@
 				(description "Resistor, small symbol")
 			)
 			(property
+				(name "MPN")
+				(value "Vishay CRCW12062R20FKEAHP")
+			)
+			(property
 				(name "Note")
-				(value "RC snubber; fit on first boards (sim/double_pulse.py), 0.3 W")
+				(value "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
 			)
 			(property
 				(name "Sheetname")
@@ -5203,6 +5401,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Vishay CRCW040210K0FKED")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -5214,6 +5414,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Vishay CRCW040210K0FKED")
 			)
 			(property
 				(name "Sheetname")
@@ -5257,9 +5461,9 @@
 			(description "Shunt resistor with Kelvin connections")
 			(fields
 				(field
-					(name "MPN") "Vishay WSK2512 0.5 mOhm 1% (verify)")
+					(name "MPN") "Vishay WSK2512L5000FEA")
 				(field
-					(name "Note") "Kelvin 4-terminal, top side between the FETs")
+					(name "Note") "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.66mm")
 				(field
@@ -5275,11 +5479,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Vishay WSK2512 0.5 mOhm 1% (verify)")
+				(value "Vishay WSK2512L5000FEA")
 			)
 			(property
 				(name "Note")
-				(value "Kelvin 4-terminal, top side between the FETs")
+				(value "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)")
 			)
 			(property
 				(name "Sheetname")
@@ -5329,9 +5533,9 @@
 			(description "Shunt resistor with Kelvin connections")
 			(fields
 				(field
-					(name "MPN") "Vishay WSK2512 0.5 mOhm 1% (verify)")
+					(name "MPN") "Vishay WSK2512L5000FEA")
 				(field
-					(name "Note") "Kelvin 4-terminal, top side between the FETs")
+					(name "Note") "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.66mm")
 				(field
@@ -5347,11 +5551,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Vishay WSK2512 0.5 mOhm 1% (verify)")
+				(value "Vishay WSK2512L5000FEA")
 			)
 			(property
 				(name "Note")
-				(value "Kelvin 4-terminal, top side between the FETs")
+				(value "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)")
 			)
 			(property
 				(name "Sheetname")
@@ -5467,6 +5671,10 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Cal-Chip GMC21X7R106K25NT")
+				(field
+					(name "Note") "0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; C41 and C10 (22 uF 1210) add to it. No 22 uF 25 V 0805 was in stock at any authorized distributor on 3 Dec 2026 (the X5R part it replaced is obsolete); Murata GRM21BC81E226ME44L (22 uF X6S) fits when it returns")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
 					(name "Datasheet")
@@ -5478,6 +5686,14 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Cal-Chip GMC21X7R106K25NT")
+			)
+			(property
+				(name "Note")
+				(value "0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; C41 and C10 (22 uF 1210) add to it. No 22 uF 25 V 0805 was in stock at any authorized distributor on 3 Dec 2026 (the X5R part it replaced is obsolete); Murata GRM21BC81E226ME44L (22 uF X6S) fits when it returns")
 			)
 			(property
 				(name "Sheetname")
@@ -5521,6 +5737,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71E104KE14J")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -5532,6 +5750,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71E104KE14J")
 			)
 			(property
 				(name "Sheetname")
@@ -5577,7 +5799,7 @@
 				(field
 					(name "MPN") "Murata GRM188R72A104KA35D")
 				(field
-					(name "Note") "VDRAIN local")
+					(name "Note") "VBUS HF bypass at U1's input")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -5597,7 +5819,7 @@
 			)
 			(property
 				(name "Note")
-				(value "VDRAIN local")
+				(value "VBUS HF bypass at U1's input")
 			)
 			(property
 				(name "Sheetname")
@@ -5641,7 +5863,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Murata GRM188R72A473KA01D (verify)")
+					(name "MPN") "Yageo CC0603KRX7R0BB473")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -5657,7 +5879,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Murata GRM188R72A473KA01D (verify)")
+				(value "Yageo CC0603KRX7R0BB473")
 			)
 			(property
 				(name "Sheetname")
@@ -5701,6 +5923,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Yageo CC0603KRX7R8BB105")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -5712,6 +5936,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Yageo CC0603KRX7R8BB105")
 			)
 			(property
 				(name "Sheetname")
@@ -5755,6 +5983,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Yageo CC0603KRX7R8BB105")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -5766,6 +5996,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Yageo CC0603KRX7R8BB105")
 			)
 			(property
 				(name "Sheetname")
@@ -5809,6 +6043,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Cal-Chip GMC04X7R105K10NT")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -5820,6 +6056,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Cal-Chip GMC04X7R105K10NT")
 			)
 			(property
 				(name "Sheetname")
@@ -5863,6 +6103,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Note") "VREF")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
@@ -5876,6 +6118,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Note")
@@ -5923,6 +6169,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM1555C1H471JA01D")
+				(field
 					(name "Note") "CSA output filter, at MCU pin")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
@@ -5936,6 +6184,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM1555C1H471JA01D")
 			)
 			(property
 				(name "Note")
@@ -5983,6 +6235,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM1555C1H471JA01D")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -5994,6 +6248,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM1555C1H471JA01D")
 			)
 			(property
 				(name "Sheetname")
@@ -6037,6 +6295,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM1555C1H471JA01D")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6048,6 +6308,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM1555C1H471JA01D")
 			)
 			(property
 				(name "Sheetname")
@@ -6085,11 +6349,79 @@
 			)
 		)
 		(comp
+			(ref "C76")
+			(value "2.2u 100V")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "TDK C3216X7S2A225K160AB")
+				(field
+					(name "Note") "VDRAIN slew filter")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "TDK C3216X7S2A225K160AB")
+			)
+			(property
+				(name "Note")
+				(value "VDRAIN slew filter")
+			)
+			(property
+				(name "Sheetname")
+				(value "DRV8353S gate driver and current-sense amplifiers")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gate_driver.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/DRV8353S gate driver and current-sense amplifiers/")
+				(tstamps "/090160dc-4659-577d-b44a-f2aa86e6f696/")
+			)
+			(tstamps "b8d536c1-8252-549f-9204-084f25d189cf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "R40")
 			(value "10k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
+				(field
+					(name "MPN") "Vishay CRCW040210K0FKED")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -6102,6 +6434,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Vishay CRCW040210K0FKED")
 			)
 			(property
 				(name "Sheetname")
@@ -6145,6 +6481,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Vishay CRCW040210K0FKED")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6156,6 +6494,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Vishay CRCW040210K0FKED")
 			)
 			(property
 				(name "Sheetname")
@@ -6199,6 +6541,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2RKF1003X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6210,6 +6554,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF1003X")
 			)
 			(property
 				(name "Sheetname")
@@ -6232,6 +6580,72 @@
 				(tstamps "/090160dc-4659-577d-b44a-f2aa86e6f696/")
 			)
 			(tstamps "fd440f14-fbd1-557e-b5d1-d8f57c9c65a6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R82")
+			(value "22")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Rohm ESR03EZPF22R0")
+				(field
+					(name "Note") "VDRAIN slew filter, anti-surge")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Rohm ESR03EZPF22R0")
+			)
+			(property
+				(name "Note")
+				(value "VDRAIN slew filter, anti-surge")
+			)
+			(property
+				(name "Sheetname")
+				(value "DRV8353S gate driver and current-sense amplifiers")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gate_driver.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/DRV8353S gate driver and current-sense amplifiers/")
+				(tstamps "/090160dc-4659-577d-b44a-f2aa86e6f696/")
+			)
+			(tstamps "b35dc307-56b7-5a01-8828-4f02c3859ce5")
 			(units
 				(unit
 					(name "A")
@@ -6428,6 +6842,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6439,6 +6855,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Sheetname")
@@ -6482,6 +6902,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6493,6 +6915,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Sheetname")
@@ -6536,6 +6962,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6547,6 +6975,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Sheetname")
@@ -6590,6 +7022,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Note") "VBAT")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
@@ -6603,6 +7037,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Note")
@@ -6650,6 +7088,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Cal-Chip GMC10X7R475K10NT")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -6661,6 +7101,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Cal-Chip GMC10X7R475K10NT")
 			)
 			(property
 				(name "Sheetname")
@@ -6704,6 +7148,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Cal-Chip GMC04X7R105K10NT")
+				(field
 					(name "Note") "VDDA")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
@@ -6717,6 +7163,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Cal-Chip GMC04X7R105K10NT")
 			)
 			(property
 				(name "Note")
@@ -6764,6 +7214,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Note") "VREF+")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
@@ -6777,6 +7229,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Note")
@@ -6824,6 +7280,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6835,6 +7293,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Sheetname")
@@ -6873,10 +7335,12 @@
 		)
 		(comp
 			(ref "C68")
-			(value "10p")
+			(value "12p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
+				(field
+					(name "MPN") "Murata GRM1555C1H120JA01D")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -6889,6 +7353,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM1555C1H120JA01D")
 			)
 			(property
 				(name "Sheetname")
@@ -6927,10 +7395,12 @@
 		)
 		(comp
 			(ref "C69")
-			(value "10p")
+			(value "12p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
+				(field
+					(name "MPN") "Murata GRM1555C1H120JA01D")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -6943,6 +7413,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM1555C1H120JA01D")
 			)
 			(property
 				(name "Sheetname")
@@ -6988,6 +7462,8 @@
 				(field
 					(name "MPN") "Kingbright APTD1608LZGCK")
 				(field
+					(name "Note") "Active low: PC13 sinks")
+				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -7003,6 +7479,10 @@
 			(property
 				(name "MPN")
 				(value "Kingbright APTD1608LZGCK")
+			)
+			(property
+				(name "Note")
+				(value "Active low: PC13 sinks")
 			)
 			(property
 				(name "Sheetname")
@@ -7172,6 +7652,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Vishay CRCW040210K0FKED")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7183,6 +7665,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Vishay CRCW040210K0FKED")
 			)
 			(property
 				(name "Sheetname")
@@ -7226,6 +7712,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2RKF1001X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7237,6 +7725,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF1001X")
 			)
 			(property
 				(name "Sheetname")
@@ -7280,6 +7772,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2RKF1001X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7291,6 +7785,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF1001X")
 			)
 			(property
 				(name "Sheetname")
@@ -7541,9 +8039,9 @@
 			(description "Four pin crystal, GND on pins 2 and 4, small symbol")
 			(fields
 				(field
-					(name "MPN") "Abracon ABM8-8.000MHZ-B2-T (verify CL)")
+					(name "MPN") "ECS ECS-80-10-33-CGN-TR3")
 				(field
-					(name "Note") "HSE for FDCAN bit timing at 8 Mbit/s")
+					(name "Note") "HSE for FDCAN bit timing at 8 Mbit/s; ECX-32, CL 10 pF, -40 to 85 C")
 				(field
 					(name "Footprint") "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm")
 				(field
@@ -7559,11 +8057,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Abracon ABM8-8.000MHZ-B2-T (verify CL)")
+				(value "ECS ECS-80-10-33-CGN-TR3")
 			)
 			(property
 				(name "Note")
-				(value "HSE for FDCAN bit timing at 8 Mbit/s")
+				(value "HSE for FDCAN bit timing at 8 Mbit/s; ECX-32, CL 10 pF, -40 to 85 C")
 			)
 			(property
 				(name "Sheetname")
@@ -7613,6 +8111,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7624,6 +8124,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Sheetname")
@@ -7667,6 +8171,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7678,6 +8184,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Sheetname")
@@ -7721,6 +8231,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7732,6 +8244,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Sheetname")
@@ -7775,6 +8291,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Cal-Chip GMC04X7R105K10NT")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7786,6 +8304,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Cal-Chip GMC04X7R105K10NT")
 			)
 			(property
 				(name "Sheetname")
@@ -7829,6 +8351,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7840,6 +8364,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Sheetname")
@@ -7883,6 +8411,8 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -7894,6 +8424,10 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
 			)
 			(property
 				(name "Sheetname")
@@ -7996,9 +8530,9 @@
 			(description "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			(fields
 				(field
-					(name "MPN") "Molex 53048-0650")
+					(name "MPN") "Molex 53048-0610")
 				(field
-					(name "Note") "MD80 AUX1 pinout")
+					(name "Note") "MD80 AUX1 pinout; tin (the gold -0650 is obsolete)")
 				(field
 					(name "Footprint") "Connector_Molex:Molex_PicoBlade_53048-0610_1x06_P1.25mm_Horizontal")
 				(field
@@ -8014,11 +8548,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Molex 53048-0650")
+				(value "Molex 53048-0610")
 			)
 			(property
 				(name "Note")
-				(value "MD80 AUX1 pinout")
+				(value "MD80 AUX1 pinout; tin (the gold -0650 is obsolete)")
 			)
 			(property
 				(name "Sheetname")
@@ -8074,9 +8608,9 @@
 			(description "Generic connector, single row, 01x08, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			(fields
 				(field
-					(name "MPN") "Molex 53048-0850")
+					(name "MPN") "Molex 53048-0810")
 				(field
-					(name "Note") "MD80 AUX2 pinout")
+					(name "Note") "MD80 AUX2 pinout; tin (the gold -0850 is obsolete)")
 				(field
 					(name "Footprint") "Connector_Molex:Molex_PicoBlade_53048-0810_1x08_P1.25mm_Horizontal")
 				(field
@@ -8092,11 +8626,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Molex 53048-0850")
+				(value "Molex 53048-0810")
 			)
 			(property
 				(name "Note")
-				(value "MD80 AUX2 pinout")
+				(value "MD80 AUX2 pinout; tin (the gold -0850 is obsolete)")
 			)
 			(property
 				(name "Sheetname")
@@ -8343,6 +8877,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2RKF6800X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -8354,6 +8890,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF6800X")
 			)
 			(property
 				(name "Sheetname")
@@ -8392,10 +8932,14 @@
 		)
 		(comp
 			(ref "R71")
-			(value "120")
+			(value "110")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Resistor, small symbol")
 			(fields
+				(field
+					(name "MPN") "Panasonic ERJ-3EKF1100V")
+				(field
+					(name "Note") "110 + K1 on-resistance (16 ohm max) <= 130 ohm")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -8408,6 +8952,14 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-3EKF1100V")
+			)
+			(property
+				(name "Note")
+				(value "110 + K1 on-resistance (16 ohm max) <= 130 ohm")
 			)
 			(property
 				(name "Sheetname")
@@ -8451,6 +9003,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2RKF33R0X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -8462,6 +9016,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF33R0X")
 			)
 			(property
 				(name "Sheetname")
@@ -8505,6 +9063,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2RKF33R0X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -8516,6 +9076,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF33R0X")
 			)
 			(property
 				(name "Sheetname")
@@ -8559,6 +9123,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2RKF33R0X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -8570,6 +9136,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF33R0X")
 			)
 			(property
 				(name "Sheetname")
@@ -8613,6 +9183,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2RKF33R0X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -8624,6 +9196,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF33R0X")
 			)
 			(property
 				(name "Sheetname")
@@ -8667,7 +9243,9 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "Note") "RX termination")
+					(name "MPN") "Panasonic ERJ-PA3F1200V")
+				(field
+					(name "Note") "RX termination; 0.33 W part: a 3 V differential idle line is 75 mW")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -8682,8 +9260,12 @@
 				(description "Resistor, small symbol")
 			)
 			(property
+				(name "MPN")
+				(value "Panasonic ERJ-PA3F1200V")
+			)
+			(property
 				(name "Note")
-				(value "RX termination")
+				(value "RX termination; 0.33 W part: a 3 V differential idle line is 75 mW")
 			)
 			(property
 				(name "Sheetname")
@@ -8727,6 +9309,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Vishay CRCW0402100RFKED")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -8738,6 +9322,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Vishay CRCW0402100RFKED")
 			)
 			(property
 				(name "Sheetname")
@@ -8781,6 +9369,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Vishay CRCW0402100RFKED")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -8792,6 +9382,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Vishay CRCW0402100RFKED")
 			)
 			(property
 				(name "Sheetname")
@@ -8835,6 +9429,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Vishay CRCW040210K0FKED")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -8846,6 +9442,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Vishay CRCW040210K0FKED")
 			)
 			(property
 				(name "Sheetname")
@@ -8889,6 +9489,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2RKF1001X")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -8900,6 +9502,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF1001X")
 			)
 			(property
 				(name "Sheetname")
@@ -8943,6 +9549,8 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
+					(name "MPN") "Panasonic ERJ-2GE0R00X")
+				(field
 					(name "Note") "3.3 V mode: VDD3V3 tied to VDD")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
@@ -8956,6 +9564,10 @@
 				(lib "Device")
 				(part "R_Small")
 				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2GE0R00X")
 			)
 			(property
 				(name "Note")
@@ -11055,6 +11667,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "D60")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "FB1")
 				(pin "1")
 				(pintype "passive")
@@ -12368,15 +12986,14 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D1")
+				(ref "C76")
 				(pin "2")
-				(pinfunction "A_2")
 				(pintype "passive")
 			)
 			(node
-				(ref "D60")
-				(pin "1")
-				(pinfunction "K_1")
+				(ref "D1")
+				(pin "2")
+				(pinfunction "A_2")
 				(pintype "passive")
 			)
 			(node
@@ -12792,12 +13409,12 @@
 		)
 		(net
 			(code "55")
-			(name "LED_G_A")
+			(name "LED_G_K")
 			(class "Default")
 			(node
 				(ref "D60")
-				(pin "2")
-				(pinfunction "A_2")
+				(pin "1")
+				(pinfunction "K_1")
 				(pintype "passive")
 			)
 			(node
@@ -13785,11 +14402,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "C44")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
 				(ref "C5")
 				(pin "1")
 				(pintype "passive")
@@ -13858,15 +14470,14 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R82")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U1")
 				(pin "2")
 				(pinfunction "VIN_2")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U4")
-				(pin "4")
-				(pinfunction "VDRAIN_4")
 				(pintype "power_in")
 			)
 		)
@@ -13914,6 +14525,32 @@
 		)
 		(net
 			(code "98")
+			(name "VDRAIN")
+			(class "HV_60V")
+			(node
+				(ref "C44")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C76")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R82")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "4")
+				(pinfunction "VDRAIN_4")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "99")
 			(name "VGLS")
 			(class "Default")
 			(node
@@ -13929,7 +14566,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "100")
 			(name "unconnected-(J6-SWO-Pad6)")
 			(class "Default")
 			(node
@@ -13940,7 +14577,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "101")
 			(name "unconnected-(U1-PGOOD-Pad6)")
 			(class "Default")
 			(node
@@ -13951,7 +14588,7 @@
 			)
 		)
 		(net
-			(code "101")
+			(code "102")
 			(name "unconnected-(U2-PG-Pad8)")
 			(class "Default")
 			(node
@@ -13962,7 +14599,7 @@
 			)
 		)
 		(net
-			(code "102")
+			(code "103")
 			(name "unconnected-(U3-NC-Pad4)")
 			(class "Default")
 			(node
@@ -13973,7 +14610,7 @@
 			)
 		)
 		(net
-			(code "103")
+			(code "104")
 			(name "unconnected-(U5-PB2-Pad19)")
 			(class "Default")
 			(node
@@ -13984,7 +14621,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "105")
 			(name "unconnected-(U5-PC4-Pad16)")
 			(class "Default")
 			(node
@@ -13995,7 +14632,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "106")
 			(name "unconnected-(U5-PC14-Pad3)")
 			(class "Default")
 			(node
@@ -14006,7 +14643,7 @@
 			)
 		)
 		(net
-			(code "106")
+			(code "107")
 			(name "unconnected-(U5-PC15-Pad4)")
 			(class "Default")
 			(node
@@ -14017,7 +14654,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "108")
 			(name "unconnected-(U7-A-Pad7)")
 			(class "Default")
 			(node
@@ -14028,7 +14665,7 @@
 			)
 		)
 		(net
-			(code "108")
+			(code "109")
 			(name "unconnected-(U7-B-Pad6)")
 			(class "Default")
 			(node
@@ -14039,7 +14676,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "110")
 			(name "unconnected-(U7-I{slash}PWM-Pad14)")
 			(class "Default")
 			(node
@@ -14050,7 +14687,7 @@
 			)
 		)
 		(net
-			(code "110")
+			(code "111")
 			(name "unconnected-(U7-U-Pad10)")
 			(class "Default")
 			(node
@@ -14061,7 +14698,7 @@
 			)
 		)
 		(net
-			(code "111")
+			(code "112")
 			(name "unconnected-(U7-V-Pad9)")
 			(class "Default")
 			(node
@@ -14072,7 +14709,7 @@
 			)
 		)
 		(net
-			(code "112")
+			(code "113")
 			(name "unconnected-(U7-W{slash}PWM-Pad8)")
 			(class "Default")
 			(node

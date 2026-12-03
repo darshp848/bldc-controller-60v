@@ -1,0 +1,1 @@
+battery 1 m nominal: MNA peak 26.61 kHz 1252.9 mOhm; LTspice 26.61 kHz 1252.9 mOhm; max |Z| difference 0.00 %

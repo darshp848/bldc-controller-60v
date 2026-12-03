@@ -7,7 +7,7 @@ import json
 import os
 
 PRO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hardware", "better-md80.kicad_pro")
-HV = ["VBUS", "PH*", "SW12", "BST12", "GH*", "CPH", "CPL", "VCP", "SNUB*"]
+HV = ["VBUS", "VDRAIN", "PH*", "SW12", "BST12", "GH*", "CPH", "CPL", "VCP", "SNUB*"]
 
 d = json.load(open(PRO))
 rules = d.setdefault("board", {}).setdefault("design_settings", {}).setdefault("rules", {})
