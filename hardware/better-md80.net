@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "C:\\Users\\darsh\\Projects\\bldc-controller-60v\\hardware\\better-md80.kicad_sch")
-		(date "2026-12-03T11:51:01")
+		(date "2026-12-03T12:05:05")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -5461,9 +5461,9 @@
 			(description "Shunt resistor with Kelvin connections")
 			(fields
 				(field
-					(name "MPN") "Vishay WSK2512 0.5 mOhm 1% (verify)")
+					(name "MPN") "Vishay WSK2512L5000FEA")
 				(field
-					(name "Note") "Kelvin 4-terminal, top side between the FETs")
+					(name "Note") "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.66mm")
 				(field
@@ -5479,11 +5479,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Vishay WSK2512 0.5 mOhm 1% (verify)")
+				(value "Vishay WSK2512L5000FEA")
 			)
 			(property
 				(name "Note")
-				(value "Kelvin 4-terminal, top side between the FETs")
+				(value "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)")
 			)
 			(property
 				(name "Sheetname")
@@ -5533,9 +5533,9 @@
 			(description "Shunt resistor with Kelvin connections")
 			(fields
 				(field
-					(name "MPN") "Vishay WSK2512 0.5 mOhm 1% (verify)")
+					(name "MPN") "Vishay WSK2512L5000FEA")
 				(field
-					(name "Note") "Kelvin 4-terminal, top side between the FETs")
+					(name "Note") "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.66mm")
 				(field
@@ -5551,11 +5551,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Vishay WSK2512 0.5 mOhm 1% (verify)")
+				(value "Vishay WSK2512L5000FEA")
 			)
 			(property
 				(name "Note")
-				(value "Kelvin 4-terminal, top side between the FETs")
+				(value "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)")
 			)
 			(property
 				(name "Sheetname")
@@ -5666,14 +5666,14 @@
 		)
 		(comp
 			(ref "C40")
-			(value "22u 25V")
+			(value "10u 25V")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Samsung CL21A226MAQNNNE (verify stock)")
+					(name "MPN") "Cal-Chip GMC21X7R106K25NT")
 				(field
-					(name "Note") "0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; with DC bias this keeps roughly 5 uF, C41 and C10 (22 uF 1210) add the rest")
+					(name "Note") "0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; C41 and C10 (22 uF 1210) add to it. No 22 uF 25 V 0805 was in stock at any authorized distributor on 3 Dec 2026 (the X5R part it replaced is obsolete); Murata GRM21BC81E226ME44L (22 uF X6S) fits when it returns")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
@@ -5689,11 +5689,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Samsung CL21A226MAQNNNE (verify stock)")
+				(value "Cal-Chip GMC21X7R106K25NT")
 			)
 			(property
 				(name "Note")
-				(value "0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; with DC bias this keeps roughly 5 uF, C41 and C10 (22 uF 1210) add the rest")
+				(value "0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; C41 and C10 (22 uF 1210) add to it. No 22 uF 25 V 0805 was in stock at any authorized distributor on 3 Dec 2026 (the X5R part it replaced is obsolete); Murata GRM21BC81E226ME44L (22 uF X6S) fits when it returns")
 			)
 			(property
 				(name "Sheetname")
@@ -5863,7 +5863,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Murata GRM188R72A473KA01D (verify)")
+					(name "MPN") "Yageo CC0603KRX7R0BB473")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -5879,7 +5879,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Murata GRM188R72A473KA01D (verify)")
+				(value "Yageo CC0603KRX7R0BB473")
 			)
 			(property
 				(name "Sheetname")

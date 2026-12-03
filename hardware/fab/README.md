@@ -36,13 +36,13 @@ from DigiKey stock: X7R or C0G only, 0603 resistors (75 V) on every VBUS or swit
 Samsung X7R part was out of stock, the BOM names a Cal-Chip part and the note gives the Murata equivalent. Re-read
 stock on the order day.
 
-Three part numbers still need a decision before ordering:
+Sourcing notes, 3 Dec 2026:
 
-| Ref | BOM entry | Problem |
+| Ref | Part | Note |
 |---|---|---|
-| RS1, RS2 | Vishay WSK2512 0.5 mOhm 1% (verify) | Not an orderable part number; DigiKey lists no 0.5 mOhm WSK2512 |
-| C40 | Samsung CL21A226MAQNNNE | Obsolete, and X5R (85 C) |
-| C43 | Murata GRM188R72A473KA01D | Not found at DigiKey |
+| RS1, RS3 | Vishay WSK2512L5000FEA | The 0.5 mOhm WSK2512 the footprint is drawn for (T = 2.66 mm terminal). Active at Vishay, but no authorized distributor had stock; Bristol Electronics (631) and Quest Components (504) did. Order from Vishay or a broker early. The in-stock WSK1216L5000FEA needs a new footprint and re-routed shunt copper. |
+| C40 | Cal-Chip GMC21X7R106K25NT (10 uF 25 V X7R) | Was 22 uF X5R (obsolete). No 22 uF 25 V 0805 was in stock at an authorized distributor; Murata GRM21BC81E226ME44L (X6S) fits when it returns. |
+| C43 | Yageo CC0603KRX7R0BB473 (47 nF 100 V X7R) | |
 
 ## Hand assembly
 
