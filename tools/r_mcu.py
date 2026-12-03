@@ -228,7 +228,7 @@ def north(B):
     B.via("GND", 156.25, 87.2, **VS)
 
     # ---- SWD on F.Cu to J6's near row (pad 2 SWDIO, pad 4 SWCLK)
-    B.trk("SWDIO", [U5p(36), (162.33, 91.75), (162.33, 81.0), (160.35, 81.0), ("J6", "2")], w)
+    B.trk("SWDIO", [U5p(36), (161.9, 91.75), (161.9, 81.0), (160.35, 81.0), ("J6", "2")], w)
     B.trk("SWCLK", [U5p(37), (160.75, 81.6), (159.35, 81.6), (158.75, 81.0), ("J6", "4")], w)
     # J6 far row through vias above it: NRST (In2 from pin 7), GND, +3V3 (B.Cu from U6 VIO / C72)
     B.trk("NRST", [VIA[7], (154.15, 94.27), (154.15, 82.6), (157.6, 82.6), (157.6, 78.75), (158.75, 77.6)], w,
@@ -238,16 +238,16 @@ def north(B):
     B.trk("NRST", [(158.75, 77.6), ("C67", "1")], 0.2)
     B.trk("GND", [("J6", "5"), ("C67", "2"), (156.75, 76.7)], 0.25)
     B.via("GND", 156.75, 76.7, **VS)
-    # J6's +3V3 pin: In3 east of J6's hole and down to the +3V3 link under the top ring (via at 161.6, 89.0)
+    # J6's +3V3 pin: In3 west of J6's east hole, down between SWCLK and SWDIO to the +3V3 link under the top
+    # ring (via at 161.3, 89.0)
     B.via("+3V3", 160.02, 77.6, **VS)
     B.trk("+3V3", [(160.02, 77.6), ("J6", "1")], 0.2)
-    B.trk("+3V3", [(160.02, 77.6), (162.2, 77.6), (162.2, 88.4), (161.6, 89.0)], 0.2, "In3.Cu")
-    B.via("+3V3", 161.6, 89.0, **VS)
+    B.trk("+3V3", [(160.02, 77.6), (160.4, 78.0), (160.4, 80.6), (161.3, 81.5), (161.3, 89.0)], 0.2, "In3.Cu")
+    B.via("+3V3", 161.3, 89.0, **VS)
 
     # ---- +3V3 links. In2 under the top ring joins pin 48's side (C62, C72, U6) to pin 35's (C60 / C63 / C64,
-    # C73, U8); F.Cu from the LDO's output cap C15 (via, then between D60 and R61) joins it to C72 / U6 VIO.
-    B.trk("+3V3", [VIA[48], (155.25, 88.25), (161.25, 88.25), (161.6, 88.6), (161.6, 90.82), VIA[35]], 0.2,
-          "In2.Cu")
+    # C73, U8); F.Cu from the LDO's output cap C15 (via, then past D60 / R61) joins it to C72 / U6 VIO.
+    B.trk("+3V3", [VIA[48], (155.25, 88.25), (161.3, 88.25), (161.3, 90.52), VIA[35]], 0.2, "In2.Cu")
     B.trk("+3V3", [("U3", "5"), (148.95, 86.26), (149.3, 86.61), (149.3, 88.3)], 0.3, "B.Cu")
     B.trk("+3V3", [("C15", "1"), (149.3, 88.3)], 0.3, "B.Cu")
     B.via("+3V3", 149.3, 88.3, **VS)
@@ -338,6 +338,12 @@ def can_bus(B):
     B.trk("CANL", [(137.9, 103.5), ("R71", "2")], w, "B.Cu")
     # termination switch LED: K1.1 -> R70 (moved beside K1)
     B.trk("TERM_LED", [("K1", "1"), (142.4, 90.73), ("R70", "2")], w, "B.Cu")
+    # termination enable: U5 pin 25's via -> In4 up the east side of U5's east via ring (x 163.6), west at y 91.15
+    # (between the north ring and the GND vias at y 91.95) -> via north of R70, outside the INH / INL lane nest
+    B.trk("CAN_TERM_EN", [(163.03, 97.25), (163.6, 96.68), (163.6, 91.6), (163.15, 91.15), (144.71, 91.15),
+                          (144.11, 90.55)], w, "In4.Cu")
+    B.via("CAN_TERM_EN", 144.11, 90.55, **VS)
+    B.trk("CAN_TERM_EN", [(144.11, 90.55), ("R70", "1")], w, "B.Cu")
 
 
 def east(B):
