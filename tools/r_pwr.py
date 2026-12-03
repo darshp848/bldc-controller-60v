@@ -18,7 +18,7 @@ def place(B):
     mv("C7", 139.2, 79.85, 180, "B")     # bootstrap cap between C10 and the SW12 lane
     mv("R7", 144.0, 82.2, 270, "F")      # FB pad north (in line with R6 / C9 FB pads), GND pad south to U1's pad
     mv("C8", 146.0, 86.0, 180, "F")      # RIPL pad east toward R8, +12V pad west over its via
-    mv("R3", 146.5, 89.4, 180, "F")      # VBUS pad east (via to In3), UVLO pad west toward R4
+    mv("R3", 146.5, 89.4, 180, "F")      # VBUS pad east (via to In3 just south of it, off the pad), UVLO west
     mv("R4", 143.2, 89.4, 270, "F")      # UVLO pad north
     mv("R5", 144.4, 88.0, 270, "F")      # RON pad north
     mv("C70", 160.15, 82.6, 270, "F")    # U6 VCC decoupling, +5V pad to a via into the In4 +5V pour
@@ -64,13 +64,14 @@ def route(B):
     # ---- U1 feedback, ripple injection, RON, UVLO (F.Cu)
     B.trk("FB12", [("U1", "5"), (143.3, 81.3), ("R7", "1"), ("R6", "2"), ("C9", "2")], w)
     B.trk("GND", [("R7", "2"), (142.9, 82.71)], 0.25)
-    B.solid("R7", pads={"2"})
+    B.no_pour("R7", {"2"})      # on its trace to U1's pad only, like pad 1 (avoids tombstoning)
     B.trk("RIPL12", [("C9", "1"), (146.6, 83.3), ("R8", "2"), ("C8", "1")], 0.2)
     B.trk("RON12", [("U1", "4"), (142.405, 87.49), ("R5", "1")], 0.2)
     # R5's GND pad and the LDO's GND pin sit in pockets the fills cannot reach: one via (on U3.2's edge) for both
-    B.via("GND", 145.25, 88.15, **VS)
-    B.trk("GND", [("R5", "2"), (145.25, 88.15)], 0.25)
-    B.trk("GND", [(145.25, 88.15), ("U3", "2")], 0.3, "B.Cu")
+    # (beside U3.2's pad, not in it: a via in the pad wicks solder)
+    B.via("GND", 145.95, 87.59, **VS)
+    B.trk("GND", [("R5", "2"), (145.95, 87.59)], 0.25)
+    B.trk("GND", [(145.95, 87.59), ("U3", "2")], 0.3, "B.Cu")
     # U1's exposed pad: solid, two vias to In1 east of U2 (under it on the bottom); U1's input cap C5 its own via
     B.solid("U1", pads={"9"})
     for y in (83.95, 84.95):
@@ -90,11 +91,14 @@ def route(B):
     for x, y in ((133.6, 101.5), (133.6, 102.4), (138.4, 101.7), (138.4, 102.6)):
         B.trk("VBUS", [("D1", "1"), (x, y)], 0.6)
         B.via("VBUS", x, y)
+    B.zone("VBUS", "F.Cu", [(133.0, 100.95), (139.0, 100.95), (139.0, 103.2), (138.2, 104.0), (133.0, 104.0)],
+           priority=3, thermal=False, name="VBUS_D1")
     B.trk("VBUS", [("C5", "1"), (139.9, 89.45)], 0.4)
     B.via("VBUS", 139.9, 89.45)
-    B.trk("VBUS", [(139.9, 89.45), (147.325, 89.45), (147.325, 89.95)], 0.3, "In3.Cu")
-    B.via("VBUS", 147.325, 89.95)
-    B.trk("VBUS", [(147.325, 89.95), ("R3", "1")], 0.3)
+    # (a 0.45 via just south of R3's pad, not in it; the divider draws microamps)
+    B.trk("VBUS", [(139.9, 89.45), (147.325, 89.45), (147.325, 90.15)], 0.3, "In3.Cu")
+    B.via("VBUS", 147.325, 90.15, **VS)
+    B.trk("VBUS", [(147.325, 90.15), ("R3", "1")], 0.3)
 
     # ---- 5 V buck loop (B.Cu): U2 SW -> L2.1, VOS -> L2.2, L2.2 -> C13 -> LDO input pins and C14
     B.trk("SW5", [("U2", "7"), (139.0, 86.2), ("L2", "1")], 0.3, "B.Cu")
@@ -105,8 +109,13 @@ def route(B):
     # +5V into the In4 pour beside the LDO; pour out to J3.1 (through-hole), U6 VCC (via V5U) and C70
     B.via("+5V", 147.3, 88.3)
     B.trk("+5V", [("U3", "1"), (147.3, 88.3)], 0.3, "B.Cu")
-    B.zone("+5V", "In4.Cu", [(144.0, 75.0), (163.0, 75.0), (163.0, 86.0), (162.0, 88.6), (144.0, 88.6)],
-           priority=2, thermal=True, name="P5V_In4")
+    # The pour is notched (x 149.6-153.0, y > 83.4) under the bottom-side encoder / SPI3 / nFAULT lanes and ends at
+    # y 87.0 east of them, so those lanes and the AUX GPIO lanes run over In4 GND fill without crossing a pour edge;
+    # the two halves join north of y 83.4, where no bottom lane runs.
+    B.zone("+5V", "In4.Cu", [(144.0, 75.0), (163.0, 75.0), (163.0, 87.0), (153.0, 87.0), (153.0, 83.4),
+                             (149.6, 83.4), (149.6, 88.6), (144.0, 88.6)], priority=2, thermal=True, name="P5V_In4")
+    # U6 VCC via; C70 stays on top (a bottom-side cap across U6 pins 2 / 3 overlaps U6's courtyard or puts +5V
+    # inside MECH1's (165.5, 84.5) screw-head ring)
     B.via("+5V", 162.45, 85.2, **VS)
     B.trk("+5V", [(162.45, 85.2), ("U6", "3")], 0.3, "B.Cu")
     B.via("+5V", 159.55, 82.55, **VS)
@@ -182,6 +191,13 @@ def sense(B):
                     (154.55, 102.4)], w, "B.Cu")
     B.via("+3V3A", 154.55, 102.4, **VS)
     B.trk("+3V3A", [(154.55, 102.4), (155.5, 102.4), ("C16", "1")], w)
+    # MCU analog / VDD cap row (C16 C66 C65 C17 C61): its own GND vias straight to In1, so the ADC reference's
+    # return does not run through the DC-link capacitors' ground copper 0.5 mm south of it
+    for refs, x, y in ((("C16", "C66"), 156.55, 105.03), (("C65",), 157.5, 105.13), (("C17",), 159.85, 104.88),
+                       (("C61",), 160.55, 105.03)):
+        B.via("GND", x, y, **VS)
+        for ref in refs:
+            B.trk("GND", [(ref, "2"), (x, y)], 0.25)
     # DNP snubbers: phase via -> R3x -> C2x (B.Cu)
     for ph, r, c, v in (("PHA", "R30", "C23", (138.8, 117.36)), ("PHB", "R31", "C27", (150.1, 117.36)),
                         ("PHC", "R32", "C31", (159.75, 117.36))):

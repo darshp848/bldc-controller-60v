@@ -22,8 +22,8 @@ protocol, which is documented on the MAB site.
 | RS-422 TX / RX | PB10 / PB11 | USART3 (AF7), or TIM for BiSS/SSI clocking |
 | AUX GPIO A / B | PB6 / PB7 | GPIO / TIM4_CH1-2 (brake PWM on GPIO B as MD80) |
 | CAN RX / TX | PA11 / PA12 | FDCAN1 (AF9) |
-| CAN termination | PB12 | GPIO, high = 120 Ohm on |
-| LED green / red | PC13 / PC11 | GPIO |
+| CAN termination | PB12 | GPIO, high = termination on (R71 110 Ohm + relay on-resistance, <= 126 Ohm) |
+| LED green / red | PC13 / PC11 | GPIO; green is active low (PC13 sinks, it must not source), red active high |
 | HSE 8 MHz | PF0 / PF1 | |
 | SWD | PA13 / PA14, NRST | Tag-Connect TC2030-NL (SWO not connected; PB3 is SPI3) |
 | BOOT0 | PB8 | 10k pull-down; set nSWBOOT0 in option bytes |
@@ -58,7 +58,7 @@ which 170 MHz would not.
 | IDRIVEP_HS/LS | 300 mA | ~50 ns Miller plateau on ISC022N10NM6, tune for ringing |
 | IDRIVEN_HS/LS | 600 mA | |
 | TDRIVE | 1000 ns | |
-| VDS_LVL | 0.45 V | trips at ~130 A hot / ~200 A cold R_DS(on) |
+| VDS_LVL | 0.45 V | trips at ~130 A hot / ~200 A cold R_DS(on); VDRAIN sits 40-90 mV below VBUS behind its 22 ohm slew filter (R82), which makes the high-side VDS monitor read that much low |
 | OCP_MODE | latched fault | report over CAN, clear with ENABLE pulse |
 | CSA_GAIN | 20 V/V | see above |
 | VREF_DIV | on | output centred at VREF/2 = 1.65 V |

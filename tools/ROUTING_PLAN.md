@@ -36,9 +36,35 @@ Check loop: `bash tools/check.sh` (rebuild, kicad-cli DRC with refill and parity
 - Gates on the current board: DRC 0 unconnected, parity 0, 1 error (the MD80-inherent MECH1 / J3 courtyard overlap);
   copper hygiene 0 / 0 / 0 / 0; `tools/screw_rings.py` 4 holes clear (2.88 mm head ring, GND allowed); `dru_lint` 0
   problems; neck checks: VBUS J1 -> Q1/Q3/Q5, PHA/PHB/PHC (both FETs -> phase pad) and GND J1 -> RS1/RS3 survive
-  3.0 mm; LSA / LSC survive 2.0 mm (cut at 2.5: the shunt pad is 2.03 mm wide).
+  3.0 mm, TVS D1 too; LSA / LSC survive 2.0 mm (cut at 2.5: the shunt pad is 2.03 mm wide); `tools/edge_gap.py`:
+  60 V copper >= 0.5 mm from the edge on every layer.
 - Silkscreen: `tools/silk.py` (last board-script section) moves each clashing reference to a free spot beside its
   part and drops footprint silk within 0.3 mm of the board edge (L1's outline). 0 silk warnings, no reference hidden.
-- Not done: fab package, an independent review.
 - Helpers: `tools/vias_in.py`, `tools/tracks_in.py` (copper in a rectangle), `tools/gnd_islands.py` (outer GND
-  islands with no via).
+  islands with no via), `tools/via_spot.py` (free via spots near a pad), `tools/fid_spots.py`, `tools/edge_gap.py`,
+  `tools/sync_base.py` (base board follows netlist footprint changes), `tools/stackup.py`.
+
+## Review round, 2 Dec 2026 (three independent reviewers: power stage, routing, parts)
+Fixed: copper stack-up written into the board (2 oz F/B/In4, 1 oz In1-In3); VDRAIN slew filter (R82 22 ohm, C76
+2.2 uF); green LED sinks into PC13; R8 340k, R71 110, C40 22 uF, C7 50 V, snubber R MPN; VBUS / phase via rows at
+1.5 mm pitch (In1 webs under the bridges); TVS D1 four vias and its own pour; LSA on In2 + In3, LSC on In2;
+commutation caps solid with own vias, C26 moved to phase B; GND vias for C40/C76, C41, C5, C62, C74, D70, the MCU
+analog cap row and U1's exposed pad; SPA under SNA; SHC at Q5's source; 60 V copper 0.5 mm off the edge; +5V In4
+pour notched under the bottom-side encoder / SPI3 / nFAULT lanes; vias out of U3.2's and R3.1's pads; C64 / R7 pads
+kept out of pours (tombstoning); six fiducials.
+Not fixed, with reason:
+- L1 (SRN4018-470M, Isat 0.62 A) is below the LM5164's 1.25-1.75 A current limit. The only in-stock 47 uH part
+  that clears it is 6 x 6 mm (Bourns SRN6045TA-470M, Isat 2.0 A, footprint L_Bourns_SRN6045TA); it does not fit at
+  the rim beside U1 (board edge, U1 pins, MECH1 screw ring), so the 12 V buck needs re-placing to take it.
+- CAN has no CAN-to-VBUS fault tolerance (TCAN1044A +/-58 V); docs/mechanical.md says so. Check the Micro-Fit
+  orientation against a real MD80 before power-up.
+- MCU analog caps (C65/C66/C17, C61) stay 5-7 mm from pins 20/21/23: no room on either side at the pins without
+  moving the NTC parts and fan-out vias; their returns now go straight to In1.
+- NRST cap C67 stays at J6: no bottom-side site near pin 7's via (ENC_nCS, crystal and VBUS_SENSE vias).
+- U6's bypass C70 stays on top: a bottom cap across pins 2 / 3 overlaps U6's courtyard or puts +5V in MECH1's
+  (165.5, 84.5) screw ring.
+- CAN_TERM_EN on In4 crosses under the bottom-side encoder / SPI3 / nFAULT lanes (0.45 mm gap in their reference);
+  no via site for an In2 hop there.
+- Minor items left: series R on the SOx outputs (the DRV8353 datasheet gives no load guidance beyond 60 pF), CAN
+  pair balance / R71 at K1, GLC / SPC vias near the encoder axis, TEMP_FET in channel C, Q3 pin 1's 1.35 mm ledge.
+- Loop inductance of the rev C copper not re-simulated (sim/loop_inductance.py was run on rev B).

@@ -301,10 +301,12 @@ def north(B):
 
     can_bus(B)
 
-    # ---- +3V3 bulk cap C64 (F) from pin 35's via; its GND pad has no room for a via (CAN lanes below, the
-    # GPIO lanes on B.Cu), so it joins the F.Cu GND fill solidly
+    # ---- +3V3 bulk cap C64 (F) from pin 35's via; its GND pad on a trace to its own via, kept out of the fill
+    # (one pad solid in the fill and the other on a 0.2 mm trace risks tombstoning)
     B.trk("+3V3", [VIA[35], (163.4, 91.88), ("C64", "1")], 0.2)
-    B.solid("C64", pads={"2"})
+    B.via("GND", 162.6, 87.03, **VS)
+    B.trk("GND", [("C64", "2"), (162.6, 87.03)], 0.25)
+    B.no_pour("C64", {"2"})
 
 
 def can_bus(B):
@@ -340,7 +342,9 @@ def can_bus(B):
     # termination switch LED: K1.1 -> R70 (moved beside K1)
     B.trk("TERM_LED", [("K1", "1"), (142.4, 90.73), ("R70", "2")], w, "B.Cu")
     # termination enable: U5 pin 25's via -> In4 up the east side of U5's east via ring (x 163.6), west at y 91.15
-    # (between the north ring and the GND vias at y 91.95) -> via north of R70, outside the INH / INL lane nest
+    # (between the north ring and the GND vias at y 91.95) -> via north of R70, outside the INH / INL lane nest.
+    # It crosses under the bottom-side encoder / SPI3 / nFAULT lanes (x 150.2-152.5), a 0.45 mm gap in their In4
+    # reference: an In2 hop there has no via site (LED_GREEN on top, ENC_nCS below, NRST and the INH lanes inside).
     B.trk("CAN_TERM_EN", [(163.03, 97.25), (163.6, 96.68), (163.6, 91.6), (163.15, 91.15), (144.71, 91.15),
                           (144.11, 90.55)], w, "In4.Cu")
     B.via("CAN_TERM_EN", 144.11, 90.55, **VS)
