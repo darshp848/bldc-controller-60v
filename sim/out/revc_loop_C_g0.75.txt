@@ -1,0 +1,1 @@
+rev C phase C grid 0.75 mm: L=3.526 nH R=3.91 mOhm @ 100 MHz  (2352 s, 13073 segments)

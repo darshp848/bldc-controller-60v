@@ -320,6 +320,10 @@
       },
       {
         "netclass": "HV_60V",
+        "pattern": "VDRAIN"
+      },
+      {
+        "netclass": "HV_60V",
         "pattern": "PH*"
       },
       {

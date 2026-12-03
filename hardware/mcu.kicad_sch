@@ -2960,7 +2960,7 @@
 			)
 		)
 	)
-	(global_label "GND"
+	(global_label "LED_G_K"
 		(shape passive)
 		(at 85.09 167.64 180)
 		(fields_autoplaced yes)
@@ -3560,7 +3560,7 @@
 			)
 		)
 	)
-	(global_label "LED_G_A"
+	(global_label "+3V3"
 		(shape passive)
 		(at 92.71 167.64 0)
 		(fields_autoplaced yes)
@@ -3776,7 +3776,7 @@
 			)
 		)
 	)
-	(global_label "LED_G_A"
+	(global_label "LED_G_K"
 		(shape passive)
 		(at 55.88 182.88 270)
 		(fields_autoplaced yes)
@@ -4560,6 +4560,17 @@
 				)
 			)
 		)
+		(property "MPN" "Vishay CRCW040210K0FKED"
+			(at 264.16 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "7833da7e-e1a2-513b-8389-1adb0dda5955")
 		)
@@ -4639,7 +4650,7 @@
 				)
 			)
 		)
-		(property "MPN" "Abracon ABM8-8.000MHZ-B2-T (verify CL)"
+		(property "MPN" "ECS ECS-80-10-33-CGN-TR3"
 			(at 295.91 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -4650,7 +4661,7 @@
 				)
 			)
 		)
-		(property "Note" "HSE for FDCAN bit timing at 8 Mbit/s"
+		(property "Note" "HSE for FDCAN bit timing at 8 Mbit/s; ECX-32, CL 10 pF, -40 to 85 C"
 			(at 295.91 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -4703,7 +4714,7 @@
 				)
 			)
 		)
-		(property "Value" "10p"
+		(property "Value" "12p"
 			(at 338.07 46.48 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4736,6 +4747,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 337.82 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Murata GRM1555C1H120JA01D"
 			(at 337.82 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -4916,6 +4938,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
+			(at 142.24 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "cd03df25-1c45-53fe-8ec2-f3363834a3b5")
 		)
@@ -4995,6 +5028,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
+			(at 121.92 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "5917abac-96fc-56b1-ac61-548d021fbed3")
 		)
@@ -5031,7 +5075,7 @@
 				)
 			)
 		)
-		(property "Value" "10p"
+		(property "Value" "12p"
 			(at 317.75 45.21 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5064,6 +5108,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 317.5 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Murata GRM1555C1H120JA01D"
 			(at 317.5 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -5143,6 +5198,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 182.88 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Cal-Chip GMC10X7R475K10NT"
 			(at 182.88 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -5474,6 +5540,17 @@
 				)
 			)
 		)
+		(property "MPN" "Cal-Chip GMC04X7R105K10NT"
+			(at 203.2 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Note" "VDDA"
 			(at 203.2 41.91 0)
 			(hide yes)
@@ -5564,6 +5641,17 @@
 				)
 			)
 		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
+			(at 243.84 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "fcce69c5-e7fe-5a99-89e9-dd994c74e70c")
 		)
@@ -5633,6 +5721,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 101.6 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
 			(at 101.6 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -5733,6 +5832,17 @@
 				)
 			)
 		)
+		(property "Note" "Active low: PC13 sinks"
+			(at 88.9 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "7fb8d30f-2009-5e2a-9fcc-998b0755d5aa")
 		)
@@ -5802,6 +5912,17 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
+			(at 113.03 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2RKF1001X"
 			(at 113.03 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -5891,6 +6012,17 @@
 				)
 			)
 		)
+		(property "MPN" "Panasonic ERJ-2RKF1001X"
+			(at 55.88 180.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "3f212cbc-29c7-5f77-8af0-d1f508da5e08")
 		)
@@ -5960,6 +6092,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 162.56 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
 			(at 162.56 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -6140,6 +6283,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 223.52 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
 			(at 223.52 41.91 0)
 			(hide yes)
 			(show_name no)

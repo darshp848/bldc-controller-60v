@@ -22,8 +22,8 @@ protocol, which is documented on the MAB site.
 | RS-422 TX / RX | PB10 / PB11 | USART3 (AF7), or TIM for BiSS/SSI clocking |
 | AUX GPIO A / B | PB6 / PB7 | GPIO / TIM4_CH1-2 (brake PWM on GPIO B as MD80) |
 | CAN RX / TX | PA11 / PA12 | FDCAN1 (AF9) |
-| CAN termination | PB12 | GPIO, high = 120 Ohm on |
-| LED green / red | PC13 / PC11 | GPIO |
+| CAN termination | PB12 | GPIO, high = termination on (R71 110 Ohm + relay on-resistance, <= 126 Ohm) |
+| LED green / red | PC13 / PC11 | GPIO; green is active low (PC13 sinks, it must not source), red active high |
 | HSE 8 MHz | PF0 / PF1 | |
 | SWD | PA13 / PA14, NRST | Tag-Connect TC2030-NL (SWO not connected; PB3 is SPI3) |
 | BOOT0 | PB8 | 10k pull-down; set nSWBOOT0 in option bytes |
@@ -39,13 +39,18 @@ which 170 MHz would not.
 
 ## PWM, sensing, control
 
-- TIM1 centre-aligned, ARR = 2000 at 160 MHz -> 40 kHz. DRV8353 in 6x PWM mode; MCU dead time
-  ~150 ns on top of the driver's handshake dead time.
+- TIM1 centre-aligned, ARR = 1600 at 160 MHz -> 50 kHz (was 2000 -> 40 kHz). For the CubeMars
+  motors, 48-50 kHz keeps the current ripple at 13-16 % (37 % on the AK70-10) and the bus ripple at
+  or below 2.2 V on 1-2 m leads, except the AK10-9 at full current (up to 3.4 V). See
+  docs/simulation.md, "DC-bus resonance and PWM frequency". Use 60 kHz (ARR 1333) for the AK70-10 if
+  its ripple must stay under 30 %, or for the AK10-9 if its bus ripple must stay under 2.4 V. Keep
+  20-32 kHz out. DRV8353 in 6x PWM mode; MCU dead time ~150 ns on top of the
+  driver's handshake dead time.
 - **Two-shunt sensing (layout rev B):** shunts on phases A and C only; phase B's low side goes
   straight to GND, so ib = -(ia + ic). Sample SOA and SOC at the counter underflow (all
   low-side FETs on), ADC1+ADC2 dual simultaneous, triggered from TIM1 TRGO2. Both measured
-  phases need their low side on for about 2 us, so limit the A and C duty to about 92 %; phase B can
-  go to 100 %. With 0.5 mOhm shunts and CSA gain 20: 10 mV/A, +/-140 A range,
+  phases need their low side on for about 2 us, so limit the A and C duty to about 90 % at 50 kHz
+  (92 % at 40 kHz, 88 % at 60 kHz); phase B can go to 100 %. With 0.5 mOhm shunts and CSA gain 20: 10 mV/A, +/-140 A range,
   ~80 mA per LSB.
 - Loop rates to match the MD80: current/torque and impedance 40 kHz, velocity 5 kHz,
   position 1 kHz. CORDIC for sin/cos, FMAC optional.
@@ -55,10 +60,10 @@ which 170 MHz would not.
 | Register field | Value | Reason |
 |---|---|---|
 | PWM_MODE | 6x | independent HS/LS from TIM1 |
-| IDRIVEP_HS/LS | 300 mA | ~50 ns Miller plateau on ISC022N10NM6, tune for ringing |
-| IDRIVEN_HS/LS | 600 mA | |
+| IDRIVEP_HS/LS | 150 mA | rev C double pulse (docs/simulation.md): 300 mA lets phase B's diode-recovery spike reach the 100 V clamp at 80 A / 60 V; 150 mA keeps 60-70 V. ~80 ns Miller time (11.9 nC / 150 mA). Raise only after measuring |
+| IDRIVEN_HS/LS | 300 mA | at 600 mA the vendor model puts low-side turn-off at 99-101 V (80 A / 60 V); 300 mA keeps 72-87 V |
 | TDRIVE | 1000 ns | |
-| VDS_LVL | 0.45 V | trips at ~130 A hot / ~200 A cold R_DS(on) |
+| VDS_LVL | 0.45 V | trips at ~130 A hot / ~200 A cold R_DS(on); VDRAIN sits 40-90 mV below VBUS behind its 22 ohm slew filter (R82), which makes the high-side VDS monitor read that much low |
 | OCP_MODE | latched fault | report over CAN, clear with ENABLE pulse |
 | CSA_GAIN | 20 V/V | see above |
 | VREF_DIV | on | output centred at VREF/2 = 1.65 V |

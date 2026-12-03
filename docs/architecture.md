@@ -10,7 +10,7 @@ connectors, encoder position and its **20 A continuous / 80 A peak** phase curre
 |---|---|---|---|
 | Nominal input | 24-42 V | 48 V | 48 V (12S-13S Li-ion) |
 | Operating range | 10-48 V | 12-60 V | 12-60 V |
-| Transient withstand | not published | not published | 100 V parts, TVS clamps at 96.8 V @ 6.2 A |
+| Transient withstand | not published | not published | 100 V parts, TVS (5.0SMDJ60A) clamps at 96.8 V @ 51.6 A; the 96.4 V hot-plug peak leaves ~4 % margin, so use inrush limiting / pre-charge at 60 V |
 | Continuous phase current (no cooling) | 20 A | 12 A | 20 A (see thermal notes) |
 | Peak phase current (2 s) | 80 A | 40 A | 80 A |
 | Max input current (connector) | 10 A RMS | 10 A RMS | 10 A RMS (same connector) |
@@ -46,7 +46,7 @@ photos and the STEP model rather than read from a schematic:
 |---|---|---|---|
 | Gate driver + CSA | TI **DRV8353SRTAR** (WQFN-40 6x6) | VDRAIN 100 V (102 V abs), VM 9-75 V | 100 V class, SPI-programmable IDRIVE, 3 low-side CSAs (gain 5/10/20/40), VDS and VGS monitoring |
 | MOSFETs (x6) | Infineon **ISC022N10NM6ATMA1** (SuperSO8 5x6) | 100 V, 2.24 mOhm max @ 10 V | Lowest R_DS(on) 100 V part in the MD80's 5x6 footprint; this is what keeps 80 A peak |
-| Shunts (x2, phases A and C) | 0.5 mOhm 2512 Kelvin (Vishay WSK2512), top side between the FETs | 3 W class | 10 mV/A; with CSA gain 20 gives +/-140 A range, 80 mA/LSB at 12 bit. Two-shunt sensing keeps the commutation loop at about 3 nH (docs/simulation.md) |
+| Shunts (x2, phases A and C) | 0.5 mOhm 2512 Kelvin (Vishay WSK2512), top side between the FETs | 1 W (WSK2512 rating): 0.2 W at 20 A; 80 A at full low-side duty is 3.2 W, so peaks rely on the pulse rating (check the datasheet pulse chart for the hold time); tempco +/-350 ppm/K at 0.5 mOhm | 10 mV/A; with CSA gain 20 gives +/-140 A range, 80 mA/LSB at 12 bit. Two-shunt sensing keeps the commutation loop at about 3 nH (docs/simulation.md) |
 | DC-link | 24x **TDK C3216X7S2A225K160AB** 2.2 uF 100 V X7S 1206 | 100 V | Same 1206 rows as MD80 (12 top + 12 bottom), 53 uF nominal, ~20 uF at 48 V bias |
 | Input TVS | Littelfuse **5.0SMDJ60A** (SMC) | VRWM 60 V, VC 96.8 V at 51.6 A | Holds a 60 V hot-plug through a 2 m cable below 100 V (the SMBJ60A reached 106 V in simulation) |
 | 60 V -> 12 V | TI **LM5164DDAR** | 6-100 V in, 1 A | Feeds gate drive (DRV8353 VM) and the 5 V buck |
@@ -72,7 +72,7 @@ which is needed anyway for the logic rails.
 VBUS 12-60 V --+-- 6x ISC022N10NM6 half-bridges -- motor
                +-- DRV8353 VDRAIN (HS drain sense + charge-pump reference)
                +-- 5.0SMDJ60A, 24x 2.2 uF/100 V, 100k/5.1k VBUS sense
-               +-- LM5164 (400 kHz, UVLO ~10.8 V) --> +12V
+               +-- LM5164 (1 MHz, UVLO ~10.8 V) --> +12V
                         +-- DRV8353 VM (gate drive)
                         +-- TPS62163 --> +5V --+-- TCAN1044 VCC, AUX1/AUX2 5 V out
                                                +-- TLV75533 --> +3V3 --+-- MCU, AS5047P, MAX3490, CAN VIO
@@ -98,12 +98,18 @@ in KiCad and stop using the generator. Pick one; mixing them loses edits.
 ## BOM
 
 `docs/bom.csv` is exported from the schematic (grouped, with MPN and notes, DNP marked).
-Parts without an MPN are generic passives: use X7R/X7S, and at least 16 V for anything on
-3.3 V/5 V nets, 25 V on the 12 V rail, 100 V on VBUS/phase nets (those already carry an MPN).
-Items marked "verify" in the MPN column were chosen from memory of the product line and
-have not been checked against a distributor listing yet:
+Every fitted part has an MPN except the board features (holes, wire pads, Tag-Connect). Part numbers and stock were
+checked on DigiKey's API on 3 Dec 2026; re-read stock on the order day. Small passives are X7R or C0G; see
+`hardware/fab/README.md` for sourcing notes.
 
-- Vishay WSK2512 at 0.5 mOhm (if unavailable, a 0.5 mOhm 2512 Kelvin shunt from another series needs a footprint change)
-- Bourns SRN4018-470M saturation current (needs >= 0.8 A; the 12 V rail draws ~0.25 A)
-- Murata GRM188R72A473KA01D (47 nF 100 V 0603 charge-pump capacitor)
-- Abracon ABM8-8.000MHZ-B2-T load capacitance vs the 10 pF load caps
+- Shunts RS1/RS3: Vishay WSK2512L5000FEA (0.5 mOhm, T = 2.66 mm terminal, which the footprint matches). Vishay lists
+  it as active, but no authorized distributor had stock on 3 Dec 2026, only two independents. The in-stock
+  alternative, WSK1216L5000FEA (0.5 mOhm, 5 W, 4-terminal), is a 3.1 x 3.8 mm part and needs a new footprint and
+  re-routed shunt copper on both phases.
+- C40 (VM bulk) is 10 uF 25 V X7R 0805: no 22 uF 25 V 0805 was in stock at an authorized distributor.
+- L1 is a Wurth 74438356220 (22 uH, Isat 2.45 A at 30 % drop, 1.1 A at 10 %, 4.1 x 4.1 x 2.1 mm), above the
+  LM5164's 1.75 A max current limit; the buck runs at 1 MHz (R5 30.1k, R8 137k) so 22 uH keeps the ripple at
+  0.41 A p-p. The earlier SRN4018-470M saturated at 0.62 A, and 47 uH parts with enough Isat are 6 x 6 x 4.2 mm,
+  over the MD80's 4.0 mm top-side height envelope. Hot Isat (85-100 C) is not in the datasheet.
+- Y1 is an ECS ECS-80-10-33-CGN-TR3 (ECX-32, 8 MHz, CL 10 pF, ESR 400 ohm max, C0 5 pF max) with 12 pF load caps;
+  gm_crit 0.91 mA/V against the STM32G474 HSE Gmcritmax of 1.5 mA/V.

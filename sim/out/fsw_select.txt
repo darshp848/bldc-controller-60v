@@ -1,0 +1,120 @@
+
+AK70-10 KV100: L_LL 113 uH, fe_max 1680 Hz, motor-L / bank mode 3.42 kHz (10x rule needs fsw >= 34.2 kHz)
+  fsw   ripple(rated,M1) %rated  P_sw  P_cu,rip  total | bus nominal worst (rated) | least-damped | cable A rms (nom) | part A rms | tone | pass
+  20 k   6.34 A pp    88 %   0.82   0.366   1.18 | 13.73 V (nominal bench x1 1.0m c5) |  20.94 V |  22.20 |  0.94 | no | ----
+  24 k   5.30 A pp    74 %   0.98   0.254   1.24 | 17.88 V (nominal bench x1 0.3m c9) |  29.43 V |  26.22 |  1.13 | no | ----
+  28 k   4.54 A pp    63 %   1.15   0.186   1.33 | 12.61 V (nominal bench x1 0.3m c3) |  21.27 V |  22.73 |  0.93 | no | ----
+  32 k   3.96 A pp    55 %   1.31   0.143   1.45 |  8.05 V (nominal pds x1 0.3m c2) |  11.12 V |  17.33 |  0.67 | ok | T---
+  36 k   3.53 A pp    49 %   1.47   0.113   1.59 |  6.72 V (nominal bench x1 0.3m c6) |  12.59 V |  15.45 |  0.64 | ok | TX--
+  40 k   3.18 A pp    44 %   1.64   0.091   1.73 |  5.04 V (nominal bench x1 0.3m c4) |   7.94 V |  13.06 |  0.54 | ok | TX--
+  48 k   2.65 A pp    37 %   1.97   0.064   2.03 |  3.79 V (nominal pds x1 0.3m c1) |   4.59 V |  10.48 |  0.47 | ok | TX--
+  60 k   2.12 A pp    29 %   2.46   0.041   2.50 |  2.49 V (nominal pds x1 0.3m c0) |   3.46 V |   6.83 |  0.39 | ok | TX-R
+  lowest fsw passing every constraint (T tone, X 10x rule, B bus 2.4 V, R ripple 30 %): none in 20-60 kHz
+
+AK10-9 V2 KV60: L_LL 181 uH, fe_max 1008 Hz, motor-L / bank mode 2.70 kHz (10x rule needs fsw >= 27.0 kHz)
+  fsw   ripple(rated,M1) %rated  P_sw  P_cu,rip  total | bus nominal worst (rated) | least-damped | cable A rms (nom) | part A rms | tone | pass
+  20 k   4.17 A pp    39 %   1.23   0.103   1.33 | 19.86 V (nominal bench x1 1.0m c5) |  30.26 V |  32.35 |  1.37 | no | ----
+  24 k   3.47 A pp    33 %   1.47   0.071   1.55 | 25.72 V (nominal bench x1 0.3m c9) |  42.31 V |  37.92 |  1.64 | no | ----
+  28 k   2.97 A pp    28 %   1.72   0.052   1.77 | 18.50 V (nominal bench x1 0.3m c3) |  31.18 V |  33.26 |  1.36 | ok | TX-R
+  32 k   2.61 A pp    25 %   1.97   0.040   2.01 | 11.81 V (nominal pds x1 0.3m c2) |  16.26 V |  25.32 |  0.98 | ok | TX-R
+  36 k   2.31 A pp    22 %   2.21   0.032   2.24 |  9.85 V (nominal bench x1 0.3m c6) |  18.44 V |  22.63 |  0.94 | ok | TX-R
+  40 k   2.08 A pp    20 %   2.46   0.026   2.48 |  7.36 V (nominal bench x1 0.3m c4) |  11.64 V |  19.08 |  0.79 | ok | TX-R
+  48 k   1.73 A pp    16 %   2.95   0.018   2.97 |  5.57 V (nominal pds x1 0.3m c1) |   7.16 V |  15.43 |  0.70 | ok | TX-R
+  60 k   1.39 A pp    13 %   3.69   0.012   3.70 |  3.65 V (nominal pds x1 0.3m c0) |   5.49 V |   9.97 |  0.57 | ok | TX-R
+  lowest fsw passing every constraint (T tone, X 10x rule, B bus 2.4 V, R ripple 30 %): none in 20-60 kHz
+
+AK70-9 V3 KV60: L_LL 408 uH, fe_max 1008 Hz, motor-L / bank mode 1.80 kHz (10x rule needs fsw >= 18.0 kHz)
+  fsw   ripple(rated,M1) %rated  P_sw  P_cu,rip  total | bus nominal worst (rated) | least-damped | cable A rms (nom) | part A rms | tone | pass
+  20 k   1.89 A pp    30 %   0.71   0.049   0.76 | 11.70 V (nominal bench x1 1.0m c5) |  17.80 V |  18.98 |  0.81 | no | -X--
+  24 k   1.59 A pp    25 %   0.85   0.034   0.88 | 15.17 V (nominal bench x1 0.3m c9) |  24.94 V |  22.29 |  0.96 | no | -X-R
+  28 k   1.35 A pp    22 %   0.99   0.025   1.01 | 10.84 V (nominal bench x1 0.3m c3) |  18.27 V |  19.45 |  0.80 | ok | TX-R
+  32 k   1.18 A pp    19 %   1.13   0.019   1.15 |  6.96 V (nominal pds x1 0.3m c2) |   9.57 V |  14.86 |  0.58 | ok | TX-R
+  36 k   1.05 A pp    17 %   1.27   0.015   1.29 |  5.79 V (nominal bench x1 0.3m c6) |  10.84 V |  13.29 |  0.55 | ok | TX-R
+  40 k   0.95 A pp    15 %   1.41   0.012   1.43 |  4.32 V (nominal bench x1 0.3m c4) |   6.86 V |  11.20 |  0.47 | ok | TX-R
+  48 k   0.79 A pp    13 %   1.70   0.009   1.71 |  3.26 V (nominal pds x1 0.3m c1) |   4.48 V |   9.00 |  0.41 | ok | TX-R
+  60 k   0.63 A pp    10 %   2.12   0.006   2.13 |  2.15 V (nominal pds x1 0.3m c0) |   3.37 V |   5.85 |  0.33 | ok | TXBR
+  lowest fsw passing every constraint (T tone, X 10x rule, B bus 2.4 V, R ripple 30 %): 60 kHz
+
+AK60-6 V3 KV80: L_LL 676 uH, fe_max 896 Hz, motor-L / bank mode 1.40 kHz (10x rule needs fsw >= 14.0 kHz)
+  fsw   ripple(rated,M1) %rated  P_sw  P_cu,rip  total | bus nominal worst (rated) | least-damped | cable A rms (nom) | part A rms | tone | pass
+  20 k   1.14 A pp    30 %   0.42   0.022   0.45 |  7.11 V (nominal bench x1 1.0m c5) |  10.82 V |  11.53 |  0.49 | no | -X--
+  24 k   0.96 A pp    25 %   0.51   0.015   0.52 |  9.23 V (nominal bench x1 0.3m c9) |  15.18 V |  13.57 |  0.59 | no | -X-R
+  28 k   0.82 A pp    21 %   0.59   0.012   0.61 |  6.62 V (nominal bench x1 0.3m c3) |  11.13 V |  11.86 |  0.49 | ok | TX-R
+  32 k   0.71 A pp    19 %   0.68   0.009   0.69 |  4.23 V (nominal pds x1 0.3m c2) |   5.82 V |   9.04 |  0.35 | ok | TX-R
+  36 k   0.64 A pp    17 %   0.76   0.007   0.77 |  3.51 V (nominal bench x1 0.3m c6) |   6.57 V |   8.06 |  0.33 | ok | TX-R
+  40 k   0.57 A pp    15 %   0.85   0.006   0.85 |  2.63 V (nominal bench x1 0.3m c4) |   4.17 V |   6.81 |  0.28 | ok | TX-R
+  48 k   0.48 A pp    13 %   1.02   0.004   1.02 |  1.98 V (nominal pds x1 0.3m c1) |   2.73 V |   5.47 |  0.25 | ok | TXBR
+  60 k   0.38 A pp    10 %   1.27   0.003   1.27 |  1.31 V (nominal pds x1 0.3m c0) |   2.05 V |   3.56 |  0.20 | ok | TXBR
+  lowest fsw passing every constraint (T tone, X 10x rule, B bus 2.4 V, R ripple 30 %): 48 kHz
+
+Bus ripple (V p-p) by network, AK70-10 KV100, rated current, nominal damping, worst over bank C / cable L' / M:
+  network                    20k     24k     28k     32k     36k     40k     48k     60k
+  battery x1 0.3m          10.80    7.69    5.66    4.20    3.01    2.36    1.82    1.23
+  battery x1 1.0m           8.25    5.87    3.87    3.00    2.41    2.03    1.47    1.07
+  battery x1 2.0m           6.31    4.09    3.08    2.47    2.06    1.74    1.34    1.03
+  bench x1 0.3m            12.69   17.88   12.61    7.56    6.72    5.04    3.30    2.14
+  bench x1 1.0m            13.73    8.68    6.64    4.33    3.12    2.79    1.83    1.22
+  bench x1 2.0m             8.12    5.23    3.54    3.07    2.48    2.12    1.41    1.04
+  pds x1 0.3m               2.82    3.14    6.19    8.05    6.39    4.22    3.79    2.49
+  pds x1 1.0m              11.28    9.23    5.78    5.29    3.47    2.57    2.21    1.51
+  pds x1 2.0m               7.24    5.78    3.69    2.88    2.32    2.13    1.45    1.05
+  pds x2 0.3m              10.20    7.84    6.88    4.93    4.42    3.42    2.28    1.66
+  pds x2 1.0m               6.76    5.31    3.65    2.83    2.30    2.05    1.50    1.24
+  pds x2 2.0m               4.93    3.49    2.72    2.28    1.94    1.65    1.39    1.08
+  pds x4 0.3m               6.19    4.79    4.03    4.50    3.48    2.90    2.28    1.67
+  pds x4 1.0m               4.78    3.67    3.08    2.67    2.20    2.04    1.56    1.13
+  pds x4 2.0m               3.84    3.15    2.67    2.27    1.94    1.71    1.38    1.04
+
+Bus ripple (V p-p) by network, AK10-9 V2 KV60, rated current, nominal damping, worst over bank C / cable L' / M:
+  network                    20k     24k     28k     32k     36k     40k     48k     60k
+  battery x1 0.3m          15.60   11.04    8.25    6.12    4.44    3.71    2.82    1.91
+  battery x1 1.0m          11.91    8.36    5.69    4.62    3.58    3.17    2.25    1.57
+  battery x1 2.0m           9.07    5.94    4.58    3.66    3.16    2.56    1.97    1.50
+  bench x1 0.3m            18.42   25.72   18.50   11.01    9.85    7.36    5.09    3.36
+  bench x1 1.0m            19.86   12.42    9.73    6.69    4.86    4.41    2.86    1.87
+  bench x1 2.0m            11.76    7.51    5.13    4.65    3.85    3.27    2.09    1.52
+  pds x1 0.3m               4.07    4.56    9.09   11.81    9.33    6.21    5.57    3.65
+  pds x1 1.0m              16.21   13.29    8.53    7.70    5.09    3.80    3.39    2.35
+  pds x1 2.0m              10.47    8.25    5.44    4.19    3.64    3.20    2.15    1.54
+  pds x2 0.3m              14.84   11.25   10.13    7.20    6.46    5.01    3.35    2.50
+  pds x2 1.0m               9.75    7.56    5.37    4.15    3.43    3.08    2.21    1.82
+  pds x2 2.0m               7.15    5.10    4.02    3.33    2.83    2.42    2.02    1.57
+  pds x4 0.3m               8.98    6.88    5.94    6.63    5.04    4.27    3.33    2.44
+  pds x4 1.0m               6.93    5.30    4.50    3.90    3.21    3.00    2.27    1.66
+  pds x4 2.0m               5.58    4.57    3.86    3.32    2.84    2.50    2.03    1.52
+
+Bus ripple (V p-p) by network, AK70-9 V3 KV60, rated current, nominal damping, worst over bank C / cable L' / M:
+  network                    20k     24k     28k     32k     36k     40k     48k     60k
+  battery x1 0.3m           9.18    6.51    4.83    3.60    2.70    2.26    1.72    1.15
+  battery x1 1.0m           7.01    4.92    3.34    2.79    2.16    1.93    1.36    0.92
+  battery x1 2.0m           5.33    3.52    2.77    2.19    1.92    1.51    1.15    0.88
+  bench x1 0.3m            10.86   15.17   10.84    6.47    5.79    4.32    3.16    2.05
+  bench x1 1.0m            11.70    7.32    5.70    4.05    2.99    2.69    1.76    1.13
+  bench x1 2.0m             6.92    4.42    3.05    2.80    2.35    1.98    1.22    0.90
+  pds x1 0.3m               2.40    2.69    5.33    6.96    5.48    3.66    3.26    2.15
+  pds x1 1.0m               9.53    7.84    5.00    4.52    3.09    2.24    2.07    1.43
+  pds x1 2.0m               6.15    4.85    3.20    2.50    2.23    1.93    1.28    0.91
+  pds x2 0.3m               8.74    6.62    5.93    4.24    3.80    2.95    1.98    1.50
+  pds x2 1.0m               5.73    4.45    3.16    2.48    2.05    1.85    1.30    1.08
+  pds x2 2.0m               4.21    3.02    2.38    1.98    1.67    1.42    1.19    0.93
+  pds x4 0.3m               5.29    4.06    3.48    3.92    2.96    2.52    1.95    1.43
+  pds x4 1.0m               4.08    3.13    2.63    2.30    1.89    1.76    1.33    0.97
+  pds x4 2.0m               3.29    2.70    2.26    1.95    1.66    1.47    1.19    0.89
+
+Bus ripple (V p-p) by network, AK60-6 V3 KV80, rated current, nominal damping, worst over bank C / cable L' / M:
+  network                    20k     24k     28k     32k     36k     40k     48k     60k
+  battery x1 0.3m           5.58    3.97    2.95    2.19    1.64    1.38    1.05    0.70
+  battery x1 1.0m           4.26    3.00    2.03    1.72    1.31    1.18    0.82    0.56
+  battery x1 2.0m           3.23    2.14    1.69    1.35    1.17    0.92    0.70    0.54
+  bench x1 0.3m             6.60    9.23    6.62    3.94    3.51    2.63    1.93    1.24
+  bench x1 1.0m             7.11    4.46    3.48    2.51    1.82    1.64    1.07    0.68
+  bench x1 2.0m             4.21    2.70    1.87    1.73    1.43    1.21    0.75    0.55
+  pds x1 0.3m               1.45    1.64    3.25    4.23    3.32    2.22    1.98    1.31
+  pds x1 1.0m               5.79    4.78    3.05    2.75    1.88    1.36    1.26    0.87
+  pds x1 2.0m               3.73    2.96    1.95    1.54    1.36    1.17    0.77    0.55
+  pds x2 0.3m               5.31    4.03    3.62    2.58    2.31    1.79    1.20    0.91
+  pds x2 1.0m               3.47    2.72    1.92    1.52    1.24    1.13    0.79    0.66
+  pds x2 2.0m               2.56    1.84    1.45    1.21    1.01    0.87    0.72    0.57
+  pds x4 0.3m               3.22    2.48    2.12    2.37    1.80    1.53    1.19    0.87
+  pds x4 1.0m               2.48    1.91    1.60    1.39    1.15    1.07    0.81    0.59
+  pds x4 2.0m               2.00    1.63    1.38    1.19    1.01    0.89    0.72    0.54
