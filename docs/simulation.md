@@ -95,8 +95,132 @@ Sensitivity:
 
 Not covered: temperature (hot R_DS(on), hot recovery charge), the high-side turn-on / low-side
 recovery event (the mirror case, assumed similar), DRV8353 output resistance beyond the Thevenin
-IDRIVE model, and Infineon's OptiMOS 6 model (not on hand; worth downloading for a recovery-accurate
-check if Infineon models recovery for this family).
+IDRIVE model, the DRV8353 pin stresses (SHx / VDRAIN to the pins the datasheet names, guard D9),
+one-element LTspice checks of Coss and R_DS(on) (checked by hand only), and Infineon's OptiMOS 6
+model (not on hand; worth downloading for a recovery-accurate check if Infineon models recovery for
+this family). The turn-on gate current returning through ground is an inference: the DRV8353
+datasheet says the gate loop returns at SPx, but the pull-up current comes from VGLS, whose
+capacitor (C45) is tied to ground.
+
+## DC-bus resonance and PWM frequency for the CubeMars motors (3 Dec 2026)
+
+Method from an earlier 48 V inverter DC-link resonance study (unpublished). Scripts: `sim/inverter_ripple.py` (ideal SVPWM
+inverter and motor), `sim/bus_ripple.py` (bus network, poles, ripple), `sim/fsw_select.py`
+(selection). Results: `sim/out/bus_poles.log`, `bus_sweep.json`, `fsw_select.txt` / `.png`.
+
+**Model.**
+- **Inverter:** an ideal switched SVPWM inverter (centre aligned, min-max injection) drives each motor
+  as R, L and back-EMF. Its DC-link current is solved per harmonic, up to 1 MHz, through the bus
+  network.
+- **Bus network:** board bank, Micro-Fit lead, supply, and optionally other boards on a daisy chain
+  with their carriers aligned.
+- **Modes:** poles and Q come from the generalised eigenvalues of the network, not from the width of
+  the |Z| peak.
+
+**Checks.**
+- **DC-link RMS current:** within 0.7 % of Kolar & Round (IEE Proc. EPA 2006) for M 0.3-1.1.
+- **Eigenvalues:** exact against a closed-form R-L-C case.
+- **Bus impedance:** matches LTspice AC exactly (0.00 %, 1 kHz-1 MHz).
+- **Step size:** 200 to 800 points per PWM period changes the ripple by 1.4 % (400 used).
+- **Inputs:** an independent agent re-derived every datasheet input. That check moved the
+  capacitor bias range to TDK's own data.
+- **Bus ripple hand check:** Î/(8 C fsw) gives about 1.0 V p-p for the bank alone at 40 kHz,
+  against 1.9 V simulated for battery 1 m. The cable resonance below fsw accounts for the rest.
+
+**Inputs.**
+
+| Input | Value | Source |
+|---|---|---|
+| Motors, R_LL / L_LL | AK70-10 KV100 272 mOhm / 113 uH; AK10-9 V2 KV60 195 mOhm / 181 uH; AK70-9 V3 KV60 475 mOhm / 408 uH; AK60-6 V3 KV80 595 mOhm / 676 uH | DATASHEET, cubemars.com product pages |
+| Motor current | rated / peak "ADC", taken as phase amplitude | CubeMars does not state the basis |
+| Board bank | 24x C3216X7S2A225K160AB: 0.80 uF at 48 V, 0.62 uF at 60 V (TDK data), 0.90 uF upper corner; ESR 27 mOhm per part at 40 kHz | DATASHEET (TDK reference data); upper corner ASSUMED |
+| Lead | Micro-Fit 3.0, two 18 AWG wires per pole, 0.3 / 1 / 2 m | ASSUMED (no MAB cable spec published) |
+| Lead loop inductance | 0.50 / 0.75 / 1.30 uH/m: bundled / twisted / loose | (mu0/pi) acosh(D/2a) x 1.138, FHWA measured-to-formula calibration |
+| Lead resistance | 20.9 mOhm/m (x 1.5 for skin and proximity effect in the nominal case) | DATASHEET; factor ASSUMED |
+| Contacts | 4-20 mOhm | Micro-Fit 10 mOhm max per contact, DATASHEET |
+| Battery | 25-80 mOhm, 0.4-3 uH | 13S Li-ion pack, ASSUMED |
+| MAB PDS | 282 uF hybrid polymer, 1.35 mOhm path | PUBLISHED-DESIGN; bank ESR 3-8 mOhm ASSUMED |
+| Bench supply | 0.72-6.12 mF output, ESR 3-30 mOhm | EA PSI 9000 datasheet values |
+
+**Bus modes.** With only about 19 uF on the board, the board / lead resonance sits at 17-77 kHz for
+one board and 60-136 kHz between boards on a chain.
+
+| Damping | One board, Q | Chained boards, Q | Criterion |
+|---|---|---|---|
+| Nominal | 3.2-6 | up to 8.7 | Q <= 1.5 |
+| Least damped: every loss term at its minimum, DC wire resistance | 8-16 | about 20 | |
+
+Every network fails Q <= 1.5, as the MD80's own ceramic-only DC link would. The MAB PDS's polymer
+bank adds a well-damped 8 kHz mode (Q 1.3) but does not damp the lead mode.
+
+The 10x rule (two-sided reading): the lead mode can never be 10x away from fsw in either
+direction. The mode between the motor inductance and the board bank is 1 / (2 pi sqrt(L_LL C_bank)):
+
+| Motor | Motor / bank mode | Rule needs fsw >= |
+|---|---|---|
+| AK70-10 | 3.42 kHz | 34 kHz |
+| AK10-9 | 2.70 kHz | 27 kHz |
+| AK70-9 | 1.80 kHz | 18 kHz |
+| AK60-6 | 1.40 kHz | 14 kHz |
+
+**Results, 48 V, rated current, nominal damping.**
+
+Bus-ripple ranges run from the lowest-current motor (AK60-6, 3.8 A) to the highest (AK10-9, 10.6 A);
+ripple scales with motor current. Each value is the worst over bank C, lead L' and M for that motor
+(`sim/fsw_table_check.py`).
+
+| PWM | AK70-10 current ripple | AK10-9 / AK70-9 / AK60-6 current ripple | Bus ripple, battery or PDS on a 1-2 m lead | Bus ripple, one board on a 0.3 m lead to a bench supply or PDS | Board + motor loss vs 40 kHz |
+|---|---|---|---|---|---|
+| 20-28 kHz | 63-88 % | 21-39 % | 3.1-16 V p-p | 6.6-26 V p-p | -0.2 to -1.2 W |
+| 32 kHz | 55 % | 19-25 % | 2.8-7.7 V | 4.2-12 V | -0.2 to -0.5 W |
+| 40 kHz | 44 % | 15-20 % | 1.4-3.8 V | 2.6-7.4 V | 0 |
+| 48 kHz | 37 % | 13-16 % | 1.3-3.4 V | 2.0-5.6 V | +0.2 to +0.5 W |
+| 60 kHz | 29 % | 10-13 % | 0.9-2.4 V | 1.3-3.7 V | +0.4 to +1.2 W |
+
+At 48 kHz, the motors other than the AK10-9 stay at or below 2.2 V on 1-2 m leads. The AK10-9 at its
+10.6 A rated current reaches 3.4 V, on a PDS with a 1 m lead.
+
+- **Audible-tone floor:** fsw - 5 fe at no-load speed > 20 kHz. It needs at least
+  28.4 kHz for the AK70-10 (fe 1680 Hz) and 25 kHz for the others.
+- **Capacitor ripple current:** 0.2-1.6 A rms per bank part, under 0.1 W each.
+- **Lead ripple current:** reaches 5.5-15 A rms on the worst short-lead network at 48 kHz (AK60-6 to
+  AK10-9). That is comparable to the MD80's 10 A RMS connector rating, so short stiff leads also heat
+  the connector.
+
+**Choice.**
+- **Default 48-50 kHz for all four motors.** It passes the tone floor and the 10x rule on every
+  motor. Current ripple is 13-16 % of rated on the AK10-9 / AK70-9 / AK60-6 and 37 % on the AK70-10.
+  - AK70-10, AK70-9 and AK60-6: bus ripple is at most 2.2 V p-p on 1-2 m leads and in chains.
+  - AK10-9 at its full rated current: 2.0-2.3 V on most 1-2 m networks, but 3.4 V on a PDS with a
+    1 m lead.
+  - Short 0.3 m leads to a stiff supply: 2.0-5.6 V.
+  - The AK10-9 needs 60 kHz to stay under 2.4 V on every 1-2 m network. That costs about 0.7 W more
+    than 48 kHz.
+- **Firmware timer:** TIM1 ARR 1600 at 160 MHz gives 50.0 kHz.
+- **Cost against 40 kHz:** 0.2-0.5 W more loss at these motors' rated currents. The duty limit for
+  two-shunt sensing drops from about 92 % to about 90 %.
+- **AK70-10 at 60 kHz** if its ripple must stay under 30 %. That costs about 0.5 W more and caps duty
+  near 88 %. Check the current-sense window first.
+- **40 kHz (the MD80's loop rate)** is fine for the AK70-9 and AK60-6: current ripple 15 %, bus at
+  most 2.6 V on 1-2 m leads. The AK10-9 at rated current reaches 3.2-3.8 V there. Short stiff leads
+  see 2.6-7.4 V.
+- **Avoid 20-32 kHz:** 2 fsw lands on the short-lead modes. It also breaks the tone floor and the
+  10x rule for the AK70-10.
+- **Wiring rule:** do not feed one board through a 0.3 m lead straight from a stiff low-ESR supply.
+  Use 1 m or more, or a chain. Damping (an RC damper at the supply or on the board) was not studied.
+  The MD80 height envelope leaves no room for one on the board, and the earlier study found that damping at the
+  far end fails when the lead inductance sits outside it.
+
+**Not covered:**
+- dead time;
+- current-loop bandwidth against fsw;
+- motor iron loss from ripple, which favours higher fsw;
+- regen and load steps;
+- hot-plug;
+- the motor-lead resonance;
+- a measured cable.
+
+None of this has been measured.
 
 ## Layout rev B
 

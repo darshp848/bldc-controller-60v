@@ -15,3 +15,6 @@ sim/out/revc_*.inp
 sim/out/revc_copper.json
 hardware/review/
 hardware/base/*.kicad_prl
+sim/out/bus_sweep.json
+sim/out/sens_*/
+sim/out/_aborted/
