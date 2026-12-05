@@ -1,4 +1,4 @@
-"""Supplies: 12 V buck U1 (LM5164, F.Cu), 5 V buck U2 (TPS62163, B.Cu), 3.3 V LDO U3 (B.Cu) and the rails out of them.
+"""Supplies: 12 V buck U1 (LM5017, F.Cu), 5 V buck U2 (TPS62163, B.Cu), 3.3 V LDO U3 (B.Cu) and the rails out of them.
 
 Layer use in the north half:
   In4    +12V lanes (L1 / C11 / C10 -> R6, C8, C12 / U2, and the gate driver's VM via) and a +5V pour from the
@@ -18,13 +18,13 @@ def place(B):
     mv("C7", 139.2, 79.85, 180, "B")     # bootstrap cap between C10 and the SW12 lane
     mv("R7", 144.0, 82.2, 270, "F")      # FB pad north (in line with R6 / C9 FB pads), GND pad south to U1's pad
     mv("C8", 146.0, 86.0, 180, "F")      # RIPL pad east toward R8, +12V pad west over its via
-    mv("R3", 146.5, 89.4, 180, "F")      # VBUS pad east (via to In3 just south of it, off the pad), UVLO west
-    mv("R4", 143.2, 89.4, 270, "F")      # UVLO pad north
-    mv("R5", 144.4, 88.0, 270, "F")      # RON pad north
-    mv("C70", 160.15, 82.6, 270, "F")    # U6 VCC decoupling, +5V pad to a via into the In4 +5V pour
+    mv("R3", 146.8, 89.4, 180, "F")      # VBUS pad east (via to In3 just south of it, off the pad), UVLO west
+    mv("R4", 142.85, 89.4, 270, "F")     # UVLO pad north
+    mv("R5", 144.25, 87.65, 90, "F")     # LM5017 RON resistor (to VIN): RON pad north, VBUS pad south
+    mv("C3", 143.6, 80.05, 0, "B")       # LM5017 VCC cap, north of the SW12 lane, east of the +12V via
+    mv("C70", 161.75, 84.0, 90, "F")     # U6 VCC decoupling, +5V pad south onto U6's VCC via, east of the SWD lanes
     mv("C71", 143.9, 100.0, 90, "B")     # encoder supply decoupling beside R81
     mv("C74", 168.0, 97.0, 270, "B")     # U8 supply decoupling, fed under U8
-    mv("R41", 155.5, 100.6, 0, "F")      # DRV MISO pull-up beside MISO's fan-out via
 
 
 def route(B):
@@ -34,9 +34,14 @@ def route(B):
     B.trk("SW12", [(138.6, 80.4), (137.0, 80.8)], 0.3)
     B.via("SW12", 137.0, 80.8, **VS)
     B.trk("SW12", [(137.0, 80.8), ("C7", "2")], 0.25, "B.Cu")
-    B.trk("SW12", [(137.0, 80.8), (137.1, 80.9), (144.0, 80.9), (144.3, 81.2), (144.3, 84.6)], 0.2, "B.Cu")
-    B.via("SW12", 144.3, 84.6, **VS)
-    B.trk("SW12", [(144.3, 84.6), ("R8", "1")], 0.2)
+    B.trk("SW12", [(137.0, 80.8), (137.1, 80.9), (144.6, 80.9), (144.9, 81.2), (144.9, 84.6)], 0.2, "B.Cu")
+    B.via("SW12", 144.9, 84.6, **VS)
+    B.trk("SW12", [(144.9, 84.6), ("R8", "1")], 0.2)
+    # LM5017 VCC (pin 6): a via just north of the pin row between pins 6 and 5, then C3 on B.Cu north of the
+    # SW12 lane
+    B.trk("VCC12", [("U1", "6"), (141.135, 80.3), (141.6, 80.0)], 0.2)
+    B.via("VCC12", 141.6, 80.0, **VS)
+    B.trk("VCC12", [(141.6, 80.0), ("C3", "1")], 0.25, "B.Cu")
     # bootstrap: U1.7 -> via between L1 and U1 -> C7.1 (B.Cu)
     B.trk("BST12", [("U1", "7"), (140.35, 80.25)], 0.25)
     B.via("BST12", 140.35, 80.25, **VS)          # 0.2 mm (60 V class) south of L1's +12V pad
@@ -48,12 +53,13 @@ def route(B):
     B.via("+12V", 142.05, 79.2)
     B.trk("+12V", [(142.05, 79.2), ("C10", "1")], 0.6, "B.Cu")
     # (x 143.6 keeps 0.2 mm, the HV class clearance, from the SW12 via at 144.3 / 84.6)
-    B.trk("+12V", [(142.05, 79.2), (143.6, 80.75), (143.6, 83.55), (145.0, 83.55)], 0.4, "In4.Cu")
+    B.trk("+12V", [(142.05, 79.2), (143.6, 80.75), (143.6, 83.55), (145.55, 83.5)], 0.4, "In4.Cu")
     B.trk("+12V", [(143.6, 83.55), (143.4, 83.6)], 0.4, "In4.Cu")
     B.trk("+12V", [(143.6, 83.55), (143.6, 87.0), (145.52, 87.0)], 0.4, "In4.Cu")
     B.trk("+12V", [(143.6, 87.0), (141.4, 87.0), (141.4, 93.0), (140.9, 93.5), (140.9, 96.05)], 0.4, "In4.Cu")
-    B.via("+12V", 145.0, 83.55)
-    B.trk("+12V", [(145.0, 83.55), ("R6", "1")], 0.25)
+    # (east of the SW12 lane's B.Cu drop at x 144.9)
+    B.via("+12V", 145.55, 83.5)
+    B.trk("+12V", [(145.55, 83.5), ("R6", "1")], 0.25)
     B.via("+12V", 143.4, 83.6)
     B.trk("+12V", [(143.4, 83.6), ("C12", "1")], 0.4, "B.Cu")
     B.via("+12V", 145.52, 87.0)
@@ -63,14 +69,18 @@ def route(B):
 
     # ---- U1 feedback, ripple injection, RON, UVLO (F.Cu)
     B.trk("FB12", [("U1", "5"), (143.3, 81.3), ("R7", "1"), ("R6", "2"), ("C9", "2")], w)
-    B.trk("GND", [("R7", "2"), (142.9, 82.71)], 0.25)
+    B.trk("GND", [("R7", "2"), (143.5, 83.0), (142.75, 83.0)], 0.25)
     B.no_pour("R7", {"2"})      # on its trace to U1's pad only, like pad 1 (avoids tombstoning)
     B.trk("RIPL12", [("C9", "1"), (146.6, 83.3), ("R8", "2"), ("C8", "1")], 0.2)
-    B.trk("RON12", [("U1", "4"), (142.405, 87.49), ("R5", "1")], 0.2)
-    # R5's GND pad and the LDO's GND pin sit in pockets the fills cannot reach: one via (on U3.2's edge) for both
-    # (beside U3.2's pad, not in it: a via in the pad wicks solder)
+    # LM5017 RON: U1.4 -> R5 (north pad) -> R5 VBUS pad -> via just west of it (north of the UVLO lane, west of
+    # U3's bottom-side pads) -> In3 stub to the VBUS lane
+    B.trk("RON12", [("U1", "4"), (142.405, 87.2), ("R5", "2")], 0.2)
+    B.trk("VBUS", [("R5", "1"), (143.6, 87.95)], 0.25)
+    B.via("VBUS", 143.6, 87.95, **VS)
+    B.trk("VBUS", [(143.6, 87.95), (143.6, 89.45)], 0.3, "In3.Cu")
+    # the LDO's GND pin sits in a pocket the fills cannot reach: its own via (beside U3.2's pad, not in it: a via in
+    # the pad wicks solder)
     B.via("GND", 145.95, 87.59, **VS)
-    B.trk("GND", [("R5", "2"), (145.95, 87.59)], 0.25)
     B.trk("GND", [(145.95, 87.59), ("U3", "2")], 0.3, "B.Cu")
     # U1's exposed pad: solid, two vias to In1 east of U2 (under it on the bottom); U1's input cap C5 its own via
     B.solid("U1", pads={"9"})
@@ -81,7 +91,8 @@ def route(B):
     # C15's GND pad is boxed in by U3, R40 and the +5V via: its own via
     B.via("GND", 148.3, 86.9, **VS)
     B.trk("GND", [(148.3, 86.9), ("C15", "2")], 0.3, "B.Cu")
-    B.trk("UVLO12", [("U1", "3"), (141.135, 87.95), (142.75, 87.95), ("R4", "1"), ("R3", "2")], w)
+    B.trk("UVLO12", [("U1", "3"), (141.135, 87.95), (142.75, 87.95), ("R4", "1"), (143.3, 89.37), (145.5, 89.37),
+                     ("R3", "2")], w)
 
     # ---- VBUS: U1 VIN, C5, C6, C42 on F.Cu, into the In4 VBUS plane at C42 and D1; In3 lane to R3's top end
     B.trk("VBUS", [("U1", "2"), (139.865, 87.75), ("C5", "1"), ("C6", "1"), ("C42", "1")], 0.5)
@@ -118,26 +129,15 @@ def route(B):
     # inside MECH1's (165.5, 84.5) screw-head ring)
     B.via("+5V", 162.45, 85.2, **VS)
     B.trk("+5V", [(162.45, 85.2), ("U6", "3")], 0.3, "B.Cu")
-    B.via("+5V", 159.55, 82.55, **VS)
-    B.trk("+5V", [(159.55, 82.55), ("C70", "1")], 0.25)
+    B.trk("+5V", [("C70", "1"), (162.45, 85.2)], 0.25)
     # J4.1 (+5V for the AUX2 port): In4 lane east of MECH1's hole, down the east side
     B.trk("+5V", [(162.45, 85.2), (163.9, 86.65), (166.9, 86.65), (167.2, 86.95), (167.2, 101.4), (168.4, 102.6),
                   ("J4", "1")], 0.3, "In4.Cu")
 
-    # ---- +3V3 south of U5: pin 23 (VDD) -> via -> In4 to pin 35's via (163.03, 92.25), and west to U7 / R81 / C71
-    # and the DRV MISO pull-up R41
-    B.via("+3V3", 160.25, 98.83, **VS)
-    B.trk("+3V3", [(160.25, 98.83), (161.7, 97.38), (161.7, 92.25), (163.03, 92.25)], 0.2, "In4.Cu")
-    # (y 100.1, north of the +3V3A via at 159.3 / 101.15; jogs south past the GND via at 150.2 / 100.55)
-    B.trk("+3V3", [(160.25, 98.83), (160.25, 100.1), (151.4, 100.1), (150.9, 100.6), (150.9, 101.15),
-                   (148.75, 101.15), (148.3, 100.7)], 0.2, "In4.Cu")
+    # ---- +3V3 south of U5: the In4 lane from U5 pin 24's via (r_mcu) ends at U7 / R81 / C71
     B.via("+3V3", 148.3, 100.6, **VS)
     B.trk("+3V3", [(148.3, 100.6), (148.3, 100.0), ("U7", "11"), ("R81", "1"), ("C71", "1")], 0.2, "B.Cu")
     B.trk("ENC_V3", [("U7", "12"), ("R81", "2")], 0.2, "B.Cu")
-    B.via("+3V3", 154.6, 101.5, **VS)
-    B.trk("+3V3", [(154.6, 101.5), (154.6, 100.1)], 0.2, "In4.Cu")
-    B.trk("+3V3", [(154.6, 101.5), ("R41", "1")], 0.2)
-    B.trk("DRV_MISO", [("R41", "2"), (155.75, 99.53)], 0.15)
     # U8 decoupling C74 under U8 from U8.1
     B.trk("+3V3", [("U8", "1"), (168.0, 92.505), (168.0, 96.3), ("C74", "1")], 0.25, "B.Cu")
     B.via("GND", 168.65, 97.13, **VS)                      # C74's own return via
@@ -155,22 +155,22 @@ def sense(B):
     B.trk("VBUS", [("C108", "1"), (159.0, 104.6), (159.0, 108.2), ("C121", "1")], 0.6, "B.Cu")
     B.trk("VBUS", [(161.0, 109.7), ("C26", "1")], 0.6, "B.Cu")
     B.trk("VBUS", [("C30", "1"), ("C105", "1")], 0.6)
-    # VBUS_SENSE: pin 11's via -> In2 east under U5 (y 97.6), south beside the right ring -> via at R1.2
-    # (x 162.35 clears the TEMP_MOTOR via at 161.75 / 101.6)
-    B.trk("VBUS_SENSE", [(153.67, 96.75), (154.52, 97.6), (161.5, 97.6), (162.35, 98.45), (162.35, 102.4)], w,
+    # VBUS_SENSE: pin 11's via under U5 -> In2 east under U5 (y 97.6), south between the bottom and right rings
+    # -> via at R1.2 (x 162.35 clears the TEMP_MOTOR via at 161.75 / 101.6)
+    B.trk("VBUS_SENSE", [(155.4, 96.75), (156.25, 97.6), (161.5, 97.6), (162.35, 98.45), (162.35, 102.4)], w,
           "In2.Cu")
     B.via("VBUS_SENSE", 162.35, 102.4, **VS)
     B.trk("VBUS_SENSE", [(162.35, 102.4), ("R1", "2"), ("R2", "1"), ("C4", "1")], 0.2, "B.Cu")
     # FET NTC: R33.2 / C32.1 -> via -> In3 down channel C, west under the FETs south of the PHB via column,
     # via beside TH1.1
-    # C32's GND pad sits in an F.Cu pocket walled by the +3V3A cap row, the AREF lane and the NTC stub: own via
-    B.via("GND", 157.25, 102.2, **VS)
-    B.trk("GND", [("C32", "2"), (157.25, 102.2)], 0.3)
-    B.via("TEMP_FET", 158.1, 101.75, **VS)
-    B.trk("TEMP_FET", [("R33", "2"), (158.1, 101.75)], 0.2)
+    # C32's GND pad sits in an F.Cu pocket walled by the +3V3A cap row and the NTC parts: own via
+    B.via("GND", 156.1, 101.9, **VS)
+    B.trk("GND", [("C32", "2"), (156.1, 101.9)], 0.3)
+    B.via("TEMP_FET", 158.35, 100.85, **VS)
+    B.trk("TEMP_FET", [("R33", "2"), (158.35, 100.85)], 0.2)
     # J10-J12 are plated through: the lane stays north of their pads (y 123.3) and south of the PHB via column
     # (153.6 / 121.5), then rises between the GND via (148.05 / 121.37) and the GLB vias (y 122.9)
-    B.trk("TEMP_FET", [(158.1, 101.75), (158.5, 102.15), (158.5, 115.8), (157.5, 116.8), (157.5, 122.8),
+    B.trk("TEMP_FET", [(158.35, 100.85), (158.5, 101.0), (158.5, 115.8), (157.5, 116.8), (157.5, 122.8),
                        (148.8, 122.8), (148.2, 122.2), (144.9, 122.2)], w, "In3.Cu")
     B.via("TEMP_FET", 144.9, 122.2, **VS)
     B.trk("TEMP_FET", [(144.9, 122.2), ("TH1", "1")], 0.2, "B.Cu")
@@ -182,15 +182,14 @@ def sense(B):
     # +3V3A: R79.1 (motor NTC pull-up) -> via -> B.Cu along y 101.0 (between R77 and R1 / R2) -> via -> R33.1
     B.trk("+3V3A", [("R79", "1"), (165.2, 101.9)], w)
     B.via("+3V3A", 165.2, 101.9, **VS)
-    B.trk("+3V3A", [(165.2, 101.9), (164.3, 101.0), (159.45, 101.0), (159.3, 101.15)], w, "B.Cu")
-    B.via("+3V3A", 159.3, 101.15, **VS)
-    B.trk("+3V3A", [(159.3, 101.15), ("R33", "1")], w)
+    B.trk("+3V3A", [(165.2, 101.9), (164.3, 101.0), (159.0, 101.0)], w, "B.Cu")
+    B.via("+3V3A", 159.0, 101.0, **VS)     # on the VDDA trunk from U5 pins 20 / 21 (r_mcu)
     # +3V3A to the DRV8353 AREF via (XA 148.95 / 98.05): B.Cu under U7's body, east of C50's GND via, along
     # y 102.55 south of U7, via beside C108, F.Cu to C16.1
-    B.trk("+3V3A", [(148.95, 98.05), (149.6, 98.7), (150.75, 99.85), (150.75, 102.55), (154.4, 102.55),
-                    (154.55, 102.4)], w, "B.Cu")
-    B.via("+3V3A", 154.55, 102.4, **VS)
-    B.trk("+3V3A", [(154.55, 102.4), (155.5, 102.4), ("C16", "1")], w)
+    B.trk("+3V3A", [(148.95, 98.05), (149.6, 98.7), (150.75, 99.85), (150.75, 102.55), (154.6, 102.55),
+                    (154.75, 102.4)], w, "B.Cu")
+    B.via("+3V3A", 154.75, 102.4, **VS)   # east of the SNC Kelvin lane (In3, x 154.25)
+    B.trk("+3V3A", [(154.75, 102.4), (155.5, 102.4), ("C16", "1")], w)
     # MCU analog / VDD cap row (C16 C66 C65 C17 C61): its own GND vias straight to In1, so the ADC reference's
     # return does not run through the DC-link capacitors' ground copper 0.5 mm south of it
     for refs, x, y in ((("C16", "C66"), 156.55, 105.03), (("C65",), 157.5, 105.13), (("C17",), 159.85, 104.88),

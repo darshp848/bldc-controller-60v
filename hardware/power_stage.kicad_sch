@@ -3519,7 +3519,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.66mm"
+		(property "Footprint" "better_md80:R_Shunt_Bourns_CSS2H-2512_Kelvin"
 			(at 219.2 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -3552,7 +3552,7 @@
 				)
 			)
 		)
-		(property "MPN" "Vishay WSK2512L5000FEA"
+		(property "MPN" "Bourns CSS2H-2512R-L500FE"
 			(at 220.98 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -3563,7 +3563,7 @@
 				)
 			)
 		)
-		(property "Note" "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)"
+		(property "Note" "Top side between the FETs. 2-terminal metal strip, 6 W (70 C terminal), +/-100 ppm/K with terminals; Kelvin taps on the inner pad edges (Bourns recommended pad layout). The 0.5 mOhm Vishay WSK2512 had no DigiKey / Mouser / Arrow stock on 5 Dec 2026"
 			(at 220.98 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -3716,7 +3716,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.66mm"
+		(property "Footprint" "better_md80:R_Shunt_Bourns_CSS2H-2512_Kelvin"
 			(at 198.88 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -3749,7 +3749,7 @@
 				)
 			)
 		)
-		(property "MPN" "Vishay WSK2512L5000FEA"
+		(property "MPN" "Bourns CSS2H-2512R-L500FE"
 			(at 200.66 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -3760,7 +3760,7 @@
 				)
 			)
 		)
-		(property "Note" "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)"
+		(property "Note" "Top side between the FETs. 2-terminal metal strip, 6 W (70 C terminal), +/-100 ppm/K with terminals; Kelvin taps on the inner pad edges (Bourns recommended pad layout). The 0.5 mOhm Vishay WSK2512 had no DigiKey / Mouser / Arrow stock on 5 Dec 2026"
 			(at 200.66 43.18 0)
 			(hide yes)
 			(show_name no)

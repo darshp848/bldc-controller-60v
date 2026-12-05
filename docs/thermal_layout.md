@@ -13,7 +13,7 @@ torque-loop rate), MOSFET R_DS(on) 2.24 mOhm max at 25 C, taken as 3.4 mOhm hot 
 | Output charge + dead-time diode | Qoss x V x f + Vf x I x 2 t_dead x f | ~0.35 W | ~1 W |
 | Shunts | I^2 x R x duty (LS share ~0.5) | 0.1 W | 0.3 W |
 | Gate drive + DRV quiescent (12 V) | | | 0.3 W |
-| LM5164 + TPS62163 | ~85 % at ~2.6 W out | | 0.5 W |
+| LM5017 + TPS62163 | ~85 % at ~2.6 W out | | 0.5 W |
 | **Total** | | | **~9 W** |
 
 At 60 V the switching term rises to ~3.9 W (total ~10 W). The MD80 at 42 V and 20 A lands
@@ -56,15 +56,15 @@ autorouter necked down at pads); HV_60V class 0.4 mm tracks, 0.6/0.3 mm vias, 0.
    capacitors form the smallest loop the MD80 outline allows: HS FETs directly under the top
    capacitor row, shunts on the top side next to the low-side sources, shunt ground ends
    via'd straight into In1 beside the DC-link row.
-2. **Kelvin sensing.** SPA/SNA and SPC/SNC run from the inner shunt pads (pads 2 and 3 of the
-   WSK2512 footprint) to the DRV8353. CSA B's inputs are tied to GND (two-shunt sensing).
+2. **Kelvin sensing.** SPA/SNA and SPC/SNC run from taps on the shunt pads' inner edges (pads 2 and 3 of the
+   CSS2H-2512 Kelvin footprint) to the DRV8353, each pair stacked or side by side on In2 / In3. CSA B's inputs are tied to GND (two-shunt sensing).
 3. **Gate loops.** GHx and SHx run as a pair, GLx paired with its LS source; keep under
    ~15 mm. The 0 Ohm gate resistors (R20-R25) are there to add 2-5 Ohm if ringing needs it.
 4. **Snubbers.** R30-R32 / C23, C27, C31 are DNP; fit only if the phase-node ringing on the
    first board exceeds ~15 V overshoot at 60 V.
 5. **60 V clearance: conformal coating is required.** Net class `HV_60V` (VBUS, phase nets,
-   high-side gate nets, charge pump, LM5164 switch node, snubbers) is routed at 0.2 mm, with
-   0.15 mm allowed only in the DRV8353/LM5164 fan-out areas and at MOSFET pins
+   high-side gate nets, charge pump, LM5017 switch node, snubbers) is routed at 0.2 mm, with
+   0.15 mm allowed only in the DRV8353/LM5017 fan-out areas and at MOSFET pins
    (`hardware/better-md80.kicad_dru`). That meets IPC-2221B B4 (external, coated: 0.13 mm for
    51-100 V) but not B2 (uncoated: 0.6 mm), so coat the power stage and gate-drive area.
 6. **CAN next to 60 V.** The Micro-Fit puts CAN H one pin from VBUS. Keep CANH/CANL routed
@@ -73,7 +73,7 @@ autorouter necked down at pads); HV_60V class 0.4 mm tracks, 0.6/0.3 mm vias, 0.
    PESD2CAN clamps the rest.
 7. **Encoder.** Keep a 3 mm radius around U7 free of vias carrying switching current and
    keep phase and VBUS pours out of the region directly under the magnet.
-8. **Buck layout.** LM5164 input caps (C5, C6) within 2 mm of VIN/GND; the SW node
+8. **Buck layout.** LM5017 input caps (C5, C6) within 2 mm of VIN/GND; the SW node
    (SW12) small; the ripple-injection network (R8, C8, C9) next to FB.
 9. **Screw keep-outs.** Silkscreen rings mark the 4.8 mm standoff / screw-head area at every
    mounting hole. No copper other than GND inside them (the MD80 docs warn about screw

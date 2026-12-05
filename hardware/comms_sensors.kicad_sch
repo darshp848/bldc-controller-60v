@@ -5089,7 +5089,7 @@
 				)
 			)
 		)
-		(property "MPN" "Molex 53048-0810"
+		(property "MPN" "Molex 0530480810"
 			(at 241.3 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -5100,7 +5100,7 @@
 				)
 			)
 		)
-		(property "Note" "MD80 AUX2 pinout; tin (the gold -0850 is obsolete)"
+		(property "Note" "Molex 53048-0810; MD80 AUX2 pinout; tin (the gold -0850 is obsolete)"
 			(at 241.3 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -5446,7 +5446,7 @@
 				)
 			)
 		)
-		(property "Value" "TCAN1044AVDR"
+		(property "Value" "TCAN1044AEV"
 			(at 49.53 41.91 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5489,7 +5489,7 @@
 				)
 			)
 		)
-		(property "MPN" "TI TCAN1044AVDR"
+		(property "MPN" "TI TCAN1044AEVDRQ1"
 			(at 48.26 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -5500,7 +5500,7 @@
 				)
 			)
 		)
-		(property "Note" "8 Mbit/s CAN-FD, VIO 3.3 V; TJA1051T/3 pinout"
+		(property "Note" "8 Mbit/s CAN-FD, VIO 3.3 V, +/-58 V bus fault; TJA1051T/3 pinout (TXD GND VCC RXD VIO CANL CANH STB)"
 			(at 48.26 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -6136,7 +6136,7 @@
 				)
 			)
 		)
-		(property "Value" "AS5047P-ATSM"
+		(property "Value" "AS5147P"
 			(at 275.59 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6179,7 +6179,7 @@
 				)
 			)
 		)
-		(property "MPN" "ams OSRAM AS5047P-ATSM"
+		(property "MPN" "Infineon AS5147P-HTSM-TSSOP14"
 			(at 270.51 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -6190,7 +6190,7 @@
 				)
 			)
 		)
-		(property "Note" "14-bit on-axis encoder, bottom side at rotation axis, same TSSOP-14 height as MD80"
+		(property "Note" "14-bit on-axis encoder, bottom side at rotation axis, same TSSOP-14 height as MD80. AS5147P: the AEC-Q100 AS5047P, same pins and registers (datasheets compared 5 Dec 2026); the AS5047P had no DigiKey / Mouser / Arrow stock"
 			(at 270.51 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -7340,7 +7340,7 @@
 				)
 			)
 		)
-		(property "MPN" "Molex 53048-0610"
+		(property "MPN" "Molex 0530480610"
 			(at 44.45 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -7351,7 +7351,7 @@
 				)
 			)
 		)
-		(property "Note" "MD80 AUX1 pinout; tin (the gold -0650 is obsolete)"
+		(property "Note" "Molex 53048-0610; MD80 AUX1 pinout; tin (the gold -0650 is obsolete)"
 			(at 44.45 102.87 0)
 			(hide yes)
 			(show_name no)

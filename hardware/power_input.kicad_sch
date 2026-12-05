@@ -2801,7 +2801,7 @@
 				)
 			)
 		)
-		(property "MPN" "Molex 43045-0600 (R/A, 2x3)"
+		(property "MPN" "Molex 0430450600"
 			(at 39.37 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -5073,7 +5073,7 @@
 				)
 			)
 		)
-		(property "MPN" "Molex 43045-0600 (R/A, 2x3)"
+		(property "MPN" "Molex 0430450600"
 			(at 73.66 36.83 0)
 			(hide yes)
 			(show_name no)
