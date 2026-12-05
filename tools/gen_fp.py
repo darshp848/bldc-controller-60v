@@ -79,6 +79,27 @@ def main():
     b += rect(-0.9, -0.9, 0.9, 2.6, "F.CrtYd") + rect(-0.9, -0.9, 0.9, 2.6, "B.CrtYd")
     write("MD80_NTC_Pads", "Motor thermistor solder pads, 1.7 mm pitch, MD80 v3.0 position", b)
 
+    # Bourns CSS2H-2512 (2-terminal metal strip, 6.35 x 3.05 mm) with Kelvin taps, from the datasheet's Recommended
+    # Pad Layout: solder pads 1.80 (along the current) x 3.40, 3.40 apart; the sense traces leave each pad's inner
+    # edge (no current flows there) and run out through the gap. Local x is the current axis. Pads 1 / 4 are the
+    # solder pads; 2 (on pad 1) and 3 (on pad 4) are copper-only taps on the inner edges, both on the +y side,
+    # joined to their solder pad by net ties so the Kelvin nets stay separate in the schematic.
+    b = txt(-2.6, 2.6, "Bourns_CSS2H-2512_Kelvin")
+    b += '\t(net_tie_pad_groups "1, 2" "3, 4")\n'
+    for num, x in (("1", -2.6), ("4", 2.6)):
+        b += ('\t(pad "%s" smd roundrect (at %.3f 0) (size 1.8 3.4) (layers "F.Cu" "F.Paste" "F.Mask") '
+              '(roundrect_rratio 0.05))\n') % (num, x)
+    for num, x in (("2", -1.55), ("3", 1.55)):
+        b += '\t(pad "%s" smd rect (at %.3f 1.1) (size 0.5 0.5) (layers "F.Cu"))\n' % (num, x)
+    b += rect(-3.75, -1.95, 3.75, 1.95, "F.CrtYd") + rect(-3.175, -1.525, 3.175, 1.525, "F.Fab", 0.1)
+    b += ('\t(fp_text user "${REFERENCE}" (at 0 0 0) (layer "F.Fab")\n'
+          '\t\t(effects (font (size 0.8 0.8) (thickness 0.12))))\n')
+    b += ('\t(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_2512_6332Metric.step"\n'
+          '\t\t(offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n')
+    write("R_Shunt_Bourns_CSS2H-2512_Kelvin", "Bourns CSS2H-2512 current sense resistor, Bourns recommended pad "
+          "layout (1.80 x 3.40 pads, 3.40 gap) with Kelvin taps on the inner pad edges; pads 1 / 4 current, "
+          "2 / 3 sense (net-tied)", b, attr="smd")
+
     b = txt(0, 2.0, "MD80_V3_Mechanical")
     for (x, y, r) in holes(1.55, 1.65):
         b += npth(x, -y, 2 * r)

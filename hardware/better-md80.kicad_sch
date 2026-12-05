@@ -255,7 +255,7 @@
 			(color 0 0 0 0)
 		)
 		(uuid "e25acfb1-0469-5fdc-b767-18232041b6d4")
-		(property "Sheetname" "STM32G474 MCU, clock, debug, status LEDs"
+		(property "Sheetname" "STM32G491 MCU, clock, debug, status LEDs"
 			(at 30.48 80.5684 0)
 			(show_name no)
 			(do_not_autoplace no)

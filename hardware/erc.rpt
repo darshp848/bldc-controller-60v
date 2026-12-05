@@ -1,4 +1,4 @@
-ERC report (2026-12-03T12:05:03, Encoding UTF8)
+ERC report (2026-12-05T04:16:24, Encoding UTF8)
 Report includes: Errors, Warnings
 
 ***** Sheet /
@@ -11,7 +11,7 @@ Report includes: Errors, Warnings
 
 ***** Sheet /DRV8353S gate driver and current-sense amplifiers/
 
-***** Sheet /STM32G474 MCU, clock, debug, status LEDs/
+***** Sheet /STM32G491 MCU, clock, debug, status LEDs/
 
 ***** Sheet /CAN-FD, onboard encoder, AUX encoder ports, motor thermistor/
 

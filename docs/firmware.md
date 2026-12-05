@@ -6,7 +6,12 @@ moteus, ODrive or SimpleFOC code bases) against the pin map below. To keep worki
 MAB's CANdle and actuators, it also has to speak MAB's CAN-FD frame and register
 protocol, which is documented on the MAB site.
 
-## Pin map (STM32G474CEU6, QFN-48)
+## Pin map (STM32G491CCT6, LQFP-48)
+
+The G474CEU6 (QFN-48) of the earlier layouts had no distributor stock; the G491CCT6 is the stocked 170 MHz
+G4 with the same peripherals this board uses (TIM1, SPI1 / SPI3, USART3, FDCAN1, ADC1 / ADC2, CORDIC,
+FMAC). It has 256 KB flash, 112 KB RAM, three ADCs and two FDCANs. LQFP-48 has no PC4 / PC6 / PC10 / PC11,
+so DRV_EN, DRV_nFAULT and the red LED moved.
 
 | Function | Pin | Peripheral |
 |---|---|---|
@@ -16,20 +21,21 @@ protocol, which is documented on the MAB site.
 | VBUS_SENSE | PA3 | ADC1_IN4 (100k / 5.1k, 20.6:1) |
 | TEMP_FET / TEMP_MOTOR | PB0 / PB1 | ADC1_IN15 / ADC1_IN12 (10k pull-up to 3V3A) |
 | DRV8353 SPI | PA5 SCK, PA6 MISO, PA7 MOSI, PA4 nCS | SPI1 (AF5), mode 1, <= 10 MHz |
-| DRV_EN / DRV_nFAULT | PC6 / PC10 | GPIO out (100k pull-down) / EXTI in |
+| DRV_EN / DRV_nFAULT | PC15 / PB2 | GPIO out (100k pull-down; PC15 is a low-drive pin, enough for the DRV8353 ENABLE input) / EXTI in (10k pull-up) |
 | Encoder + AUX1 SPI | PB3 SCK, PB4 MISO, PB5 MOSI | SPI3 (AF6), mode 1 |
 | Encoder nCS / AUX1 nCS | PA15 / PB9 | GPIO |
 | RS-422 TX / RX | PB10 / PB11 | USART3 (AF7), or TIM for BiSS/SSI clocking |
 | AUX GPIO A / B | PB6 / PB7 | GPIO / TIM4_CH1-2 (brake PWM on GPIO B as MD80) |
 | CAN RX / TX | PA11 / PA12 | FDCAN1 (AF9) |
 | CAN termination | PB12 | GPIO, high = termination on (R71 110 Ohm + relay on-resistance, <= 126 Ohm) |
-| LED green / red | PC13 / PC11 | GPIO; green is active low (PC13 sinks, it must not source), red active high |
+| LED green / red | PC13 / PC14 | GPIO; both active low (the pins sink, PC13-PC15 must not source current; 3 mA max) |
 | HSE 8 MHz | PF0 / PF1 | |
 | SWD | PA13 / PA14, NRST | Tag-Connect TC2030-NL (SWO not connected; PB3 is SPI3) |
 | BOOT0 | PB8 | 10k pull-down; set nSWBOOT0 in option bytes |
 
 Confirm the ADC channel numbers in CubeMX before writing drivers; they were taken from the
-G474 alternate-function table, not generated.
+STM32G491 datasheet (DS13122) pin table, not generated. PC13-PC15 are in the backup domain: at most
+2 MHz and 3 mA, and they may only sink.
 
 ## Clocks
 
@@ -55,7 +61,7 @@ which 170 MHz would not.
 - Loop rates to match the MD80: current/torque and impedance 40 kHz, velocity 5 kHz,
   position 1 kHz. CORDIC for sin/cos, FMAC optional.
 
-## DRV8353S SPI configuration (starting values)
+## DRV8353FS SPI configuration (starting values)
 
 | Register field | Value | Reason |
 |---|---|---|
@@ -73,7 +79,7 @@ which 170 MHz would not.
 
 | Condition | Threshold | Action |
 |---|---|---|
-| Undervoltage | VBUS < 10.5 V | disable bridge (LM5164 UVLO is ~10.8 V rising) |
+| Undervoltage | VBUS < 10.5 V | disable bridge (LM5017 UVLO is 10.9 V rising, 8.9 V falling) |
 | Regen soft limit | VBUS > 56 V | ramp regenerative (negative-power) current limit to zero |
 | Overvoltage fault | VBUS > 63 V | disable bridge, flag fault |
 | Hardware | TVS conducts from 66.7 V | last resort only; it cannot absorb braking energy |
@@ -87,6 +93,6 @@ deceleration, which is what the 56 V / 63 V thresholds are for.
 
 ## Encoder
 
-AS5047P over SPI3 at up to 10 MHz, 14-bit angle (register 0x3FFF, even parity). AUX1 shares
+AS5147P (the AEC-Q100 AS5047P, same pins and registers) over SPI3 at up to 10 MHz, 14-bit angle (register 0x3FFF, even parity). AUX1 shares
 SCK/MOSI/MISO through 33 Ohm series resistors with its own chip select, so external SPI
 encoders (MAB ME-am, CubeMars CM) keep working. AUX2 RS-422 serves the RLS AksIM-2 / Orbis.

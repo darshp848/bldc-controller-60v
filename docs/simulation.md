@@ -356,8 +356,8 @@ modulation at 92 % duty; above that, reconstruct the third phase from the other 
 | Net | Routed length | Assessment |
 |---|---|---|
 | CANH / CANL | 54 / 37 mm | CAN-FD at 8 Mbit/s has ~15-25 ns edges; the on-board stub is far below the ~1.5 m critical length. Fine. |
-| SPI3 (encoder + AUX1) | 30-34 mm, 2-3 vias | Fine at the AS5047P's 10 MHz. |
-| **HSE crystal** | **16 / 33 mm, 2-3 vias** | **Too long.** The packer placed Y1 away from the MCU. Move Y1 and C68/C69 within 3 mm of PF0/PF1 in the next pass; otherwise expect oscillator start-up margin problems. |
+| SPI3 (encoder + AUX1) | 30-34 mm, 2-3 vias | Fine at the AS5147P's 10 MHz. |
+| HSE crystal | about 6 / 5 mm (HSE_IN / HSE_OUT), 1 via each | Rev C: Y1 and C68 / C69 sit on the bottom side under U5, measured from the routed copper of the LQFP-48 layout (5 Dec 2026). The 16 / 33 mm of the rev A packer placement is gone. |
 | Gate drive GHx/GLx | 21-27 mm, 2 vias | Longer than ideal (target under 15 mm); included in the double-pulse model as 15 nH. |
 
 ## 6. Copper loss in the power path (by calculation)
@@ -378,6 +378,6 @@ Negligible next to the ~9 W semiconductor loss in docs/thermal_layout.md.
 | 1 | D1 SMBJ60A -> 5.0SMDJ60A (SMC footprint) | Hot-plug at 60 V exceeds 100 V otherwise |
 | 2 | Firmware IDRIVEP <= 300 mA | Diode-recovery overshoot 95 V at 700 mA |
 | 3 | Fit snubbers on first boards, 1206 resistor | Ringing damping until measured |
-| 4 | Move Y1 next to the MCU | 16-33 mm crystal traces |
+| 4 | Move Y1 next to the MCU | 16-33 mm crystal traces (done in rev C: about 5-6 mm) |
 | 5 | Operating rule: 60 V only with a battery or >= 470 uF bus capacitance | Regen pump-up |
 | 6 | Next layout: shunts to top side / extra local HF caps | Cut the 5 nH loop roughly in half |

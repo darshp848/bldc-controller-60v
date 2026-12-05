@@ -4342,7 +4342,7 @@
 				)
 			)
 		)
-		(property "Value" "DRV8353SRTAR"
+		(property "Value" "DRV8353FSRTAR"
 			(at 73.66 30.48 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4385,7 +4385,7 @@
 				)
 			)
 		)
-		(property "MPN" "TI DRV8353SRTAR"
+		(property "MPN" "TI DRV8353FSRTAR"
 			(at 58.42 67.31 0)
 			(hide yes)
 			(show_name no)
@@ -4396,7 +4396,7 @@
 				)
 			)
 		)
-		(property "Note" "VM from 12 V rail so gate-drive losses do not scale with VBUS"
+		(property "Note" "VM from 12 V rail so gate-drive losses do not scale with VBUS. DRV8353FS: the functional-safety DRV8353S, same 40-pin map and IDRIVE codes (TI SLVSFV1); the DRV8353SRTAR had no stock"
 			(at 58.42 67.31 0)
 			(hide yes)
 			(show_name no)

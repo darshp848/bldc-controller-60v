@@ -15,6 +15,8 @@ import pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from pcbbase import Board  # noqa: E402
+sys.path.insert(0, HERE)   # pcbbase puts the vibe-pcb scripts first; its silk.py / stackup.py must not shadow ours
+import chamfer  # noqa: E402
 import r_gate  # noqa: E402
 import r_mcu  # noqa: E402
 import r_pwr  # noqa: E402
@@ -43,7 +45,7 @@ def placement():
     # 100 nF high-frequency caps: phases A and C at the inner end of their capacitor row, phase B's on the bottom
     # VBUS strip (the RS3 Kelvin lane channel takes its row-end spot)
     mv("C22", 141.7, 106.6, 90, "F")
-    mv("C26", 145.9, 111.0, 270, "B")    # phase B's: VBUS pad on the bottom VBUS strip, GND pad on RS1's GND via
+    mv("C26", 145.2, 111.0, 270, "B")    # phase B's: VBUS pad on the bottom VBUS strip, GND pad to its own via
     mv("C30", 158.6, 106.6, 90, "F")
     # snubbers (DNP): R on a phase via under the low-side tab, C to the bottom GND fill
     mv("R30", 138.2, 119.9, 270, "B")
@@ -190,12 +192,18 @@ def power_stage():
                            (164.3, 118.5), (164.3, 127.8), (153.8, 127.8), (153.8, 122.7), (158.0, 122.7),
                            (158.0, 116.95), (157.6, 116.95)], priority=3, thermal=False, name="PHC_F")
     # ---- F.Cu: low-side source copper (shunt top) and phase B's grounded source
-    B.zone("LSA", "F.Cu", [(143.2, 113.25), (145.55, 113.25), (145.55, 122.4), (142.4, 122.4), (142.4, 118.75),
-                           (143.5, 118.75), (143.5, 117.0), (143.2, 117.0)], priority=3, thermal=False, name="LSA_F")
-    B.zone("LSC", "F.Cu", [(153.35, 113.25), (155.6, 113.25), (155.6, 116.5), (156.0, 116.9), (157.65, 116.9),
-                           (157.65, 121.35),
+    # Shunts RS1 / RS3 (Bourns CSS2H-2512, 2-terminal) at (145 / 155, 112.6), rot 90: low-side solder pad y 114.3-116.1,
+    # GND pad y 109.1-110.9, Kelvin taps on the inner pad edges (east side). The pours meet each solder pad only on
+    # its outer half and a pour keep-out fills the gap between the pads, so no load current flows past a tap.
+    B.zone("LSA", "F.Cu", [(143.2, 115.2), (146.85, 115.2), (146.85, 116.75), (145.55, 116.75), (145.55, 122.4),
+                           (142.4, 122.4), (142.4, 118.75), (143.5, 118.75), (143.5, 117.0), (143.2, 117.0)],
+           priority=3, thermal=False, name="LSA_F")
+    B.zone("LSC", "F.Cu", [(153.35, 115.2), (156.9, 115.2), (156.9, 116.9), (157.65, 116.9), (157.65, 121.35),
                            (154.2, 121.35), (154.2, 118.1), (153.35, 117.25)], priority=3, thermal=False,
            name="LSC_F")
+    for cx in (145.0, 155.0):
+        B.keepout("F.Cu", [(cx - 1.75, 110.95), (cx + 1.75, 110.95), (cx + 1.75, 114.25), (cx - 1.75, 114.25)],
+                  tracks=False, vias=False, pours=True)
     # ... doubled on the inner layers (F.Cu alone was a 2 mm, 70 um neck at 80 A): LSA on In2 and In3, LSC on In2
     # (In3 carries the GLC / SPC / TEMP_FET lanes there), tied by 0.6/0.3 vias at the shunt end and the FET end
     for lay in ("In2.Cu", "In3.Cu"):
@@ -210,10 +218,10 @@ def power_stage():
         B.via("LSC", x, y)
     B.zone("GND", "F.Cu", [(145.95, 117.15), (148.1, 117.15), (148.1, 122.45), (145.95, 122.45)],
            priority=3, thermal=False, name="GND_Q4")
-    B.zone("GND", "F.Cu", [(144.3, 106.3), (146.9, 106.3), (146.9, 112.85), (144.3, 112.85)],
+    B.zone("GND", "F.Cu", [(143.3, 106.3), (146.9, 106.3), (146.9, 109.6), (143.3, 109.6)],
            priority=3, thermal=False, name="GND_RS1")
-    B.zone("GND", "F.Cu", [(154.9, 106.3), (157.3, 106.3), (157.3, 112.85), (154.3, 112.85), (154.3, 110.3),
-                           (154.9, 110.3)], priority=3, thermal=False, name="GND_RS3")
+    B.zone("GND", "F.Cu", [(153.3, 106.3), (156.9, 106.3), (156.9, 109.6), (153.3, 109.6)],
+           priority=3, thermal=False, name="GND_RS3")
     # ---- In4: VBUS plane from the Micro-Fits to the bridge, phase copper under the FETs
     B.zone("VBUS", "In4.Cu", [(125.5, 94.4), (140.55, 94.4), (140.55, 102.0), (145.0, 102.0), (145.0, 104.4),
                               (155.0, 104.4), (155.0, 102.0), (173.0, 102.0), (173.0, 111.0), (168.3, 112.6),
@@ -247,10 +255,11 @@ def power_stage():
         B.via("PHA", 135.9, y, **V8)
         B.via("PHB", 153.6, y - 0.5, **V8)
         B.via("PHC", 163.7, y - 0.4, **V8)
-    for x in (144.7, 145.5, 146.3):      # RS1 ground end
-        B.via("GND", x, 106.9, **V8)
-        B.via("GND", x, 112.6, **V8)
-    for x, y in ((155.4, 106.9), (156.2, 106.9), (155.4, 112.6), (156.2, 112.6), (157.0, 112.6)):   # RS3
+    # shunt ground ends: vias north of the GND pad only (south of it is the Kelvin gap; the bottom VBUS strip runs
+    # under the pad), clear of the Kelvin lanes at x 143.73 / 154.05 on In2 / In3
+    for x, y in ((144.7, 106.9), (145.5, 106.9), (146.3, 106.9), (145.1, 106.1), (145.9, 106.1)):   # RS1
+        B.via("GND", x, y, **V8)
+    for x, y in ((155.4, 106.9), (156.2, 106.9), (155.0, 106.1), (155.8, 106.1)):                  # RS3
         B.via("GND", x, y, **V8)
     for y in (118.2, 119.15, 120.1, 121.05):   # phase B low-side source -> In1, 0.8/0.4 west of the pins ...
         B.via("GND", 146.15, y, **V8)
@@ -259,12 +268,14 @@ def power_stage():
     for x in (131.9, 135.0, 138.0, 150.0, 162.0, 165.0):   # DC-link capacitor ground ends -> In1
         B.via("GND", x, 105.72, **V8)
     # 100 nF commutation caps: solid pads, each GND end with its own via (thermal spokes and fill alone were
-    # 0.4 mm wide); phase B's C26 sits on the bottom VBUS strip with its GND pad on RS1's GND via
+    # 0.4 mm wide); phase B's C26 sits on the bottom VBUS strip, its GND pad to a via in RS1's Kelvin gap (the
+    # via's F.Cu ring is inside the pour keep-out, so it does not reach the shunt's GND pad on top)
     B.solid("C22", "C26", "C30")
     for ref, x, y, side in (("C22", 140.85, 105.62, "F.Cu"), ("C30", 157.5, 105.62, "F.Cu")):
         B.via("GND", x, y, d=0.45, drill=0.2)
         B.trk("GND", [(ref, "2"), (x, y)], 0.3, side)
-    B.trk("GND", [("C26", "2"), (145.5, 112.6)], 0.3, "B.Cu")
+    B.via("GND", 145.2, 112.6)
+    B.trk("GND", [("C26", "2"), (145.2, 112.6)], 0.3, "B.Cu")
 
 
 def gate_drive():
@@ -294,6 +305,19 @@ def fiducials():
             n += 1
 
 
+def models():
+    """KiCad 10's stock footprints for these packages point at 3D files its library does not ship; use the shipped
+    model of the same package outline (body and pins match; the exposed pad size differs slightly). J3 / J4
+    (PicoBlade 53048 right-angle) have no stock model at all."""
+    fix = {"U1": "Package_SO.3dshapes/HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm.step",
+           "U2": "Package_SON.3dshapes/WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm.step",
+           "U4": "Package_DFN_QFN.3dshapes/QFN-40-1EP_6x6mm_P0.5mm_EP4.6x4.6mm.step"}
+    for ref, path in fix.items():
+        ms = B.b.FindFootprintByReference(ref).Models()
+        for i in range(len(ms)):     # by index: iterating yields copies
+            ms[i].m_Filename = "${KICAD10_3DMODEL_DIR}/" + path
+
+
 def planes():
     """In1 solid GND reference plane; GND fill on every other layer at the lowest priority."""
     B.zone("GND", "In1.Cu", BOARD_BOX, priority=1, thermal=False, name="GND_In1")
@@ -304,13 +328,33 @@ def planes():
 SECTIONS = [("placement", placement), ("rings", fab_rings), ("power", power_stage), ("gate", gate_drive),
             ("mcu", lambda: r_mcu.route(B)),
             ("supplies", lambda: (r_pwr.place(B), r_pwr.route(B), r_pwr.sense(B))),
-            ("planes", planes), ("fiducials", lambda: fiducials()), ("silk", lambda: silk.place_refs(B.b))]
+            ("planes", planes), ("fiducials", lambda: fiducials()), ("models", models),
+            ("silk", lambda: silk.place_refs(B.b))]
 
 for name, fn in SECTIONS:
     fn()
     if STOP == name:
         break
 
+if not STOP:
+    print("chamfered %d right-angle corners" % chamfer.chamfer_corners(B.b))
 DRU = open(os.path.join(HERE, "rules.kicad_dru"), encoding="utf-8").read()
 B.save(rules=DRU, fill=False)
 stackup.write(os.path.join(HW, "better-md80.kicad_pcb"))
+
+# Save the board with its pours filled. The fill is done by kicad-cli (a pcbnew fill ignores .kicad_dru rules);
+# without this step the board file, its 3D renders and anything that plots it show no pours at all.
+if not STOP:
+    import subprocess
+    cli = os.path.join(os.path.dirname(sys.executable), "kicad-cli.exe" if os.name == "nt" else "kicad-cli")
+    rep = os.path.join(HW, "review", "fill_drc.json")
+    os.makedirs(os.path.dirname(rep), exist_ok=True)
+    r = subprocess.run([cli, "pcb", "drc", "--refill-zones", "--save-board", "--severity-error", "--format", "json",
+                        "-o", rep, os.path.join(HW, "better-md80.kicad_pcb")],
+                       capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=1200)
+    if not os.path.exists(rep):
+        sys.exit("zone refill failed (kicad-cli exit %d): %s" % (r.returncode, (r.stderr or r.stdout)[-400:]))
+    n = open(os.path.join(HW, "better-md80.kicad_pcb"), encoding="utf-8").read().count("(filled_polygon")
+    print("zones refilled by kicad-cli and saved: %d filled polygons" % n)
+    if n == 0:
+        sys.exit("zone refill saved no filled polygons")
