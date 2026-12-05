@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "C:\\Users\\darsh\\Projects\\bldc-controller-60v\\hardware\\better-md80.kicad_sch")
-		(date "2026-12-03T12:05:05")
+		(date "2026-12-05T06:02:35")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -246,10 +246,10 @@
 		)
 		(sheet
 			(number "6")
-			(name "/STM32G474 MCU, clock, debug, status LEDs/")
+			(name "/STM32G491 MCU, clock, debug, status LEDs/")
 			(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			(title_block
-				(title "STM32G474 MCU, clock, debug, status LEDs")
+				(title "STM32G491 MCU, clock, debug, status LEDs")
 				(company "better-md80")
 				(rev "A")
 				(date "2026-09-28")
@@ -1921,7 +1921,7 @@
 			(description "Generic connector, double row, 02x03, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)")
 			(fields
 				(field
-					(name "MPN") "Molex 43045-0600 (R/A, 2x3)")
+					(name "MPN") "Molex 0430450600")
 				(field
 					(name "Note") "Power + CAN daisy-chain, MD80 position; pinout see docs/mechanical.md")
 				(field
@@ -1939,7 +1939,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Molex 43045-0600 (R/A, 2x3)")
+				(value "Molex 0430450600")
 			)
 			(property
 				(name "Note")
@@ -1999,7 +1999,7 @@
 			(description "Generic connector, double row, 02x03, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)")
 			(fields
 				(field
-					(name "MPN") "Molex 43045-0600 (R/A, 2x3)")
+					(name "MPN") "Molex 0430450600")
 				(field
 					(name "Footprint") "better_md80:MD80_MicroFit_2x03_RA")
 				(field
@@ -2015,7 +2015,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Molex 43045-0600 (R/A, 2x3)")
+				(value "Molex 0430450600")
 			)
 			(property
 				(name "Sheetname")
@@ -2191,6 +2191,72 @@
 			)
 		)
 		(comp
+			(ref "C3")
+			(value "1u 25V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Yageo CC0603KRX7R8BB105")
+				(field
+					(name "Note") "LM5017 VCC (7.6 V, 8.55 V max): 1 uF")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Yageo CC0603KRX7R8BB105")
+			)
+			(property
+				(name "Note")
+				(value "LM5017 VCC (7.6 V, 8.55 V max): 1 uF")
+			)
+			(property
+				(name "Sheetname")
+				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+			)
+			(property
+				(name "Sheetfile")
+				(value "regulators.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
+			)
+			(tstamps "fc386fc3-b4f8-5fbe-bb45-1d3810491121")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "C5")
 			(value "2.2u 100V")
 			(footprint "Capacitor_SMD:C_1206_3216Metric")
@@ -2312,14 +2378,14 @@
 		)
 		(comp
 			(ref "C7")
-			(value "2.2n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Murata GRM155R71H222KA01D")
+					(name "MPN") "Murata GRM155R71H103KA88D")
 				(field
-					(name "Note") "LM5164 datasheet: 2.2 nF 50 V X7R")
+					(name "Note") "LM5017 datasheet: 0.01 uF")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -2335,11 +2401,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Murata GRM155R71H222KA01D")
+				(value "Murata GRM155R71H103KA88D")
 			)
 			(property
 				(name "Note")
-				(value "LM5164 datasheet: 2.2 nF 50 V X7R")
+				(value "LM5017 datasheet: 0.01 uF")
 			)
 			(property
 				(name "Sheetname")
@@ -2385,6 +2451,8 @@
 				(field
 					(name "MPN") "Murata GRM1555C1H332JE01D")
 				(field
+					(name "Note") "Cr")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -2400,6 +2468,10 @@
 			(property
 				(name "MPN")
 				(value "Murata GRM1555C1H332JE01D")
+			)
+			(property
+				(name "Note")
+				(value "Cr")
 			)
 			(property
 				(name "Sheetname")
@@ -2438,12 +2510,14 @@
 		)
 		(comp
 			(ref "C9")
-			(value "56p")
+			(value "100n 25V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Murata GRM1555C1H560JA01D")
+					(name "MPN") "Murata GRM155R71E104KE14J")
+				(field
+					(name "Note") "Cac; ~10.8 V DC across it")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -2459,7 +2533,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Murata GRM1555C1H560JA01D")
+				(value "Murata GRM155R71E104KE14J")
+			)
+			(property
+				(name "Note")
+				(value "Cac; ~10.8 V DC across it")
 			)
 			(property
 				(name "Sheetname")
@@ -3057,7 +3135,7 @@
 				(field
 					(name "MPN") "Wurth 74438356220")
 				(field
-					(name "Note") "WE-MAPI 4020, 22 uH, Isat 2.45 A (30 % drop), Irms 1.85 A, 2.1 mm tall")
+					(name "Note") "WE-MAPI 4020, 22 uH, Isat 1.1 A (10 % drop) / 2.45 A (30 %), Irms 1.85 A, 2.1 mm tall; about 12 % drop at the 1.3 A max current limit")
 				(field
 					(name "Footprint") "Inductor_SMD:L_Wuerth_MAPI-4020")
 				(field
@@ -3077,7 +3155,7 @@
 			)
 			(property
 				(name "Note")
-				(value "WE-MAPI 4020, 22 uH, Isat 2.45 A (30 % drop), Irms 1.85 A, 2.1 mm tall")
+				(value "WE-MAPI 4020, 22 uH, Isat 1.1 A (10 % drop) / 2.45 A (30 %), Irms 1.85 A, 2.1 mm tall; about 12 % drop at the 1.3 A max current limit")
 			)
 			(property
 				(name "Sheetname")
@@ -3183,7 +3261,7 @@
 				(field
 					(name "MPN") "Vishay CRCW0603100KFKEA")
 				(field
-					(name "Note") "UVLO on ~10.8 V")
+					(name "Note") "UVLO on at 1.225*(1+100/12.7) = 10.9 V; 20 uA hysteresis current gives off at 8.9 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -3203,7 +3281,7 @@
 			)
 			(property
 				(name "Note")
-				(value "UVLO on ~10.8 V")
+				(value "UVLO on at 1.225*(1+100/12.7) = 10.9 V; 20 uA hysteresis current gives off at 8.9 V")
 			)
 			(property
 				(name "Sheetname")
@@ -3242,12 +3320,12 @@
 		)
 		(comp
 			(ref "R4")
-			(value "16.2k")
+			(value "12.7k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF1622X")
+					(name "MPN") "Panasonic ERJ-2RKF1272X")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -3263,7 +3341,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF1622X")
+				(value "Panasonic ERJ-2RKF1272X")
 			)
 			(property
 				(name "Sheetname")
@@ -3302,16 +3380,16 @@
 		)
 		(comp
 			(ref "R5")
-			(value "30.1k")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(value "178k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF3012X")
+					(name "MPN") "Panasonic ERJ-3EKF1783V")
 				(field
-					(name "Note") "fsw = 12*2500/30.1k = 997 kHz (LM5164 eq. 15)")
+					(name "Note") "RON to VIN (LM5017 pin 4); up to 60 V across it, 0603 is rated 75 V")
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -3325,11 +3403,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF3012X")
+				(value "Panasonic ERJ-3EKF1783V")
 			)
 			(property
 				(name "Note")
-				(value "fsw = 12*2500/30.1k = 997 kHz (LM5164 eq. 15)")
+				(value "RON to VIN (LM5017 pin 4); up to 60 V across it, 0603 is rated 75 V")
 			)
 			(property
 				(name "Sheetname")
@@ -3368,14 +3446,14 @@
 		)
 		(comp
 			(ref "R6")
-			(value "453k")
+			(value "422k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF4533X")
+					(name "MPN") "Panasonic ERJ-2RKF4223X")
 				(field
-					(name "Note") "Vout = 1.2*(1+453/49.9) = 12.1 V")
+					(name "Note") "Vout = (1.225 + FB ripple / 2) x (1 + 422/49.9): 11.9 V at 48 V in, 11.7 V at 18 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -3391,11 +3469,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF4533X")
+				(value "Panasonic ERJ-2RKF4223X")
 			)
 			(property
 				(name "Note")
-				(value "Vout = 1.2*(1+453/49.9) = 12.1 V")
+				(value "Vout = (1.225 + FB ripple / 2) x (1 + 422/49.9): 11.9 V at 48 V in, 11.7 V at 18 V")
 			)
 			(property
 				(name "Sheetname")
@@ -3494,14 +3572,14 @@
 		)
 		(comp
 			(ref "R8")
-			(value "137k")
+			(value "56.2k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-3EKF1373V")
+					(name "MPN") "Vishay CRCW060356K2FKEA")
 				(field
-					(name "Note") "Ripple injection (Type 3, LM5164 eq. 8): 137k x 3.3n = 452 us gives 20 mV at 48 V in, 13 mV at 24 V at 1 MHz; CA 3.3n >= 10 / (fsw x RFB1||RFB2) = 222 pF (eq. 7). Up to 48 V across it; 0603 is rated 75 V")
+					(name "Note") "Type 3 ripple (LM5017 eq. 7): Rr Cr <= (VIN(min) - VOUT) tON / 25 mV = 214 us at 18 V in, so Rr <= 64.7k with Cr 3.3 nF. FB ripple 29 mV at 18 V, 65-86 mV at 48 V. Up to 48 V across it; 0603 is 75 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -3517,11 +3595,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-3EKF1373V")
+				(value "Vishay CRCW060356K2FKEA")
 			)
 			(property
 				(name "Note")
-				(value "Ripple injection (Type 3, LM5164 eq. 8): 137k x 3.3n = 452 us gives 20 mV at 48 V in, 13 mV at 24 V at 1 MHz; CA 3.3n >= 10 / (fsw x RFB1||RFB2) = 222 pF (eq. 7). Up to 48 V across it; 0603 is rated 75 V")
+				(value "Type 3 ripple (LM5017 eq. 7): Rr Cr <= (VIN(min) - VOUT) tON / 25 mV = 214 us at 18 V in, so Rr <= 64.7k with Cr 3.3 nF. FB ripple 29 mV at 18 V, 65-86 mV at 48 V. Up to 48 V across it; 0603 is 75 V")
 			)
 			(property
 				(name "Sheetname")
@@ -3560,34 +3638,34 @@
 		)
 		(comp
 			(ref "U1")
-			(value "LM5164DDAR")
+			(value "LM5017")
 			(footprint "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm")
-			(datasheet "https://www.ti.com/lit/ds/symlink/lm5164.pdf?ts=1598311864250&ref_url=https%253A%252F%252Fwww.ti.com%252Fproduct%252FLM5164%253FHQS%253DTI-null-null-octopart-df-pf-null-wwe")
-			(description "1A synchronous buck converter with ultra-low IQ, 6V - 100V input, adjustable output voltage, HSOP-8")
+			(datasheet "http://www.ti.com/lit/ds/symlink/lm5017.pdf")
+			(description "600mA, 100V Step-Down Switching Regulator, PowerSO-8")
 			(fields
 				(field
-					(name "MPN") "TI LM5164DDAR")
+					(name "MPN") "TI LM5017MRE/NOPB")
 				(field
-					(name "Note") "100 V, 1 A COT sync buck; 12 V rail for gate drive")
+					(name "Note") "100 V, 600 mA COT sync buck; 12 V rail for gate drive. Load about 0.2 A (gate drive ~30 mA, 5 V rail ~0.3 A at 5 V)")
 				(field
 					(name "Footprint") "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm")
 				(field
-					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/lm5164.pdf?ts=1598311864250&ref_url=https%253A%252F%252Fwww.ti.com%252Fproduct%252FLM5164%253FHQS%253DTI-null-null-octopart-df-pf-null-wwe")
+					(name "Datasheet") "http://www.ti.com/lit/ds/symlink/lm5017.pdf")
 				(field
-					(name "Description") "1A synchronous buck converter with ultra-low IQ, 6V - 100V input, adjustable output voltage, HSOP-8")
+					(name "Description") "600mA, 100V Step-Down Switching Regulator, PowerSO-8")
 			)
 			(libsource
 				(lib "Regulator_Switching")
-				(part "LM5164DDA")
-				(description "1A synchronous buck converter with ultra-low IQ, 6V - 100V input, adjustable output voltage, HSOP-8")
+				(part "LM5017MR")
+				(description "600mA, 100V Step-Down Switching Regulator, PowerSO-8")
 			)
 			(property
 				(name "MPN")
-				(value "TI LM5164DDAR")
+				(value "TI LM5017MRE/NOPB")
 			)
 			(property
 				(name "Note")
-				(value "100 V, 1 A COT sync buck; 12 V rail for gate drive")
+				(value "100 V, 600 mA COT sync buck; 12 V rail for gate drive. Load about 0.2 A (gate drive ~30 mA, 5 V rail ~0.3 A at 5 V)")
 			)
 			(property
 				(name "Sheetname")
@@ -3599,11 +3677,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "step-down dc-dc buck regulator adjustable")
+				(value "Step-Down Switching Regulator High Voltage")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "HSOP*1EP*3.9x4.9*P1.27mm*")
+				(value "SOIC*1EP*3.9x4.9mm*P1.27mm*")
 			)
 			(sheetpath
 				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
@@ -3618,10 +3696,10 @@
 							(num "2")
 						)
 						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
-							(num "4")
+							(num "3")
 						)
 						(pin
 							(num "1")
@@ -3647,15 +3725,15 @@
 		)
 		(comp
 			(ref "U2")
-			(value "TPS62163DSGR")
+			(value "TPS62163DSGT")
 			(footprint "Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm")
 			(datasheet "http://www.ti.com/lit/ds/symlink/tps62160.pdf")
 			(description "1A Step-Down Converter with DCS-Control, fixed 5.0V output, 3-17V input voltage, WSON-8")
 			(fields
 				(field
-					(name "MPN") "TI TPS62163DSGR")
+					(name "MPN") "TI TPS62163DSGT")
 				(field
-					(name "Note") "Fixed 5.0 V, 1 A; FB tied to GND for fixed version")
+					(name "Note") "Fixed 5.0 V, 1 A; FB tied to GND for fixed version. DSGT = 250-piece reel of the same part (DSGR, the 3000 reel, had no DigiKey or Mouser stock on 5 Dec 2026)")
 				(field
 					(name "Footprint") "Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm")
 				(field
@@ -3670,11 +3748,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "TI TPS62163DSGR")
+				(value "TI TPS62163DSGT")
 			)
 			(property
 				(name "Note")
-				(value "Fixed 5.0 V, 1 A; FB tied to GND for fixed version")
+				(value "Fixed 5.0 V, 1 A; FB tied to GND for fixed version. DSGT = 250-piece reel of the same part (DSGR, the 3000 reel, had no DigiKey or Mouser stock on 5 Dec 2026)")
 			)
 			(property
 				(name "Sheetname")
@@ -5457,15 +5535,15 @@
 		(comp
 			(ref "RS1")
 			(value "0.5m")
-			(footprint "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.66mm")
+			(footprint "better_md80:R_Shunt_Bourns_CSS2H-2512_Kelvin")
 			(description "Shunt resistor with Kelvin connections")
 			(fields
 				(field
-					(name "MPN") "Vishay WSK2512L5000FEA")
+					(name "MPN") "Bourns CSS2H-2512R-L500FE")
 				(field
-					(name "Note") "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)")
+					(name "Note") "Top side between the FETs. 2-terminal metal strip, 6 W (70 C terminal), +/-100 ppm/K with terminals; Kelvin taps on the inner pad edges (Bourns recommended pad layout). The 0.5 mOhm Vishay WSK2512 had no DigiKey / Mouser / Arrow stock on 5 Dec 2026")
 				(field
-					(name "Footprint") "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.66mm")
+					(name "Footprint") "better_md80:R_Shunt_Bourns_CSS2H-2512_Kelvin")
 				(field
 					(name "Datasheet")
 				)
@@ -5479,11 +5557,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Vishay WSK2512L5000FEA")
+				(value "Bourns CSS2H-2512R-L500FE")
 			)
 			(property
 				(name "Note")
-				(value "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)")
+				(value "Top side between the FETs. 2-terminal metal strip, 6 W (70 C terminal), +/-100 ppm/K with terminals; Kelvin taps on the inner pad edges (Bourns recommended pad layout). The 0.5 mOhm Vishay WSK2512 had no DigiKey / Mouser / Arrow stock on 5 Dec 2026")
 			)
 			(property
 				(name "Sheetname")
@@ -5529,15 +5607,15 @@
 		(comp
 			(ref "RS3")
 			(value "0.5m")
-			(footprint "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.66mm")
+			(footprint "better_md80:R_Shunt_Bourns_CSS2H-2512_Kelvin")
 			(description "Shunt resistor with Kelvin connections")
 			(fields
 				(field
-					(name "MPN") "Vishay WSK2512L5000FEA")
+					(name "MPN") "Bourns CSS2H-2512R-L500FE")
 				(field
-					(name "Note") "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)")
+					(name "Note") "Top side between the FETs. 2-terminal metal strip, 6 W (70 C terminal), +/-100 ppm/K with terminals; Kelvin taps on the inner pad edges (Bourns recommended pad layout). The 0.5 mOhm Vishay WSK2512 had no DigiKey / Mouser / Arrow stock on 5 Dec 2026")
 				(field
-					(name "Footprint") "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.66mm")
+					(name "Footprint") "better_md80:R_Shunt_Bourns_CSS2H-2512_Kelvin")
 				(field
 					(name "Datasheet")
 				)
@@ -5551,11 +5629,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Vishay WSK2512L5000FEA")
+				(value "Bourns CSS2H-2512R-L500FE")
 			)
 			(property
 				(name "Note")
-				(value "Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)")
+				(value "Top side between the FETs. 2-terminal metal strip, 6 W (70 C terminal), +/-100 ppm/K with terminals; Kelvin taps on the inner pad edges (Bourns recommended pad layout). The 0.5 mOhm Vishay WSK2512 had no DigiKey / Mouser / Arrow stock on 5 Dec 2026")
 			)
 			(property
 				(name "Sheetname")
@@ -6662,15 +6740,15 @@
 		)
 		(comp
 			(ref "U4")
-			(value "DRV8353SRTAR")
+			(value "DRV8353FSRTAR")
 			(footprint "Package_DFN_QFN:Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm")
 			(datasheet "https://www.ti.com/lit/ds/symlink/drv8353.pdf")
 			(description "100V three-phase smart gate driver, 3 CSAs, SPI, WQFN-40 6x6 (RTA)")
 			(fields
 				(field
-					(name "MPN") "TI DRV8353SRTAR")
+					(name "MPN") "TI DRV8353FSRTAR")
 				(field
-					(name "Note") "VM from 12 V rail so gate-drive losses do not scale with VBUS")
+					(name "Note") "VM from 12 V rail so gate-drive losses do not scale with VBUS. DRV8353FS: the functional-safety DRV8353S, same 40-pin map and IDRIVE codes (TI SLVSFV1); the DRV8353SRTAR had no stock")
 				(field
 					(name "Footprint") "Package_DFN_QFN:Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm")
 				(field
@@ -6685,11 +6763,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "TI DRV8353SRTAR")
+				(value "TI DRV8353FSRTAR")
 			)
 			(property
 				(name "Note")
-				(value "VM from 12 V rail so gate-drive losses do not scale with VBUS")
+				(value "VM from 12 V rail so gate-drive losses do not scale with VBUS. DRV8353FS: the functional-safety DRV8353S, same 40-pin map and IDRIVE codes (TI SLVSFV1); the DRV8353SRTAR had no stock")
 			)
 			(property
 				(name "Sheetname")
@@ -6862,7 +6940,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -6877,7 +6955,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "b404f0a6-0425-5a9a-977e-b20d9ba09e53")
@@ -6922,7 +7000,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -6937,7 +7015,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "53ca8964-a4d2-5634-9a3a-6ec563ba294a")
@@ -6982,7 +7060,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -6997,7 +7075,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "4f0fff9c-cfde-5134-a020-2a6aa2c71ff6")
@@ -7048,7 +7126,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7063,7 +7141,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "f0d466ee-2b32-5160-a46b-74e706ca5986")
@@ -7108,7 +7186,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7123,7 +7201,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "931cf7ba-7e4b-56c2-bde4-d355cc21a8ef")
@@ -7174,7 +7252,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7189,7 +7267,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "ac82876c-0560-5699-88c0-0bab05df378d")
@@ -7240,7 +7318,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7255,7 +7333,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "fa0f873b-3fe6-590e-ad59-a2e23236c137")
@@ -7300,7 +7378,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7315,7 +7393,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "aee6f792-923c-5005-bb57-eb3e05c8e864")
@@ -7360,7 +7438,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7375,7 +7453,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "8d4bba79-21c8-5a0f-8cf7-48448186a675")
@@ -7420,7 +7498,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7435,7 +7513,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "3f80a347-14bf-5d89-8ade-a73627deee39")
@@ -7486,7 +7564,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7501,7 +7579,7 @@
 				(value "LED* LED_SMD:* LED_THT:*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "ca97dd43-ce3e-51d9-a362-bd7f0e1ada3a")
@@ -7528,6 +7606,8 @@
 				(field
 					(name "MPN") "Kingbright APTD1608LSURCK")
 				(field
+					(name "Note") "Active low: PC14 sinks")
+				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -7545,8 +7625,12 @@
 				(value "Kingbright APTD1608LSURCK")
 			)
 			(property
+				(name "Note")
+				(value "Active low: PC14 sinks")
+			)
+			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7561,7 +7645,7 @@
 				(value "LED* LED_SMD:* LED_THT:*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "f3b63229-c438-57f4-b175-49984bfaa4cd")
@@ -7600,7 +7684,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7615,7 +7699,7 @@
 				(value "*TC2030*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "49f632cf-0c4e-573c-af02-15622a3413cc")
@@ -7672,7 +7756,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7687,7 +7771,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "2d9c0880-376b-5b7c-b066-ffaf0124b297")
@@ -7732,7 +7816,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7747,7 +7831,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "daf8c506-3400-5114-8bde-08a77fbc751a")
@@ -7792,7 +7876,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7807,7 +7891,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "d8069c04-3bff-5ee6-9842-7269367937b1")
@@ -7827,38 +7911,38 @@
 		)
 		(comp
 			(ref "U5")
-			(value "STM32G474CEU6")
-			(footprint "Package_DFN_QFN:QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm")
-			(datasheet "https://www.st.com/resource/en/datasheet/stm32g474ce.pdf")
-			(description "STMicroelectronics Arm Cortex-M4 MCU, 512KB flash, 128KB RAM, 170 MHz, 1.71-3.6V, 42 GPIO, UFQFPN48")
+			(value "STM32G491CCT6")
+			(footprint "Package_QFP:LQFP-48_7x7mm_P0.5mm")
+			(datasheet "https://www.st.com/resource/en/datasheet/stm32g491cc.pdf")
+			(description "STMicroelectronics Arm Cortex-M4 MCU, 256KB flash, 112KB RAM, 170 MHz, 1.71-3.6V, 38 GPIO, LQFP48")
 			(fields
 				(field
-					(name "MPN") "ST STM32G474CEU6")
+					(name "MPN") "ST STM32G491CCT6")
 				(field
-					(name "Note") "170 MHz M4F, HRTIM, FDCAN, 5x ADC")
+					(name "Note") "170 MHz M4F, 256 KB flash, FDCAN, CORDIC / FMAC, ADC1-3; uses TIM1, TIM4, ADC1 / ADC2, FDCAN1, SPI1, SPI3, USART3")
 				(field
-					(name "Footprint") "Package_DFN_QFN:QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm")
+					(name "Footprint") "Package_QFP:LQFP-48_7x7mm_P0.5mm")
 				(field
-					(name "Datasheet") "https://www.st.com/resource/en/datasheet/stm32g474ce.pdf")
+					(name "Datasheet") "https://www.st.com/resource/en/datasheet/stm32g491cc.pdf")
 				(field
-					(name "Description") "STMicroelectronics Arm Cortex-M4 MCU, 512KB flash, 128KB RAM, 170 MHz, 1.71-3.6V, 42 GPIO, UFQFPN48")
+					(name "Description") "STMicroelectronics Arm Cortex-M4 MCU, 256KB flash, 112KB RAM, 170 MHz, 1.71-3.6V, 38 GPIO, LQFP48")
 			)
 			(libsource
 				(lib "MCU_ST_STM32G4")
-				(part "STM32G474CEUx")
-				(description "STMicroelectronics Arm Cortex-M4 MCU, 512KB flash, 128KB RAM, 170 MHz, 1.71-3.6V, 42 GPIO, UFQFPN48")
+				(part "STM32G491CCTx")
+				(description "STMicroelectronics Arm Cortex-M4 MCU, 256KB flash, 112KB RAM, 170 MHz, 1.71-3.6V, 38 GPIO, LQFP48")
 			)
 			(property
 				(name "MPN")
-				(value "ST STM32G474CEU6")
+				(value "ST STM32G491CCT6")
 			)
 			(property
 				(name "Note")
-				(value "170 MHz M4F, HRTIM, FDCAN, 5x ADC")
+				(value "170 MHz M4F, 256 KB flash, FDCAN, CORDIC / FMAC, ADC1-3; uses TIM1, TIM4, ADC1 / ADC2, FDCAN1, SPI1, SPI3, USART3")
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -7866,14 +7950,14 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "Arm Cortex-M4 STM32G4 STM32G4x4")
+				(value "Arm Cortex-M4 STM32G4 STM32G4x1")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "QFN*1EP*7x7mm*P0.5mm*")
+				(value "LQFP*7x7mm*P0.5mm*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "958fddd7-36ee-511c-9b5b-8405e61916cd")
@@ -7894,18 +7978,6 @@
 							(num "6")
 						)
 						(pin
-							(num "16")
-						)
-						(pin
-							(num "29")
-						)
-						(pin
-							(num "39")
-						)
-						(pin
-							(num "40")
-						)
-						(pin
 							(num "2")
 						)
 						(pin
@@ -7915,13 +7987,16 @@
 							(num "4")
 						)
 						(pin
+							(num "16")
+						)
+						(pin
 							(num "17")
 						)
 						(pin
 							(num "18")
 						)
 						(pin
-							(num "19")
+							(num "40")
 						)
 						(pin
 							(num "41")
@@ -7942,13 +8017,7 @@
 							(num "46")
 						)
 						(pin
-							(num "47")
-						)
-						(pin
 							(num "22")
-						)
-						(pin
-							(num "24")
 						)
 						(pin
 							(num "25")
@@ -7963,19 +8032,31 @@
 							(num "28")
 						)
 						(pin
+							(num "29")
+						)
+						(pin
 							(num "1")
 						)
 						(pin
-							(num "23")
+							(num "24")
+						)
+						(pin
+							(num "36")
 						)
 						(pin
 							(num "35")
 						)
 						(pin
-							(num "49")
+							(num "23")
+						)
+						(pin
+							(num "47")
 						)
 						(pin
 							(num "48")
+						)
+						(pin
+							(num "19")
 						)
 						(pin
 							(num "21")
@@ -8020,13 +8101,13 @@
 							(num "34")
 						)
 						(pin
-							(num "36")
-						)
-						(pin
 							(num "37")
 						)
 						(pin
 							(num "38")
+						)
+						(pin
+							(num "39")
 						)
 					)
 				)
@@ -8065,7 +8146,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "STM32G474 MCU, clock, debug, status LEDs")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
 			)
 			(property
 				(name "Sheetfile")
@@ -8080,7 +8161,7 @@
 				(value "Crystal*")
 			)
 			(sheetpath
-				(names "/STM32G474 MCU, clock, debug, status LEDs/")
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "37377c8e-ddcb-5fa7-8d3f-eaf133dd794b")
@@ -8530,9 +8611,9 @@
 			(description "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			(fields
 				(field
-					(name "MPN") "Molex 53048-0610")
+					(name "MPN") "Molex 0530480610")
 				(field
-					(name "Note") "MD80 AUX1 pinout; tin (the gold -0650 is obsolete)")
+					(name "Note") "Molex 53048-0610; MD80 AUX1 pinout; tin (the gold -0650 is obsolete)")
 				(field
 					(name "Footprint") "Connector_Molex:Molex_PicoBlade_53048-0610_1x06_P1.25mm_Horizontal")
 				(field
@@ -8548,11 +8629,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Molex 53048-0610")
+				(value "Molex 0530480610")
 			)
 			(property
 				(name "Note")
-				(value "MD80 AUX1 pinout; tin (the gold -0650 is obsolete)")
+				(value "Molex 53048-0610; MD80 AUX1 pinout; tin (the gold -0650 is obsolete)")
 			)
 			(property
 				(name "Sheetname")
@@ -8608,9 +8689,9 @@
 			(description "Generic connector, single row, 01x08, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			(fields
 				(field
-					(name "MPN") "Molex 53048-0810")
+					(name "MPN") "Molex 0530480810")
 				(field
-					(name "Note") "MD80 AUX2 pinout; tin (the gold -0850 is obsolete)")
+					(name "Note") "Molex 53048-0810; MD80 AUX2 pinout; tin (the gold -0850 is obsolete)")
 				(field
 					(name "Footprint") "Connector_Molex:Molex_PicoBlade_53048-0810_1x08_P1.25mm_Horizontal")
 				(field
@@ -8626,11 +8707,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Molex 53048-0810")
+				(value "Molex 0530480810")
 			)
 			(property
 				(name "Note")
-				(value "MD80 AUX2 pinout; tin (the gold -0850 is obsolete)")
+				(value "Molex 53048-0810; MD80 AUX2 pinout; tin (the gold -0850 is obsolete)")
 			)
 			(property
 				(name "Sheetname")
@@ -9610,15 +9691,15 @@
 		)
 		(comp
 			(ref "U6")
-			(value "TCAN1044AVDR")
+			(value "TCAN1044AEV")
 			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 			(datasheet "http://www.nxp.com/docs/en/data-sheet/TJA1051.pdf")
 			(description "High-Speed CAN Transceiver, separate VIO, silent mode, SOIC-8")
 			(fields
 				(field
-					(name "MPN") "TI TCAN1044AVDR")
+					(name "MPN") "TI TCAN1044AEVDRQ1")
 				(field
-					(name "Note") "8 Mbit/s CAN-FD, VIO 3.3 V; TJA1051T/3 pinout")
+					(name "Note") "8 Mbit/s CAN-FD, VIO 3.3 V, +/-58 V bus fault; TJA1051T/3 pinout (TXD GND VCC RXD VIO CANL CANH STB)")
 				(field
 					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 				(field
@@ -9633,11 +9714,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "TI TCAN1044AVDR")
+				(value "TI TCAN1044AEVDRQ1")
 			)
 			(property
 				(name "Note")
-				(value "8 Mbit/s CAN-FD, VIO 3.3 V; TJA1051T/3 pinout")
+				(value "8 Mbit/s CAN-FD, VIO 3.3 V, +/-58 V bus fault; TJA1051T/3 pinout (TXD GND VCC RXD VIO CANL CANH STB)")
 			)
 			(property
 				(name "Sheetname")
@@ -9694,15 +9775,15 @@
 		)
 		(comp
 			(ref "U7")
-			(value "AS5047P-ATSM")
+			(value "AS5147P")
 			(footprint "Package_SO:TSSOP-14_4.4x5mm_P0.65mm")
 			(datasheet "https://ams.com/documents/20143/36005/AS5047D_DS000394_2-00.pdf")
 			(description "On-Axis Magnetic Position Sensor, 14-bit, PWM Output, ABI Output, UVW Output, SPI Interface, TSSOP-14")
 			(fields
 				(field
-					(name "MPN") "ams OSRAM AS5047P-ATSM")
+					(name "MPN") "Infineon AS5147P-HTSM-TSSOP14")
 				(field
-					(name "Note") "14-bit on-axis encoder, bottom side at rotation axis, same TSSOP-14 height as MD80")
+					(name "Note") "14-bit on-axis encoder, bottom side at rotation axis, same TSSOP-14 height as MD80. AS5147P: the AEC-Q100 AS5047P, same pins and registers (datasheets compared 5 Dec 2026); the AS5047P had no DigiKey / Mouser / Arrow stock")
 				(field
 					(name "Footprint") "Package_SO:TSSOP-14_4.4x5mm_P0.65mm")
 				(field
@@ -9717,11 +9798,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "ams OSRAM AS5047P-ATSM")
+				(value "Infineon AS5147P-HTSM-TSSOP14")
 			)
 			(property
 				(name "Note")
-				(value "14-bit on-axis encoder, bottom side at rotation axis, same TSSOP-14 height as MD80")
+				(value "14-bit on-axis encoder, bottom side at rotation axis, same TSSOP-14 height as MD80. AS5147P: the AEC-Q100 AS5047P, same pins and registers (datasheets compared 5 Dec 2026); the AS5047P had no DigiKey / Mouser / Arrow stock")
 			)
 			(property
 				(name "Sheetname")
@@ -10677,23 +10758,23 @@
 		)
 		(libpart
 			(lib "MCU_ST_STM32G4")
-			(part "STM32G474CEUx")
-			(description "STMicroelectronics Arm Cortex-M4 MCU, 512KB flash, 128KB RAM, 170 MHz, 1.71-3.6V, 42 GPIO, UFQFPN48")
-			(docs "https://www.st.com/resource/en/datasheet/stm32g474ce.pdf")
+			(part "STM32G491CCTx")
+			(description "STMicroelectronics Arm Cortex-M4 MCU, 256KB flash, 112KB RAM, 170 MHz, 1.71-3.6V, 38 GPIO, LQFP48")
+			(docs "https://www.st.com/resource/en/datasheet/stm32g491cc.pdf")
 			(footprints
-				(fp "QFN*1EP*7x7mm*P0.5mm*")
+				(fp "LQFP*7x7mm*P0.5mm*")
 			)
 			(fields
 				(field
 					(name "Reference") "U")
 				(field
-					(name "Value") "STM32G474CEUx")
+					(name "Value") "STM32G491CCTx")
 				(field
-					(name "Footprint") "Package_DFN_QFN:QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm")
+					(name "Footprint") "Package_QFP:LQFP-48_7x7mm_P0.5mm")
 				(field
-					(name "Datasheet") "https://www.st.com/resource/en/datasheet/stm32g474ce.pdf")
+					(name "Datasheet") "https://www.st.com/resource/en/datasheet/stm32g491cc.pdf")
 				(field
-					(name "Description") "STMicroelectronics Arm Cortex-M4 MCU, 512KB flash, 128KB RAM, 170 MHz, 1.71-3.6V, 42 GPIO, UFQFPN48")
+					(name "Description") "STMicroelectronics Arm Cortex-M4 MCU, 256KB flash, 112KB RAM, 170 MHz, 1.71-3.6V, 38 GPIO, LQFP48")
 			)
 			(pins
 				(pin
@@ -10773,23 +10854,23 @@
 				)
 				(pin
 					(num "16")
-					(name "PC4")
-					(type "bidirectional")
-				)
-				(pin
-					(num "17")
 					(name "PB0")
 					(type "bidirectional")
 				)
 				(pin
-					(num "18")
+					(num "17")
 					(name "PB1")
 					(type "bidirectional")
 				)
 				(pin
-					(num "19")
+					(num "18")
 					(name "PB2")
 					(type "bidirectional")
+				)
+				(pin
+					(num "19")
+					(name "VSSA")
+					(type "power_in")
 				)
 				(pin
 					(num "20")
@@ -10808,37 +10889,37 @@
 				)
 				(pin
 					(num "23")
-					(name "VDD")
+					(name "VSS")
 					(type "power_in")
 				)
 				(pin
 					(num "24")
+					(name "VDD")
+					(type "power_in")
+				)
+				(pin
+					(num "25")
 					(name "PB11")
 					(type "bidirectional")
 				)
 				(pin
-					(num "25")
+					(num "26")
 					(name "PB12")
 					(type "bidirectional")
 				)
 				(pin
-					(num "26")
+					(num "27")
 					(name "PB13")
 					(type "bidirectional")
 				)
 				(pin
-					(num "27")
+					(num "28")
 					(name "PB14")
 					(type "bidirectional")
 				)
 				(pin
-					(num "28")
-					(name "PB15")
-					(type "bidirectional")
-				)
-				(pin
 					(num "29")
-					(name "PC6")
+					(name "PB15")
 					(type "bidirectional")
 				)
 				(pin
@@ -10868,77 +10949,72 @@
 				)
 				(pin
 					(num "35")
+					(name "VSS")
+					(type "passive")
+				)
+				(pin
+					(num "36")
 					(name "VDD")
 					(type "power_in")
 				)
 				(pin
-					(num "36")
+					(num "37")
 					(name "PA13")
 					(type "bidirectional")
 				)
 				(pin
-					(num "37")
+					(num "38")
 					(name "PA14")
 					(type "bidirectional")
 				)
 				(pin
-					(num "38")
+					(num "39")
 					(name "PA15")
 					(type "bidirectional")
 				)
 				(pin
-					(num "39")
-					(name "PC10")
-					(type "bidirectional")
-				)
-				(pin
 					(num "40")
-					(name "PC11")
-					(type "bidirectional")
-				)
-				(pin
-					(num "41")
 					(name "PB3")
 					(type "bidirectional")
 				)
 				(pin
-					(num "42")
+					(num "41")
 					(name "PB4")
 					(type "bidirectional")
 				)
 				(pin
-					(num "43")
+					(num "42")
 					(name "PB5")
 					(type "bidirectional")
 				)
 				(pin
-					(num "44")
+					(num "43")
 					(name "PB6")
 					(type "bidirectional")
 				)
 				(pin
-					(num "45")
+					(num "44")
 					(name "PB7")
 					(type "bidirectional")
 				)
 				(pin
-					(num "46")
+					(num "45")
 					(name "PB8")
 					(type "bidirectional")
 				)
 				(pin
-					(num "47")
+					(num "46")
 					(name "PB9")
 					(type "bidirectional")
 				)
 				(pin
-					(num "48")
-					(name "VDD")
-					(type "power_in")
+					(num "47")
+					(name "VSS")
+					(type "passive")
 				)
 				(pin
-					(num "49")
-					(name "VSS")
+					(num "48")
+					(name "VDD")
 					(type "power_in")
 				)
 			)
@@ -11015,28 +11091,28 @@
 		)
 		(libpart
 			(lib "Regulator_Switching")
-			(part "LM5164DDA")
-			(description "1A synchronous buck converter with ultra-low IQ, 6V - 100V input, adjustable output voltage, HSOP-8")
-			(docs "https://www.ti.com/lit/ds/symlink/lm5164.pdf?ts=1598311864250&ref_url=https%253A%252F%252Fwww.ti.com%252Fproduct%252FLM5164%253FHQS%253DTI-null-null-octopart-df-pf-null-wwe")
+			(part "LM5017MR")
+			(description "600mA, 100V Step-Down Switching Regulator, PowerSO-8")
+			(docs "http://www.ti.com/lit/ds/symlink/lm5017.pdf")
 			(footprints
-				(fp "HSOP*1EP*3.9x4.9*P1.27mm*")
+				(fp "SOIC*1EP*3.9x4.9mm*P1.27mm*")
 			)
 			(fields
 				(field
 					(name "Reference") "U")
 				(field
-					(name "Value") "LM5164DDA")
+					(name "Value") "LM5017MR")
 				(field
-					(name "Footprint") "Package_SO:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm_ThermalVias")
+					(name "Footprint") "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm_ThermalVias")
 				(field
-					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/lm5164.pdf?ts=1598311864250&ref_url=https%253A%252F%252Fwww.ti.com%252Fproduct%252FLM5164%253FHQS%253DTI-null-null-octopart-df-pf-null-wwe")
+					(name "Datasheet") "http://www.ti.com/lit/ds/symlink/lm5017.pdf")
 				(field
-					(name "Description") "1A synchronous buck converter with ultra-low IQ, 6V - 100V input, adjustable output voltage, HSOP-8")
+					(name "Description") "600mA, 100V Step-Down Switching Regulator, PowerSO-8")
 			)
 			(pins
 				(pin
 					(num "1")
-					(name "GND")
+					(name "RTN")
 					(type "power_in")
 				)
 				(pin
@@ -11046,13 +11122,13 @@
 				)
 				(pin
 					(num "3")
-					(name "EN/UVLO")
+					(name "ULVO")
 					(type "input")
 				)
 				(pin
 					(num "4")
 					(name "RON")
-					(type "passive")
+					(type "input")
 				)
 				(pin
 					(num "5")
@@ -11061,23 +11137,23 @@
 				)
 				(pin
 					(num "6")
-					(name "PGOOD")
-					(type "open_collector")
+					(name "VCC")
+					(type "output")
 				)
 				(pin
 					(num "7")
 					(name "BST")
-					(type "passive")
+					(type "input")
 				)
 				(pin
 					(num "8")
 					(name "SW")
-					(type "power_out")
+					(type "output")
 				)
 				(pin
 					(num "9")
-					(name "EP")
-					(type "passive")
+					(name "RTNPAD")
+					(type "power_in")
 				)
 			)
 		)
@@ -11673,6 +11749,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "D61")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "FB1")
 				(pin "1")
 				(pintype "passive")
@@ -11712,14 +11794,14 @@
 			)
 			(node
 				(ref "U5")
-				(pin "23")
-				(pinfunction "VDD_23")
+				(pin "24")
+				(pinfunction "VDD_24")
 				(pintype "power_in")
 			)
 			(node
 				(ref "U5")
-				(pin "35")
-				(pinfunction "VDD_35")
+				(pin "36")
+				(pinfunction "VDD_36")
 				(pintype "power_in")
 			)
 			(node
@@ -11947,8 +12029,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "44")
-				(pinfunction "PB6_44")
+				(pin "43")
+				(pinfunction "PB6_43")
 				(pintype "bidirectional")
 			)
 		)
@@ -11979,8 +12061,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "45")
-				(pinfunction "PB7_45")
+				(pin "44")
+				(pinfunction "PB7_44")
 				(pintype "bidirectional")
 			)
 		)
@@ -12059,8 +12141,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "47")
-				(pinfunction "PB9_47")
+				(pin "46")
+				(pinfunction "PB9_46")
 				(pintype "bidirectional")
 			)
 		)
@@ -12091,8 +12173,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "46")
-				(pinfunction "PB8_46")
+				(pin "45")
+				(pinfunction "PB8_45")
 				(pintype "bidirectional")
 			)
 		)
@@ -12109,7 +12191,7 @@
 				(ref "U1")
 				(pin "7")
 				(pinfunction "BST_7")
-				(pintype "passive")
+				(pintype "input")
 			)
 		)
 		(net
@@ -12208,8 +12290,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "25")
-				(pinfunction "PB12_25")
+				(pin "26")
+				(pinfunction "PB12_26")
 				(pintype "bidirectional")
 			)
 		)
@@ -12279,8 +12361,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "29")
-				(pinfunction "PC6_29")
+				(pin "4")
+				(pinfunction "PC15_4")
 				(pintype "bidirectional")
 			)
 		)
@@ -12374,8 +12456,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "39")
-				(pinfunction "PC10_39")
+				(pin "18")
+				(pinfunction "PB2_18")
 				(pintype "bidirectional")
 			)
 		)
@@ -12417,8 +12499,8 @@
 			(class "Default")
 			(node
 				(ref "U5")
-				(pin "38")
-				(pinfunction "PA15_38")
+				(pin "39")
+				(pinfunction "PA15_39")
 				(pintype "bidirectional")
 			)
 			(node
@@ -12831,6 +12913,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C3")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "C30")
 				(pin "2")
 				(pintype "passive")
@@ -12997,12 +13084,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D61")
-				(pin "1")
-				(pinfunction "K_1")
-				(pintype "passive")
-			)
-			(node
 				(ref "D70")
 				(pin "3")
 				(pinfunction "common_3")
@@ -13095,11 +13176,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R5")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
 				(ref "R60")
 				(pin "2")
 				(pintype "passive")
@@ -13127,14 +13203,14 @@
 			(node
 				(ref "U1")
 				(pin "1")
-				(pinfunction "GND_1")
+				(pinfunction "RTN_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "U1")
 				(pin "9")
-				(pinfunction "EP_9")
-				(pintype "passive")
+				(pinfunction "RTNPAD_9")
+				(pintype "power_in")
 			)
 			(node
 				(ref "U2")
@@ -13198,9 +13274,27 @@
 			)
 			(node
 				(ref "U5")
-				(pin "49")
-				(pinfunction "VSS_49")
+				(pin "19")
+				(pinfunction "VSSA_19")
 				(pintype "power_in")
+			)
+			(node
+				(ref "U5")
+				(pin "23")
+				(pinfunction "VSS_23")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U5")
+				(pin "35")
+				(pinfunction "VSS_35")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "47")
+				(pinfunction "VSS_47")
+				(pintype "passive")
 			)
 			(node
 				(ref "U6")
@@ -13352,8 +13446,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "26")
-				(pinfunction "PB13_26")
+				(pin "27")
+				(pinfunction "PB13_27")
 				(pintype "bidirectional")
 			)
 		)
@@ -13369,8 +13463,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "27")
-				(pinfunction "PB14_27")
+				(pin "28")
+				(pinfunction "PB14_28")
 				(pintype "bidirectional")
 			)
 		)
@@ -13386,8 +13480,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "28")
-				(pinfunction "PB15_28")
+				(pin "29")
+				(pinfunction "PB15_29")
 				(pintype "bidirectional")
 			)
 		)
@@ -13434,19 +13528,19 @@
 			)
 			(node
 				(ref "U5")
-				(pin "40")
-				(pinfunction "PC11_40")
+				(pin "3")
+				(pinfunction "PC14_3")
 				(pintype "bidirectional")
 			)
 		)
 		(net
 			(code "57")
-			(name "LED_R_A")
+			(name "LED_R_K")
 			(class "Default")
 			(node
 				(ref "D61")
-				(pin "2")
-				(pinfunction "A_2")
+				(pin "1")
+				(pinfunction "K_1")
 				(pintype "passive")
 			)
 			(node
@@ -13697,14 +13791,14 @@
 			(class "Default")
 			(node
 				(ref "R5")
-				(pin "1")
+				(pin "2")
 				(pintype "passive")
 			)
 			(node
 				(ref "U1")
 				(pin "4")
 				(pinfunction "RON_4")
-				(pintype "passive")
+				(pintype "input")
 			)
 		)
 		(net
@@ -13757,8 +13851,8 @@
 			(class "Default")
 			(node
 				(ref "U5")
-				(pin "24")
-				(pinfunction "PB11_24")
+				(pin "25")
+				(pinfunction "PB11_25")
 				(pintype "bidirectional")
 			)
 			(node
@@ -14005,8 +14099,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "42")
-				(pinfunction "PB4_42")
+				(pin "41")
+				(pinfunction "PB4_41")
 				(pintype "bidirectional")
 			)
 			(node
@@ -14027,8 +14121,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "43")
-				(pinfunction "PB5_43")
+				(pin "42")
+				(pinfunction "PB5_42")
 				(pintype "bidirectional")
 			)
 			(node
@@ -14049,8 +14143,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "41")
-				(pinfunction "PB3_41")
+				(pin "40")
+				(pinfunction "PB3_40")
 				(pintype "bidirectional")
 			)
 			(node
@@ -14101,7 +14195,7 @@
 				(ref "U1")
 				(pin "8")
 				(pinfunction "SW_8")
-				(pintype "power_out")
+				(pintype "output")
 			)
 		)
 		(net
@@ -14116,8 +14210,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "37")
-				(pinfunction "PA14_37")
+				(pin "38")
+				(pinfunction "PA14_38")
 				(pintype "bidirectional")
 			)
 		)
@@ -14133,8 +14227,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "36")
-				(pinfunction "PA13_36")
+				(pin "37")
+				(pinfunction "PA13_37")
 				(pintype "bidirectional")
 			)
 		)
@@ -14159,8 +14253,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "17")
-				(pinfunction "PB0_17")
+				(pin "16")
+				(pinfunction "PB0_16")
 				(pintype "bidirectional")
 			)
 		)
@@ -14180,8 +14274,8 @@
 			)
 			(node
 				(ref "U5")
-				(pin "18")
-				(pinfunction "PB1_18")
+				(pin "17")
+				(pinfunction "PB1_17")
 				(pintype "bidirectional")
 			)
 		)
@@ -14253,7 +14347,7 @@
 			(node
 				(ref "U1")
 				(pin "3")
-				(pinfunction "EN/UVLO_3")
+				(pinfunction "ULVO_3")
 				(pintype "input")
 			)
 		)
@@ -14470,6 +14564,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R5")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "R82")
 				(pin "1")
 				(pintype "passive")
@@ -14509,6 +14608,22 @@
 		)
 		(net
 			(code "97")
+			(name "VCC12")
+			(class "Default")
+			(node
+				(ref "C3")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "6")
+				(pinfunction "VCC_6")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "98")
 			(name "VCP")
 			(class "HV_60V")
 			(node
@@ -14524,7 +14639,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "99")
 			(name "VDRAIN")
 			(class "HV_60V")
 			(node
@@ -14550,7 +14665,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "100")
 			(name "VGLS")
 			(class "Default")
 			(node
@@ -14566,7 +14681,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "101")
 			(name "unconnected-(J6-SWO-Pad6)")
 			(class "Default")
 			(node
@@ -14574,17 +14689,6 @@
 				(pin "6")
 				(pinfunction "SWO_6")
 				(pintype "input+no_connect")
-			)
-		)
-		(net
-			(code "101")
-			(name "unconnected-(U1-PGOOD-Pad6)")
-			(class "Default")
-			(node
-				(ref "U1")
-				(pin "6")
-				(pinfunction "PGOOD_6")
-				(pintype "open_collector+no_connect")
 			)
 		)
 		(net
@@ -14611,50 +14715,6 @@
 		)
 		(net
 			(code "104")
-			(name "unconnected-(U5-PB2-Pad19)")
-			(class "Default")
-			(node
-				(ref "U5")
-				(pin "19")
-				(pinfunction "PB2_19")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "105")
-			(name "unconnected-(U5-PC4-Pad16)")
-			(class "Default")
-			(node
-				(ref "U5")
-				(pin "16")
-				(pinfunction "PC4_16")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "106")
-			(name "unconnected-(U5-PC14-Pad3)")
-			(class "Default")
-			(node
-				(ref "U5")
-				(pin "3")
-				(pinfunction "PC14_3")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "107")
-			(name "unconnected-(U5-PC15-Pad4)")
-			(class "Default")
-			(node
-				(ref "U5")
-				(pin "4")
-				(pinfunction "PC15_4")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "108")
 			(name "unconnected-(U7-A-Pad7)")
 			(class "Default")
 			(node
@@ -14665,7 +14725,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "105")
 			(name "unconnected-(U7-B-Pad6)")
 			(class "Default")
 			(node
@@ -14676,7 +14736,7 @@
 			)
 		)
 		(net
-			(code "110")
+			(code "106")
 			(name "unconnected-(U7-I{slash}PWM-Pad14)")
 			(class "Default")
 			(node
@@ -14687,7 +14747,7 @@
 			)
 		)
 		(net
-			(code "111")
+			(code "107")
 			(name "unconnected-(U7-U-Pad10)")
 			(class "Default")
 			(node
@@ -14698,7 +14758,7 @@
 			)
 		)
 		(net
-			(code "112")
+			(code "108")
 			(name "unconnected-(U7-V-Pad9)")
 			(class "Default")
 			(node
@@ -14709,7 +14769,7 @@
 			)
 		)
 		(net
-			(code "113")
+			(code "109")
 			(name "unconnected-(U7-W{slash}PWM-Pad8)")
 			(class "Default")
 			(node

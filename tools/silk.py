@@ -3,15 +3,20 @@
 Collisions use the exact text strokes and pad / graphic shapes (as KiCad DRC does), not bounding boxes.
 A reference that clashes is moved to the first free spot around its part (above, below, left, right of the
 courtyard, then further out, horizontal before vertical), off every other part's courtyard on that side so a body
-does not cover it. A reference with no free spot within 2 mm is hidden on the silkscreen; the fab-layer copy keeps
-it in the assembly drawing. Footprint silk segments that cross the board edge are dropped. Run last, after routing.
+does not cover it. Every part's label is turned on first, at one size. A reference with no free spot within 1 mm
+(or, for an IC-sized part, on its own body) is hidden on the silkscreen; the fab-layer copy keeps it in the
+assembly drawing. Footprint silk segments that cross the board edge are dropped. Run last, after routing.
 """
 import pcbnew
 
 MASK = 0.15       # silk to exposed copper (pad + mask expansion)
-SILK = 0.12       # silk to silk
+SILK = 0.12       # silk to footprint silk graphics
+TEXT = 0.45       # reference to reference: closer than this, two labels read as one word ("C106C107")
 EDGE = 0.3        # silk to board edge
-GAPS = (0.0, 0.3, 0.6, 1.0, 1.5, 2.0)
+SIZE = 0.8        # reference text height and width
+STROKE = 0.12     # reference text stroke (JLC minimum line 0.1 mm)
+GAPS = (0.0, 0.3, 0.6, 1.0)   # further out, a label reads as belonging to a neighbour
+BIG = 3.0         # parts at least this size both ways (ICs, FETs) may carry their label on the body
 
 
 def _mm(v):
@@ -24,16 +29,19 @@ def place_refs(b):
     fps = sorted(b.GetFootprints(), key=lambda f: f.GetReference())
     sides = {pcbnew.F_SilkS: pcbnew.F_Cu, pcbnew.B_SilkS: pcbnew.B_Cu}
 
-    def in_board(item, layer):
-        bb = item.GetBoundingBox()
-        e = _mm(EDGE)
-        return all(outline.Contains(pcbnew.VECTOR2I(x, y))
-                   for x in (bb.GetLeft() - e, bb.GetRight() + e) for y in (bb.GetTop() - e, bb.GetBottom() + e))
-
     # footprint silk within EDGE of the board edge (e.g. an inductor outline at the rim)
     edges = [outline.COutline(i) for i in range(outline.OutlineCount())]
     edges += [outline.CHole(i, j) for i in range(outline.OutlineCount()) for j in range(outline.HoleCount(i))]
     edge_segs = [e.CSegment(k) for e in edges for k in range(e.SegmentCount())]
+
+    def in_board(item, layer):
+        # corners inside the outline AND no stroke within EDGE of any edge segment (a notch can cut between corners)
+        bb = item.GetBoundingBox()
+        if not all(outline.Contains(pcbnew.VECTOR2I(x, y))
+                   for x in (bb.GetLeft(), bb.GetRight()) for y in (bb.GetTop(), bb.GetBottom())):
+            return False
+        shape = item.GetEffectiveTextShape()
+        return not any(shape.Collide(s, _mm(EDGE)) for s in edge_segs)
     dropped = []
     for f in fps:
         for g in list(f.GraphicalItems()):
@@ -65,7 +73,7 @@ def place_refs(b):
             return False
         shape, bb = t.GetEffectiveTextShape(), t.GetBoundingBox()
         if hits(shape, bb, pads[layer], _mm(MASK)) or hits(shape, bb, graphics[layer], _mm(SILK)) \
-                or hits(shape, bb, texts[layer], _mm(SILK)):
+                or hits(shape, bb, texts[layer], _mm(TEXT)):
             return False
         if avoid_bodies and any(o.GetReference() != f.GetReference() and bb.Intersects(c.BBox())
                                 and c.Collide(shape, 0) for o, c in courts[layer]):
@@ -75,10 +83,15 @@ def place_refs(b):
     moved, hidden = [], []
     for f in fps:
         t = f.Reference()
-        if not t.IsVisible() or t.GetLayer() not in sides:
+        if f.GetReference().startswith(("FID", "MECH")) or t.GetLayer() not in sides:
             continue
+        t.SetVisible(True)   # every part gets a label where one fits (rev B's base hid about half of them)
         layer = t.GetLayer()
-        if not free(f, t, layer, avoid_bodies=False):
+        # one text size for every reference, horizontal unless no horizontal spot is free
+        t.SetTextSize(pcbnew.VECTOR2I(_mm(SIZE), _mm(SIZE)))
+        t.SetTextThickness(_mm(STROKE))
+        t.SetTextAngleDegrees(0)
+        if not free(f, t, layer, avoid_bodies=True):   # a label on another part's body is hidden by it
             pos0, ang0 = t.GetPosition(), t.GetTextAngleDegrees()
             crt = pcbnew.F_CrtYd if layer == pcbnew.F_SilkS else pcbnew.B_CrtYd
             cy = f.GetCourtyard(crt)
@@ -93,7 +106,8 @@ def place_refs(b):
                     t.SetPosition(pcbnew.VECTOR2I(int(cx), int(cyc)))
                     tw, th = t.GetBoundingBox().GetWidth() / 2, t.GetBoundingBox().GetHeight() / 2
                     ox, oy = hw + tw + g, hh + th + g
-                    for dx, dy in ((0, -oy), (0, oy), (-ox, 0), (ox, 0), (-ox, -oy), (ox, -oy), (-ox, oy), (ox, oy)):
+                    # sides only: a label at a corner reads as belonging to the diagonal neighbour
+                    for dx, dy in ((0, -oy), (0, oy), (-ox, 0), (ox, 0)):
                         t.SetPosition(pcbnew.VECTOR2I(int(cx + dx), int(cyc + dy)))
                         if free(f, t, layer, avoid_bodies=True):
                             found = True
@@ -102,8 +116,8 @@ def place_refs(b):
                         break
                 if found:
                     break
-            if not found:
-                # last resort: inside the part's own outline (readable on the bare board, as IC labels usually are)
+            if not found and min(cb.GetWidth(), cb.GetHeight()) >= _mm(BIG):
+                # last resort for ICs: inside the part's own outline (as IC labels usually are)
                 for ang in (0, 90):
                     t.SetTextAngleDegrees(ang)
                     t.SetPosition(pcbnew.VECTOR2I(int(cx), int(cyc)))

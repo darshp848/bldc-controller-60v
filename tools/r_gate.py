@@ -39,7 +39,14 @@ def gate_drive(B):
         y = 95.05 + 0.5 * (n - 1)
         B.trk(net, [U4p(n), (x, y)], WE)
         B.via(net, x, y, **VS)
-    B.trk("SNA", [U4p(10), (141.55, 99.55), (141.1, 100.0), (141.1, 104.6), (143.73, 104.6), ("RS1", "3")], WK)
+    # SNA: F.Cu to a via north of the shunt, In3 down over SPA (In2) as a stacked Kelvin pair, east under the shunt's
+    # gap to a via beside its tap on the GND pad's inner edge
+    # (the via sits south of GLB's In2 corner at 143.75 / 104.65 and east of SPA's In2 jog)
+    B.trk("SNA", [U4p(10), (141.55, 99.55), (141.1, 100.0), (141.1, 104.6), (143.18, 104.6), (143.73, 105.15)], WK)
+    B.via("SNA", 143.73, 105.15, **VS)
+    B.trk("SNA", [(143.73, 105.15), (143.73, 112.0), (146.3, 112.0)], WK, "In3.Cu")
+    B.via("SNA", 146.3, 112.0, **VS)
+    B.trk("SNA", [(146.3, 112.0), ("RS1", "3")], WK)
     # VM (pin 3) caps and VCP / VDRAIN cap on B.Cu; VDRAIN's via lands in the In4 VBUS plane
     B.trk("+12V", [(XI, 96.05), (XI, 95.4), (140.35, 94.85), ("C41", "1")], 0.3, "B.Cu")
     B.trk("+12V", [("C41", "1"), (136.0, 94.82), ("C40", "1")], 0.3, "B.Cu")
@@ -64,14 +71,14 @@ def gate_drive(B):
           WG, "In2.Cu")
     # SPA on In2 directly under SNA (F.Cu, x 143.73) down to the shunt, then south of RS1's GND vias to its pad's
     # via: the Kelvin pair encloses no more area than phase C's
-    B.trk("SPA", [(XI, 99.05), (XI, 100.3), (143.2, 102.6), (143.2, 105.35), (143.73, 105.88), (143.73, 113.4),
-                  (145.9, 113.4), (146.3, 113.8), (146.3, 117.15)], WK, "In2.Cu")
+    B.trk("SPA", [(XI, 99.05), (XI, 100.3), (143.2, 102.6), (143.2, 105.35), (143.73, 105.88), (143.73, 113.2),
+                  (146.3, 113.2)], WK, "In2.Cu")
     B.trk("PHA", [(XI, 98.05), (141.5, 98.65), (141.5, 101.0), (141.9, 101.4), (141.9, 116.8), (140.3, 117.36)],
           WG, "In3.Cu")
     B.via("GHA", 142.82, 114.25, **VS)
     B.via("GLA", 142.82, 113.3, **VS)
-    B.via("SPA", 146.3, 117.15, **VS)
-    B.trk("SPA", [(146.3, 117.15), ("RS1", "2")], WK)
+    B.via("SPA", 146.3, 113.2, **VS)
+    B.trk("SPA", [(146.3, 113.2), ("RS1", "2")], WK)
     B.trk("GHA", [(142.82, 114.25), ("R20", "1")], WG, "B.Cu")
     B.trk("GHA_G", [("R20", "2"), (142.75, 116.5)], WG, "B.Cu")
     B.via("GHA_G", 142.75, 116.5, **VS)
@@ -109,12 +116,17 @@ def gate_drive(B):
     B.via("GLC", 148.6, 102.3, **VS)
     B.trk("SPC", [U4p(19), (146.75, 101.8), (149.4, 101.8)], WE)
     B.via("SPC", 149.4, 101.8, **VS)
-    B.trk("SNC", [U4p(20), (147.25, 101.3), (153.73, 101.3), ("RS3", "3")], WK)
+    # SNC: F.Cu to a via, In3 down beside SPC (0.35 mm apart; In2 is walled off by the PHC / GHC lanes at y 103),
+    # east to a via beside its tap
+    B.trk("SNC", [U4p(20), (147.25, 101.3), (154.25, 101.3)], WK)
+    B.via("SNC", 154.25, 101.3, **VS)
+    B.trk("SNC", [(154.25, 101.3), (154.25, 112.0), (156.3, 112.0)], WK, "In3.Cu")
+    B.via("SNC", 156.3, 112.0, **VS)
+    B.trk("SNC", [(156.3, 112.0), ("RS3", "3")], WK)
     # GLC's via sits at the west edge of the LSC pour (0.2 mm from the PHB via column), not in its middle
     B.trk("GLC", [(148.6, 102.3), (153.5, 102.3), (153.5, 117.2), (154.45, 118.15), (154.45, 118.4)], 0.25,
           "In3.Cu")
-    B.trk("SPC", [(149.4, 101.8), (154.05, 101.8), (154.05, 113.3), (156.45, 113.3), (156.45, 113.6)], WK,
-          "In3.Cu")
+    B.trk("SPC", [(149.4, 101.8), (153.9, 101.8), (153.9, 113.2), (156.3, 113.2)], WK, "In3.Cu")
 
     # ---- FET ends: lane via -> gate resistor (B.Cu) -> via at the gate pin -> F.Cu to the pin
     for lane, res, gvia, fet, net in (((152.85, 113.6), "R22", (152.85, 116.5), "Q3", "GHB"),
@@ -126,5 +138,5 @@ def gate_drive(B):
         B.trk(net + "_G", [(res, "2"), gvia], WG, "B.Cu")
         B.via(net + "_G", *gvia, **VS)
         B.trk(net + "_G", [gvia, (fet, "4")], WG)
-    B.via("SPC", 156.45, 113.6, **VS)
-    B.trk("SPC", [(156.45, 113.6), (156.3, 114.0), ("RS3", "2")], WK)
+    B.via("SPC", 156.3, 113.2, **VS)
+    B.trk("SPC", [(156.3, 113.2), ("RS3", "2")], WK)

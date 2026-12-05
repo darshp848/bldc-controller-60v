@@ -1,48 +1,47 @@
 Qty,Top,Bottom,Value,MPN,Footprint,DNP,Note
+4,C11 C45,C3 C44,1u 25V,Yageo CC0603KRX7R8BB105,C_0603_1608Metric,,"LM5017 VCC (7.6 V, 8.55 V max): 1 uF"
 1,,C4,10n,Murata GRM155R71H103KA88D,C_0402_1005Metric,,
 26,C5 C100 C101 C102 C103 C104 C105 C106 C107,C76 C108 C109 C110 C111 C112 C113 C114 C115 C116 C117 C118 C119 C120 C121 C122 C123,2.2u 100V,TDK C3216X7S2A225K160AB,C_1206_3216Metric,,"DC-link row, 12 top + 12 bottom as on MD80; VDRAIN slew filter"
 5,C6 C22 C30 C42,C26,100n 100V,Murata GRM188R72A104KA35D,C_0603_1608Metric,,Place across HS drain / LS source; VBUS HF bypass at U1's input
-1,,C7,2.2n 50V,Murata GRM155R71H222KA01D,C_0402_1005Metric,,LM5164 datasheet: 2.2 nF 50 V X7R
-1,C8,,3.3n,Murata GRM1555C1H332JE01D,C_0402_1005Metric,,
-1,C9,,56p,Murata GRM1555C1H560JA01D,C_0402_1005Metric,,
+1,,C7,10n 50V,Murata GRM155R71H103KA88D,C_0402_1005Metric,,LM5017 datasheet: 0.01 uF
+1,C8,,3.3n,Murata GRM1555C1H332JE01D,C_0402_1005Metric,,Cr
+2,C9,C41,100n 25V,Murata GRM155R71E104KE14J,C_0402_1005Metric,,Cac; ~10.8 V DC across it
 1,,C10,22u 25V,Taiyo Yuden TMK325B7226KMHT,C_1210_3225Metric,,
-3,C11 C45,C44,1u 25V,Yageo CC0603KRX7R8BB105,C_0603_1608Metric,,
 2,,C12 C40,10u 25V,Cal-Chip GMC21X7R106K25NT,C_0805_2012Metric,,0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; C41 and C10 (22 uF 1210) add to it. No 22 uF 25 V 0805 was in stock at any authorized distributor on 3 Dec 2026 (the X5R part it replaced is obsolete); Murata GRM21BC81E226ME44L (22 uF X6S) fits when it returns; X7R; Murata GRM21BZ71E106KE15L is the same grade
 1,,C13,22u 10V,Cal-Chip GMC21X7R226M10NT,C_0805_2012Metric,,X7R; Murata GRM21BZ71A226ME15L is the same grade
 5,C16 C46 C65,C14 C73,1u,Cal-Chip GMC04X7R105K10NT,C_0402_1005Metric,,VDDA
 1,,C15,2.2u,Murata GRM188R71A225KE15D,C_0603_1608Metric,,
 14,C17 C32 C61 C66 C67 C70 C75,C47 C60 C62 C63 C71 C72 C74,100n,Murata GRM155R71C104KA88J,C_0402_1005Metric,,VBAT; VREF; VREF+
 3,,C23 C27 C31,2.2n 100V,,C_0603_1608Metric,DNP,
-1,,C41,100n 25V,Murata GRM155R71E104KE14J,C_0402_1005Metric,,
 1,C43,,47n 100V,Yageo CC0603KRX7R0BB473,C_0603_1608Metric,,
 3,C48 C49 C50,,470p,Murata GRM1555C1H471JA01D,C_0402_1005Metric,,"CSA output filter, at MCU pin"
 1,C64,,4.7u,Cal-Chip GMC10X7R475K10NT,C_0603_1608Metric,,
 2,,C68 C69,12p,Murata GRM1555C1H120JA01D,C_0402_1005Metric,,
 1,D1,,5.0SMDJ60A,Littelfuse 5.0SMDJ60A,D_SMC,,"5 kW TVS, VRWM 60 V, VC 96.8 V @ 51.6 A; sized by sim/bus_surge.py"
 1,D60,,Green,Kingbright APTD1608LZGCK,LED_0603_1608Metric,,Active low: PC13 sinks
-1,D61,,Red,Kingbright APTD1608LSURCK,LED_0603_1608Metric,,
+1,D61,,Red,Kingbright APTD1608LSURCK,LED_0603_1608Metric,,Active low: PC14 sinks
 1,,D70,PESD2CAN,"Nexperia PESD2CAN,215",SOT-23,,
 1,FB1,,BLM18PG221,Murata BLM18PG221SN1D,L_0603_1608Metric,,
-2,J1 J2,,Micro-Fit 2x3,"Molex 43045-0600 (R/A, 2x3)",MD80_MicroFit_2x03_RA,,"Power + CAN daisy-chain, MD80 position; pinout see docs/mechanical.md"
-1,J3,,AUX1 SPI enc,Molex 53048-0610,Molex_PicoBlade_53048-0610_1x06_P1.25mm_Horizontal,,MD80 AUX1 pinout; tin (the gold -0650 is obsolete)
-1,J4,,AUX2 RS422,Molex 53048-0810,Molex_PicoBlade_53048-0810_1x08_P1.25mm_Horizontal,,MD80 AUX2 pinout; tin (the gold -0850 is obsolete)
+2,J1 J2,,Micro-Fit 2x3,Molex 0430450600,MD80_MicroFit_2x03_RA,,"Power + CAN daisy-chain, MD80 position; pinout see docs/mechanical.md"
+1,J3,,AUX1 SPI enc,Molex 0530480610,Molex_PicoBlade_53048-0610_1x06_P1.25mm_Horizontal,,Molex 53048-0610; MD80 AUX1 pinout; tin (the gold -0650 is obsolete)
+1,J4,,AUX2 RS422,Molex 0530480810,Molex_PicoBlade_53048-0810_1x08_P1.25mm_Horizontal,,Molex 53048-0810; MD80 AUX2 pinout; tin (the gold -0850 is obsolete)
 1,J5,,Motor NTC,,MD80_NTC_Pads,,Solder pads for MAB motor thermistor
 1,,J6,TC2030-NL,,Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical,,
 1,J10,,Phase A,,MD80_Phase_Pad,,Motor lead solder pad
 1,J11,,Phase B,,MD80_Phase_Pad,,Motor lead solder pad
 1,J12,,Phase C,,MD80_Phase_Pad,,Motor lead solder pad
 1,,K1,CPC1017N,IXYS CPC1017NTR,SOP-4_3.8x4.1mm_P2.54mm,,Software termination switch (60 V PhotoMOS)
-1,L1,,22u,Wurth 74438356220,L_Wuerth_MAPI-4020,,"WE-MAPI 4020, 22 uH, Isat 2.45 A (30 % drop), Irms 1.85 A, 2.1 mm tall"
+1,L1,,22u,Wurth 74438356220,L_Wuerth_MAPI-4020,,"WE-MAPI 4020, 22 uH, Isat 1.1 A (10 % drop) / 2.45 A (30 %), Irms 1.85 A, 2.1 mm tall; about 12 % drop at the 1.3 A max current limit"
 1,,L2,2.2u,Murata DFE252012F-2R2M,L_1008_2520Metric,,
 1,,MECH1,MD80 v3 holes,,MD80_V3_Mechanical,,4x M2.5 holes + Micro-Fit peg holes at MD80 v3.0 coordinates
 6,Q1 Q2 Q3 Q4 Q5 Q6,,ISC022N10NM6,Infineon ISC022N10NM6ATMA1,TDSON-8-1,,"100 V, 2.2 mOhm, SuperSO8"
-2,R3,R1,100k,Vishay CRCW0603100KFKEA,R_0603_1608Metric,,"UVLO on ~10.8 V; VBUS divider 20.6:1, 68 V -> 3.30 V; 0603 for its 75 V rating"
+2,R3,R1,100k,Vishay CRCW0603100KFKEA,R_0603_1608Metric,,"UVLO on at 1.225*(1+100/12.7) = 10.9 V; 20 uA hysteresis current gives off at 8.9 V; VBUS divider 20.6:1, 68 V -> 3.30 V; 0603 for its 75 V rating"
 1,,R2,5.1k,Panasonic ERJ-2RKF5101X,R_0402_1005Metric,,
-1,R4,,16.2k,Panasonic ERJ-2RKF1622X,R_0402_1005Metric,,
-1,R5,,30.1k,Panasonic ERJ-2RKF3012X,R_0402_1005Metric,,fsw = 12*2500/30.1k = 997 kHz (LM5164 eq. 15)
-1,R6,,453k,Panasonic ERJ-2RKF4533X,R_0402_1005Metric,,Vout = 1.2*(1+453/49.9) = 12.1 V
+1,R4,,12.7k,Panasonic ERJ-2RKF1272X,R_0402_1005Metric,,
+1,R5,,178k,Panasonic ERJ-3EKF1783V,R_0603_1608Metric,,"RON to VIN (LM5017 pin 4); up to 60 V across it, 0603 is rated 75 V"
+1,R6,,422k,Panasonic ERJ-2RKF4223X,R_0402_1005Metric,,"Vout = (1.225 + FB ripple / 2) x (1 + 422/49.9): 11.9 V at 48 V in, 11.7 V at 18 V"
 1,R7,,49.9k,Panasonic ERJ-2RKF4992X,R_0402_1005Metric,,
-1,R8,,137k,Panasonic ERJ-3EKF1373V,R_0603_1608Metric,,"Ripple injection (Type 3, LM5164 eq. 8): 137k x 3.3n = 452 us gives 20 mV at 48 V in, 13 mV at 24 V at 1 MHz; CA 3.3n >= 10 / (fsw x RFB1||RFB2) = 222 pF (eq. 7). Up to 48 V across it; 0603 is rated 75 V"
+1,R8,,56.2k,Vishay CRCW060356K2FKEA,R_0603_1608Metric,,"Type 3 ripple (LM5017 eq. 7): Rr Cr <= (VIN(min) - VOUT) tON / 25 mV = 214 us at 18 V in, so Rr <= 64.7k with Cr 3.3 nF. FB ripple 29 mV at 18 V, 65-86 mV at 48 V. Up to 48 V across it; 0603 is 75 V"
 7,,R20 R21 R22 R23 R24 R25 R81,0,Panasonic ERJ-2GE0R00X,R_0402_1005Metric,,"3.3 V mode: VDD3V3 tied to VDD; Gate resistor, tune for ringing"
 3,,R30 R31 R32,2.2,Vishay CRCW12062R20FKEAHP,R_1206_3216Metric,DNP,"RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W"
 5,R33 R41 R60 R79,R40,10k,Vishay CRCW040210K0FKED,R_0402_1005Metric,,
@@ -54,14 +53,14 @@ Qty,Top,Bottom,Value,MPN,Footprint,DNP,Note
 1,R76,,120,Panasonic ERJ-PA3F1200V,R_0603_1608Metric,,RX termination; 0.33 W part: a 3 V differential idle line is 75 mW
 2,,R77 R78,100,Vishay CRCW0402100RFKED,R_0402_1005Metric,,
 1,,R82,22,Rohm ESR03EZPF22R0,R_0603_1608Metric,,"VDRAIN slew filter, anti-surge"
-2,RS1 RS3,,0.5m,Vishay WSK2512L5000FEA,R_Shunt_Vishay_WSK2512_6332Metric_T2.66mm,,"Kelvin 4-terminal, top side between the FETs. 0.5 mOhm uses the T = 2.66 mm terminal (WSK2512 datasheet rev 11-Dec-2023)"
+2,RS1 RS3,,0.5m,Bourns CSS2H-2512R-L500FE,R_Shunt_Bourns_CSS2H-2512_Kelvin,,"Top side between the FETs. 2-terminal metal strip, 6 W (70 C terminal), +/-100 ppm/K with terminals; Kelvin taps on the inner pad edges (Bourns recommended pad layout). The 0.5 mOhm Vishay WSK2512 had no DigiKey / Mouser / Arrow stock on 5 Dec 2026"
 1,,TH1,10k NTC,Murata NCP18XH103F03RB,R_0603_1608Metric,,Place between phase B FETs
-1,U1,,LM5164DDAR,TI LM5164DDAR,Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm,,"100 V, 1 A COT sync buck; 12 V rail for gate drive"
-1,,U2,TPS62163DSGR,TI TPS62163DSGR,Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm,,"Fixed 5.0 V, 1 A; FB tied to GND for fixed version"
+1,U1,,LM5017,TI LM5017MRE/NOPB,Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm,,"100 V, 600 mA COT sync buck; 12 V rail for gate drive. Load about 0.2 A (gate drive ~30 mA, 5 V rail ~0.3 A at 5 V)"
+1,,U2,TPS62163DSGT,TI TPS62163DSGT,Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm,,"Fixed 5.0 V, 1 A; FB tied to GND for fixed version. DSGT = 250-piece reel of the same part (DSGR, the 3000 reel, had no DigiKey or Mouser stock on 5 Dec 2026)"
 1,,U3,TLV75533PDBVR,TI TLV75533PDBVR,SOT-23-5,,
-1,U4,,DRV8353SRTAR,TI DRV8353SRTAR,Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm,,VM from 12 V rail so gate-drive losses do not scale with VBUS
-1,U5,,STM32G474CEU6,ST STM32G474CEU6,QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm,,"170 MHz M4F, HRTIM, FDCAN, 5x ADC"
-1,,U6,TCAN1044AVDR,TI TCAN1044AVDR,SOIC-8_3.9x4.9mm_P1.27mm,,"8 Mbit/s CAN-FD, VIO 3.3 V; TJA1051T/3 pinout"
-1,,U7,AS5047P-ATSM,ams OSRAM AS5047P-ATSM,TSSOP-14_4.4x5mm_P0.65mm,,"14-bit on-axis encoder, bottom side at rotation axis, same TSSOP-14 height as MD80"
+1,U4,,DRV8353FSRTAR,TI DRV8353FSRTAR,Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm,,"VM from 12 V rail so gate-drive losses do not scale with VBUS. DRV8353FS: the functional-safety DRV8353S, same 40-pin map and IDRIVE codes (TI SLVSFV1); the DRV8353SRTAR had no stock"
+1,U5,,STM32G491CCT6,ST STM32G491CCT6,LQFP-48_7x7mm_P0.5mm,,"170 MHz M4F, 256 KB flash, FDCAN, CORDIC / FMAC, ADC1-3; uses TIM1, TIM4, ADC1 / ADC2, FDCAN1, SPI1, SPI3, USART3"
+1,,U6,TCAN1044AEV,TI TCAN1044AEVDRQ1,SOIC-8_3.9x4.9mm_P1.27mm,,"8 Mbit/s CAN-FD, VIO 3.3 V, +/-58 V bus fault; TJA1051T/3 pinout (TXD GND VCC RXD VIO CANL CANH STB)"
+1,,U7,AS5147P,Infineon AS5147P-HTSM-TSSOP14,TSSOP-14_4.4x5mm_P0.65mm,,"14-bit on-axis encoder, bottom side at rotation axis, same TSSOP-14 height as MD80. AS5147P: the AEC-Q100 AS5047P, same pins and registers (datasheets compared 5 Dec 2026); the AS5047P had no DigiKey / Mouser / Arrow stock"
 1,,U8,MAX3490EESA+,Analog MAX3490EESA+,SOIC-8_3.9x4.9mm_P1.27mm,,Full-duplex RS-422 for AksIM-2 / Orbis
 1,,Y1,8MHz,ECS ECS-80-10-33-CGN-TR3,Crystal_SMD_3225-4Pin_3.2x2.5mm,,"HSE for FDCAN bit timing at 8 Mbit/s; ECX-32, CL 10 pF, -40 to 85 C"

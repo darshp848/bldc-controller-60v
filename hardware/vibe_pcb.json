@@ -1,0 +1,13 @@
+{
+  "name": "better-md80",
+  "expected": "../tools/expected_nets.py",
+  "pcb_script": "../tools/make_pcb.py",
+  "views": [
+    {"name": "mcu_F", "box": [145, 80, 170, 106], "layers": "F.Cu,F.SilkS,F.Courtyard,Edge.Cuts", "dpi": 1000},
+    {"name": "mcu_B", "box": [145, 80, 170, 106], "layers": "B.Cu,B.SilkS,B.Courtyard,Edge.Cuts", "dpi": 1000},
+    {"name": "shunts", "box": [138, 104, 162, 118], "layers": "F.Cu,F.SilkS,F.Courtyard,Edge.Cuts", "dpi": 1000},
+    {"name": "buck", "box": [135, 76, 150, 92], "layers": "F.Cu,F.SilkS,F.Courtyard,Edge.Cuts", "dpi": 1000}
+  ],
+  "baseline": "review/baseline_main.kicad_pcb",
+  "hygiene": {"ring": 0.4}
+}
