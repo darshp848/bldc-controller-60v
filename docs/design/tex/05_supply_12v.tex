@@ -32,15 +32,17 @@ tolerance (\bksprref\,V) alone are wider than block~02's 1\,V window. The owner 
 (\bkVinokRtyp\,V typical). At the 12\,V bus VM is \bkVtwelvewR\,V worst case, \bkVtwelvetR\,V typical. Block~02
 assumed 10--10.5\,V; the typical value agrees, the worst case is lower.
 \item \textbf{L1:} no inductor of 82--150\,$\mu$H with $I_{SAT} \ge 1.1$\,A exists within 6$\times$6$\times$4\,mm. The
-smallest is 8.0$\times$8.0$\times$4.0\,mm. The pick is \textbf{Eaton SDCHA1V8040-101-R} (100\,$\mu$H, 1.45\,A,
-\bkstockLnew\ in stock). It costs about \bkAdelta\,mm$^2$ more than today's site (section~\ref{sec:Lsel}). Eaton's
-datasheet ELX1097, read on 11 Dec 2026, confirms $L$, $I_{SAT}$ and $I_{rms}$, gives the DCR as \bkRdcnewtyp\,m$\Omega$
-$\pm$20\,\% and the land pattern, and brings two findings. \textbf{(1)} In current limit at 60\,V the peak,
-\bkIpkcl\,A on Eaton's $L(I)$ curve, is at $I_{SAT}$ (\bkIsatnew\,A, Eaton's 30\,\% roll-off point): margin
-\bkIsatmargin\,\%. During a TVS clamp event in current limit it is \bkIpkcltvs\,A. \textbf{(2)} Eaton states a rated
-operating voltage across the inductor of \bkVratednew\,V (``ref.''). L1 sees \bkVlsixty\,V at a 60\,V bus
-(\bkVlratio$\times$), and more than \bkVratednew\,V above a \bkVbusatrated\,V bus. Both are reported to the owner;
-the part is not changed here (section~\ref{sec:L}).
+smallest is 8.0$\times$8.0$\times$4.0\,mm. The first pick, Eaton SDCHA1V8040-101-R, failed on its own datasheet
+(ELX1097: 20\,V rated voltage, and the current-limit peak reaches its 1.45\,A $I_{SAT}$). \textbf{L1 is now the
+Panasonic ETQ-P4M101KVC} (D12, owner, 11 Dec 2026): 100\,$\mu$H $\pm$20\,\%, $I_{SAT}$ \bkIsatnew\,A at
+$-$30\,\%, \bkRdcnew\,m$\Omega$ max, 80\,V$_{0-p}$ rated, 10.7$\times$10.0$\times$4.0\,mm max, metal composite,
+shielded, AEC-Q200; \bkstockLetq\ at DigiKey (section~\ref{sec:Lrep}). In current limit at 60\,V the peak is
+\bkIpkcl\,A (\bkIsatmargin\,\% under $I_{SAT}$). The voltage across it is \bkVlsixty\,V at 60\,V and \bkVlov\,V at the
+\bkVovtrip\,V over-voltage trip: pass. At the TVS clamp it is \bkVltvs\,V, \bkVltvsover\,V over the 80\,V rating: an
+\textbf{accepted exception} (\dec{} 11 Dec 2026), not a pass. Its footprint is 12.6\,mm long with an 11.7$\times$11.0\,mm
+keep-out under the body; it fits the U1/L1 area only with U5 moved 2.75\,mm east and the RS-422 driver group
+re-placed. \textbf{The owner chose that} (\dec{} 11 Dec 2026, option 1), and the board now carries the Panasonic part
+(section~\ref{sec:Lrep}).
 \item The 82\,$\mu$H part (SDCHA1V8040-820-R, $I_{SAT}$ 1.6\,A) was checked at its $-$20\,\% tolerance, \bkLaltmin\,$\mu$H,
 as the coordinator asked. It starts in every corner, but the current fall in the forced off-time is \bkIfallE\,A, over
 the 0.70\,A rule. \textbf{It breaks the rule, so the 100\,$\mu$H part stays} (section~\ref{sec:Lalt}).
@@ -78,7 +80,7 @@ R5 & 178\,k$\Omega$ 0603 (111) & $R_{ON}$, from VIN to pin 4: sets $t_{ON}$ and 
 R3, R4 & 100\,k$\Omega$, 12.7\,k$\Omega$ (105, 107) & UVLO divider: the bus voltage at which U1 starts and stops. \\
 C7 & 10\,nF (113) & bootstrap capacitor for the high-side switch's gate. \\
 C3 & 1\,$\mu$F 25\,V (114) & bypass of VCC, U1's internal 7.6\,V supply. \\
-L1 & 22\,$\mu$H WE-MAPI 4020 (115) & output inductor (becomes 100\,$\mu$H, 8$\times$8\,mm). \\
+L1 & 22\,$\mu$H WE-MAPI 4020 (115) & output inductor (becomes 100\,$\mu$H, Panasonic ETQ-P4M101KVC, 10.7$\times$10.0\,mm). \\
 R6, R7 & 422\,k$\Omega$, 49.9\,k$\Omega$ (118, 120) & feedback divider: sets the output voltage. \\
 R8, C8, C9 & 56.2\,k$\Omega$, 3.3\,nF, 100\,nF (121--125) & ripple injection (DS type 3): R8 and C8 integrate
 the switch-node voltage into a triangle; C9 couples it onto FB. The comparator needs at least 25\,mV of ripple there. \\
@@ -116,17 +118,25 @@ Peak inductor current, 60\,V, worst, \emph{today} & \bkIpkT\,A & $<$ 0.70\,A & \
 Load the rail can carry before the limit, 60\,V & \bkImaxCOT\,A & load \bkIallR\,mA & \ok \\
 Current fall in the forced off-time at regulation & \bkIfallR\,A & $<$ 0.70\,A (no reversal) & \ok{} (\bkLfoldratio) \\
 Start-up at 60\,V, all corners, both sync-switch readings & \bksrBonworst{} (worst) & reaches VM & \ok{} (model) \\
-L1 footprint & 8.0$\times$8.0\,mm & $\le$ 6$\times$6\,mm (owner target) & \bad{} (none exists) \\
-L1 land pattern & Eaton ELX1097 p.3 (L 8.5, G 2.8, H 6.6\,mm) & maker's pattern & \ok \\
-L1 peak in current limit (1.30\,A + response), 60\,V & \bkIpkcl\,A & $I_{SAT}$ \bkIsatnew\,A & \bad{} (\bkIsatmargin\,\%;
-$L$ still \bkLfacpkcl\,\%) \\
-L1 peak in current limit at the \bkVtvs\,V clamp & \bkIpkcltvs\,A & $I_{SAT}$ \bkIsatnew\,A & \bad{} (clamp event; risk
-stated) \\
-82\,$\mu$H alternative: fall in the forced off-time at \bkLaltmin\,$\mu$H & \bkIfallE\,A & $<$ 0.70\,A & \bad{} (not
-used) \\
-L1 voltage at 60\,V / at the clamp & \bkVlsixty\,V / \bkVltvs\,V & \bkVratednew\,V rated operating (Eaton, ``ref.'')
-& \bad{} (above a \bkVbusatrated\,V bus) \\
-L1 RMS current, 60\,V & \bkIrms\,A & $I_{rms}$ \bkIrpnew\,A (40\,K rise) & \ok \\
+L1 footprint & 10.7$\times$10.0\,mm body; \bkCrtX$\times$\bkCrtY\,mm courtyard & $\le$ 6$\times$6\,mm (owner target)
+& \bad{} (none exists) \\
+L1 land pattern & Panasonic AGL0000C63 p.11 (12.065 / 5.187 / 3.251\,mm) & maker's pattern & \ok{} (custom
+footprint; KiCad's stock one differs) \\
+L1 fits the U1/L1 area with its keep-out & needs 12.6$\times$11.0\,mm & 10.3$\times$13.0\,mm free before the move
+& \ok{} after U5's group moved 2.75\,mm east (\dec, section~\ref{sec:Lrep}); DRC: no item in the keep-out \\
+L1 height & 4.0\,mm max & $\le$ 4.0\,mm top envelope (R6) & \ok{} (no margin) \\
+L1 peak in current limit (1.30\,A + response), 60\,V & \bkIpkcl\,A & $I_{SAT}$ \bkIsatnew\,A ($-$30\,\%) & \ok{}
+(\bkIsatmargin\,\%) \\
+L1 peak in current limit at the \bkVtvs\,V clamp & \bkIpkcltvs\,A & $I_{SAT}$ \bkIsatnew\,A & \ok{}
+(\bkIsatmargintvs\,\%) \\
+82\,$\mu$H alternative (Eaton): fall in the forced off-time at \bkLaltmin\,$\mu$H & \bkIfallE\,A & $<$ 0.70\,A & \bad{}
+(not used) \\
+L1 voltage, 60\,V running / \bkVovtrip\,V OV trip & \bkVlsixty\,V / \bkVlov\,V & 80\,V$_{0-p}$ rated (Panasonic) & \ok \\
+L1 voltage at the \bkVtvs\,V TVS clamp & \bkVltvs\,V & 80\,V$_{0-p}$ & \textbf{accepted exception} (\dec{} 11 Dec 2026;
+\bkVltvsover\,V over) \\
+L1 RMS current, 60\,V & \bkIrms\,A & \bkIrpnew\,A (40\,K rise, 4-layer FR4) & \ok \\
+VM at the 12\,V bus, worst / typical & \bkVtwelvewR{} / \bkVtwelvetR\,V & no worse than the SDCHA (9.02 / 10.58\,V) &
+\ok \\
 Output ripple / capacitive-to-injected ratio & \bkdVoutR\,mV / \bkcapratioR & ratio $<$ 1 (DS 8.2.1.2.6) & \ok \\
 C10 height, proposed part & 1.8\,mm max & $\le$ 2.0\,mm (R6: 2.3) & \ok \\
 C10 height, \emph{today} & 2.5\,mm nominal & $\le$ 2.3\,mm & \bad \\
@@ -177,20 +187,22 @@ L1 $R_{DC}$ typ / max (20\,$^\circ$C); operating voltage & \bkRdctyp / \bkRdcmax
 L1 inductance against current & 94\,\% at 0.7\,A, \bkLfaconethree\,\% at 1.3\,A & \calc{} traced from the vector curve,
 p.2 (linear axes) \\
 L1 winding temperature for $R_{DC}$ & 100\,$^\circ$C ($\times$\bkCuHot) & \asm \\
-New L1, Eaton SDCHA1V8040-101-R: $L$ (100\,kHz, 1\,Vrms, 0\,A, 25\,$^\circ$C); FLL min at $I_{SAT}$ & \bkLnewnom\,$\mu$H
-$\pm$20\,\%; 56\,$\mu$H & \ds{} Eaton ELX1097 (Dec 2022) p.2 table and notes 1--2 \\
-New L1 $I_{SAT}$ (peak for about 30\,\% roll-off, 25\,$^\circ$C); $I_{rms}$ (DC, about 40\,K rise) & \bkIsatnew\,A;
-\bkIrpnew\,A & \ds{} same, p.2 notes 3--4 \\
-New L1 DCR at 25\,$^\circ$C, typical / max & \bkRdcnewtyp{} / \bkRdcnew\,m$\Omega$ (300\,m$\Omega$ $\pm$20\,\%) & \ds{}
-same, p.2 \\
-New L1 rated operating voltage across the inductor & \bkVratednew\,V (``ref.'') & \ds{} same, p.2 note 6 \\
+New L1 (D12), Panasonic ETQ-P4M101KVC: $L_0$ (100\,kHz) & \bkLnewnom\,$\mu$H $\pm$20\,\% & \ds{} Panasonic AGL0000C63
+p.8 table, note *1 \\
+New L1 $I_{SAT}$ (DC for $L_0$ $-$30\,\%); rated current ($\Delta T$ 40\,K, 4-layer FR4 1.6\,mm) & \bkIsatnew\,A;
+\bkIrpnew\,A (2.5\,A on a high-dissipation board) & \ds{} same, p.8 notes *2--*4 \\
+New L1 DCR at 20\,$^\circ$C, typical / max & \bkRdcnewtyp{} / \bkRdcnew\,m$\Omega$ & \ds{} same, p.8 \\
+New L1 operating voltage; temperature & 80\,V$_{0-p}$ max; $-$55 to +170\,$^\circ$C including self-heating & \ds{} same,
+p.1 \\
 New L1 inductance against current & \bkLfacnewpsevn\,\% at 0.7\,A, \bkLfacnewone\,\% at 1.0\,A, \bkLfacnewonethree\,\% at
-1.3\,A, \bkLfacnewsat\,\% at $I_{SAT}$; 40\,\% at 2.0\,A & \calc{} traced from the raster curve p.7 (0--1.6\,A); the
-2.0\,A point \asm{} (beyond the curve) \\
-New L1 size; land pattern & 8.0$\pm$0.3 $\times$ 8.0$\pm$0.3 $\times$ 3.7$\pm$0.3\,mm (4.0 max), semi-shielded, NiZn
-ferrite; pads L 8.5, G 2.8, H 6.6\,mm & \ds{} same, p.1 and p.3 \\
-ELX1097 source & eaton.com PDF (full URL and sha256 in the script), downloaded 11 Dec 2026; sha256 3ae6a4d9\ldots &
-\ds \\
+1.3\,A, \bkLfacnewsat\,\% at $I_{SAT}$ & \calc{} traced from the curve p.8 (raster over a vector grid, 0--7\,A) \\
+New L1 size; land pattern; keep-out & 10.7$\pm$0.4 $\times$ 10.0$\pm$0.4 $\times$ 4.0 max\,mm, shielded, metal composite;
+pads 12.065 outer, 5.187 gap, 3.251 high; no wiring in 11.7$\times$11.0\,mm under the body & \ds{} same, p.10, p.11,
+p.15 \\
+AGL0000C63 source & Panasonic's site, downloaded 11 Dec 2026 (URL and sha256 3181caa0\ldots{} in the script) & \ds \\
+Over-voltage trip (firmware) & \bkVovtrip\,V & \calc{} block 03 (\texttt{03\_numbers.tex}) \\
+First L1 pick, Eaton SDCHA1V8040-101-R (record) & 100\,$\mu$H $\pm$20\,\%; $I_{SAT}$ 1.45\,A ($-$30\,\%); DCR 360\,m$\Omega$
+max; 20\,V rated (``ref.'') & \ds{} Eaton ELX1097 (Dec 2022) p.2 \\
 MLCC DC bias & see section~\ref{sec:cout} & \ds{} Samsung web datasheets (read 11 Dec 2026); other makers' parts by the
 Samsung part of the same size, voltage and dielectric (\asm{} proxy) \\
 X7R temperature, tolerance & $-$15\,\%, $-$10\,\% & EIA X7R; part data \\
@@ -329,26 +341,21 @@ would need about \bkLti\,$\mu$H. Here the ripple only matters for the current li
 
 \textbf{Saturation.} In current limit the peak is the 1.30\,A maximum limit plus 150\,ns of response at 60\,V:
 $1.30 + 60\times150\unit{ns}/L = \bkIpkcl$\,A (\bkIpkcltvs\,A at the clamp), with $L = 80\,\mu\mathrm{H} \times
-L(I)/L(0)$ from Eaton's curve (ELX1097 p.7). The first issue, on DigiKey data and an assumed flat curve, had 1.44\,A and
-+1\,\%. Eaton's curve falls earlier (\bkLfacnewone\,\% at 1.0\,A), so the peak is now \bkIsatmargin\,\% against the
-\bkIsatnew\,A $I_{SAT}$: \textbf{it reaches $I_{SAT}$}. Eaton defines $I_{SAT}$ as the peak current for about 30\,\%
-roll-off at 25\,$^\circ$C (note 4), not a hard limit: at \bkIpkcl\,A the curve still gives \bkLfacpkcl\,\% of $L$
-(\bkLfacpkcltvs\,\% during a clamp event), and the full-load inductance at $I_{SAT}$ is 56\,$\mu$H minimum (note 2), the
-same as $80\times0.70$. The current-limit comparator still ends each pulse. The owner's search asked for
-$I_{SAT} \ge 1.1$\,A as ``above the current-limit maximum''; the LM5017's maximum limit is 1.30\,A (Table 6.5), and with
-the 150\,ns response this part sits at its $I_{SAT}$ rather than under it. Today's L1 reached \bkIpkclold\,A at
-\bkLfacpkclold\,\%. RMS current \bkIrms\,A against \bkIrpnew\,A rated; copper loss \bkPL\,mW at the maximum DCR
-(\bkRdcnew\,m$\Omega$) and a 100\,$^\circ$C winding.
+L(I)/L(0)$ from Panasonic's curve (AGL0000C63 p.8): \bkLfacpkcl\,\% of $L$ at that current. Against the \bkIsatnew\,A
+$I_{SAT}$ (Panasonic's $-$30\,\% point, note *4) the margin is \bkIsatmargin\,\% (\bkIsatmargintvs\,\% at the clamp):
+\textbf{pass}. The Eaton SDCHA it replaces reached its 1.45\,A $I_{SAT}$ here ($-$1\,\%). Today's 22\,$\mu$H L1 reached
+\bkIpkclold\,A at \bkLfacpkclold\,\%. RMS current \bkIrms\,A against \bkIrpnew\,A rated (40\,K rise on a 4-layer
+board); copper loss \bkPL\,mW at the maximum DCR (\bkRdcnew\,m$\Omega$) and a 100\,$^\circ$C winding.
 
-\textbf{Voltage.} L1 sees $V_{IN}-V_{OUT}$ = \bkVlsixty\,V at 60\,V and \bkVltvs\,V during a clamp event. Eaton's
-ELX1097 gives the series a rated operating voltage across the inductor of \bkVratednew\,V, marked ``ref.'' (p.2 note 6),
-with no further definition. Taken at face value it is exceeded above a bus of $V_{OUT,min} + \bkVratednew =
-\bkVloR + \bkVratednew = \bkVbusatrated$\,V, i.e. over most of the 12--60\,V range (\bkVlratio$\times$ at 60\,V).
-The core is NiZn ferrite, an insulator, and the voltage is spread over the turns, which is why the first issue treated
-the voltage as acceptable; Eaton's own figure overrides that. \textbf{This check fails on the datasheet.} This note does
-not change the part: the owner decides between asking Eaton what the 20\,V ``reference'' means for a buck winding, and
-a part with a stated rating of 80\,V or more (today's WE-MAPI states
-80\,V; the Panasonic ETQ-P4M101KVC fallback of section~\ref{sec:Lalt} would need the same check).
+\textbf{Voltage.} Panasonic rates the part at 80\,V$_{0-p}$ operating voltage (AGL0000C63 p.1). During the on-time L1
+sees $V_{IN}-V_{OUT}$, largest at the low output setpoint \bkVloR\,V:
+\[
+60 - \bkVloR = \bkVlsixty\unit{V},\qquad \bkVovtrip - \bkVloR = \bkVlov\unit{V},\qquad \bkVtvs - \bkVloR = \bkVltvs\unit{V}.
+\]
+Running at 60\,V (\bkVlratio\ of the rating) and at the firmware over-voltage trip of \bkVovtrip\,V (block 03): \textbf{pass}.
+At the TVS clamp, \bkVltvs\,V is \bkVltvsover\,V over the rating (\bkVltvsratio$\times$), for the length of a surge only.
+\textbf{Accepted exception, not a pass} (\dec{} 11 Dec 2026, owner, change D12): no part of 100\,$\mu$H with
+$I_{SAT}\ge1.6$\,A in a 4.0\,mm height states a rating of 81.6\,V or more (search in section~\ref{sec:Lrep}).
 
 \subsection{Choosing the larger L1}\label{sec:Lsel}
 
@@ -374,7 +381,7 @@ at 100\,$\mu$H: Pulse AWVS00606028101M00, $I_{SAT}$ 0.82\,A, below the 1.30\,A c
 \toprule
 MPN & $L$ ($\mu$H) & $I_{SAT}$ (A) & $I_{rms}$ (A) & DCR (m$\Omega$) & body (mm) & core, shield & stock \\
 \midrule
-Eaton\newline SDCHA1V8040-101-R (pick) & 100 & 1.45 & 1.2 & 300 & 8.0$\times$8.0$\times$4.0 & NiZn, semi & \bkstockLnew \\
+Eaton\newline SDCHA1V8040-101-R (first pick) & 100 & 1.45 & 1.2 & 300 & 8.0$\times$8.0$\times$4.0 & NiZn, semi & \bkstockLnew \\
 Eaton\newline SDCHA1V8040-820-R & 82 & 1.6 & 1.4 & 230 & 8.0$\times$8.0$\times$4.0 & NiZn, semi & \bkstockLalt \\
 Taiyo Yuden\newline NRS8040T101MJGKV & 100 & 1.1 & 1.0 & 364 max & 8.0$\times$8.0$\times$4.0 & ferrite, semi & \bkstockLnrs \\
 Panasonic\newline ETQ-P4M101KVC & 100 & 3.5 & 2.5 & 266 max & 10.7$\times$10.0$\times$4.0 & metal, full & \bkstockLetq \\
@@ -388,7 +395,8 @@ ELX1097 p.2 confirms both Eaton rows ($L$, $I_{SAT}$, $I_{rms}$) and gives their
 5,270.
 Fully shielded parts that meet the current need start at about 10$\times$10\,mm.
 
-\textbf{Pick: Eaton SDCHA1V8040-101-R}, 100\,$\mu$H.
+\textbf{First pick: Eaton SDCHA1V8040-101-R}, 100\,$\mu$H (replaced by the Panasonic part after Eaton's datasheet was
+read, section~\ref{sec:Lrep}; the reasoning below is kept as the record).
 \begin{itemize}
 \item It is the smallest body (8.0$\times$8.0$\times$4.0\,mm) that meets 1.45\,A, it is AEC-Q200, and it has the most
 stock.
@@ -398,8 +406,9 @@ breaks the forced-off-time rule at its low tolerance (next subsection).
 \item The Panasonic part removes both concerns (3.5\,A, fully shielded) at \bkAbodyetq\,mm$^2$ of body.
 \end{itemize}
 
-\textbf{Footprint.} The body is 8.0$\times$8.0\,mm, \bkAbodynew\,mm$^2$ against today's \bkAbodyold\,mm$^2$. With a
-0.25\,mm courtyard margin that is \bkAcrtnew\,mm$^2$ against \bkAcrtold\,mm$^2$: about \bkAdelta\,mm$^2$ more.
+\textbf{Footprint of the first pick (record).} The body is 8.0$\times$8.0\,mm, \bkAbodyeaton\,mm$^2$ against the
+22\,$\mu$H part's \bkAbodyold\,mm$^2$. With a 0.25\,mm courtyard margin that is \bkAcrteaton\,mm$^2$ against
+\bkAcrtold\,mm$^2$.
 \begin{itemize}
 \item KiCad 10's library has no Eaton SDCHA footprint. Its nearest 8$\times$8\,mm two-pad footprints are
 \texttt{L\_Bourns-SRN8040\_8x8.15mm} (pads 2.6$\times$8.2\,mm at $x = \pm 2.8$\,mm) and \texttt{L\_Taiyo-Yuden\_NR-80xx}
@@ -412,10 +421,10 @@ $L$ = 8.5\,mm, gap $G$ = 2.8\,mm and width $H$ = 6.6\,mm. Each pad is therefore
 \frac{L - G}{2} = \frac{8.5 - 2.8}{2} = 2.85\ \text{mm long, centred at}\ \pm\frac{G + 2.85}{2} = \pm 2.825\ \text{mm}.
 \]
 Against the Bourns pattern the pads are 0.25\,mm longer, 1.6\,mm narrower, 0.15\,mm further out at each end and the gap
-is 0.2\,mm smaller. The board now uses \texttt{better\_md80:L\_Eaton\_SDCHA1V8040} (tools/gen\_fp.py), drawn to these
+is 0.2\,mm smaller. The second issue used \texttt{better\_md80:L\_Eaton\_SDCHA1V8040} (removed with the part), drawn to these
 numbers with the pad row along $x$ (pad 1 west), an 8.0\,mm fab outline, and a courtyard of
 $\pm$4.50\,mm in $x$ (0.25\,mm past the pads) and $\pm$4.40\,mm in $y$ (0.25\,mm past the 8.3\,mm maximum body).
-\item Re-placement (tools/r\_pwr.py, r\_mcu.py): L1 moves 0.10\,mm east to $x$ = 147.05, so pad 1 (SW12) keeps 0.6\,mm
+\item Re-placement for that footprint (record, superseded by the Panasonic placement): L1 moves 0.10\,mm east to $x$ = 147.05, so pad 1 (SW12) keeps 0.6\,mm
 (D5) from U1's exposed pad, whose edge is at $x$ = 142.20 (pad 1 edge 142.80). The four SPI3 transfer vias east of L1
 move 0.25\,mm east so the MOSI via clears pad 2 (pad edge 151.30, via edge 151.485, hole edge 151.61: 0.185\,mm copper,
 0.31\,mm hole clearance); the B.Cu lanes keep their spacing. R75 moves 0.15\,mm east, clear of L1's courtyard. The GND via
@@ -423,8 +432,8 @@ between the pads (C18 / C12 / U2 pin 4) moves 0.1\,mm east to keep 0.6\,mm from 
 from below, since the narrower pad ends at $y$ = 88.35.
 \item \textbf{Not followed:} Eaton's note ``traces or vias underneath the inductor is not recommended''. The first
 issue's layout already put vias in L1's pad gap (+16V to C10 / C12, the U2 GND return, two SPI3 branch vias) and inner
-and B.Cu traces under the body; this revision does not move them. It is a layout item for the owner (EMI coupling into
-SPI3 under a semi-shielded switching inductor).
+and B.Cu traces under the body; that revision did not move them (record). The Panasonic placement removes every via
+and every F.Cu item from under the body.
 \end{itemize}
 
 \subsection{The 82\,\texorpdfstring{$\mu$}{u}H alternative, checked}\label{sec:Lalt}
@@ -436,7 +445,7 @@ tolerance (\bkLaltmin\,$\mu$H), the same R5, R6, R8 and the same corners:
 \small
 \begin{tabular}{lccc}
 \toprule
-& 100\,$\mu$H (pick) & 82\,$\mu$H & limit \\
+& 100\,$\mu$H (L1, Panasonic) & 82\,$\mu$H (Eaton) & limit \\
 \midrule
 Ripple $\Delta I_L$, 60\,V worst (A) & \bkdIsixtyR & \bkdIsixtyE & --- \\
 Peak $I_L$, 60\,V worst (A) & \bkIpkR & \bkIpkE & $<$ 0.70 \\
@@ -459,22 +468,85 @@ $T_J$, 60\,V ($^\circ$C) & \bkTjsx & \bkTjsxE & $\le$ 125 \\
 (section~\ref{sec:start}, $L \ge \bkLfoldfree$\,$\mu$H nominal); 82\,$\mu$H is under 84. Counting the 150\,ns response
 the current is about \bkIstartE\,A when the forced off-time begins, so it would end at about \bkIendE\,A and not
 reverse. The datasheet gives the response time as one figure, not as a guaranteed minimum, so that cannot be relied on.
-The start-up model passes, but it uses the same assumed timing. \textbf{Decision: keep the 100\,$\mu$H
-SDCHA1V8040-101-R.}
+The start-up model passes, but it uses the same assumed timing. \textbf{Decision: keep 100\,$\mu$H} (the 82 and
+68\,$\mu$H cases keep the Eaton curve family they were checked with).
 
-\textbf{The saturation risk that comes with it.}
+\subsection{Replacement: Panasonic ETQ-P4M101KVC (D12)}\label{sec:Lrep}
+
+\textbf{Why.} Eaton's ELX1097 rates the SDCHA at 20\,V across the inductor and its $I_{SAT}$ is reached in current
+limit (section~\ref{sec:L}). The owner kept D4 (100\,$\mu$H, larger) and asked for: $L\ge100\,\mu$H; $I_{SAT}\ge1.6$\,A
+at the maker's stated drop; a stated rating $\ge$ 81.6\,V across the inductor; DCR no worse for VM at the 12\,V bus;
+shielded; 4.0\,mm tall.
+
+\textbf{Search} (DigiKey API v4, 11 Dec 2026): Fixed Inductors, keyword ``inductor'', shielded or semi-shielded,
+surface mount, $L$ = 100 / 120 / 150\,$\mu$H (1,446 / 362 / 805 parts), then $I_{SAT}\ge1.6$\,A and seated height
+$\le4.0$\,mm: 14 / 0 / 0 parts. All 14 are 10.7$\times$10.0\,mm or larger. Mouser and Arrow could not be read
+(no response); findchips showed Newark (0) and a broker for the pick. Makers' datasheets of the finalists:
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}ccc>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.3cm}}
+\toprule
+MPN & $I_{SAT}$ (A, drop) & DCR max (m$\Omega$) & rated voltage & size (mm) & result \\
+\midrule
+Panasonic ETQ-P4M101KVC & 3.5 ($-$30\,\%) & 266 & 80\,V$_{0-p}$ & 10.7$\times$10.0$\times$4.0 & \textbf{pick} (TVS case
+accepted) \\
+Vishay IHLP-4040DZ-01 / -8A & 2.25 ($-$20\,\%) & 270 & 75\,V & 10.8$\times$10.2$\times$4.0 & 75\,V \\
+Pulse PA4342.104ANLT & 2.4 ($-$30\,\%) & 310 & 60\,V$_{DC}$ & 11.3$\times$10.3$\times$4.0 & 60\,V \\
+TE 36561040M101T & 2.3 & 340 & not stated & 11.5$\times$10.0$\times$4.0 & no rating \\
+Eaton HCM1A1104-101-R & 2.0 & 300 & not stated & 11.5$\times$10.3$\times$4.5 & height \\
+Abracon AMDLA1004S-101MT & 2.7 ($-$30\,\%) & 310 & not stated & 11.0$\times$10.0$\times$4.0 & rated to 80\,$^\circ$C \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Pick: Panasonic ETQ-P4M101KVC} (D12, owner, 11 Dec 2026). Every block-05 check with it is in the table at the
+start; the changes against the SDCHA are a lower DCR (\bkRdcnew\ against 360\,m$\Omega$ max: VM at the 12\,V bus
+\bkVtwelvewR{} / \bkVtwelvetR\,V worst / typical, was 9.02 / 10.58\,V), a softer $L(I)$ (\bkLfacnewone\,\% at 1.0\,A against
+83\,\%: forced-off-time fall \bkIfallRthree\,A, was 0.644\,A) and $I_{SAT}$ margin \bkIsatmargin\,\% (was $-$1\,\%).
+
+\textbf{Footprint.} KiCad 10's \texttt{L\_Panasonic\_PCC-M1040ML} has pads 3.45$\times$5.0\,mm at $\pm$4.625\,mm (outer
+12.70, gap 5.80, height 5.0). That matches Panasonic's pattern for the 1.0\,$\mu$H ETQP4M1R0KVC (12.192 / 5.842 / 4.953\,mm),
+not the one for the other values (AGL0000C63 p.11):
+\[
+\text{pad length} = \frac{12.065 - 5.187}{2} = \bkPadlen\ \text{mm},\qquad \text{centre} = \pm\frac{5.187 + \bkPadlen}{2}
+= \pm\bkPadctr\ \text{mm},
+\]
+pad height 3.251\,mm.
+So the board gets a custom \texttt{better\_md80:L\_Panasonic\_PCC-M1040M-LP\_ETQP4M} (tools/gen\_fp.py): those pads, an
+F.Cu keep-out rule area on Panasonic's 11.7$\times$11.0\,mm ``don't wire'' area (p.11) notched around the part's own pads,
+which reach 0.18\,mm past it at each end where the tracks land, and a \bkCrtX$\times$\bkCrtY\,mm courtyard. Panasonic's
+p.15 note (MC series) is ``do not form a pattern, via, etc., on the counter to the bottom of the inductor'': the board
+surface under the body, i.e. F.Cu, and every via there (all vias on this board go through F.Cu). Inner layers and B.Cu
+are not named; the keep-out therefore forbids F.Cu tracks, pads, pours and all vias.
+
+\textbf{Placement} (courtyards from the board, 11 Dec 2026). Before the move it did not fit. Rotated with its pads
+along $x$ it needs \bkCrtX$\times$11.0\,mm; with its pads along $y$, 10.9$\times$12.6\,mm. The free area is bounded by
+U1 (east edge $x$ 142.55; U1 cannot move west, MECH1's standoff circle is 0.05\,mm away), J3 (bottom $y$ 80.60), U5 (west
+$x$ 152.80 below $y$ 89.30) and U4 (top $y$ 93.63, with C45, C46 and C77 between): 10.25\,mm wide below $y$ 89.3 and
+8.7\,mm tall east of $x$ 152.8. What each way out needs (all also need C46, C77, D60, D61, R61, R62 and R75 moved and
+every via out of the 11.7$\times$11.0\,mm keep-out, i.e. the 5\,V buck U2 and the SPI3 transfer vias re-routed):
 \begin{itemize}
-\item In normal running the peak is \bkIpkR\,A, a fifth of $I_{SAT}$. Saturation only matters while U1 is in current
-limit (start-up, overload, a short on the rail).
-\item In current limit at 60\,V the peak is \bkIpkcl\,A against \bkIsatnew\,A (\bkIsatmargin\,\%), on Eaton's $L(I)$
-curve scaled to the $-$20\,\% part.
-\item During a \bkVtvs\,V clamp event \emph{and} current limit at the same time, the peak is \bkIpkcltvs\,A, over
-$I_{SAT}$. Eaton's curve ends at 1.6\,A with \bkLfacnewsat\,\% at $I_{SAT}$ and about 65\,\% at 1.6\,A, so the clamp-event
-peak is still on the published curve. Beyond 1.6\,A the note keeps the first issue's 40\,\% at 2.0\,A (\asm). The
-LM5017 datasheet gives no peak rating for its switch beyond the current limit, so this is not bounded here.
-\item Mitigations: the Panasonic ETQ-P4M101KVC (3.5\,A, 10.7$\times$10.0\,mm), or the 82\,$\mu$H part once a
-measurement shows the switch behaves as a diode in the forced off-time. Either also has to pass the voltage check above.
+\item \textbf{Pads along $x$} (the good orientation: U1 pin 8 to L1 pad 1 is 0.9\,mm, pad 1 keeps 0.65\,mm from U1's
+exposed pad): L1 at $x$ 142.60--155.16, so U5 moves at least 2.75\,mm east (its left via ring must clear the keep-out
+edge at $x$ 154.73). U5's right via ring then lands on the RS-422 driver U8 (B.Cu, pins 1.0\,mm east of the ring today),
+which J4 (fixed) stops from moving east: U8, C73, C74, R76--R78, R83, R84 need a new place, and the whole U5 fan-out is
+re-routed.
+\item \textbf{Pads along $y$}: U5 at least 1.0\,mm east (U8 still conflicts at 0.75\,mm and more), and SW12 can only
+reach L1 by about 10\,mm of 60\,V track along U4's top pin row, or on an inner layer under L1 through vias near J3's
+pins. Both are worse for EMI and for the 0.6\,mm uncoated spacing (D5).
+\item \textbf{U1's group east of L1}: U1's input capacitors would sit where U5 and J3 are. Not possible.
 \end{itemize}
+The first estimate (``U5 0.75\,mm east'') assumed pads along $y$ and missed U8.
+
+\textbf{Applied: pads along $x$} (\dec{} 11 Dec 2026, owner, option 1). L1 at (148.88, 86.15), rot 0. U5 and every
+part private to it (decoupling, Y1 and its load caps, R63, the NRST / BOOT0 parts, the VDDA and NTC parts) moved
+$\Delta x$ = 2.75\,mm east (tools/r\_mcu.py \texttt{DX}; 2.36\,mm is the courtyard minimum). The RS-422 group moved
+north-east (U8 at (168.2, 89.6) B.Cu; C74 / C73 south of pin 1; R77 / R78 beside J4.3 / J4.4). C46, C77, D60, D61, R61,
+R62, R75 and C10 moved; R73 and R74 swapped places so the bottom-side SPI3 lanes under L1 nest. The U5 fan-out, the
+5\,V buck's vias and the +16V and SPI3 paths were re-routed by hand in the board scripts. Under L1 now: no via and no
+F.Cu item of another net (DRC enforces the keep-out; a test via placed inside it fails DRC); B.Cu tracks (SPI3 to the
+AUX resistors, the LDO and C15 return, U2's circuit) and inner-layer tracks (CAN pair, +16V, CAN\_TERM\_EN, INH / INL,
+the encoder SPI) stay, which Panasonic's note does not name. L1 pad 1 keeps 0.6\,mm (D5) from every other net; the
+BUCK\_HV rule area now reaches $x$ = 155.2 and covers the whole part.
 
 \subsection{Current-limit fold-back and start-up}\label{sec:start}
 
@@ -751,7 +823,7 @@ VIN \bkVtvs\,V against 100\,V: marginal (block 03 owns the clamp and its tempera
 \item R5, R3 and R8 are 0603 parts, rated 75\,V working (design.py notes, lines 105, 111, 121). They see close to
 \bkVtvs\,V for the length of the surge, so they rely on their short-time overload rating, which was not checked here.
 \item C5, C6, C42 and the new bypass are 100\,V parts.
-\item L1 sees \bkVltvs\,V against Eaton's \bkVratednew\,V rated operating voltage (section~\ref{sec:L}).
+\item L1 sees \bkVltvs\,V against Panasonic's 80\,V$_{0-p}$: the accepted exception of section~\ref{sec:L}.
 \item The on-time is \bktontvsR\,ns.
 \end{itemize}
 
@@ -760,9 +832,9 @@ VIN \bkVtvs\,V against 100\,V: marginal (block 03 owns the clamp and its tempera
 \item \textbf{Input loop:} add the 100\,nF across pins 2 and 1, as close as the pads allow, with two GND vias at its
 RTN end. Rotate C5 so its GND pad faces pin 1 and its VBUS pad faces pin 2.
 \item \textbf{VCC and BST:} add a GND via at C3 pad 2. Keep C3 and C7 within 2\,mm of pins 6 and 7.
-\item \textbf{L1 (8.0$\times$8.0\,mm):} it no longer fits its site against the board edge and J3. Re-place it with
-pad 1 as close to U1 pin 8 (SW) as the body allows, and C10 at pad 2. Footprint from Eaton's land pattern (done,
-section~\ref{sec:Lsel}). Eaton recommends no traces or vias under the part; see there.
+\item \textbf{L1 (10.7$\times$10.0\,mm):} pad 1 as close to U1 pin 8 (SW) as the body allows, and C10 at pad 2.
+Footprint from Panasonic's land pattern with its F.Cu keep-out: no F.Cu copper of other nets and no vias under the body
+(section~\ref{sec:Lrep}); tracks land on the pads' outer ends. Applied 11 Dec 2026 (same section).
 Keep FB, RIPL and the divider out from under the body; it is only semi-shielded.
 \item \textbf{SW node:} today SW12 has \bkgeoSWlen\,mm of track (\bkgeoSWarea\,mm$^2$), including a \bkgeoSWbot\,mm,
 0.2\,mm track on B.Cu to R8. Move R8 next to the SW pin or L1 pad 1 so this track goes. SW must not join any pour.
@@ -804,12 +876,12 @@ DigiKey stock on 11 Dec 2026.
 Ref & Old & New, MPN & Stock & Set by \\
 \midrule
 \endhead
-L1 & 22\,$\mu$H WE-MAPI 4020, 4.1$\times$4.1\,mm & 100\,$\mu$H $\pm$20\,\%, $I_{SAT}$ 1.45\,A, 300\,m$\Omega$
-$\pm$20\,\%, 8.0$\times$8.0$\times$4.0\,mm, Eaton SDCHA1V8040-101-R. Footprint \texttt{better\_md80:L\_Eaton\_SDCHA1V8040}
-from Eaton's land pattern (ELX1097 p.3: 2.85$\times$6.6\,mm pads at $\pm$2.825\,mm), applied; L1 at $x$ = 147.05. Open:
-Eaton's \bkVratednew\,V rated voltage against \bkVlsixty\,V, and the peak at $I_{SAT}$ in current limit. The 82\,$\mu$H
-SDCHA1V8040-820-R was checked and not used (forced-off-time fall \bkIfallE\,A) & \bkstockLnew & start-up in all corners,
-sec.~\ref{sec:start}; fall $<$ 0.70\,A; sec.~\ref{sec:Lalt} \\
+L1 & 22\,$\mu$H WE-MAPI 4020, 4.1$\times$4.1\,mm; then Eaton SDCHA1V8040-101-R & 100\,$\mu$H
+$\pm$20\,\%, $I_{SAT}$ \bkIsatnew\,A ($-$30\,\%), \bkRdcnew\,m$\Omega$ max, 80\,V$_{0-p}$, 10.7$\times$10.0$\times$4.0\,mm,
+Panasonic ETQ-P4M101KVC (D12). Custom footprint from Panasonic's land pattern, with the F.Cu keep-out.
+\textbf{Applied} 11 Dec 2026: placed with U5's group 2.75\,mm east (\dec, sec.~\ref{sec:Lrep}) & \bkstockLetq &
+sec.~\ref{sec:L},
+\ref{sec:Lrep}; TVS-clamp voltage an accepted exception \\
 R5 & 178\,k$\Omega$ 0603 & 130\,k$\Omega$ 1\,\% 0603, Panasonic ERJ-3EKF1303V & \bkstockRonnew & \dec; sec.~\ref{sec:L} \\
 R6 & 422\,k$\Omega$ 1\,\% 0402 & \bkRsixR\,k$\Omega$ 0.1\,\% 0603, Yageo RT0603BRD07576KL (no 0402 0.1\,\% part
 in stock) & \bkstockRsix & VM $\ge$ \bkVMreq\,V, sec.~\ref{sec:vout} \\
@@ -828,14 +900,15 @@ No soft-start and no VCC diode (owner decision; section on VCC).
 
 \section{Not covered}
 \begin{itemize}
-\item \textbf{Eaton's 20\,V ``rated operating voltage (ref.)''} (ELX1097 p.2 note 6) is not defined further in the
-datasheet. Whether it limits a buck winding at \bkVlsixty--\bkVltvs\,V is for Eaton to answer; until then the voltage
-check fails on the datasheet (section~\ref{sec:L}).
-\item The $L(I)$ curve was traced from a raster image (ELX1097 p.7) and is a typical part; the $-$20\,\% part is assumed
-to follow the same ratio, which agrees with Eaton's 56\,$\mu$H FLL minimum at $I_{SAT}$. Beyond 1.6\,A the curve is \asm.
-\item Saturation of the 100\,$\mu$H part during a clamp event in current limit (\bkIpkcltvs\,A against \bkIsatnew\,A) is
-stated, not bounded: the LM5017 switch's peak capability is not known.
-\item Eaton recommends no traces or vias under the part; the layout still has them (section~\ref{sec:Lsel}).
+\item L1's voltage during a TVS clamp (\bkVltvs\,V against 80\,V$_{0-p}$) is an accepted exception (\dec{} 11 Dec 2026),
+not a verified rating; Panasonic was not asked.
+\item The $L(I)$ curve was traced from Panasonic's plot (AGL0000C63 p.8) and is a typical part; the $-$20\,\% part is
+assumed to follow the same ratio.
+\item The LM5017 switch's peak capability beyond the current limit is not known (peak \bkIpkcltvs\,A at the clamp).
+\item B.Cu and inner-layer tracks still run under L1 (section~\ref{sec:Lrep}); Panasonic's p.15 note names only the
+surface under the body and vias.
+\item Panasonic warns that the metal-composite part has a vertical leakage flux; circuits under or next to it (SPI3,
+the 5\,V buck on B.Cu) have not been assessed for coupling.
 \item Whether the 82\,$\mu$H part would in fact be safe depends on two things TI does not state: the minimum
 current-limit response time, and the sync switch's state in the forced off-time. If a bench test shows the switch acts
 as a diode, the 82\,$\mu$H part becomes usable.

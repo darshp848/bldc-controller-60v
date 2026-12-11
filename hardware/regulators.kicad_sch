@@ -3859,7 +3859,7 @@
 				)
 			)
 		)
-		(property "Note" "Block 05 sec. 4.8: X7R 1.8 mm max, under the 2.3 mm bottom envelope (R6); at L1 pad 2 with a GND via"
+		(property "Note" "Block 05 sec. 4.8: X7R 1.8 mm max; top side since the L1 re-layout (4.0 mm top envelope, R6), beside L1 pad 2"
 			(at 359.41 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -7522,7 +7522,7 @@
 				)
 			)
 		)
-		(property "Footprint" "better_md80:L_Eaton_SDCHA1V8040"
+		(property "Footprint" "better_md80:L_Panasonic_PCC-M1040M-LP_ETQP4M"
 			(at 237.49 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -7555,7 +7555,7 @@
 				)
 			)
 		)
-		(property "MPN" "Eaton SDCHA1V8040-101-R"
+		(property "MPN" "Panasonic ETQ-P4M101KVC"
 			(at 237.49 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -7566,7 +7566,7 @@
 				)
 			)
 		)
-		(property "Note" "Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A (30 % roll-off), Irms 1.2 A, DCR 300 mOhm +/-20 %, 8.0 x 8.0 x 4.0 mm max, semi-shielded (Eaton ELX1097 p.2-3). Footprint: Eaton's recommended PCB layout, ELX1097 p.3"
+		(property "Note" "Block 05 sec. Lrep (D12): 100 uH +/-20 %, Isat 3.5 A (-30 %), rated 2.0 A (4-layer FR4, dT 40 K), DCR 242 / 266 mOhm typ / max, 80 V0-p, 10.7 x 10.0 x 4.0 mm max (Panasonic AGL0000C63 p.6-11). Footprint: Panasonic's recommended land pattern (p.11), F.Cu keep-out under the body (p.15)"
 			(at 237.49 43.18 0)
 			(hide yes)
 			(show_name no)

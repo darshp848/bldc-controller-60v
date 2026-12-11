@@ -513,7 +513,7 @@ put("RiseSix", 105 - dT - TAMB, "%.0f", "K board rise allowed at U5, suffix 6")
 put("RiseThree", 130 - dT - TAMB, "%.0f", "K, suffix 3")
 put("RiseXtal", 85 - TAMB, "%.0f", "K board rise allowed at Y1 (ECX-32 N grade, 85 C)")
 put("Tfet", RI["T_fet_shutdown"]["value"], "%.0f", "C FET thermistor shutdown")
-put("DistFet", math.hypot(158.0 - 160.0, 94.5 - 113.5), "%.0f", "mm U5 centre to Q5 centre (BOARD)")
+put("DistFet", math.hypot(160.75 - 160.0, 94.5 - 113.5), "%.0f", "mm U5 centre to Q5 centre (BOARD, after the L1 re-layout)")
 
 # --------------------------------------------------------------------------- 9. pin table
 # DS13122 Rev 4 Table 12 (pp. 52-62), LQFP48 column: pin -> (name, the function this board uses as it appears in the

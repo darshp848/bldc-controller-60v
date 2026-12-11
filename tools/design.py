@@ -119,11 +119,11 @@ sheet("regulators", "Auxiliary supplies: 60V->16V->5V->3.3V", [
     C("C7", "10n 50V", "BST12", "SW12", "0402", "Murata GRM155R71H103KA88D", note="LM5017 datasheet: 0.01 uF"),
     C("C3", "1u 25V", "VCC12", "GND", "0603", MLCC_1U_25V,
       note="LM5017 VCC (7.6 V, 8.55 V max): 1 uF; GND via at pad 2 (block 05 sec. 4.9)"),
-    Part("L1", "Device:L", "100u", {"1": "SW12", "2": "+16V"}, "better_md80:L_Eaton_SDCHA1V8040",
-         "Eaton SDCHA1V8040-101-R",
-         note="Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A (30 % roll-off), Irms 1.2 A, "
-              "DCR 300 mOhm +/-20 %, 8.0 x 8.0 x 4.0 mm max, semi-shielded (Eaton ELX1097 p.2-3). "
-              "Footprint: Eaton's recommended PCB layout, ELX1097 p.3"),
+    Part("L1", "Device:L", "100u", {"1": "SW12", "2": "+16V"}, "better_md80:L_Panasonic_PCC-M1040M-LP_ETQP4M",
+         "Panasonic ETQ-P4M101KVC",
+         note="Block 05 sec. Lrep (D12): 100 uH +/-20 %, Isat 3.5 A (-30 %), rated 2.0 A (4-layer FR4, dT 40 K), "
+              "DCR 242 / 266 mOhm typ / max, 80 V0-p, 10.7 x 10.0 x 4.0 mm max (Panasonic AGL0000C63 p.6-11). "
+              "Footprint: Panasonic's recommended land pattern (p.11), F.Cu keep-out under the body (p.15)"),
     R("R6", "576k", "+16V", "FB12", "0603", "Yageo RT0603BRD07576KL",
       note="Block 05 sec. 4.7: 0.1 %; Vout 15.16-16.64 V, 15.96 V typical"),
     R("R7", "49.9k", "FB12", "GND", mpn="Vishay TNPW040249K9BEED", note="Block 05 sec. 4.7: 0.1 %"),
@@ -133,7 +133,7 @@ sheet("regulators", "Auxiliary supplies: 60V->16V->5V->3.3V", [
     C("C8", "3.3n", "RIPL12", "+16V", mpn="Murata GRM1555C1H332JE01D", note="Cr"),
     C("C9", "100n 25V", "RIPL12", "FB12", mpn="Murata GRM155R71E104KE14J", note="Cac; ~15 V DC across it"),
     C("C10", "10u 35V", "+16V", "GND", "1206", "Samsung CL31B106KLHNNNE",
-      note="Block 05 sec. 4.8: X7R 1.8 mm max, under the 2.3 mm bottom envelope (R6); at L1 pad 2 with a GND via"),
+      note="Block 05 sec. 4.8: X7R 1.8 mm max; top side since the L1 re-layout (4.0 mm top envelope, R6), beside L1 pad 2"),
     C("C11", "1u 25V", "+16V", "GND", "0603", MLCC_1U_25V),
     # TPS62932 (TI SLUSEA4D): 3.8-30 V in, 2 A, peak-current mode with internal compensation, 1.2 MHz with RT to
     # GND. Replaces the 17 V TPS62163 (owner decision D3; block 06 sec. 3-12).

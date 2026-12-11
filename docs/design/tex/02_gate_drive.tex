@@ -195,7 +195,7 @@ Firmware trip; highest true current it may miss & $\gdItripFw\unit{A}$; $\gdItri
 Trip rule terms: overshoot, noise, zero-cal error & 10 \%, 1 A, as block 04 & \asm\ / \calc & block 04 \\
 Smallest example winding, line to line & $\gdLllMin\unit{\mu H}$ & \ds & 00\_requirements R7 (AK70-10) \\
 VM UVLO, falling / rising & 8.0--8.8 V / 8.2--9.0 V & \ds & DRV p.12 \\
-LM5017 dropout model & $K$ from $t_{ON}$ test points; $t_{OFF}$ 200 / 144 ns; $R_{DS}$ 1.8 / 1.0 $\Omega$ max; L1 $\gdRlW$ / $\gdRlT\unit{m\Omega}$; $R_{ON}$ $\gdRonFs\unit{k\Omega}$ & \ds\ / \dec & block 05 section ``Dropout'' (SNVS783K Tables 6.5, 6.6, eq.~10; Eaton ELX1097) \\
+LM5017 dropout model & $K$ from $t_{ON}$ test points; $t_{OFF}$ 200 / 144 ns; $R_{DS}$ 1.8 / 1.0 $\Omega$ max; L1 $\gdRlW$ / $\gdRlT\unit{m\Omega}$; $R_{ON}$ $\gdRonFs\unit{k\Omega}$ & \ds\ / \dec & block 05 section ``Dropout'' (SNVS783K Tables 6.5, 6.6, eq.~10; Panasonic AGL0000C63, L1 ETQ-P4M101KVC) \\
 Rail load in dropout & $\gdIvmBfive\unit{mA}$ + $\gdPfiveBfive\unit{W}/V$ + $V/600\unit{k\Omega}$ & \calc & block 05 \\
 LM5017 UVLO on / off, highest & $\gdVonFsMax$ / $\gdVoffFsMax\unit{V}$ & \calc & block 05 section ``UVLO'' \\
 VBUS divider ratio, error & $\times\gdKdiv$; $\pm\gdEdivU$ \% ($\pm\gdEdivC$ \% after a one-point cal) & \calc & block 03 \\

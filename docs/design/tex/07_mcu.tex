@@ -575,9 +575,11 @@ Two shunts, on phases A and C, sit in the low-side legs. The current is only vis
 conduct. Centre-aligned PWM puts the low-side interval in the middle of the period, around the counter peak in
 PWM mode 1:
 \[
-t_{LS} = (1-D)\,T - t_{dead} = (1-0.9)\times20\unit{\mu s} - \mcTdt\unit{ns} = \mcTls\unit{\mu s}\quad\text{at the
-90\,\% duty limit of docs/firmware.md}.
+t_{LS} = (1-D)\,T - t_{dead} = (1-0.9)\times20\unit{\mu s} - \mcTdt\unit{ns} = \mcTls\unit{\mu s}\quad\text{at 90\,\% duty}.
 \]
+This section checks the timing at 90\,\% duty with TI's typical settling. \textbf{The duty cap that governs is block
+04's 90.8\,\%}, with the trigger placed 1668\,ns after the low-side window opens at $G$ = 20 (block 04, O12; change
+list §9 and §10 item 4). Block 04 derives the settling for this board's 470\,pF load and 0.8\,V step.
 
 In that time the CSA has to settle, and then the ADC has to see the trigger and sample:
 \[

@@ -67,7 +67,7 @@ photos and the STEP model rather than read from a schematic:
 | DC-link | 24x **TDK C3216X7S2A225K160AE** 2.2 uF 100 V X7S 1206 (soft termination), also C5 | 100 V | Same 1206 rows as MD80 (12 top + 12 bottom). Bank 55.5 uF at 0 V, 20.3 uF at 48 V, 15.6 uF at 60 V (block 03). The AE part has the AB part's DC-bias data, 1.08x its ESR and 1.9 mm maximum height; the AB part had no stock (block 03) |
 | Input TVS | Littelfuse **5.0SMDJ60A** (SMC) | VRWM 60 V, VBR 66.7 V min, VC 96.8 V at 51.7 A | Takes surges and ripple peaks; it does not hold a 60 V hot plug under 100 V (98-133 V, block 03), hence the pre-charge requirement |
 | VBUS sense | R1 100 kOhm, R2 3.65 kOhm (Panasonic **ERJ-2RKF3651X**), C4 10 nF | ratio 28.40 | Keeps PA3 at or under 4.0 V up to 110.1 V worst case, above D1's 104.3 V hot clamp. The old 5.1 kOhm put 4.70 V on the pin at 96.8 V (block 03) |
-| 60 V -> 16 V | TI **LM5017MRE/NOPB** (SO PowerPAD-8), L1 Eaton **SDCHA1V8040-101-R** (100 uH, 8.0 x 8.0 x 4.0 mm; fails its 20 V rated voltage, replacement open) | 7.5-100 V in, 600 mA COT | Feeds gate drive (DRV8353 VM) and the 5 V buck. Output 15.16-16.64 V above a 21.8 V bus; below that it follows the bus, 9.05 V worst case at 12 V. 723-1576 kHz. RON 130 kOhm, R6/R7 576 k / 49.9 k (0.1 %), ripple injection R8 33.2 kOhm / C8 / C9 (block 05). Replaces the LM5164 (no stock), same package. Calculated from the datasheet, not simulated |
+| 60 V -> 16 V | TI **LM5017MRE/NOPB** (SO PowerPAD-8), L1 Panasonic **ETQ-P4M101KVC** (100 uH, 10.7 x 10.0 x 4.0 mm, 80 V peak rated) | 7.5-100 V in, 600 mA COT | Feeds gate drive (DRV8353 VM) and the 5 V buck. Output 15.16-16.64 V above a 21.7 V bus; below that it follows the bus, 9.06 V worst case at 12 V. 723-1576 kHz. RON 130 kOhm, R6/R7 576 k / 49.9 k (0.1 %), ripple injection R8 33.2 kOhm / C8 / C9 (block 05). Replaces the LM5164 (no stock), same package. Calculated from the datasheet, not simulated |
 | 16 V -> 5 V | TI **TPS62932DRLR** (SOT-583-8), L2 Wurth 74438336033 (3.3 uH) | 3.8-30 V in, 2 A, 1.0-1.35 MHz | 4.98 V (4.80-5.17 V). Starts at 7.6 V on +16V, soft start 1.45 ms (block 06). Replaces the TPS62163, whose 17 V maximum input was too close to the new rail. CAN transceiver, AUX 5 V, LDO input |
 | AUX 5 V limiter | TI **TPS2552DBVR**, R_ILIM 100 kOhm | 232-306 mA | New net +5V_AUX to J3.1 and J4.1. Without it a shorted AUX cable pulls +5V down and resets the node; the limit carries an AksIM-2's 175 mA (block 08) |
 | 5 V -> 3.3 V | TI **TLV75733PDBVR** | LDO, current limit 1.2 A min | Same pinout as the TLV75533, which had no stock (block 06). MCU, encoder, RS-422; ferrite-filtered +3V3A for analog/VREF, with a 1.0 Ohm + 4.7 uF damper (resonance Q 9.2 to damped, block 06) |
@@ -98,7 +98,7 @@ The cost is one 100 V buck (LM5017), which is needed anyway for the logic rails.
 VBUS 12-60 V --+-- 6x ISC022N10NM6 half-bridges -- motor
                +-- DRV8353 VDRAIN via R82 1 Ohm / C76 47 nF (HS drain sense + charge-pump reference)
                +-- 5.0SMDJ60A, 24x 2.2 uF/100 V, 100k/3.65k VBUS sense
-               +-- LM5017 (723-1576 kHz, UVLO 10.87 V on, 8.87 V off) --> +16V (15.16-16.64 V above a 21.8 V bus)
+               +-- LM5017 (723-1576 kHz, UVLO 10.87 V on, 8.87 V off) --> +16V (15.16-16.64 V above a 21.7 V bus)
                         +-- DRV8353 VM (gate drive)
                         +-- TPS62932 (1.0-1.35 MHz, starts at 7.6 V) --> +5V --+-- TCAN1044 VCC
                                                +-- TPS2552 (232-306 mA) --> +5V_AUX: AUX1/AUX2 5 V out
@@ -137,13 +137,17 @@ stock on the order day. Small passives are X7R or C0G; see `hardware/fab/README.
   authorized-distributor stock. The 3D model is a generic 2512 stand-in.
 - C40 (VM bulk) is 10 uF 25 V X7R 0805. At the new 16.64 V rail top it keeps 1.3 uF effective against the
   DRV8353's 10 uF; it is to be re-sized in the block 05 revision (change list section 1).
-- L1 is an Eaton SDCHA1V8040-101-R (100 uH +/-20 %, Isat 1.45 A, 300 mOhm, 8.0 x 8.0 x 4.0 mm, semi-shielded)
-  in place of the 22 uH Wurth 74438356220, whose worst-case peak at 60 V (0.959 A) was over the LM5017's 0.70 A
-  minimum current limit. With 100 uH the worst-case peak is 0.299 A and the 60 V start-up works in every corner
-  of block 05's model. Nothing of 82-150 uH with enough Isat fits 6 x 6 mm; the 82 uH part fails the
-  forced-off-time rule at its -20 % tolerance. **Eaton's datasheet (ELX1097, read 11 Dec 2026) fails it:** 20 V
-  rated voltage against 44.8 V across L1 at a 60 V bus, and Isat 1.45 A (at -30 %) against a 1.46 A current-limit
-  peak. The replacement (best candidate Panasonic ETQ-P4M101KVC, 80 V peak, 3.5 A, 10.7 x 10.0 mm) is an open
-  owner decision (change list section 4). The footprint follows Eaton's land pattern for now. C10 becomes a 10 uF 35 V X7R 1206 (Samsung CL31B106KLHNNNE, 1.8 mm).
+- L1 is a Panasonic ETQ-P4M101KVC (100 uH +/-20 %, Isat 3.5 A at -30 %, 266 mOhm max, 80 V peak rated,
+  10.7 x 10.0 x 4.0 mm, shielded, AEC-Q200) in place of the 22 uH Wurth 74438356220, whose worst-case peak at
+  60 V (0.959 A) was over the LM5017's 0.70 A minimum current limit. With 100 uH the worst-case peak is 0.300 A
+  and the 60 V start-up works in every corner of block 05's model. Nothing of 82-150 uH with enough Isat fits
+  6 x 6 mm. The first 100 uH pick, Eaton SDCHA1V8040-101-R, failed its own datasheet (20 V rated, Isat reached
+  in current limit). The Panasonic part sees 44.8 V at a 60 V bus and 49.4 V at the 64.6 V over-voltage trip;
+  only the TVS clamp case (81.6 V, 1.6 V over its rating) exceeds it, an owner-accepted exception (change list
+  D12). In current limit at 60 V the peak is 1.42 A against 3.5 A Isat. Footprint
+  `better_md80:L_Panasonic_PCC-M1040M-LP_ETQP4M` from Panasonic AGL0000C63 p.11, with an 11.7 x 11.0 mm
+  keep-out (no tracks, vias or pours) under the body on the top layer. To fit it, U5 and its parts moved 2.75 mm
+  east and the RS-422 group was re-placed beside J4. C10 becomes a 10 uF 35 V X7R 1206 (Samsung
+  CL31B106KLHNNNE, 1.8 mm).
 - Y1 is an ECS ECS-80-10-33-CGN-TR3 (ECX-32, 8 MHz, CL 10 pF, ESR 400 ohm max, C0 5 pF max) with 12 pF load caps;
   gm_crit 0.91 mA/V against the STM32G491 HSE Gm(crit)max of 1.5 mA/V (DS13122).

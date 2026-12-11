@@ -27,14 +27,16 @@ def gate_drive(B):
         B.via("GND", x, y)
 
     # ---- top-row supply pins: DVDD and VGLS caps on F
-    B.trk("DVDD", [U4p(38), (143.75, 93.75), (143.25, 93.25), ("C46", "1")], 0.2)
-    B.trk("VGLS", [U4p(40), (142.75, 94.05), (141.95, 94.05), (141.7, 93.8), ("C45", "1")], 0.2)
-    # their GND pads join on top and return through C77's GND via (r_pwr): no via between them and R8's SW pad
-    B.trk("GND", [("C45", "2"), ("C46", "2"), ("C77", "2")], 0.25)
+    B.trk("DVDD", [U4p(38), (143.75, 92.7)], 0.2)                            # ends inside C46.1
+    B.trk("VGLS", [U4p(40), (142.75, 94.1), (141.6, 94.1), (141.1, 93.6), (141.1, 93.0)], 0.2)   # into C45.1
+    # their GND pads join on top and return through a via into C78's GND pad (B.Cu), south of both, clear of R8's
+    # SW pad and of the In3 +16V lane (x 141.4)
+    B.trk("GND", [("C45", "2"), (141.55, 91.175), (142.35, 91.975)], 0.25)
+    B.trk("GND", [("C46", "2"), (142.35, 93.3), (142.5, 93.45)], 0.25)
 
     # ---- left column: charge pump on F to C43; pins 3-9 to the via columns
-    B.trk("CPL", [U4p(1), (141.62, 95.05), (141.2, 94.63), ("C43", "2")], WE)
-    B.trk("CPH", [U4p(2), (140.8, 95.55), (139.625, 94.375), ("C43", "1")], WE)
+    B.trk("CPL", [U4p(1), (141.62, 95.05), (139.75, 93.18)], WE)          # into C43.2
+    B.trk("CPH", [U4p(2), (140.8, 95.55), (138.1, 92.85)], WE)            # into C43.1
     XO, XI = 140.2, 140.9
     for n, net, x in ((3, "+16V", XI), (4, "VDRAIN", XO), (5, "VCP", XI), (6, "GHA", XO), (7, "PHA", XI),
                       (8, "GLA", XO), (9, "SPA", XI)):

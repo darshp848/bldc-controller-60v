@@ -48,7 +48,7 @@ recorded" means the note gives no number, so read it on the order day):
 | C5, C100-C123 | TDK C3216X7S2A225K160AB (0 stock) | TDK C3216X7S2A225K160AE (soft termination, same value) | 14,863 |
 | C76 | TDK C3216X7S2A225K160AB (2.2 uF) | Murata GRM3195C2A473JA01D (47 nF 100 V C0G 1206) | not recorded |
 | C40, C77, C78 | one Cal-Chip GMC21X7R106K25NT (10 uF 25 V 0805) | three Murata GRM31CD71H106KE11L (10 uF 50 V X7T 1206) | not recorded |
-| L1 | 22 uH WE-MAPI 4020 | Eaton SDCHA1V8040-101-R (100 uH, 8 x 8 mm) on Eaton's recommended land pattern (ELX1097 p.3), footprint better_md80:L_Eaton_SDCHA1V8040 | 5,270 |
+| L1 | 22 uH WE-MAPI 4020 | Panasonic ETQ-P4M101KVC (100 uH, 10.7 x 10.0 x 4.0 mm) on Panasonic's land pattern (AGL0000C63 p.11), footprint better_md80:L_Panasonic_PCC-M1040M-LP_ETQP4M | 1,208 |
 | U2 | TI TPS62163DSGT | TI TPS62932DRLR (SOT-583-8) | 42,023 |
 | L2 | 2.2 uH 1008 | Wurth 74438336033 (3.3 uH, WE-MAPI 3020) | 7,625 |
 | U3 | TI TLV75533PDBVR (0 stock) | TI TLV75733PDBVR (same pinout) | 30,405 |

@@ -103,7 +103,9 @@ LI_F = [1.000, 0.962, 0.941, 0.909, 0.898, 0.873, 0.847, 0.805, 0.774, 0.695]
 
 
 OLD = dict(name="WE 74438356220", L=L_NOM, tol=L_TOL, rdc=RDC, I=LI_I, F=LI_F, isat=ISAT10, irp=IRP)
-# ---- new L1, owner decision 11 Dec 2026 (larger inductor): Eaton SDCHA1V8040-101-R.
+# ---- first pick for the larger L1 (owner decision D4, 11 Dec 2026): Eaton SDCHA1V8040-101-R. Replaced by the
+# Panasonic part below (D12, 11 Dec 2026) because it fails Eaton's 20 V rated voltage and reaches Isat in current
+# limit. Kept for the record and as the curve family of the 82 uH and 68 uH comparison cases.
 # Eaton Technical Data ELX1097 (effective December 2022), downloaded 11 Dec 2026 from
 #   https://www.eaton.com/content/dam/eaton/products/electronic-components/resources/data-sheet/
 #   eaton-sdcha1v80-automotive-semi-shielded-power-inductor-data-sheet-elx1097-en.pdf
@@ -117,15 +119,33 @@ OLD = dict(name="WE 74438356220", L=L_NOM, tol=L_TOL, rdc=RDC, I=LI_I, F=LI_F, i
 #   axis grid located by pixel, curve read every 0.1-0.2 A; scratch script trace101.py). The curve ends at 1.6 A;
 #   the 2.0 A point (0.40) is ASSUMED, kept from the first issue (steeper than the curve's last slope).
 #   The same ratio is applied to the -20 % part: 80 uH x 0.70 = 56 uH at Isat, Eaton's FLL minimum.
-NEW = dict(name="Eaton SDCHA1V8040-101-R", L=100e-6, tol=0.20, rdc=(0.30, 0.36),
-           I=[0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.3, 1.4, 1.45, 1.5, 1.6, 2.0],
-           F=[1.0, 0.994, 0.968, 0.936, 0.889, 0.831, 0.771, 0.739, 0.709, 0.693, 0.677, 0.649, 0.40],
-           isat=1.45, irp=1.2, vrated=20.0)
+EATON = dict(name="Eaton SDCHA1V8040-101-R", L=100e-6, tol=0.20, rdc=(0.30, 0.36),
+             I=[0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.3, 1.4, 1.45, 1.5, 1.6, 2.0],
+             F=[1.0, 0.994, 0.968, 0.936, 0.889, 0.831, 0.771, 0.739, 0.709, 0.693, 0.677, 0.649, 0.40],
+             isat=1.45, irp=1.2, vrated=20.0)
 # SDCHA1V8040-820-R, same p.2 table (82 uH, Irms 1.4 A, Isat 1.6 A, DCR 230 mohm +/-20 %) and p.7 curve (0-1.8 A)
-ALT82 = dict(NEW, name="Eaton SDCHA1V8040-820-R", L=82e-6, rdc=(0.23, 0.276), isat=1.6, irp=1.4,
+ALT82 = dict(EATON, name="Eaton SDCHA1V8040-820-R", L=82e-6, rdc=(0.23, 0.276), isat=1.6, irp=1.4,
              I=[0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.2],
              F=[1.0, 1.0, 0.985, 0.960, 0.921, 0.872, 0.817, 0.757, 0.694, 0.633, 0.40])
-L68 = dict(NEW, name="68 uH (test)", L=68e-6)
+L68 = dict(EATON, name="68 uH (test)", L=68e-6)
+# ---- L1 as approved (D12, owner 11 Dec 2026): Panasonic ETQ-P4M101KVC (PCC-M1040M-LP, metal composite, AEC-Q200).
+# Panasonic "Power Choke Coil for Automotive, LP series" AGL0000C63 (dated 1-Jul-26 on its pages), downloaded
+# 11 Dec 2026 from https://industrial.panasonic.com/cdbs/www-data/pdf/AGL0000/AGL0000C63.pdf
+#   sha256 3181caa00e4f342cbcccd4adabed32e007abd62172fe56d5eab0e52c58b53ee2 (15 pages)
+# p.8 table, ETQP4M101KVC: L0 100.0 uH +/-20 % at 100 kHz (*1); DCR at 20 C 242.0 typ (266.20 max) mohm, +/-10 %;
+#   rated current 2.5 A (dT 40 K, high-dissipation board, *2) / 2.0 A (dT 40 K, 4-layer FR4 1.6 mm, *3);
+#   3.5 A at dL = -30 % (*4, "saturation rated current"); size 10.0 x 10.7 x 4.0 mm.
+# p.1: operating voltage 80 V0-p max; operating -55..+170 C including self-heating (Tc).
+# p.10: 10.7 +/-0.4 (terminal axis) x 10.0 +/-0.4 mm, 4.0 max height; p.11: land pattern; p.15: no pattern or via
+#   under the body (MC series).
+# L(I)/L(0): traced from the curve on p.8 ("ETQP4M101KVC", typical part; the curve is a raster image over a vector
+#   grid 0-7 A / 0-120 uH; grid located in a 600 dpi render, curve read by colour). Normalised to its 0 A value
+#   (99.7 uH). Curve reaches 69.4 % at 3.5 A, matching *4. The same ratio is applied to the -20 % part.
+NEW = dict(name="Panasonic ETQ-P4M101KVC", L=100e-6, tol=0.20, rdc=(0.242, 0.2662),
+           I=[0.0, 0.2, 0.4, 0.6, 0.7, 0.8, 1.0, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.5, 3.0, 3.5, 4.0],
+           F=[1.0, 0.995, 0.988, 0.982, 0.977, 0.971, 0.963, 0.945, 0.932, 0.924, 0.911, 0.902, 0.877, 0.856,
+              0.797, 0.746, 0.696, 0.658],
+           isat=3.5, irp=2.0, vrated=80.0)
 
 
 def lfac(i, ind=None):
@@ -555,9 +575,15 @@ for _ in range(30):
 put("Ipkclold", ipk_old, "%.2f"); put("Lfacpkclold", lfac(ipk_old, OLD) * 100, "%.0f")
 put("Lfoldratio", REC.ifall / ILIM[0], "%.2f")
 # footprint area: body and a 0.25 mm courtyard margin
-for tag, (a, b) in [("old", (4.1, 4.1)), ("new", (8.0, 8.0)), ("etq", (10.7, 10.0))]:
+for tag, (a, b) in [("old", (4.1, 4.1)), ("eaton", (8.0, 8.0)), ("etq", (10.7, 10.0))]:
     put("Abody" + tag, a * b, "%.0f"); put("Acrt" + tag, (a + 0.5) * (b + 0.5), "%.0f")
-put("Adelta", (8.5 * 8.5) - (4.6 * 4.6), "%.0f")
+# Panasonic land pattern (AGL0000C63 p.11, ETQP4M***KVC): outer 12.065, gap 5.187, pad height 3.251 mm; the shaded
+# no-wiring area under the body is 11.7 x 11.0 mm. Footprint courtyard: pads + 0.25 in x, 10.4 mm max body + 0.25 in y
+# (and at least the 11.0 mm keep-out)
+PAD_L = (12.065 - 5.187) / 2
+put("Padlen", PAD_L, "%.3f"); put("Padctr", (5.187 + PAD_L) / 2, "%.3f")
+put("CrtX", 12.065 + 0.5, "%.2f"); put("CrtY", 11.0, "%.1f")
+put("Adelta", (12.065 + 0.5) * 11.0 - 9.0 * 8.8, "%.0f")   # against the SDCHA footprint's 9.0 x 8.8 mm courtyard
 
 # ---- the 82 uH alternative (coordinator request, 11 Dec 2026): every L1 check at 82 uH -20 % = 65.6 uH
 DE = Design("82 uH", REC.ron, REC.r6, REC.r7, REC.rr, REC.cr, vm_req=VM_REQ, ind=ALT82)
@@ -592,9 +618,16 @@ print("  82 uH: dI60 %.3f A, Ipk %.3f A, Ifall %.3f A (limit 0.70), I at start o
 irms = math.sqrt(REC.iload60 ** 2 + REC.di60 ** 2 / 12)
 put("Irms", irms, "%.3f"); put("PL", irms ** 2 * NEW["rdc"][1] * CU_HOT * 1e3, "%.0f")
 put("Vlsixty", VBUS_MAX - REC.vlo, "%.1f"); put("Vltvs", V_TVS - REC.vlo, "%.1f")
-# ELX1097 p.2 note 6: rated operating voltage across the inductor 20 V (reference). The highest bus at which the
-# on-time voltage VIN - VOUT stays within it, at the low output setpoint:
-put("Vlratio", (VBUS_MAX - REC.vlo) / NEW["vrated"], "%.1f")
+# Rated voltage across L1 (Panasonic AGL0000C63 p.1: 80 V0-p max). During the on-time L1 sees VIN - VOUT; worst at
+# the low output setpoint. Three bus cases: 60 V running, the firmware over-voltage trip (block 03, read from
+# 03_numbers.tex: OV trip <= 64.6 V), and the TVS clamp (V_TVS).
+_B3 = dict(__import__("re").findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^{}]*)\}",
+                                    open(os.path.join(OUTD, "03_numbers.tex"), encoding="utf-8").read()))
+V_OV = float(_B3["dlOvHi"])
+put("Vovtrip", V_OV, "%.1f"); put("Vlov", V_OV - REC.vlo, "%.1f")
+put("Vlratio", (VBUS_MAX - REC.vlo) / NEW["vrated"], "%.2f")
+put("Vltvsratio", (V_TVS - REC.vlo) / NEW["vrated"], "%.2f")
+put("Vltvsover", V_TVS - REC.vlo - NEW["vrated"], "%.1f")
 put("Vbusatrated", REC.vlo + NEW["vrated"], "%.1f")
 put("Vltwelve", VBUS_MIN - REC.v12w, "%.1f")
 

@@ -5,7 +5,7 @@ that derives it. The note is the authority: check the value there, not here. Dig
 API on 11 Dec 2026 by the block authors.
 
 **Status.** A row is **to apply** until the design files (tools/design.py, the layout scripts) carry it. Then it
-becomes **applied** with the commit. Nothing below is applied yet.
+becomes **applied** with the commit. All rows are applied, except where §11 says otherwise.
 
 ## Owner decisions behind this list (11 Dec 2026)
 
@@ -18,10 +18,11 @@ becomes **applied** with the commit. Nothing below is applied yet.
 | D5 | 60 V gaps in the buck/TVS area widened to 0.6 mm (IPC-2221B B2, uncoated). Coating stays on the power stage and gate drive only | 00_requirements R8, O6 |
 | D6 | Apply every confirmed change now | this list |
 | D7 | Pre-charge is provided by the power distribution system (PDS), not by this board. The PDS must hold each board's bus to ≤ 64 V peak and ≤ 2 V/µs at plug-in (≥ 2.0 Ω series or a ≥ 200 µs ramp) | 00_requirements O7; blocks 02, 03 |
-| D8 | 12 V bus: the worst-case start-up risk is accepted (VM 9.02 V worst vs the DRV8353's 9.0 V rising UVLO; 10.58 V typical). A board that fails to start only stays off; the bus minimum is not raised | block 02, block 05 §Dropout |
+| D8 | 12 V bus: the worst-case start-up risk is accepted (VM 9.06 V worst vs the DRV8353's 9.0 V rising UVLO; 10.59 V typical, with the Panasonic L1). A board that fails to start only stays off; the bus minimum is not raised | block 02, block 05 §Dropout |
 | D9 | CAN ESD at about ±58 V against a 60 V short is accepted as is; the AUX 5 V limiter (232–306 mA) already covers the AksIM-2 (about 193 mA), above MAB's published 150 mA | block 08 |
 | D10 | Ambient 40 °C (O2) and coating on the power stage and gate drive only (O6) become the design values | 00_requirements O2, O6 |
 | D11 | Close the remaining open items (O5, O10–O14) with derivations, re-derive the current trip and VDS_LVL for the derated peak, read L1's datasheet | §4 (L1), §9, §11; 00_requirements open items |
+| D12 | L1 becomes the Panasonic ETQ-P4M101KVC. The TVS-clamp case (81.6 V across L1, 1.6 V over its 80 V rating) is accepted. To fit its footprint, U5 moves 2.75 mm east with its parts and the RS-422 group is re-placed (option 1) | block 05 §Replacement; §4; §11 |
 
 ## 1. Gate drive and power stage
 
@@ -63,7 +64,7 @@ C76 is no longer a bank part after the gate-drive change.
 | R8 | 56.2k | 33.2k 0603 | Vishay CRCW060333K2FKEA | 05 §4.6, eq. 7 |
 | C10 | 22 µF 25 V 1210, 2.5 mm, bottom side | 10 µF 35 V X7R 1206, 1.8 mm | Samsung CL31B106KLHNNNE | 05 §4.8; requirement R6 (2.3 mm below) |
 | new | none | 100 nF 100 V 0603 across U1 pin 2 (VIN) and pin 1 (RTN) | Murata GRM188R72A104KA35D | 05 §4.9 |
-| L1 | 22 µH WE-MAPI 4020, 4.1 × 4.1 mm | 100 µH ±20 %, Isat 1.45 A (−30 %), 360 mΩ max, 8.0 × 8.0 × 4.0 mm, semi-shielded. Footprint `better_md80:L_Eaton_SDCHA1V8040` from Eaton's land pattern (ELX1097 p.3) | Eaton SDCHA1V8040-101-R | 05 start-up and §4.6. **FAILS, open: see below** |
+| L1 | 22 µH WE-MAPI 4020, 4.1 × 4.1 mm | 100 µH ±20 %, Isat 3.5 A (−30 %), 266 mΩ max, 80 V peak rated, 10.7 × 10.0 × 4.0 mm, shielded, AEC-Q200. Footprint `better_md80:L_Panasonic_PCC-M1040M-LP_ETQP4M` from Panasonic's land pattern (AGL0000C63 p.11), 11.7 × 11.0 mm keep-out under the body (top copper and vias) | Panasonic ETQ-P4M101KVC | 05 start-up, §4.6, §Replacement (D12). First pick Eaton SDCHA1V8040-101-R failed: see below |
 
 L1 details (block 05):
 - **Footprint.** Nothing at 82–150 µH with enough Isat fits 6 × 6 mm. The DigiKey parametric search returned 88 parts, the smallest 8 × 8 mm.
@@ -75,10 +76,12 @@ L1 details (block 05):
   14 parts at 100 µH, 0 at 120 and 150 µH; none smaller than 10.7 × 10.0 mm. Best: **Panasonic ETQ-P4M101KVC**
   (AGL0000C63): 80 V peak operating voltage, Isat 3.5 A (−30 %), 266 mΩ max, 10.7 × 10.0 × 4.0 mm, AEC-Q200,
   170 °C. It meets 44.8 V and the 64.6 V over-voltage trip (49.4 V across L1); only a TVS clamp event (81.6 V)
-  exceeds 80 V, by 1.6 V. Its KiCad footprint (L_Panasonic_PCC-M1040ML) is 12.7 mm long against about 9 mm free,
-  so the U1/L1/J3/C77 area must be re-placed, with a copper keep-out under the part. **Owner decision pending.**
-  Vishay IHLP-4040DZ (75 V), Pulse PA4342 (60 V DC) fail on voltage; TE 36561040M101T states none; Eaton
-  HCM1A1104 is 4.5 mm tall.
+  exceeds 80 V, by 1.6 V. Vishay IHLP-4040DZ (75 V), Pulse PA4342 (60 V DC) fail on voltage; TE 36561040M101T
+  states none; Eaton HCM1A1104 is 4.5 mm tall.
+- **Chosen and applied (D12, 11 Dec 2026):** Panasonic ETQ-P4M101KVC. In current limit at 60 V its peak is 1.42 A
+  against 3.5 A Isat; VM at a 12 V bus is 9.06 / 10.59 V worst / typical (was 9.02 / 10.58 V). KiCad's stock
+  L_Panasonic_PCC-M1040ML has the 1.0 µH part's pads, so a new footprint was drawn from AGL0000C63 p.11: pads
+  3.439 × 3.251 mm at ±4.313 mm, 12.6 mm long. The re-placement it needed is in §11.
 
 No VCC diode. At a 16 V rail it would put VCC over its 13 V absolute maximum (05).
 
@@ -143,8 +146,8 @@ No VCC diode. At a 16 V rail it would put VCC over its 13 V absolute maximum (05
 - **Pre-charge / inrush limiting at 60 V** (O7): blocks 02 and 03 both require it. Peak ≤ 64 V and ≤ 2 V/µs at each
   board: a ramp of at least 200 µs, or at least 2.0 Ω in series per board (see §10, item 1). Without it, a 2 m hot
   plug at 60 V reaches 98–133 V depending on loop resistance. **Provided by the PDS (D7).**
-- **Low bus:** low-bus mode below a 23 V VBUS reading (back above 24 V): current limit × 0.62 (worst, VM 9.02 V at
-  a 12 V bus; 0.94 typical), firmware trip 42 A, PWM ≤ 38 kHz, VDS_LVL 0.8 V (02, 05).
+- **Low bus:** low-bus mode below a 23 V VBUS reading (back above 24 V): current limit × 0.63 (worst, VM 9.06 V at
+  a 12 V bus; 0.94 typical), firmware trip 42 A, PWM ≤ 39 kHz, VDS_LVL 0.8 V (02, 05).
 - **Undervoltage (O13):** trip at an 11.2 V VBUS reading, restart above 11.7 V, 1 ms debounce, with the one-point
   VBUS calibration (02).
 - **Bus capacitance at 60 V (O10):** above a 55 V bus, firmware caps the current amplitude at the TVS-threshold
@@ -189,7 +192,8 @@ No VCC diode. At a 16 V rail it would put VCC over its 13 V absolute maximum (05
 | 7 | Firmware undervoltage trip 10.5 V: not derived in any block | **11.2 V trip / 11.7 V restart** (O13, closed in block 02) | Derived from block 05's VM-vs-bus curve; the old 10.5 V failed even on a typical board. |
 | 8 | Current loop 40 kHz (MD80, 00_requirements) vs PWM 50 kHz (firmware.md) | **50 kHz**, every PWM period (O14, closed in block 07) | 7.0 µs budgeted at 160 MHz, 35 % CPU. |
 
-Later values (11 Dec 2026, after the copper and L1 updates): low-bus VM 9.02 V, PWM ≤ 38 kHz; duty cap 90.8 %.
+Later values (11 Dec 2026, after the copper update and the Panasonic L1): low-bus VM 9.06 V, factor 0.63,
+PWM ≤ 39 kHz, regulation down to a 21.7 V bus; duty cap 90.8 %.
 
 ## 11. As applied to the board (11 Dec 2026)
 
@@ -204,12 +208,30 @@ Rows applied differently from the tables above, as found on the board after the 
   (0.4 mm, BST12 to SW12, about 9 V). J1/J2 are covered by a separate footprint-scoped rule (§8); the area rule
   could not cover them without pulling the whole VBUS_FA / VBUS_B pours back to 0.6 mm.
 - **U9's capacitors are C79 and C80** (C77 and C78 went to the VM capacitors).
-- **C40, C77, C78** sit 2.9, 6.2 and 6.5 mm from U4 pin 3 (nearest pad centre); C77 on top, C40 and C78 on the bottom.
+- **C40, C77, C78** sit 2.9, 7.0 and 6.5 mm from U4 pin 3 (nearest pad centre); C77 on top, C40 and C78 on the bottom.
+  C77 moved from 6.2 mm in the L1 re-layout, with its +16V via straight into C8.2.
 - **Q1–Q6:** 16 vias each, 0.3 mm drill / 0.6 mm pad, inside the drain tab; via fill and cap set to yes in the board
   setup. The 60 V vias keep 0.2 mm from In1, so In1 has a 4 × 4 mm void under each tab.
-- **Footprints:** L1 on Eaton's land pattern (x 147.05; SPI3 transfer vias +0.25 mm east, R75 +0.15 mm), but L1
-  itself fails (§4) and some tracks and vias still run under it; K1 on a new VSON-4 footprint from Omron's
-  recommended pads (no 3D model).
+- **Footprints:** K1 on a new VSON-4 footprint from Omron's recommended pads (no 3D model). L1: see the re-layout
+  below (the Eaton footprint is removed).
+- **L1 re-layout (D12, option 1):** L1 Panasonic at (148.88, 86.15), pads along x, with the keep-out in its
+  footprint: no top copper and no vias under the body (a GND via put at (149.5, 88.5) fails DRC, items not
+  allowed). Moves:
+  - U5 (158.0, 94.5) → (160.75, 94.5), with its decoupling, crystal and pin-local parts (+2.75 mm in x).
+  - RS-422: U8 (168.2, 90.6) → (168.2, 89.6); C73/C74 south of pin 1; R77/R78 at x 168.0 straight onto J4.3/J4.4;
+    R83 to (169.1, 95.5). The A/B/Y/Z lanes are each 1.0 mm longer, so the pair skews are unchanged.
+  - C10 to the top side at (156.4, 84.5); C77 to (135.9, 90.75); C43/C45/C46 west; LEDs D60/D61 and R61/R62 at
+    x 150.2 / 152.85; R75 to (158.5, 82.6); R73 and R74 swapped so the bottom SPI3 lanes nest.
+  - U5 fan-out, SPI3, CAN, the 5 V buck vias and +16V re-routed by hand; BUCK_HV extended to x 155.2.
+
+  Routed decoupling, pad centre to pad centre (before → after, mm): U5.48–C62 2.67 → 2.67; U5.1–C62 5.32 → 5.32;
+  U5.24–C61 1.59 → 1.59; U5.36–C60 0.98 → 0.99; U5.20/21–C66 1.81 → 1.81; U7.11–C72 2.59 → 2.59; U6.5–C71
+  1.97 → 1.95; U8.1–C74 6.08 → 2.67; **U8.1–C73 3.32 → 3.77 (0.45 mm longer)**. Copper diff against the board
+  before the re-layout: no connection lost or gained. Neck check unchanged. Known compromises: U2 pin 4, C18, C12
+  and U7 pin 5 return through the bottom ground fill (no via may sit under L1), and bottom and inner-layer tracks
+  still run under L1. Panasonic's notes (AGL0000C63, "Matters to be observed") ask for no pattern or via facing the
+  bottom of the inductor, and keep higher-voltage patterns off the uppermost layer; they do not name inner or bottom
+  layers.
 - **Copper (O5):** 2 oz (70 µm) on all six layers, middle prepreg 0.45 → 0.36 mm, board 1.60 mm. Block 01's 2 s limits
   became 34–41 A as built and 42–51 A with the via arrays. Neck check unchanged: VBUS 4.0, PHA 6.0, PHB 2.0 (Q3 pin 1
   alone), PHC 3.0, LSA 3.0, LSC 4.0 mm.

@@ -7,7 +7,7 @@ Qty,Top,Bottom,Value,MPN,Footprint,DNP,Note
 2,C7,C20,10n 50V,Murata GRM155R71H103KA88D,C_0402_1005Metric,,Block 06 eq. 6: 1.45 ms soft start; LM5017 datasheet: 0.01 uF
 1,,C8,3.3n,Murata GRM1555C1H332JE01D,C_0402_1005Metric,,Cr
 2,,C9 C41,100n 25V,Murata GRM155R71E104KE14J,C_0402_1005Metric,,Cac; ~15 V DC across it
-1,,C10,10u 35V,Samsung CL31B106KLHNNNE,C_1206_3216Metric,,"Block 05 sec. 4.8: X7R 1.8 mm max, under the 2.3 mm bottom envelope (R6); at L1 pad 2 with a GND via"
+1,C10,,10u 35V,Samsung CL31B106KLHNNNE,C_1206_3216Metric,,"Block 05 sec. 4.8: X7R 1.8 mm max; top side since the L1 re-layout (4.0 mm top envelope, R6), beside L1 pad 2"
 1,,C12,10u 25V,Cal-Chip GMC21X7R106K25NT,C_0805_2012Metric,,X7R; Murata GRM21BZ71E106KE15L is the same grade
 2,,C13 C21,22u 10V,Cal-Chip GMC21X7R226M10NT,C_0805_2012Metric,,"Block 06, TI Table 10-2: C13 + C21 for >= 10 uF effective"
 2,,C14 C15,2.2u,Murata GRM188R71A225KE15D,C_0603_1608Metric,,Block 06 sec. 10: 0.47 uF effective
@@ -34,7 +34,7 @@ Qty,Top,Bottom,Value,MPN,Footprint,DNP,Note
 1,J11,,Phase B,,MD80_Phase_Pad,,Motor lead solder pad
 1,J12,,Phase C,,MD80_Phase_Pad,,Motor lead solder pad
 1,,K1,G3VM-101UR,Omron G3VM-101UR(TR05),Omron_VSON-4_2.45x1.45mm,,"Block 08 termination: software termination switch, 100 V MOSFET relay, Ron <= 14 ohm (the CPC1017N is obsolete). Pins 1 anode, 2 cathode, 3 / 4 output"
-1,L1,,100u,Eaton SDCHA1V8040-101-R,L_Eaton_SDCHA1V8040,,"Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A (30 % roll-off), Irms 1.2 A, DCR 300 mOhm +/-20 %, 8.0 x 8.0 x 4.0 mm max, semi-shielded (Eaton ELX1097 p.2-3). Footprint: Eaton's recommended PCB layout, ELX1097 p.3"
+1,L1,,100u,Panasonic ETQ-P4M101KVC,L_Panasonic_PCC-M1040M-LP_ETQP4M,,"Block 05 sec. Lrep (D12): 100 uH +/-20 %, Isat 3.5 A (-30 %), rated 2.0 A (4-layer FR4, dT 40 K), DCR 242 / 266 mOhm typ / max, 80 V0-p, 10.7 x 10.0 x 4.0 mm max (Panasonic AGL0000C63 p.6-11). Footprint: Panasonic's recommended land pattern (p.11), F.Cu keep-out under the body (p.15)"
 1,,L2,3.3u,Wurth 74438336033,L_Wuerth_MAPI-3020,,"Block 06 eq. 15-18: WE-MAPI 3020, 3.3 uH, 2.0 mm tall"
 1,,MECH1,MD80 v3 holes,,MD80_V3_Mechanical,,4x M2.5 holes + Micro-Fit peg holes at MD80 v3.0 coordinates
 6,Q1 Q2 Q3 Q4 Q5 Q6,,ISC022N10NM6,Infineon ISC022N10NM6ATMA1,TDSON-8-1,,"100 V, 2.2 mOhm, SuperSO8"

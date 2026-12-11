@@ -117,26 +117,39 @@ def main():
     write("Omron_VSON-4_2.45x1.45mm", "Omron G3VM-61UR/81UR/101UR MOS FET relay, VSON 4-pin 2.45 x 1.45 mm, "
           "Omron recommended pads (datasheet K269); no 3D model", b, attr="smd")
 
-    # Eaton SDCHA1V8040 (L1), Technical Data ELX1097 (Dec 2022) p.3, "Recommended PCB Layout": two pads, L 8.5 mm
-    # outer extent, G 2.8 mm gap, H 6.6 mm pad width, so each pad is (8.5 - 2.8) / 2 = 2.85 mm long with centres at
-    # +/-(2.8 + 2.85) / 2 = +/-2.825 mm. Drawn with the pad row along x (pad 1 west), as the board places L1.
-    # Body A = B = 8.0 +/-0.3 mm (8.3 max), height C = 3.7 +/-0.3 mm (4.0 max). Courtyard 0.25 mm beyond the pads in
-    # x and beyond the 8.3 mm maximum body in y. Eaton: no traces or vias under the part.
-    b = txt(-5.2, 5.2, "L_Eaton_SDCHA1V8040")
-    for num, x in (("1", -2.825), ("2", 2.825)):
-        b += '\t(pad "%s" smd rect (at %.3f 0) (size 2.85 6.6) (layers "F.Cu" "F.Paste" "F.Mask"))\n' % (num, x)
-    b += rect(-4.0, -4.0, 4.0, 4.0, "F.Fab", 0.1)
-    b += rect(-4.5, -4.4, 4.5, 4.4, "F.CrtYd")
-    for y in (-4.26, 4.26):
-        b += ('\t(fp_line (start -4.26 %.2f) (end 4.26 %.2f) (stroke (width 0.12) (type solid)) '
+    # (The first L1 pick's footprint, Eaton SDCHA1V8040, was removed with the part, D12; block 05 keeps the record.)
+
+    # Panasonic ETQP4M***KVC (PCC-M1040M-LP, L1 from D12), datasheet AGL0000C63 p.11 "Recommended land pattern":
+    # outer 12.065, gap 5.187, pad height 3.251 mm (the 1R0 value has its own, larger pattern), so each pad is
+    # (12.065 - 5.187) / 2 = 3.439 mm long, centred at +/-(5.187 + 3.439) / 2 = +/-4.313 mm. The shaded area,
+    # 11.7 x 11.0 mm, is "don't wire"; p.15 asks for no pattern or via under the body (MC series). That is a keep-out
+    # rule area on F.Cu for tracks, vias, other parts' pads and pours, notched around this part's own pads (they reach
+    # 0.18 mm past the shaded area at each end, where the tracks land). Body 10.7 +/-0.4 (pad axis) x 10.0 +/-0.4 x
+    # 4.0 max mm (p.10). Courtyard: pads + 0.25 in x, the 11.0 mm keep-out in y (body max 10.4 + 0.25 is smaller).
+    pl, pc, ph = (12.065 - 5.187) / 2, (5.187 + (12.065 - 5.187) / 2) / 2, 3.251
+    xi, xo, yh = pc - pl / 2, pc + pl / 2, ph / 2
+    b = txt(-6.3, 6.3, "L_Panasonic_PCC-M1040M-LP_ETQP4M")
+    for num, x in (("1", -pc), ("2", pc)):
+        b += '\t(pad "%s" smd rect (at %.4f 0) (size %.4f %.4f) (layers "F.Cu" "F.Paste" "F.Mask"))\n' % (num, x, pl, ph)
+    b += rect(-5.35, -5.0, 5.35, 5.0, "F.Fab", 0.1)
+    b += rect(-xo - 0.25, -5.5, xo + 0.25, 5.5, "F.CrtYd")
+    for y in (-5.3, 5.3):
+        b += ('\t(fp_line (start -5.0 %.2f) (end 5.0 %.2f) (stroke (width 0.12) (type solid)) '
               '(layer "F.SilkS"))\n') % (y, y)
     b += ('\t(fp_text user "${REFERENCE}" (at 0 0 0) (layer "F.Fab")\n'
           '\t\t(effects (font (size 1 1) (thickness 0.15))))\n')
-    b += ('\t(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Sunlord_SWPA8040S.step"\n'
+    ko = [(-5.85, -5.5), (5.85, -5.5), (5.85, -yh), (xi, -yh), (xi, yh), (5.85, yh), (5.85, 5.5), (-5.85, 5.5),
+          (-5.85, yh), (-xi, yh), (-xi, -yh), (-5.85, -yh)]
+    b += ('\t(zone (layers "F.Cu") (name "L_UNDER_BODY") (hatch edge 0.5) (connect_pads (clearance 0)) '
+          '(min_thickness 0.25)\n\t\t(keepout (tracks not_allowed) (vias not_allowed) (pads not_allowed) '
+          '(copperpour not_allowed) (footprints allowed))\n\t\t(placement (enabled no) (sheetname ""))\n'
+          '\t\t(fill (thermal_gap 0.5) (thermal_bridge_width 0.5) (island_removal_mode 0))\n'
+          '\t\t(polygon (pts %s)))\n') % " ".join("(xy %.4f %.4f)" % p for p in ko)
+    b += ('\t(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Panasonic_PCC-M1040ML.step"\n'
           '\t\t(offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n')
-    write("L_Eaton_SDCHA1V8040", "Eaton SDCHA1V8040 semi-shielded inductor, 8.0 x 8.0 x 4.0 mm max, Eaton "
-          "recommended PCB layout (ELX1097 p.3: L 8.5, G 2.8, H 6.6 mm); 3D model: a stock 8 x 8 x 4 mm drum "
-          "inductor body", b, attr="smd")
+    write("L_Panasonic_PCC-M1040M-LP_ETQP4M", "Panasonic ETQP4M***KVC (PCC-M1040M-LP) power inductor, 10.7 x 10.0 x "
+          "4.0 mm max, Panasonic recommended land pattern (AGL0000C63 p.11: 12.065 / 5.187 / 3.251 mm) with the "
+          "11.7 x 11.0 mm no-wiring area under the body as an F.Cu keep-out (p.11, p.15)", b, attr="smd")
 
     b = txt(0, 2.0, "MD80_V3_Mechanical")
     for (x, y, r) in holes(1.55, 1.65):

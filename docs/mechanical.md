@@ -35,10 +35,10 @@ Heights below are for the parts of `docs/design/09_change_list.md`.
 
 Top side, tallest parts:
 
-- **L1**, Eaton SDCHA1V8040-101-R, 8.0 x 8.0 x 4.0 mm max (Eaton ELX1097, read 11 Dec 2026), exactly the
-  4.0 mm limit. The part fails electrically (20 V rated voltage; change list section 4) and is to be replaced.
-  The best candidate, Panasonic ETQ-P4M101KVC, is 10.7 x 10.0 x 4.0 mm max and needs the U1/L1 area
-  re-placed. The old L1 (Wurth MAPI-4020) was 2.1 mm.
+- **L1**, Panasonic ETQ-P4M101KVC, 10.7 x 10.0 x 4.0 mm max (Panasonic AGL0000C63), exactly the 4.0 mm
+  limit. Centre (148.88, 86.15), pads along x; footprint 12.6 mm long with an 11.7 x 11.0 mm top-copper and via
+  keep-out under the body. It replaced the Eaton SDCHA1V8040-101-R (8.0 x 8.0 x 4.0 mm), which failed its own
+  datasheet (change list section 4, D12). The old L1 (Wurth MAPI-4020) was 2.1 mm.
 - **D1**, 5.0SMDJ60A (SMC), 2.3 mm.
 
 Bottom side, tallest parts:

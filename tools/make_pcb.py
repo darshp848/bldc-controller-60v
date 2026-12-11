@@ -302,8 +302,7 @@ def models():
     model of the same package outline (body and pins match; the exposed pad size differs slightly). J3 / J4
     (PicoBlade 53048 right-angle) have no stock model at all."""
     fix = {"U1": "Package_SO.3dshapes/HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm.step",
-           "U4": "Package_DFN_QFN.3dshapes/QFN-40-1EP_6x6mm_P0.5mm_EP4.6x4.6mm.step",
-           "L1": "Inductor_SMD.3dshapes/L_Sunlord_SWPA8040S.step"}     # 8 x 8 x 4 mm body, as SRN8040
+           "U4": "Package_DFN_QFN.3dshapes/QFN-40-1EP_6x6mm_P0.5mm_EP4.6x4.6mm.step"}
     for ref, path in fix.items():
         ms = B.b.FindFootprintByReference(ref).Models()
         for i in range(len(ms)):     # by index: iterating yields copies
@@ -326,6 +325,10 @@ SECTIONS = [("placement", lambda: (placement(), r_mcu.place(B), r_pwr.place(B)))
 
 for name, fn in SECTIONS:
     fn()
+    if name in ("placement", "power", "gate", "mcu", "supplies"):
+        # copper checkpoint (vibe-pcb kipcb): each routing stage only adds copper, so any pad pair it disconnects
+        # prints CHECKPOINT-FAIL ... LOST
+        B.checkpoint(name)
     if STOP == name:
         break
 
