@@ -1,0 +1,288 @@
+{
+ "inputs": {
+  "V_bus_min": {
+   "value": 12.0,
+   "unit": "V",
+   "tag": "DECISION",
+   "source": "11 Dec 2026: keep MAB's 60 V variant range, 12-60 V (mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80HV.html)"
+  },
+  "V_bus_nom": {
+   "value": 48.0,
+   "unit": "V",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80HV.html: 48 V nominal"
+  },
+  "V_bus_max": {
+   "value": 60.0,
+   "unit": "V",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80HV.html: 60 V maximum"
+  },
+  "V_part_class": {
+   "value": 100.0,
+   "unit": "V",
+   "tag": "DECISION",
+   "source": "docs/architecture.md: every part on the bus is a 100 V class part"
+  },
+  "I_in_max": {
+   "value": 10.0,
+   "unit": "A rms",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): max input current (connector) 10.0 A RMS"
+  },
+  "I_cont": {
+   "value": 20.0,
+   "unit": "A",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): max continuous phase current w/o cooling 20 A (basis not stated; read as rms)"
+  },
+  "I_peak": {
+   "value": 80.0,
+   "unit": "A",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): max peak phase current (t = 2 s) 80 A (basis not stated)"
+  },
+  "t_peak": {
+   "value": 2.0,
+   "unit": "s",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): t = 2 s"
+  },
+  "peak_policy": {
+   "value": "derate",
+   "unit": "",
+   "tag": "DECISION",
+   "source": "11 Dec 2026: the board will not reach MAB's 80 A / 2 s without overheating, and neither do the target motors, which have poor cooling of their own: 'it can be derated'. The board's peak rating is the 2 s limit block 01 derives (with the thermal-via arrays), enforced by a firmware junction-temperature estimate. 80 A stays the MD80 benchmark, not a requirement."
+  },
+  "heat_path": {
+   "value": "separate heat sink, designed later",
+   "unit": "",
+   "tag": "DECISION",
+   "source": "11 Dec 2026: 'a heat sink that is separate can be designed later'. Block 01's required thermal resistances are the inputs to that design."
+  },
+  "T_fet_shutdown": {
+   "value": 100.0,
+   "unit": "degC",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): driver shutdown fixed at 100 C, hysteresis 20 C, thermistor under the power stage"
+  },
+  "T_motor_shutdown_max": {
+   "value": 140.0,
+   "unit": "degC",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): motor shutdown configurable up to 140 C"
+  },
+  "T_amb_test": {
+   "value": 25.0,
+   "unit": "degC",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): thermal tests in still air at 25 C, 22 uH coupled inductors as load, 120 s per step"
+  },
+  "T_amb_max": {
+   "value": 40.0,
+   "unit": "degC",
+   "tag": "ASSUMED",
+   "source": "air inside the actuator; MAB publishes no ambient rating"
+  },
+  "Tj_design": {
+   "value": 150.0,
+   "unit": "degC",
+   "tag": "DECISION",
+   "source": "design limit for FET junctions, 25 K under the 175 C absolute maximum (Infineon ISC022N10NM6 datasheet)"
+  },
+  "mab_42V_no_cooling": {
+   "value": {
+    "18 A": "86 C at 120 s, still rising",
+    "22 A": "100 C at about 107 s",
+    "26 A": "100 C at about 54 s",
+    "30 A": "100 C at about 37 s",
+    "78 A": "100 C in about 3 s"
+   },
+   "unit": "",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026), plot '42V' (read by eye)"
+  },
+  "f_pwm": {
+   "value": 50000.0,
+   "unit": "Hz",
+   "tag": "STUDY",
+   "source": "docs/simulation.md 'DC-bus resonance and PWM frequency' and docs/firmware.md: 50 kHz"
+  },
+  "f_torque_loop": {
+   "value": 40000.0,
+   "unit": "Hz",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): torque control execution frequency 40 kHz"
+  },
+  "torque_bw_max": {
+   "value": 2500.0,
+   "unit": "Hz",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): torque bandwidth 50 Hz - 2.5 kHz"
+  },
+  "m_svpwm_usable": {
+   "value": 0.95,
+   "unit": "",
+   "tag": "ASSUMED",
+   "source": "fraction of the SVPWM linear limit used; 5 % kept for dead time and the 2 us current-sampling window"
+  },
+  "can_fd_rate": {
+   "value": 8000000.0,
+   "unit": "bit/s",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): FDCAN 1/2/5/8 Mbps"
+  },
+  "can_termination": {
+   "value": "software switched",
+   "unit": "",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): built-in software-controlled termination resistor"
+  },
+  "I_aux_5V": {
+   "value": 0.15,
+   "unit": "A",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): external 5 V power supply max current 150 mA"
+  },
+  "aux_ports": {
+   "value": "AUX1 SPI encoder; AUX2 RS-422 + 2 GPIO",
+   "unit": "",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): Aux connectors"
+  },
+  "encoder": {
+   "value": "14 bit on axis, same magnet gap",
+   "unit": "",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026) and docs/mechanical.md"
+  },
+  "outline": {
+   "value": "MD80 v3.0: 55 mm, 7 holes, same connectors",
+   "unit": "",
+   "tag": "PUBLISHED",
+   "source": "MAB MD80_V3.0_simplified.step; docs/mechanical.md"
+  },
+  "h_top": {
+   "value": 4.0,
+   "unit": "mm",
+   "tag": "PUBLISHED",
+   "source": "MAB STEP, docs/mechanical.md: parts reach 4.0 mm above the top copper"
+  },
+  "h_bottom": {
+   "value": 2.3,
+   "unit": "mm",
+   "tag": "PUBLISHED",
+   "source": "MAB STEP, docs/mechanical.md: parts reach 2.3 mm below the bottom copper"
+  },
+  "screw": {
+   "value": "M2.5 DIN912, head inside the white hole outline",
+   "unit": "",
+   "tag": "PUBLISHED",
+   "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): mechanical integration"
+  },
+  "motors": {
+   "value": {
+    "AK70-10 KV100": {
+     "R_LL": 0.272,
+     "L_LL": 0.000113,
+     "pp": 21,
+     "gear": 10,
+     "nl_rpm_out_48": 480,
+     "I_rated": 7.2,
+     "I_peak": 23.2
+    },
+    "AK10-9 V2 KV60": {
+     "R_LL": 0.195,
+     "L_LL": 0.000181,
+     "pp": 21,
+     "gear": 9,
+     "nl_rpm_out_48": 320,
+     "I_rated": 10.6,
+     "I_peak": 29.8
+    },
+    "AK70-9 V3 KV60": {
+     "R_LL": 0.475,
+     "L_LL": 0.000408,
+     "pp": 21,
+     "gear": 9,
+     "nl_rpm_out_48": 320,
+     "I_rated": 6.25,
+     "I_peak": 23.8
+    },
+    "AK60-6 V3 KV80": {
+     "R_LL": 0.595,
+     "L_LL": 0.000676,
+     "pp": 14,
+     "gear": 6,
+     "nl_rpm_out_48": 640,
+     "I_rated": 3.8,
+     "I_peak": 11.2
+    }
+   },
+   "unit": "",
+   "tag": "DATASHEET",
+   "source": "cubemars.com product pages, as used in sim/inverter_ripple.py; examples only, not a requirement"
+  }
+ },
+ "derived": {
+  "I_cont_amp": 28.284271247461902,
+  "I_pk_amp_if_amp": 80.0,
+  "I_pk_rms_if_amp": 56.5685424949238,
+  "I_pk_amp_if_rms": 113.13708498984761,
+  "I_pk_rms_if_rms": 80.0,
+  "I_leg_lr_if_amp": 80.0,
+  "I_leg_lr_if_rms": 113.13708498984761,
+  "I_leg_lr_cont": 28.284271247461902,
+  "V_ph_amp_min": 6.581793068761734,
+  "V_ph_amp_nom": 26.327172275046937,
+  "V_ph_amp_max": 32.90896534380867,
+  "P_in_max_min": 120.0,
+  "P_in_max_nom": 480.0,
+  "P_in_max_max": 600.0,
+  "motors": {
+   "AK70-10 KV100": {
+    "f_elec_max_hz": 1680.0,
+    "pwm_per_elec_cycle": 29.761904761904763,
+    "ripple_pp_bound_48V_A": 2.831858407079646,
+    "ripple_pp_bound_60V_A": 3.5398230088495577,
+    "E_winding_cont_J": 0.033900000000000007,
+    "E_winding_pk_rms_J": 0.5424000000000001,
+    "duty_diff_lr_80A_48V": 0.34
+   },
+   "AK10-9 V2 KV60": {
+    "f_elec_max_hz": 1008.0,
+    "pwm_per_elec_cycle": 49.6031746031746,
+    "ripple_pp_bound_48V_A": 1.767955801104972,
+    "ripple_pp_bound_60V_A": 2.209944751381215,
+    "E_winding_cont_J": 0.054300000000000015,
+    "E_winding_pk_rms_J": 0.8688000000000002,
+    "duty_diff_lr_80A_48V": 0.24375
+   },
+   "AK70-9 V3 KV60": {
+    "f_elec_max_hz": 1008.0,
+    "pwm_per_elec_cycle": 49.6031746031746,
+    "ripple_pp_bound_48V_A": 0.7843137254901961,
+    "ripple_pp_bound_60V_A": 0.9803921568627451,
+    "E_winding_cont_J": 0.12240000000000002,
+    "E_winding_pk_rms_J": 1.9584000000000004,
+    "duty_diff_lr_80A_48V": 0.5937499999999999
+   },
+   "AK60-6 V3 KV80": {
+    "f_elec_max_hz": 896.0,
+    "pwm_per_elec_cycle": 55.80357142857143,
+    "ripple_pp_bound_48V_A": 0.4733727810650888,
+    "ripple_pp_bound_60V_A": 0.591715976331361,
+    "E_winding_cont_J": 0.2028,
+    "E_winding_pk_rms_J": 3.2448,
+    "duty_diff_lr_80A_48V": 0.7437499999999999
+   }
+  },
+  "t_rest_if_amp": 13.999999999999998,
+  "t_rest_if_rms": 30.0,
+  "sense_range_needed_if_amp": 96.0,
+  "sense_range_needed_if_rms": 135.76450198781714,
+  "clr_B1_mm": 0.1,
+  "clr_B2_mm": 0.6,
+  "clr_B4_mm": 0.13
+ }
+}

@@ -10,6 +10,29 @@
 (rule "HV off the edge"
 	(condition "A.NetClass == 'HV_60V' && A.Type != 'Pad'")
 	(constraint edge_clearance (min 0.5mm)))
+# D5 (owner decision, 11 Dec 2026): the 16 V buck, the TVS and the input connectors are not coated, so there the
+# 60 V nets keep IPC-2221B B2's 0.6 mm (uncoated, external, 51-100 V) from every other net on the outer layers.
+# BUCK_HV (both outer layers) is the buck, J1 / J2 and the termination parts west of x 134.3; TVS_HV (F.Cu only) is
+# D1 and its VBUS pour (the gate-drive parts under it on B.Cu stay in the coated area). Two exceptions, each
+# inside one part: U1's pins 1-8 sit 0.45 mm from its own exposed pad (LM5017 HSOP-8 land pattern), and C7 (0402,
+# BST12 to SW12, 0.4 mm pad gap) carries at most the 9 V bootstrap voltage between its pads.
+(rule "60 V uncoated: buck, TVS and input area (D5)"
+	(layer outer)
+	(condition "A.NetClass == 'HV_60V' && (A.intersectsArea('BUCK_HV') || A.intersectsArea('TVS_HV')) && !(A.memberOfFootprint('U1') && B.memberOfFootprint('U1')) && !(A.memberOfFootprint('C7') && B.memberOfFootprint('C7'))")
+	(constraint clearance (min 0.6mm)))
+# Only tracks and vias that lie wholly inside the U4 fan-out box, and the FETs' own pads, get 0.15 mm. The first
+# version used intersectsArea, which is true for any object touching the box: the VBUS In4 plane and the VBUS pour
+# at D1 then got 0.15 mm everywhere on the board (second check, 11 Dec 2026).
 (rule "HV at fine-pitch fan-out"
-	(condition "A.NetClass == 'HV_60V' && (A.intersectsArea('FINEPITCH_U4') || A.memberOfFootprint('Q*'))")
+	(condition "A.NetClass == 'HV_60V' && (((A.Type == 'Track' || A.Type == 'Via') && A.enclosedByArea('FINEPITCH_U4')) || A.memberOfFootprint('Q*'))")
 	(constraint clearance (min 0.15mm)))
+# D5 at the input connectors (11 Dec 2026): J1 / J2 (Micro-Fit, VBUS / GND / CAN) sit in the uncoated input area.
+# On the outer layers, 60 V copper keeps 0.6 mm (IPC-2221B B2) from every other-net pad of J1 / J2, and J1 / J2's
+# own 60 V pads keep 0.6 mm from every other-net item. Selected by footprint, not by area: extending BUCK_HV over J2
+# pulled the whole VBUS_FA / VBUS_B pours back to 0.6 mm (about 19 new violations across the bridge). KiCad tests
+# each pair both ways round, so the two halves of the condition cover pad-to-copper in both directions. Last in the
+# file so no earlier clearance rule overrides it at the connectors.
+(rule "60 V uncoated: J1 / J2 pins (D5)"
+	(layer outer)
+	(condition "A.NetClass == 'HV_60V' && A.Net != B.Net && (A.memberOfFootprint('J1') || A.memberOfFootprint('J2') || B.memberOfFootprint('J1') || B.memberOfFootprint('J2'))")
+	(constraint clearance (min 0.6mm)))

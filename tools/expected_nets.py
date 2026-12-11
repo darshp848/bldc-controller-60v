@@ -25,16 +25,40 @@ U7 = {1: "ENC_nCS", 2: "SPI3_SCK", 3: "SPI3_MISO", 4: "SPI3_MOSI", 5: "GND", 6: 
       10: "NC", 11: "+3V3", 12: "ENC_V3", 13: "GND", 14: "NC"}
 RS1 = {1: "LSA", 2: "SPA", 3: "SNA", 4: "GND"}
 RS3 = {1: "LSC", 2: "SPC", 3: "SNC", 4: "GND"}
+# Change-list revision (11 Dec 2026):
+#   TPS62932 SOT-583-8 (TI SLUSEA4D Table 7-1): 1 RT, 2 EN, 3 VIN, 4 GND, 5 SW, 6 BST, 7 SS, 8 FB. RT to GND sets
+#       1.2 MHz; VIN on the +16V rail.
+#   TPS2552 SOT-23-6 (TI SLVS841 Table 5-1): 1 IN, 2 GND, 3 EN (active low), 4 FAULT (open drain), 5 ILIM, 6 OUT.
+#   G3VM-101UR VSON-4 (Omron K269 terminal arrangement): 1 LED anode, 2 LED cathode, 3 / 4 MOSFET output.
+#   DRV8353 SOA / SOB / SOC (pins 23 / 22 / 21) now reach U5 through 47 ohm series resistors R43-R45.
+U2 = {1: "GND", 2: "EN5", 3: "+16V", 4: "GND", 5: "SW5", 6: "BST5", 7: "SS5", 8: "FB5"}
+U9 = {1: "+5V", 2: "GND", 3: "GND", 4: "NC", 5: "ILIM_AUX", 6: "+5V_AUX"}
+K1 = {1: "TERM_LED", 2: "GND", 3: "TERM_MID", 4: "CANH"}
+U4 = {3: "+16V", 23: "SOA_DRV", 22: "SOB_DRV", 21: "SOC_DRV"}
 # LM5017 support parts: RON to VIN, UVLO divider, VCC and bootstrap caps, type 3 ripple injection, feedback
 PASSIVES = {"R5": ("VBUS", "RON12"), "R3": ("VBUS", "UVLO12"), "R4": ("UVLO12", "GND"), "C3": ("VCC12", "GND"),
-            "C7": ("BST12", "SW12"), "R8": ("SW12", "RIPL12"), "C8": ("RIPL12", "+12V"), "C9": ("RIPL12", "FB12"),
-            "R6": ("+12V", "FB12"), "R7": ("FB12", "GND"),
+            "C7": ("BST12", "SW12"), "R8": ("SW12", "RIPL12"), "C8": ("RIPL12", "+16V"), "C9": ("RIPL12", "FB12"),
+            "R6": ("+16V", "FB12"), "R7": ("FB12", "GND"), "L1": ("SW12", "+16V"), "C2": ("VBUS", "GND"),
+            "C10": ("+16V", "GND"),
+            # TPS62932 support parts (block 06 sec. 12)
+            "C18": ("+16V", "GND"), "C19": ("BST5", "SW5"), "C20": ("SS5", "GND"), "R9": ("+5V", "FB5"),
+            "R10": ("FB5", "GND"), "R11": ("+16V", "EN5"), "R12": ("EN5", "GND"), "L2": ("SW5", "+5V"),
+            "C12": ("+16V", "GND"), "C13": ("+5V", "GND"), "C21": ("+5V", "GND"),
+            # AUX 5 V limiter, CSA series resistors, crystal drive-level link, RS-422 bias, +3V3A damper
+            "R85": ("ILIM_AUX", "GND"), "C79": ("+5V", "GND"), "C80": ("+5V_AUX", "GND"),
+            # VM bulk: three 10 uF in parallel (block 02)
+            "C40": ("+16V", "GND"), "C77": ("+16V", "GND"), "C78": ("+16V", "GND"),
+            "R43": ("SOA_DRV", "SOA"), "R44": ("SOB_DRV", "SOB"), "R45": ("SOC_DRV", "SOC"),
+            "R63": ("HSE_OUT", "HSE_OUT_X"), "C69": ("HSE_OUT_X", "GND"),
+            "R83": ("RS422_A", "+3V3"), "R84": ("RS422_B", "GND"),
+            "R13": ("+3V3A", "DAMP3V3A"), "C1": ("DAMP3V3A", "GND"),
             # LEDs sink into PC13 / PC14, anodes on +3V3
             "R61": ("LED_GREEN", "LED_G_K"), "D60": ("LED_G_K", "+3V3"),
             "R62": ("LED_RED", "LED_R_K"), "D61": ("LED_R_K", "+3V3")}
 
-EXPECT = {}
-for ref, pins in (("U5", U5), ("U1", U1), ("U6", U6), ("U7", U7), ("RS1", RS1), ("RS3", RS3)):
+EXPECT = {"Y1.3": "HSE_OUT_X", "J3.1": "+5V_AUX", "J4.1": "+5V_AUX"}
+for ref, pins in (("U5", U5), ("U1", U1), ("U6", U6), ("U7", U7), ("RS1", RS1), ("RS3", RS3), ("U2", U2),
+                  ("U9", U9), ("K1", K1), ("U4", U4)):
     EXPECT.update({f"{ref}.{p}": n for p, n in pins.items()})
 for ref, (a, b) in PASSIVES.items():
     EXPECT[f"{ref}.1"], EXPECT[f"{ref}.2"] = a, b

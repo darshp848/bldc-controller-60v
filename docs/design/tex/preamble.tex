@@ -1,0 +1,26 @@
+% Shared preamble for the better-md80 block notes. \input from each docs/design/tex/NN_*.tex.
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{parskip}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\unit}[1]{\ensuremath{\ \mathrm{#1}}}
+% source tags, printed small caps after a number
+\newcommand{\tg}[1]{{\footnotesize\textsc{#1}}}
+\newcommand{\pub}{\tg{published}}
+\newcommand{\ds}{\tg{datasheet}}
+\newcommand{\dec}{\tg{decision}}
+\newcommand{\study}{\tg{study}}
+\newcommand{\brd}{\tg{board}}
+\newcommand{\asm}{\tg{assumed}}
+\newcommand{\calc}{\tg{calc}}
+% PASS / FAIL markers for the check tables
+\newcommand{\ok}{\textbf{pass}}
+\newcommand{\bad}{\textbf{FAIL}}
+\newcommand{\marg}{\textbf{marginal}}
+\input{../calc/out/req_numbers.tex}
+\renewcommand{\arraystretch}{1.2}

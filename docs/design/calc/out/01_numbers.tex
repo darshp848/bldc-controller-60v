@@ -1,0 +1,475 @@
+% written by docs/design/calc/b01_power_stage.py; do not edit
+\newcommand{\psVbrMin}{100}
+\newcommand{\psVbusMax}{60}
+\newcommand{\psVoltRatio}{60}
+\newcommand{\psVov}{63}
+\newcommand{\psTvsVc}{96.8}
+\newcommand{\psTvsIpp}{51.7}
+\newcommand{\psTvsVbr}{66.7}
+\newcommand{\psTvsMargin}{3.2}
+\newcommand{\psVbrAtM}{95.5}
+\newcommand{\psVbrAtMtw}{96.9}
+\newcommand{\psVbrAtZ}{98.3}
+\newcommand{\psVbrAtHot}{104.2}
+\newcommand{\psVbrTc}{70}
+\newcommand{\psTabDp}{150/300 mA & 77 / 72 / 78 & 60 / 70 / 61 & 22 V \\
+150/300 mA, vendor model & 86 / 80 / 87 & 58 / 58 / 58 & 13 V \\
+150/300 mA, slow recovery (TT 18 ns) & 77 / 72 / 78 & 72 / 98 / 80 & 2 V \\
+150/300 mA, snubbers fitted & 77 / 72 / 78 & 58 / 68 / 58 & 22 V \\
+300/600 mA & 86 / 79 / 88 & 75 / 101 / 84 & -1 V \\
+300/600 mA, vendor model & 99 / 91 / 101 & 59 / 59 / 59 & -1 V \\
+150/300 mA, 20 A & 68 / 65 / 67 & 60 / 60 / 60 & 32 V \\
+300/600 mA, 48 V & 73 / 66 / 76 & 69 / 101 / 78 & -1 V \\}
+\newcommand{\psPkOneFifty}{78}
+\newcommand{\psPkOneFiftyVendor}{87}
+\newcommand{\psPkOneFiftyTT}{98}
+\newcommand{\psPkThreeHundred}{101}
+\newcommand{\psMarginOneFiftyVendor}{13}
+\newcommand{\psMarginOneFiftyTT}{2}
+\newcommand{\psPkAtOv}{90}
+\newcommand{\psMarginAtOvCold}{6.9}
+\newcommand{\psKmaxTyp}{1.224}
+\newcommand{\psKtTwentyFive}{1.001}
+\newcommand{\psKtHundred}{1.467}
+\newcommand{\psKtOneTwentyFive}{1.682}
+\newcommand{\psKtOneFifty}{1.938}
+\newcommand{\psKtOneSevenFive}{2.235}
+\newcommand{\psRdsTwentyFiveTen}{1.83}
+\newcommand{\psRdsOneSevenFiveTen}{4.09}
+\newcommand{\psRatioHotTen}{2.234}
+\newcommand{\psRdsMaxTenHundred}{3.29}
+\newcommand{\psRdsMaxTenOneFifty}{4.34}
+\newcommand{\psRdsMaxTenOneFiftyEighty}{4.41}
+\newcommand{\psRdsMaxTenOneFiftyHundredThirteen}{4.49}
+\newcommand{\psRdsTwentyFiveEight}{2.25}
+\newcommand{\psRdsOneSevenFiveEight}{4.57}
+\newcommand{\psRatioHotEight}{2.026}
+\newcommand{\psRdsMaxEightHundred}{3.83}
+\newcommand{\psRdsMaxEightOneFifty}{4.91}
+\newcommand{\psRdsMaxEightOneFiftyEighty}{5.03}
+\newcommand{\psRdsMaxEightOneFiftyHundredThirteen}{5.18}
+\newcommand{\psRdsTwentyFiveSevenHalf}{2.46}
+\newcommand{\psRdsOneSevenFiveSevenHalf}{4.79}
+\newcommand{\psRatioHotSevenHalf}{1.949}
+\newcommand{\psRdsMaxSevenHalfHundred}{4.09}
+\newcommand{\psRdsMaxSevenHalfOneFifty}{5.18}
+\newcommand{\psRdsMaxSevenHalfOneFiftyEighty}{5.34}
+\newcommand{\psRdsMaxSevenHalfOneFiftyHundredThirteen}{5.54}
+\newcommand{\psRdsCheckEight}{2.71}
+\newcommand{\psIdRatioTenEighty}{1.016}
+\newcommand{\psIdRatioSevenHalfHundredThirteen}{1.070}
+\newcommand{\psQossCurveFifty}{135}
+\newcommand{\psQcrssFifty}{6.82}
+\newcommand{\psCissEff}{5.45}
+\newcommand{\psCissEffMax}{7.27}
+\newcommand{\psKq}{1.74}
+\newcommand{\psKqMax}{2.64}
+\newcommand{\psKoss}{1.003}
+\newcommand{\psQossFortyEight}{133}
+\newcommand{\psQossSixty}{146}
+\newcommand{\psQgdSixty}{12.2}
+\newcommand{\psQgdFortyEight}{11.8}
+\newcommand{\psJvSixty}{95}
+\newcommand{\psJvFortyEight}{85}
+\newcommand{\psVplTwenty}{4.37}
+\newcommand{\psIntIdTwenty}{5.4}
+\newcommand{\psVplTwentyEight}{4.50}
+\newcommand{\psIntIdTwentyEight}{8.3}
+\newcommand{\psVplEighty}{5.03}
+\newcommand{\psIntIdEighty}{36.2}
+\newcommand{\psVplHundredThirteen}{5.29}
+\newcommand{\psIntIdHundredThirteen}{60.9}
+\newcommand{\psVplTwentyFiveCheck}{4.45}
+\newcommand{\psTvfSixty}{81}
+\newcommand{\psTvrSixty}{41}
+\newcommand{\psDidtEighty}{2.11}
+\newcommand{\psDidtStudyMinEighty}{1.70}
+\newcommand{\psDidtStudyMaxEighty}{2.51}
+\newcommand{\psDidtTwenty}{0.73}
+\newcommand{\psDidtStudyMinTwenty}{1.17}
+\newcommand{\psDidtStudyMaxTwenty}{1.46}
+\newcommand{\psTdd}{351}
+\newcommand{\psTgthOn}{101}
+\newcommand{\psQrrScaleEighty}{3.2}
+\newcommand{\psTabEnergy}{48 & 20.0 & typ & 9.4 & 19.8 & 12.5 & 6.4 & 4.7 & 9.9 & 62.5 & 3 \\
+48 & 28.3 & typ & 14.6 & 28.0 & 17.7 & 6.4 & 7.3 & 14.0 & 87.9 & 4 \\
+48 & 56.6 & typ & 38.1 & 56.0 & 35.3 & 6.4 & 19.0 & 28.0 & 182.8 & 9 \\
+48 & 80.0 & typ & 63.2 & 79.2 & 49.9 & 6.4 & 31.6 & 39.6 & 269.8 & 13 \\
+48 & 80.0 & max & 84.3 & 119.7 & 75.0 & 8.0 & 42.1 & 59.9 & 388.9 & 19 \\
+48 & 113.1 & typ & 106.3 & 111.9 & 70.6 & 6.4 & 53.1 & 56.0 & 404.2 & 20 \\
+48 & 113.1 & max & 141.7 & 169.3 & 106.0 & 8.0 & 70.8 & 84.6 & 580.3 & 29 \\
+60 & 20.0 & typ & 11.7 & 22.1 & 15.6 & 8.8 & 5.8 & 11.1 & 75.1 & 4 \\
+60 & 28.3 & typ & 18.2 & 31.3 & 22.1 & 8.8 & 9.1 & 15.7 & 105.1 & 5 \\
+60 & 56.6 & typ & 47.6 & 62.6 & 44.1 & 8.8 & 23.8 & 31.3 & 218.2 & 11 \\
+60 & 80.0 & typ & 79.0 & 88.5 & 62.4 & 8.8 & 39.5 & 44.3 & 322.4 & 16 \\
+60 & 80.0 & max & 105.3 & 133.9 & 93.7 & 11.0 & 52.7 & 66.9 & 463.5 & 23 \\
+60 & 113.1 & typ & 132.8 & 125.1 & 88.2 & 8.8 & 66.4 & 62.6 & 483.9 & 24 \\
+60 & 113.1 & max & 177.1 & 189.3 & 132.5 & 11.0 & 88.5 & 94.6 & 693.0 & 35 \\}
+\newcommand{\psEonFortyEightEighty}{199}
+\newcommand{\psEoffFortyEightEighty}{71}
+\newcommand{\psEonSixtyEighty}{239}
+\newcommand{\psEoffSixtyEighty}{84}
+\newcommand{\psEirSixtyEighty}{79}
+\newcommand{\psEvfSixtyEighty}{89}
+\newcommand{\psErrSixtyEighty}{62}
+\newcommand{\psEossSixtyEighty}{8.8}
+\newcommand{\psEifSixtyEighty}{40}
+\newcommand{\psEvrSixtyEighty}{44}
+\newcommand{\psEonLinSixtyEighty}{404}
+\newcommand{\psEoffLinSixtyEighty}{166}
+\newcommand{\psPswSixtyEighty}{16.1}
+\newcommand{\psPswSixtyEightyMax}{23.2}
+\newcommand{\psErrShare}{19}
+\newcommand{\psTabLossA}{P1 20 A rms & 48 & 0.9 & 1.4 & 0.3 & \textbf{2.6} & 5.2 & 15.5 & 1.5 & 17.0 \\
+P1 20 A rms & 60 & 0.9 & 1.7 & 0.3 & \textbf{2.9} & 5.8 & 17.3 & 1.5 & 18.7 \\
+P2 80 A amplitude (56.6 A rms) & 48 & 7.1 & 4.2 & 0.9 & \textbf{12.1} & 24.3 & 72.9 & 5.6 & 78.5 \\
+P2 80 A amplitude (56.6 A rms) & 60 & 7.1 & 5.0 & 0.9 & \textbf{13.0} & 25.9 & 77.8 & 5.6 & 83.4 \\
+P2 80 A rms (113 A amplitude) & 48 & 14.4 & 6.2 & 1.3 & \textbf{21.9} & 43.8 & 131.3 & 10.4 & 141.7 \\
+P2 80 A rms (113 A amplitude) & 60 & 14.4 & 7.4 & 1.3 & \textbf{23.1} & 46.2 & 138.6 & 10.4 & 149.0 \\
+P3 80 A DC, d 0.5 & 48 & 14.1 & 13.5 & 0.0 & \textbf{27.6} & 44.6 & 73.8 & 4.8 & 78.6 \\
+P3 80 A DC, d 0.5 & 60 & 14.1 & 16.1 & 0.0 & \textbf{30.2} & 47.3 & 78.8 & 4.8 & 83.6 \\
+P3 80 A DC, d 0.9 & 48 & 25.4 & 13.5 & 0.0 & \textbf{38.9} & 44.6 & 73.8 & 5.5 & 79.2 \\
+P3 80 A DC, d 0.9 & 60 & 25.4 & 16.1 & 0.0 & \textbf{41.5} & 47.3 & 78.8 & 5.5 & 84.3 \\
+P3 113 A DC, d 0.5 & 48 & 28.7 & 20.2 & 0.0 & \textbf{48.9} & 82.0 & 132.2 & 8.8 & 140.9 \\
+P3 113 A DC, d 0.5 & 60 & 28.7 & 24.2 & 0.0 & \textbf{52.9} & 86.0 & 139.7 & 8.8 & 148.5 \\
+P3 113 A DC, d 0.9 & 48 & 51.7 & 20.2 & 0.0 & \textbf{71.9} & 82.0 & 132.2 & 10.1 & 142.2 \\
+P3 113 A DC, d 0.9 & 60 & 51.7 & 24.2 & 0.0 & \textbf{75.9} & 86.0 & 139.7 & 10.1 & 149.7 \\}
+\newcommand{\psTabLossB}{P1 20 A rms & 48 & 1.0 & 2.1 & 0.3 & \textbf{3.4} & 6.8 & 20.3 & 1.5 & 21.7 \\
+P1 20 A rms & 60 & 1.0 & 2.5 & 0.3 & \textbf{3.8} & 7.6 & 22.7 & 1.5 & 24.2 \\
+P2 80 A amplitude (56.6 A rms) & 48 & 8.5 & 6.0 & 0.9 & \textbf{15.5} & 31.0 & 92.9 & 5.6 & 98.6 \\
+P2 80 A amplitude (56.6 A rms) & 60 & 8.5 & 7.2 & 0.9 & \textbf{16.6} & 33.3 & 99.9 & 5.6 & 105.5 \\
+P2 80 A rms (113 A amplitude) & 48 & 17.7 & 8.9 & 1.3 & \textbf{28.0} & 55.9 & 167.7 & 10.4 & 178.1 \\
+P2 80 A rms (113 A amplitude) & 60 & 17.7 & 10.6 & 1.3 & \textbf{29.7} & 59.4 & 178.1 & 10.4 & 188.4 \\
+P3 80 A DC, d 0.5 & 48 & 17.1 & 19.4 & 0.0 & \textbf{36.5} & 56.5 & 93.9 & 4.8 & 98.7 \\
+P3 80 A DC, d 0.5 & 60 & 17.1 & 23.2 & 0.0 & \textbf{40.3} & 60.3 & 101.0 & 4.8 & 105.9 \\
+P3 80 A DC, d 0.9 & 48 & 30.7 & 19.4 & 0.0 & \textbf{50.2} & 56.5 & 93.9 & 5.5 & 99.3 \\
+P3 80 A DC, d 0.9 & 60 & 30.7 & 23.2 & 0.0 & \textbf{53.9} & 60.3 & 101.0 & 5.5 & 106.5 \\
+P3 113 A DC, d 0.5 & 48 & 35.4 & 29.0 & 0.0 & \textbf{64.5} & 104.2 & 168.0 & 8.8 & 176.8 \\
+P3 113 A DC, d 0.5 & 60 & 35.4 & 34.7 & 0.0 & \textbf{70.1} & 109.9 & 178.7 & 8.8 & 187.4 \\
+P3 113 A DC, d 0.9 & 48 & 63.8 & 29.0 & 0.0 & \textbf{92.8} & 104.2 & 168.0 & 10.1 & 178.1 \\
+P3 113 A DC, d 0.9 & 60 & 63.8 & 34.7 & 0.0 & \textbf{98.4} & 109.9 & 178.7 & 10.1 & 188.7 \\}
+\newcommand{\psPoneFortyEightHot}{2.6}
+\newcommand{\psPoneFortyEightBoard}{17.0}
+\newcommand{\psPoneFortyEightFets}{15.5}
+\newcommand{\psPoneFortyEightHotB}{3.4}
+\newcommand{\psPoneFortyEightBoardB}{21.7}
+\newcommand{\psPoneSixtyHot}{2.9}
+\newcommand{\psPoneSixtyBoard}{18.7}
+\newcommand{\psPoneSixtyFets}{17.3}
+\newcommand{\psPoneSixtyHotB}{3.8}
+\newcommand{\psPoneSixtyBoardB}{24.2}
+\newcommand{\psPtwoAFortyEightHot}{12.1}
+\newcommand{\psPtwoAFortyEightBoard}{78.5}
+\newcommand{\psPtwoAFortyEightFets}{72.9}
+\newcommand{\psPtwoAFortyEightHotB}{15.5}
+\newcommand{\psPtwoAFortyEightBoardB}{98.6}
+\newcommand{\psPtwoASixtyHot}{13.0}
+\newcommand{\psPtwoASixtyBoard}{83.4}
+\newcommand{\psPtwoASixtyFets}{77.8}
+\newcommand{\psPtwoASixtyHotB}{16.6}
+\newcommand{\psPtwoASixtyBoardB}{105.5}
+\newcommand{\psPtwoRFortyEightHot}{21.9}
+\newcommand{\psPtwoRFortyEightBoard}{141.7}
+\newcommand{\psPtwoRFortyEightFets}{131.3}
+\newcommand{\psPtwoRFortyEightHotB}{28.0}
+\newcommand{\psPtwoRFortyEightBoardB}{178.1}
+\newcommand{\psPtwoRSixtyHot}{23.1}
+\newcommand{\psPtwoRSixtyBoard}{149.0}
+\newcommand{\psPtwoRSixtyFets}{138.6}
+\newcommand{\psPtwoRSixtyHotB}{29.7}
+\newcommand{\psPtwoRSixtyBoardB}{188.4}
+\newcommand{\psPthreeAHalfFortyEightHot}{27.6}
+\newcommand{\psPthreeAHalfFortyEightBoard}{78.6}
+\newcommand{\psPthreeAHalfFortyEightFets}{73.8}
+\newcommand{\psPthreeAHalfFortyEightHotB}{36.5}
+\newcommand{\psPthreeAHalfFortyEightBoardB}{98.7}
+\newcommand{\psPthreeAHalfSixtyHot}{30.2}
+\newcommand{\psPthreeAHalfSixtyBoard}{83.6}
+\newcommand{\psPthreeAHalfSixtyFets}{78.8}
+\newcommand{\psPthreeAHalfSixtyHotB}{40.3}
+\newcommand{\psPthreeAHalfSixtyBoardB}{105.9}
+\newcommand{\psPthreeANineFortyEightHot}{38.9}
+\newcommand{\psPthreeANineFortyEightBoard}{79.2}
+\newcommand{\psPthreeANineFortyEightFets}{73.8}
+\newcommand{\psPthreeANineFortyEightHotB}{50.2}
+\newcommand{\psPthreeANineFortyEightBoardB}{99.3}
+\newcommand{\psPthreeANineSixtyHot}{41.5}
+\newcommand{\psPthreeANineSixtyBoard}{84.3}
+\newcommand{\psPthreeANineSixtyFets}{78.8}
+\newcommand{\psPthreeANineSixtyHotB}{53.9}
+\newcommand{\psPthreeANineSixtyBoardB}{106.5}
+\newcommand{\psPthreeRHalfFortyEightHot}{48.9}
+\newcommand{\psPthreeRHalfFortyEightBoard}{140.9}
+\newcommand{\psPthreeRHalfFortyEightFets}{132.2}
+\newcommand{\psPthreeRHalfFortyEightHotB}{64.5}
+\newcommand{\psPthreeRHalfFortyEightBoardB}{176.8}
+\newcommand{\psPthreeRHalfSixtyHot}{52.9}
+\newcommand{\psPthreeRHalfSixtyBoard}{148.5}
+\newcommand{\psPthreeRHalfSixtyFets}{139.7}
+\newcommand{\psPthreeRHalfSixtyHotB}{70.1}
+\newcommand{\psPthreeRHalfSixtyBoardB}{187.4}
+\newcommand{\psPthreeRNineFortyEightHot}{71.9}
+\newcommand{\psPthreeRNineFortyEightBoard}{142.2}
+\newcommand{\psPthreeRNineFortyEightFets}{132.2}
+\newcommand{\psPthreeRNineFortyEightHotB}{92.8}
+\newcommand{\psPthreeRNineFortyEightBoardB}{178.1}
+\newcommand{\psPthreeRNineSixtyHot}{75.9}
+\newcommand{\psPthreeRNineSixtyBoard}{149.7}
+\newcommand{\psPthreeRNineSixtyFets}{139.7}
+\newcommand{\psPthreeRNineSixtyHotB}{98.4}
+\newcommand{\psPthreeRNineSixtyBoardB}{188.7}
+\newcommand{\psPoneSh}{0.20}
+\newcommand{\psPoneCu}{0.39}
+\newcommand{\psPgate}{0.26}
+\newcommand{\psPreg}{0.5}
+\newcommand{\psPcaps}{0.1}
+\newcommand{\psPoneFortyEightCond}{0.86}
+\newcommand{\psPoneFortyEightSw}{1.44}
+\newcommand{\psPoneFortyEightDead}{0.30}
+\newcommand{\psPoneFortyEightSwShare}{55}
+\newcommand{\psPthreeANineSixtyCond}{25.4}
+\newcommand{\psPthreeANineSixtySw}{16.1}
+\newcommand{\psPthreeANineSixtySyn}{5.8}
+\newcommand{\psPoneFortyEightBoardFets}{15.5}
+\newcommand{\psPoneFortyEightBoardFetsFast}{11.1}
+\newcommand{\psPoneFortyEightBoardFetsFastFifty}{12.6}
+\newcommand{\psPoneFortyEightCondHundred}{3.9}
+\newcommand{\psPoneFortyEightBoardFetsHundred}{14.3}
+\newcommand{\psTabVgs}{P1 20 A rms & one FET, cycle average & 0.9 & 1.0 & 1.0 \\
+P2 80 A amplitude (56.6 A rms) & one FET, cycle average & 7.1 & 8.1 & 8.5 \\
+P2 80 A rms (113 A amplitude) & one FET, cycle average & 14.4 & 16.6 & 17.7 \\
+P3 80 A DC, d 0.5 & hard-switched FET, loaded leg & 14.1 & 16.1 & 17.1 \\
+P3 80 A DC, d 0.9 & hard-switched FET, loaded leg & 25.4 & 29.0 & 30.7 \\
+P3 113 A DC, d 0.5 & hard-switched FET, loaded leg & 28.7 & 33.2 & 35.4 \\
+P3 113 A DC, d 0.9 & hard-switched FET, loaded leg & 51.7 & 59.7 & 63.8 \\}
+\newcommand{\psRzero}{2.53}
+\newcommand{\psKsBuilt}{0.0382}
+\newcommand{\psCaBuilt}{1186}
+\newcommand{\psDiffBuilt}{32.2}
+\newcommand{\psDiffLenBuilt}{16}
+\newcommand{\psSelfTwoBuilt}{6.55}
+\newcommand{\psKsVias}{0.1147}
+\newcommand{\psCaVias}{3479}
+\newcommand{\psDiffVias}{33.0}
+\newcommand{\psDiffLenVias}{16}
+\newcommand{\psSelfTwoVias}{2.20}
+\newcommand{\psFrDepth}{0.55}
+\newcommand{\psThDistQone}{8.79}
+\newcommand{\psThDistQtwo}{4.95}
+\newcommand{\psThDistQthree}{8.91}
+\newcommand{\psThDistQfour}{5.15}
+\newcommand{\psThDistQfive}{16.77}
+\newcommand{\psThDistQsix}{15.12}
+\newcommand{\psFdSelfBuilt}{8.66}
+\newcommand{\psFdLegBuilt}{2.24}
+\newcommand{\psFdNextBuilt}{1.08}
+\newcommand{\psFdThBuilt}{1.85}
+\newcommand{\psFdSelfHalfBuilt}{6.47}
+\newcommand{\psFdSelfVias}{6.16}
+\newcommand{\psFdLegVias}{1.67}
+\newcommand{\psFdNextVias}{0.82}
+\newcommand{\psFdThVias}{1.43}
+\newcommand{\psFdSelfHalfVias}{4.86}
+\newcommand{\psViaRfi}{171}
+\newcommand{\psPhiFc}{0.7}
+\newcommand{\psPhiInOne}{0.9}
+\newcommand{\psPhiInTwo}{0.5}
+\newcommand{\psPhiInThree}{0.5}
+\newcommand{\psPhiInFour}{0.7}
+\newcommand{\psPhiBc}{0.6}
+\newcommand{\psTabTreach}{P3 80 A, d 0.5 & 0.17 & 0.08 & 0.21 & 0.09 & 0.14 & 0.07 & 0.18 & 0.07 \\
+P3 80 A, d 0.9 & 0.10 & 0.05 & 0.12 & 0.05 & 0.09 & 0.04 & 0.11 & 0.05 \\
+P3 113 A, d 0.5 & 0.07 & 0.03 & 0.08 & 0.03 & 0.06 & 0.03 & 0.07 & 0.03 \\
+P3 113 A, d 0.9 & 0.04 & 0.02 & 0.04 & 0.02 & 0.04 & 0.02 & 0.04 & 0.02 \\
+P2 56.6 A rms & 0.63 & 0.27 & 1.23 & 0.38 & 0.55 & 0.24 & 1.00 & 0.33 \\
+P2 80 A rms & 0.24 & 0.11 & 0.32 & 0.13 & 0.22 & 0.10 & 0.28 & 0.12 \\}
+\newcommand{\psTrAHalfBuiltForty}{0.14}
+\newcommand{\psTjEndAHalfBuiltForty}{407}
+\newcommand{\psTrAHalfBuiltEighty}{0.07}
+\newcommand{\psTjEndAHalfBuiltEighty}{449}
+\newcommand{\psTrAHalfViasForty}{0.18}
+\newcommand{\psTjEndAHalfViasForty}{307}
+\newcommand{\psTrAHalfViasEighty}{0.07}
+\newcommand{\psTjEndAHalfViasEighty}{350}
+\newcommand{\psTrANineBuiltForty}{0.09}
+\newcommand{\psTjEndANineBuiltForty}{498}
+\newcommand{\psTrANineBuiltEighty}{0.04}
+\newcommand{\psTjEndANineBuiltEighty}{539}
+\newcommand{\psTrANineViasForty}{0.11}
+\newcommand{\psTjEndANineViasForty}{374}
+\newcommand{\psTrANineViasEighty}{0.05}
+\newcommand{\psTjEndANineViasEighty}{416}
+\newcommand{\psTrRHalfBuiltForty}{0.06}
+\newcommand{\psTjEndRHalfBuiltForty}{700}
+\newcommand{\psTrRHalfBuiltEighty}{0.03}
+\newcommand{\psTjEndRHalfBuiltEighty}{742}
+\newcommand{\psTrRHalfViasForty}{0.07}
+\newcommand{\psTjEndRHalfViasForty}{524}
+\newcommand{\psTrRHalfViasEighty}{0.03}
+\newcommand{\psTjEndRHalfViasEighty}{566}
+\newcommand{\psTrRNineBuiltForty}{0.04}
+\newcommand{\psTjEndRNineBuiltForty}{883}
+\newcommand{\psTrRNineBuiltEighty}{0.02}
+\newcommand{\psTjEndRNineBuiltEighty}{924}
+\newcommand{\psTrRNineViasForty}{0.04}
+\newcommand{\psTjEndRNineViasForty}{656}
+\newcommand{\psTrRNineViasEighty}{0.02}
+\newcommand{\psTjEndRNineViasEighty}{698}
+\newcommand{\psTrTwoABuiltForty}{0.55}
+\newcommand{\psTjEndTwoABuiltForty}{248}
+\newcommand{\psTrTwoABuiltEighty}{0.24}
+\newcommand{\psTjEndTwoABuiltEighty}{291}
+\newcommand{\psTrTwoAViasForty}{1.00}
+\newcommand{\psTjEndTwoAViasForty}{190}
+\newcommand{\psTrTwoAViasEighty}{0.33}
+\newcommand{\psTjEndTwoAViasEighty}{235}
+\newcommand{\psTrTwoRBuiltForty}{0.22}
+\newcommand{\psTjEndTwoRBuiltForty}{419}
+\newcommand{\psTrTwoRBuiltEighty}{0.10}
+\newcommand{\psTjEndTwoRBuiltEighty}{461}
+\newcommand{\psTrTwoRViasForty}{0.28}
+\newcommand{\psTjEndTwoRViasForty}{320}
+\newcommand{\psTrTwoRViasEighty}{0.12}
+\newcommand{\psTjEndTwoRViasEighty}{362}
+\newcommand{\psIlimBuiltHalfFortyEight}{41}
+\newcommand{\psIlimBuiltHalfSixty}{38}
+\newcommand{\psIlimBuiltNineFortyEight}{37}
+\newcommand{\psIlimBuiltNineSixty}{34}
+\newcommand{\psIlimViasHalfFortyEight}{51}
+\newcommand{\psIlimViasHalfSixty}{47}
+\newcommand{\psIlimViasNineFortyEight}{45}
+\newcommand{\psIlimViasNineSixty}{42}
+\newcommand{\psZneedHalf}{3.05}
+\newcommand{\psZneedEightyHalf}{1.73}
+\newcommand{\psPhotFTwentyHalf}{20.6}
+\newcommand{\psPhotFSixteenHalf}{19.3}
+\newcommand{\psZneedNine}{2.06}
+\newcommand{\psZneedEightyNine}{1.10}
+\newcommand{\psPhotFTwentyNine}{31.8}
+\newcommand{\psPhotFSixteenNine}{30.5}
+\newcommand{\psThViaR}{126}
+\newcommand{\psThViaRgroup}{31}
+\newcommand{\psThC}{7.5}
+\newcommand{\psThTau}{0.23}
+\newcommand{\psThFrTau}{14}
+\newcommand{\psThFrTauModal}{3.6}
+\newcommand{\psThReadTwo}{128}
+\newcommand{\psThTjTwo}{407}
+\newcommand{\psThRiseShare}{24}
+\newcommand{\psThAtTjOneFifty}{40}
+\newcommand{\psMabSevenEightTh}{124}
+\newcommand{\psMabSevenEightTj}{359}
+\newcommand{\psMabSevenEightTr}{0.25}
+\newcommand{\psMabSevenEightThHundred}{2.0}
+\newcommand{\psCboard}{8.3}
+\newcommand{\psCparts}{2.0}
+\newcommand{\psAone}{540}
+\newcommand{\psAtwo}{1843}
+\newcommand{\psCone}{2.38}
+\newcommand{\psCtwo}{7.91}
+\newcommand{\psGtwelve}{0.96}
+\newcommand{\psRtwelve}{1.04}
+\newcommand{\psRfree}{17.5}
+\newcommand{\psRsp}{0.00}
+\newcommand{\psrOne}{13.1}
+\newcommand{\psrTwo}{27.5}
+\newcommand{\psrC}{21.6}
+\newcommand{\psGonea}{0.0130}
+\newcommand{\psGtwoa}{0.0442}
+\newcommand{\psHair}{12}
+\newcommand{\psTabRthree}{42 & 22 & 107 & 48 & 7.5 \\
+42 & 26 & 54 & 36 & 9.6 \\
+42 & 30 & 37 & 28 & 10.9 \\
+48 & 22 & 107 & 44 & 6.7 \\
+48 & 26 & 54 & 33 & 7.9 \\
+48 & 30 & 37 & 26 & 8.5 \\}
+\newcommand{\psRoutRthree}{7.5}
+\newcommand{\psRoutRthreeFortyEight}{6.7}
+\newcommand{\psTfreeTwenty}{51}
+\newcommand{\psRoutSsTjFortyEight}{9.89}
+\newcommand{\psRoutSsThFortyEight}{4.83}
+\newcommand{\psSsPowerFortyEight}{17.0}
+\newcommand{\psSsToneFortyEight}{148}
+\newcommand{\psSsPfetFortyEight}{2.59}
+\newcommand{\psRoutSsTjSixty}{8.51}
+\newcommand{\psRoutSsThSixty}{4.23}
+\newcommand{\psSsPowerSixty}{18.7}
+\newcommand{\psSsToneSixty}{148}
+\newcommand{\psSsPfetSixty}{2.88}
+\newcommand{\psSsFreeTone}{361}
+\newcommand{\psTabCont}{free air only & 3.1 \\
+10 K/W & 12.5 \\
+5 K/W & 19.6 \\
+2 K/W & 35.1 \\
+1 K/W & 53.5 \\}
+\newcommand{\psViaD}{0.30}
+\newcommand{\psViaPlate}{20}
+\newcommand{\psViaPitch}{1.0}
+\newcommand{\psViaNx}{4}
+\newcommand{\psViaNy}{4}
+\newcommand{\psViaN}{16}
+\newcommand{\psLboard}{1.580}
+\newcommand{\psViaRing}{0.0176}
+\newcommand{\psViaRone}{230}
+\newcommand{\psViaRarr}{14.4}
+\newcommand{\psViaRfr}{262}
+\newcommand{\psViaRwith}{13.6}
+\newcommand{\psViaRsix}{2.27}
+\newcommand{\psViaEdge}{0.6}
+\newcommand{\psIpcWtwoTen}{9.4}
+\newcommand{\psIpcWoneTen}{18.7}
+\newcommand{\psIpcWtwoTwenty}{6.1}
+\newcommand{\psIpcWoneTwenty}{12.3}
+\newcommand{\psIpcWtwoThirty}{4.8}
+\newcommand{\psIpcWoneThirty}{9.6}
+\newcommand{\psRhoHot}{2.26}
+\newcommand{\psTabNeck}{VBUS, J1 to Q1/Q3/Q5 & 3.0 & 70 & 65 & 0.6 & 9.5 & 18.9 \\
+PHA, Q1 to J10 & 4.0 & 70 & 41 & 0.6 & 9.5 & 18.9 \\
+PHB, Q3 to J11 (re-measured) & 3.2 & 70 & 59 & 0.6 & 9.5 & 18.9 \\
+PHC, Q5 to J12 & 3.0 & 70 & 65 & 0.6 & 9.5 & 18.9 \\
+LSA, Q2 to RS1 (re-measured) & 2.0 & 70 & 127 & 0.6 & 9.5 & 18.9 \\
+LSC, Q6 to RS3 & 3.0 & 70 & 65 & 0.6 & 9.5 & 18.9 \\
+GND, Q4 to bulk capacitors & 2.0 & 70 & 127 & 0.6 & 9.5 & 18.9 \\}
+\newcommand{\psNeckEq}{9}
+\newcommand{\psSnubPFortyEight}{0.25}
+\newcommand{\psSnubPSixty}{0.40}
+\newcommand{\psSnubBoardSixty}{1.19}
+\newcommand{\psSnubRing}{0.48}
+\newcommand{\psSnubDerate}{0.49}
+\newcommand{\psCparLo}{1171}
+\newcommand{\psCparHi}{1584}
+\newcommand{\psZringLo}{1.3}
+\newcommand{\psZringHi}{1.4}
+\newcommand{\psSnubPeakOn}{68}
+\newcommand{\psNoSnubPeakOn}{70}
+\newcommand{\psSnubPeakOff}{78}
+\newcommand{\psNoSnubPeakOff}{78}
+\newcommand{\psSnubPeakOnThree}{101}
+\newcommand{\psTabGate}{phase A low side (STUDY) & 16.9 & 1.77 & 2.5 & 1.80 & 1.10 & 0.61 \\
+phase B low side (STUDY) & 18.6 & 1.86 & 2.7 & 1.93 & 1.23 & 0.64 \\
+phase C low side (STUDY) & 21.7 & 2.00 & 2.9 & 2.14 & 1.44 & 0.69 \\
+longest loop, 31 mm at 1 nH/mm (ASSUMED) & 31.0 & 2.40 & 3.4 & 2.69 & 1.99 & 0.83 \\}
+\newcommand{\psQtTarget}{0.71}
+\newcommand{\psGateDrop}{0.33}
+\newcommand{\psGateFreq}{15}
+\newcommand{\psQzeroLo}{2.5}
+\newcommand{\psQzeroHi}{3.4}
+\newcommand{\psVgsIncLo}{18}
+\newcommand{\psVgsIncHi}{23}
+\newcommand{\psDutyAkSix}{0.87}
+\newcommand{\psTqgOn}{487}
+\newcommand{\psSqrtCut}{44}
+\newcommand{\psCsnRatioLo}{1.4}
+\newcommand{\psCsnRatioHi}{1.9}
+\newcommand{\psNeckLsEighty}{9}
+\newcommand{\psNeckLsHundredThirteen}{19}
+\newcommand{\psNeckLsEightyOld}{38}
+\newcommand{\psNeckLsHundredThirteenOld}{76}
+\newcommand{\psIpcDtLsaOld}{398}
+\newcommand{\psIpcDtLsa}{127}
+\newcommand{\psIlimGain}{9}
+\newcommand{\psFdCells}{76}
+\newcommand{\psFdRout}{40}
+\newcommand{\psThDistCLo}{15}
+\newcommand{\psThDistCHi}{17}
+\newcommand{\psStageDepth}{0.27}

@@ -100,6 +100,44 @@ def main():
           "layout (1.80 x 3.40 pads, 3.40 gap) with Kelvin taps on the inner pad edges; pads 1 / 4 current, "
           "2 / 3 sense (net-tied)", b, attr="smd")
 
+    # Omron G3VM-61UR/81UR/101UR VSON-4 (datasheet K269, "Actual Mounting Pad Dimensions (Recommended Value, Top
+    # View)"): four 1.0 x 0.55 mm pads, 0.75 mm gap between the columns, 0.25 mm between the rows, so centres at
+    # x +/-0.875 and y +/-0.4. Body 2.45 x 1.45 x 1.3 mm. Top view: pin 1 top-left (pin 1 mark), 2 below it, 3
+    # bottom-right, 4 top-right; 1 LED anode, 2 cathode, 3 / 4 MOSFET output.
+    b = txt(-1.75, 1.75, "Omron_VSON-4_2.45x1.45mm")
+    for num, x, y in (("1", -0.875, -0.4), ("2", -0.875, 0.4), ("3", 0.875, 0.4), ("4", 0.875, -0.4)):
+        b += ('\t(pad "%s" smd roundrect (at %.3f %.3f) (size 1.0 0.55) (layers "F.Cu" "F.Paste" "F.Mask") '
+              '(roundrect_rratio 0.1))\n') % (num, x, y)
+    b += rect(-1.225, -0.725, 1.225, 0.725, "F.Fab", 0.1)
+    b += rect(-1.65, -0.95, 1.65, 0.95, "F.CrtYd")
+    b += '\t(fp_line (start -1.225 -0.425) (end -0.925 -0.725) (stroke (width 0.1) (type solid)) (layer "F.Fab"))\n'
+    b += circle(-1.55, -0.95, 0.06, "F.SilkS", 0.12)                     # pin 1 dot outside the pad corner
+    b += ('\t(fp_text user "${REFERENCE}" (at 0 0 0) (layer "F.Fab")\n'
+          '\t\t(effects (font (size 0.4 0.4) (thickness 0.06))))\n')
+    write("Omron_VSON-4_2.45x1.45mm", "Omron G3VM-61UR/81UR/101UR MOS FET relay, VSON 4-pin 2.45 x 1.45 mm, "
+          "Omron recommended pads (datasheet K269); no 3D model", b, attr="smd")
+
+    # Eaton SDCHA1V8040 (L1), Technical Data ELX1097 (Dec 2022) p.3, "Recommended PCB Layout": two pads, L 8.5 mm
+    # outer extent, G 2.8 mm gap, H 6.6 mm pad width, so each pad is (8.5 - 2.8) / 2 = 2.85 mm long with centres at
+    # +/-(2.8 + 2.85) / 2 = +/-2.825 mm. Drawn with the pad row along x (pad 1 west), as the board places L1.
+    # Body A = B = 8.0 +/-0.3 mm (8.3 max), height C = 3.7 +/-0.3 mm (4.0 max). Courtyard 0.25 mm beyond the pads in
+    # x and beyond the 8.3 mm maximum body in y. Eaton: no traces or vias under the part.
+    b = txt(-5.2, 5.2, "L_Eaton_SDCHA1V8040")
+    for num, x in (("1", -2.825), ("2", 2.825)):
+        b += '\t(pad "%s" smd rect (at %.3f 0) (size 2.85 6.6) (layers "F.Cu" "F.Paste" "F.Mask"))\n' % (num, x)
+    b += rect(-4.0, -4.0, 4.0, 4.0, "F.Fab", 0.1)
+    b += rect(-4.5, -4.4, 4.5, 4.4, "F.CrtYd")
+    for y in (-4.26, 4.26):
+        b += ('\t(fp_line (start -4.26 %.2f) (end 4.26 %.2f) (stroke (width 0.12) (type solid)) '
+              '(layer "F.SilkS"))\n') % (y, y)
+    b += ('\t(fp_text user "${REFERENCE}" (at 0 0 0) (layer "F.Fab")\n'
+          '\t\t(effects (font (size 1 1) (thickness 0.15))))\n')
+    b += ('\t(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Sunlord_SWPA8040S.step"\n'
+          '\t\t(offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n')
+    write("L_Eaton_SDCHA1V8040", "Eaton SDCHA1V8040 semi-shielded inductor, 8.0 x 8.0 x 4.0 mm max, Eaton "
+          "recommended PCB layout (ELX1097 p.3: L 8.5, G 2.8, H 6.6 mm); 3D model: a stock 8 x 8 x 4 mm drum "
+          "inductor body", b, attr="smd")
+
     b = txt(0, 2.0, "MD80_V3_Mechanical")
     for (x, y, r) in holes(1.55, 1.65):
         b += npth(x, -y, 2 * r)

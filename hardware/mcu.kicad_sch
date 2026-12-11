@@ -2691,7 +2691,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 295.91 36.83 270)
+		(at 297.18 36.83 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2701,7 +2701,7 @@
 		)
 		(uuid "293baa15-5a40-55cd-ac9f-0c1cc646c3e9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 295.91 36.83 0)
+			(at 297.18 36.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2761,9 +2761,9 @@
 			)
 		)
 	)
-	(global_label "HSE_OUT"
+	(global_label "HSE_OUT_X"
 		(shape passive)
-		(at 337.82 41.91 90)
+		(at 341.63 44.45 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2773,7 +2773,7 @@
 		)
 		(uuid "36d5e186-6e0f-5daa-9791-8dd5997c7600")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 337.82 41.91 0)
+			(at 341.63 44.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2979,7 +2979,7 @@
 	)
 	(global_label "HSE_IN"
 		(shape passive)
-		(at 317.5 40.64 90)
+		(at 321.31 40.64 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2989,7 +2989,7 @@
 		)
 		(uuid "496e17b2-e45c-5a12-a670-aa3c4f666f8f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 317.5 40.64 0)
+			(at 321.31 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3121,9 +3121,9 @@
 			)
 		)
 	)
-	(global_label "HSE_OUT"
+	(global_label "HSE_OUT_X"
 		(shape passive)
-		(at 298.45 34.29 0)
+		(at 299.72 34.29 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3133,7 +3133,7 @@
 		)
 		(uuid "555bd4aa-d873-5dbe-95cb-aed8757a4fca")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 298.45 34.29 0)
+			(at 299.72 34.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3387,7 +3387,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 317.5 45.72 270)
+		(at 321.31 45.72 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3397,7 +3397,7 @@
 		)
 		(uuid "7524624c-1cda-536d-bd13-e77059a285d0")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 317.5 45.72 0)
+			(at 321.31 45.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3507,7 +3507,7 @@
 	)
 	(global_label "HSE_IN"
 		(shape passive)
-		(at 293.37 34.29 180)
+		(at 294.64 34.29 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3517,7 +3517,31 @@
 		)
 		(uuid "84881359-1cf7-5401-a0e9-7e38bd4ba8b6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 293.37 34.29 0)
+			(at 294.64 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "HSE_OUT_X"
+		(shape passive)
+		(at 361.95 49.53 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "88dec262-ee0b-5653-890c-81cc4c9e7949")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 361.95 49.53 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3723,7 +3747,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 295.91 36.83 270)
+		(at 297.18 36.83 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3733,7 +3757,7 @@
 		)
 		(uuid "a898bcad-112b-5d93-82ee-7de84ca02b11")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 295.91 36.83 0)
+			(at 297.18 36.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4203,7 +4227,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 337.82 46.99 270)
+		(at 341.63 49.53 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4213,7 +4237,7 @@
 		)
 		(uuid "f0906bf2-5344-51a9-9d3d-a7478902a81c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 337.82 46.99 0)
+			(at 341.63 49.53 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4318,6 +4342,30 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+	)
+	(global_label "HSE_OUT"
+		(shape passive)
+		(at 361.95 44.45 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f8bd31cd-e9bd-528a-8841-c8580bd2257c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 361.95 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 	)
@@ -4509,7 +4557,7 @@
 	)
 	(symbol
 		(lib_id "Device:Crystal_GND24_Small")
-		(at 295.91 34.29 0)
+		(at 297.18 34.29 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4519,7 +4567,7 @@
 		(dnp no)
 		(uuid "37377c8e-ddcb-5fa7-8d3f-eaf133dd794b")
 		(property "Reference" "Y1"
-			(at 297.18 29.84 0)
+			(at 298.45 29.84 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4529,7 +4577,7 @@
 			)
 		)
 		(property "Value" "8MHz"
-			(at 297.18 31.75 0)
+			(at 298.45 31.75 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4539,7 +4587,7 @@
 			)
 		)
 		(property "Footprint" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
-			(at 295.91 34.29 0)
+			(at 297.18 34.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4550,7 +4598,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 295.91 34.29 0)
+			(at 297.18 34.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4561,7 +4609,7 @@
 			)
 		)
 		(property "Description" "Four pin crystal, GND on pins 2 and 4, small symbol"
-			(at 295.91 34.29 0)
+			(at 297.18 34.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4572,7 +4620,7 @@
 			)
 		)
 		(property "MPN" "ECS ECS-80-10-33-CGN-TR3"
-			(at 295.91 34.29 0)
+			(at 297.18 34.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4583,7 +4631,7 @@
 			)
 		)
 		(property "Note" "HSE for FDCAN bit timing at 8 Mbit/s; ECX-32, CL 10 pF, -40 to 85 C"
-			(at 295.91 34.29 0)
+			(at 297.18 34.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4616,7 +4664,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 337.82 44.45 0)
+		(at 341.63 46.99 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4626,7 +4674,7 @@
 		(dnp no)
 		(uuid "3f80a347-14bf-5d89-8ade-a73627deee39")
 		(property "Reference" "C69"
-			(at 338.07 42.67 0)
+			(at 341.88 45.21 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4636,7 +4684,7 @@
 			)
 		)
 		(property "Value" "12p"
-			(at 338.07 46.48 0)
+			(at 341.88 49.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4646,7 +4694,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 337.82 44.45 0)
+			(at 341.63 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4657,7 +4705,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 337.82 44.45 0)
+			(at 341.63 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4668,7 +4716,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 337.82 44.45 0)
+			(at 341.63 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4679,7 +4727,7 @@
 			)
 		)
 		(property "MPN" "Murata GRM1555C1H120JA01D"
-			(at 337.82 44.45 0)
+			(at 341.63 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4977,7 +5025,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 317.5 43.18 0)
+		(at 321.31 43.18 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4987,7 +5035,7 @@
 		(dnp no)
 		(uuid "8d4bba79-21c8-5a0f-8cf7-48448186a675")
 		(property "Reference" "C68"
-			(at 317.75 41.4 0)
+			(at 321.56 41.4 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4997,7 +5045,7 @@
 			)
 		)
 		(property "Value" "12p"
-			(at 317.75 45.21 0)
+			(at 321.56 45.21 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5007,7 +5055,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 317.5 43.18 0)
+			(at 321.31 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5018,7 +5066,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 317.5 43.18 0)
+			(at 321.31 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5029,7 +5077,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 317.5 43.18 0)
+			(at 321.31 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5040,7 +5088,7 @@
 			)
 		)
 		(property "MPN" "Murata GRM1555C1H120JA01D"
-			(at 317.5 43.18 0)
+			(at 321.31 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5778,6 +5826,107 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
+		(at 361.95 46.99 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "cb477b2c-06ad-5e81-b4fb-b58ede51f112")
+		(property "Reference" "R63"
+			(at 361.95 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "0"
+			(at 363.73 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 361.95 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 361.95 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small symbol"
+			(at 361.95 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2GE0R00X"
+			(at 361.95 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 07 clock, AN2867 sec. 3.5: footprint for a drive-level resistor REXT in series with OSC_OUT"
+			(at 361.95 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2a521d1e-d1b3-5956-b671-ad979540ab98")
+		)
+		(pin "2"
+			(uuid "ec0ba0a4-4f92-5b06-a3de-a1917c488020")
+		)
+		(instances
+			(project "better-md80"
+				(path "/8389d72d-e15f-5f6c-986a-3533667306b2/e25acfb1-0469-5fdc-b767-18232041b6d4"
+					(reference "R63")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small")
 		(at 113.03 167.64 0)
 		(unit 1)
 		(body_style 1)
@@ -5797,7 +5946,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1.5k"
 			(at 114.81 167.64 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5840,7 +5989,18 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2RKF1001X"
+		(property "MPN" "Panasonic ERJ-2RKF1501X"
+			(at 113.03 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 07 GPIO: PC13-PC15 total 3.11 -> 2.49 mA (limit 3 mA)"
 			(at 113.03 167.64 0)
 			(hide yes)
 			(show_name no)

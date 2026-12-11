@@ -1,0 +1,566 @@
+\input{preamble.tex}
+\input{../calc/out/06_numbers.tex}
+\title{better-md80, block 06: 5 V and 3.3 V supplies}
+\author{Design record, December 2026}
+\date{}
+\begin{document}
+\maketitle
+\sloppy
+
+This note checks the logic supplies: U2, the buck that makes +5V from the gate-drive rail; U3, the LDO that makes +3V3
+from +5V; and FB1 with its capacitors, which make the analogue rail +3V3A for the MCU's VDDA / VREF+ and the DRV8353's
+VREF. It starts from a load budget for both rails, then checks each part against the maker's limits. Every number comes
+from \texttt{calc/b06\_supply\_5v\_3v3.py}. Board values are from \texttt{tools/design.py} (cited as BOARD with its
+line) and \texttt{hardware/better-md80.kicad\_pcb} at main @ 85cb311 (read with KiCad's pcbnew). Nothing here is
+measured.
+
+\textbf{Owner decisions of 11 Dec 2026 that this revision follows} (\dec):
+\begin{itemize}
+\item The rail feeding U2 is now +16V (net \texttt{+12V} in \texttt{design.py} today): \rlVinSetLo--\rlVinMax\ V worst
+case above a 21.7 V bus, falling to about \rlVinLo\ V worst case at a 12 V bus (block 05). Overshoot and ripple come
+on top.
+\item U2, the TPS62163 (17 V recommended maximum), is replaced by a 5 V buck rated for at least 28 V, sized for at
+least \rlIrate\ A. This note picks the part and works the full circuit (sections~\ref{sec:cand}--\ref{sec:bom}).
+\item The AUX 5 V port gets a TI TPS2552 current limiter set to \rlIauxLimLo--\rlIauxLim\ mA (block 08).
+\end{itemize}
+The U3, C14, +3V3A damper and via changes of the previous revision stand.
+
+\section{The circuit (as on the board today)}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth]{fig/06_sch_a.png}\\[0.4em]
+\includegraphics[width=0.62\textwidth]{fig/06_sch_b.png}
+\end{center}
+
+Sheet \texttt{regulators}. Top: U2 (TPS62163, to be replaced) with C12, L2 and C13; U3. Bottom: C14, C15, the ferrite
+FB1, and C16, C17 on +3V3A. C65, C66 (sheet \texttt{mcu}) and C47 (sheet \texttt{gate\_driver}) also sit on +3V3A. The
+proposed U2 circuit is listed pin by pin in section~\ref{sec:bom}.
+
+\begin{center}
+\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.4cm}}
+\toprule
+Ref & Part (today) & Nets (BOARD line) & Job; this revision \\
+\midrule
+U2 & TI TPS62163DSGT, 5 V, 1 A, 17 V max & +12V in, +5V out (l.128--132) & 5 V buck; \textbf{replaced by TPS62932DRLR} \\
+C12 & 10 $\mu$F 25 V X7R 0805, Cal-Chip GMC21X7R106K25NT & +12V to GND (l.133) & U2 input capacitor; kept \\
+L2 & 2.2 $\mu$H, Murata DFE252012F-2R2M & SW5 to +5V (l.135) & \textbf{becomes 3.3 $\mu$H WE-MAPI 3020} \\
+C13 & 22 $\mu$F 10 V X7R 0805, Cal-Chip GMC21X7R226M10NT & +5V to GND (l.137) & output capacitor; kept, a second one added \\
+U3 & TI TLV75533PDBVR & +5V in, +3V3 out (l.139--141) & 3.3 V LDO; \textbf{becomes TLV75733PDBVR} \\
+C14 & 1 $\mu$F 10 V X7R 0402 & +5V to GND (l.142) & U3 input; \textbf{becomes 2.2 $\mu$F 0603} \\
+C15 & 2.2 $\mu$F 10 V X7R 0603, Murata GRM188R71A225KE15D & +3V3 to GND (l.143) & U3 output \\
+FB1 & Murata BLM18PG221SN1D, 0603 & +3V3 to +3V3A (l.144) & isolates the analogue rail \\
+C16, C65 & 1 $\mu$F 10 V X7R 0402, Cal-Chip GMC04X7R105K10NT & +3V3A (l.146, 264) & +3V3A bulk; C65 at VDDA \\
+C17, C66, C47 & 100 nF 16 V X7R 0402, Murata GRM155R71C104KA88J & +3V3A (l.147, 265, 226) & bypass at VREF+, DRV VREF \\
+C70, C64 & 100 nF 0402; 4.7 $\mu$F 10 V 0603 Cal-Chip GMC10X7R475K10NT & +5V at U6 (l.296); +3V3 (l.263) & CAN bypass; MCU bulk \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section*{Result}
+
+``Worst'' means the corner named in each section: tolerance, the X7R temperature limit, DC bias, ageing, the ends of
+the input range. Where a Cal-Chip capacitor has no maker DC-bias data, a Murata part of the same value, voltage, size
+and dielectric stands in for it (proxy).
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{1.6cm}}
+\toprule
+Check & Value & Limit & Status \\
+\midrule
+\endhead
+\multicolumn{4}{l}{\textit{Load budget}} \\
++5V normal / worst (CAN fault, AUX at its limiter) & \rlIfive\ / \rlIfiveW\ mA & U2 sized for \rlIrate\ A & \ok \\
++3V3 design current, \rlmargin\ \% margin & \rlIthree\ mA & U3 limit \rlIcLmin\ mA min & \ok \\
+\multicolumn{4}{l}{\textit{U2, TPS62932 (proposed)}} \\
+Highest +16V & \rlVinMax\ V & \rlTpsVinRec\ V rec.\ (\rlheadRec\ V left), \rlTpsVinAbs\ V abs.\ (\rlheadAbs\ V) & \ok \\
+Lowest +16V & \rlVinLo\ V & \rlVinReg\ V to hold 5 V & \ok \\
+On-time at \rlVinMax\ V, off-time at \rlVinLo\ V, at \rlfHi\ MHz & \rltonHi\ / \rltoffLo\ ns & $\geq$ \rltonMin\ / \rltoffMin\ ns & \ok \\
++5V set point and range & \rlVfive\ V; \rlVfiveLo--\rlVfiveHi\ V & 4.5--5.5 V (TCAN1044, U3) & \ok \\
+Inductor peak at \rlIdes\ A, worst L and $f$ & \rlIpk\ A & \rlIhsMin\ A (HS limit min) & \ok \\
+L2 $I_{sat}$ (30 \%) against the HS limit max & \rlIsatThirty\ A & \rlIhsMax\ A & \ok \\
+L2 height (bottom side) & \rlLH\ mm & \rlhBot\ mm & \ok \\
+Ripple ratio $K$ at \rlVinMax\ / \rlVinLo\ V & \rlKnom\ / \rlKmin\ \% of 2 A & 20--60 \%; $\geq$ 10 \% & \ok \\
+Output capacitance, two 22 $\mu$F, worst & \rlCoutW\ $\mu$F & \rlCtabMin\ $\mu$F min.\ effective (TI Table 10-2) & \ok \\
+Output capacitance, C13 alone (as built), worst & \rlCthirteenW\ $\mu$F & \rlCtabMin\ $\mu$F & \bad \\
++5V ripple, PWM / PFM, worst & \rlrippFive\ / \rldVpfm\ mV p-p & 0.5 \% of 5 V (\asm) & \ok \\
+Input capacitance at \rlVinMax\ V, worst (proxy) & \rlCtwelveW\ $\mu$F + \rlChfW\ nF; \rldVin\ mV p-p & TI example 400 mV & \ok \\
+UVLO start, typ / worst high & \rlVstart\ / \rlVstartHi\ V & about 8 V; below \rlVinLo\ V & \ok \\
+UVLO stop, worst high & \rlVstopHi\ V & below \rlVinLo\ V (stays on at a 12 V bus) & \ok \\
+EN at 17 V in & \rlVenMax\ V & \rlVenRec\ V & \ok \\
+U2 junction at \rlIdes\ A, EVM / JEDEC $\theta_{JA}$ & \rlTjEvm\ / \rlTjJedec\ $^\circ$C & \rlTjMaxTps\ $^\circ$C & \ok \\
+Switching band against PWM harmonics & \rlfLo--\rlfHi\ MHz $\pm$\rlfss\ \% & far above 50/100 kHz & \ok \\
+\multicolumn{4}{l}{\textit{U3, TLV757P (proposed)}} \\
+Headroom over dropout & \rlheadLdo\ V spare & $\geq 0$ & \ok \\
+C14 as built, worst (proxy) & \rlCfourteenW\ $\mu$F & \rlCeffMin\ $\mu$F effective & \bad \\
+C14 proposed 2.2 $\mu$F, worst & \rlCfourteenNewW\ $\mu$F & \rlCeffMin\ $\mu$F & \ok \\
+C15, worst & \rlCfifteenW\ $\mu$F & \rlCeffMin\ $\mu$F; total \rlCoutTot\ $\leq$ \rlCoutMax\ $\mu$F & \ok \\
+U3 junction, JEDEC / EVM $\theta_{JA}$ & \rlTjUthreeJedec\ / \rlTjUthreeEvm\ $^\circ$C & 125 $^\circ$C & \marg \\
+Current limit & \rlIclSeven\ A min & \rlIclRatio$\times$ the design current & \ok \\
++3V3 ripple from the buck (PSRR) & \rlrippThree\ mV p-p & none set & \ok \\
+Stock, TLV75533PDBVR & \rlstockTlvFive\ at DigiKey & build quantity & \bad \\
+\multicolumn{4}{l}{\textit{+3V3A filter}} \\
+FB1 DC drop & \rlVdropfb\ mV & VREF $\geq$ 3.0 V (DRV8353) & \ok \\
+LC resonance and peaking & \rlfzeroLo--\rlfzeroHi\ kHz, $Q$ = \rlQzero, +\rlHpkBuilt\ dB & covers \rlharmTq\ and \rlharmTwo\ kHz & \bad \\
+Rail impedance at the resonance & \rlZpkBuilt\ $\Omega$ (\rllsbBuilt\ LSB per mA) & 2 $\Omega$ target (\asm) & \bad \\
+Same with the proposed damper & \rlZpkDamp\ $\Omega$, +\rlHpkDamp\ dB & 2 $\Omega$ & \ok \\
+\multicolumn{4}{l}{\textit{Start-up and layout}} \\
+U2 output during the soft-start ramp & \rlItotstart\ mA & \rlIhsMin\ A & \ok \\
+VDDA above VDD while VDD $<$ 1 V & $\leq$ \rlovershoot\ mV & \rlVddaOver\ mV & \ok \\
+Input capacitor between VIN and GND (old U2) & C12 by AGND, \rldCtwelvePgnd\ mm from PGND; no pad via & TI layout rule & \bad \\
++5V via to VBUS (R3 pad) & \rldViaVbus\ mm & \rlclrBtwo\ mm uncoated (IPC B2) & \bad \\
+GND via at C13.2 / C14.2 & \rldViaCthirteen\ / \rldViaCfourteen\ mm away & short return & \marg \\
+\bottomrule
+\end{longtable}
+}
+
+\section*{Inputs}
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+Quantity & Value & Tag & Source \\
+\midrule
+\endhead
++16V at U2 & \rlVinSetLo--\rlVinMax\ V; \rlVinLo\ V at a 12 V bus & \dec & owner, 11 Dec 2026, via block 05 \\
+AUX 5 V limiter & \rlIauxLimLo--\rlIauxLim\ mA & \dec & owner, 11 Dec 2026, block 08 (TI TPS2552) \\
+U2 sizing floor & $\geq$ \rlIrate\ A & \dec & owner, 11 Dec 2026 \\
+Ambient around the board & \rlTamb\ $^\circ$C & \asm & 00\_requirements O2 \\
+PWM / torque loop & \rlfpwm\ / \rlftq\ kHz & \study\ / \pub & 00\_requirements R4 \\
+AUX 5 V requirement & \rlIaux\ mA & \pub & R5 \\
+TPS62932 VIN & 3.8--\rlTpsVinRec\ V rec., \rlTpsVinAbs\ V abs.; EN $\leq$ \rlVenRec\ V & \ds & TI SLUSEA4D (Aug 2022) 8.1, 8.3 p.5 \\
+TPS62932 FB reference & \rlVfbMin--\rlVfbMax\ mV ($-40$ to 150 $^\circ$C) & \ds & SLUSEA4D 8.5 p.6 \\
+TPS62932 current limits & HS \rlIhsMin--\rlIhsMax\ A; minimum PFM peak \rlIpeakMin\ A & \ds & SLUSEA4D 8.5 pp.6--7 \\
+TPS62932 frequency, RT = GND & \rlfLo / \rlfNom / \rlfHi\ MHz; spread $\pm$\rlfss\ \% at $f_{SW}/128$ & \ds & SLUSEA4D p.7; 9.3.10 p.23 \\
+TPS62932 min.\ on / off time & \rltonMin\ / \rltoffMin\ ns; max duty \rlDmax\ \% & \ds & SLUSEA4D p.7; p.1 \\
+TPS62932 EN & rise \rlVenRise\ (max \rlVenRiseMax) V; fall \rlVenFall\ (min \rlVenFallMin) V; $I_p$ \rlIp, $I_h$ \rlIh\ $\mu$A & \ds & SLUSEA4D p.6; eq.\ 3--5 p.21 \\
+EN pull-up current tolerance & $\pm$\rlIpTol\ \% & \asm & TI gives typical values only \\
+TPS62932 soft start & 4.5 / 5.5 / 6.5 $\mu$A; $C_{SS}\geq$ \rlCssMin\ nF & \ds & SLUSEA4D p.7, p.4; eq.\ 6 \\
+TPS62932 LC at 5 V, 1.2 MHz & \rlLtab\ $\mu$H; $C_{eff}$ \rlCtabTyp\ typ, \rlCtabMin\ $\mu$F min & \ds & SLUSEA4D Table 10-2 p.32 \\
+TPS62932 $\theta_{JA}$ & \rlthEvmTps\ (EVM) / \rlthJedecTps\ (JEDEC) $^\circ$C/W & \ds & SLUSEA4D 8.4 p.6 \\
+TPS6293x efficiency & Fig.\ 8-21 (TPS62932, 5 V, 500 kHz); 8-18 / 8-19 (3.3 V, 500 / 1200 kHz) & \ds & SLUSEA4D pp.11--12, traced from the vector paths by script \\
+L2 & 3.3 $\mu$H $\pm$20 \%, \rlLdcr\ m$\Omega$ max, $I_{sat}$ \rlIsatTen\ (10 \%) / \rlIsatThirty\ (30 \%) A typ, $I_{RP}$ \rlIrp\ A, \rlLH\ mm & \ds & Würth 74438336033 (WE-MAPI 3020) data sheet rev.\ 003.001, 2024-03-12 \\
+TLV757P (U3) & dropout \rlVdoMax\ mV at 1 A; limit \rlIclSeven\ A min; $\theta_{JA}$ \rlthEvm\ / \rlthJedec\ $^\circ$C/W & \ds & TI SBVS322C (Mar 2024) 5.4--5.5 \\
+TLV755P / TLV757P common & VIN 5.5 rec., 6.0 V abs.; $C_{eff}\geq$ 0.47 $\mu$F; $\pm$\rlTlvAcc\ \% & \ds & TI SBVS320D (Sep 2024), SBVS322C \\
+TLV755P PSRR, lowest 100 kHz--3 MHz & \rlpsrrHundred\ dB at 100 mA, \rlpsrrFiveHundred\ dB at 500 mA & \ds & SBVS320D Fig.\ 5-1, traced \\
+MLCC capacitance at DC bias & see each section & \ds & Murata SimSurfing, 25 $^\circ$C (85 $^\circ$C for C15), read 11 Dec 2026 \\
+MLCC tolerance, temperature, ageing & K $-$10 \% / M $-$20 \%, X7R $-$15 \%, $-$5 \% & \ds\ / \asm & part codes; EIA X7R; ageing assumed \\
+FB1 & \rlLfb\ $\mu$H, DCR \rlRfbdc\ $\Omega$ max, \rlIfbr\ A & \ds & Murata SimSurfing BLM18PG221SN1 \\
+STM32G491, AS5147P, TCAN1044AEV, MAX3490, DRV8353F & see the load budget & \ds & DS13122 Rev 4; AS5147P rev.\ 1.00; SLLSFN9; 19-0333 Rev 2; SLVSFV1B \\
+LED $V_f$; MCU I/O; other VDDA; AUX capacitance; ESR & 1.7 / 1.2 V; 5 mA; 1 mA; \rlCaux\ $\mu$F; 5 m$\Omega$ & \asm & \\
+Board geometry & see sections & \brd & better-md80.kicad\_pcb @ 85cb311 \\
+\bottomrule
+\end{longtable}
+}
+
+\section{Load budget}
+
+Every load is at its datasheet maximum, or at a bound where the datasheet gives none.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{6.6cm}}
+\toprule
+Rail & Load & mA & Basis \\
+\midrule
+\endhead
++3V3 & STM32G491 core, 170 MHz, PLL & \rlLmcu & DS13122 Table 21 max at 85 $^\circ$C (all peripherals off) \\
++3V3 & STM32G491 peripherals & \rlLmcuper & $278\unit{\mu A/MHz}\times 170\unit{MHz}$, Table 34 ``ALL peripherals'' (typical): every peripheral clocked \\
++3V3 & LEDs D60, D61 & \rlLled & $2\times(3.3-1.7)/1\unit{k\Omega}$ \\
++3V3 & K1 LED through R70 & \rlLkone & $(3.3-1.2)/680\unit{\Omega}$ \\
++3V3 & R40, R41 pull-ups & \rlLpull & $2\times 3.3/10\unit{k\Omega}$ \\
++3V3 & MCU I/O switching & \rlLio & assumed \\
++3V3 & TCAN1044AEV VIO & \rlLcanio & $I_{IO}$ dominant max \\
++3V3 & AS5147P & \rlLenc & $I_{DD}$ max \\
++3V3 & MAX3490 and its RS-422 line & \rlLrs & $2.2\unit{mA}+3.3\unit{V}/100\unit{\Omega}$ \\
++3V3A & three ADCs at 4 Msps & \rlLadc & $3\times(730+140)\unit{\mu A}$ \\
++3V3A & other VDDA current & \rlLvdda & assumed \\
++3V3A & DRV8353 VREF & \rlLvref & $I_{VREF}$ max \\
++3V3A & thermistor bias R33, R79 & \rlLntc & thermistors shorted \\
+\midrule
++3V3A & total & \rlIthreeA & \\
++3V3 & total, with +3V3A & \rlIthreeRaw & \\
++3V3 & design current, +\rlmargin\ \% & \rlIthree & \\
+\midrule
++5V & U3 input & \rlLldo & design current + $I_{GND}$ \\
++5V & TCAN1044AEV VCC, dominant into 60 $\Omega$ & \rlLcan & held dominant; \rlLcanf\ mA with a bus fault \\
++5V & AUX 5 V & \rlLaux & R5; up to \rlIauxLim\ mA through the TPS2552 \\
++5V & normal design current & \rlIfive & \\
++5V & worst: CAN fault and AUX at the limiter's top & \rlIfiveW & every U2 load check uses at least this \\
++5V & U2 design current & \rlIdes\ A & owner's floor, \rlratingMargin\ \% above the worst \\
+\bottomrule
+\end{longtable}
+}
+
+\section{Choosing the new U2}\label{sec:cand}
+
+Requirements: 5.0 V out; VIN max $\geq$ 28 V; at least \rlIrate\ A; small package; switching well above the PWM
+harmonics, preferably above 1 MHz; DigiKey stock. Candidates read through DigiKey's API on 11 Dec 2026:
+
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{0.5cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{3.3cm}}
+\toprule
+Part & VIN (abs.) V & A & $f_{SW}$ MHz & Package & Stock & Note \\
+\midrule
+\textbf{TI TPS62932DRLR} & 3.8--30 (32) & 2 & 1.2 (RT to GND) & SOT-583, 1.6$\times$2.1 mm & \rlcandStockA & chosen \\
+TI LMR51420YDDCR & 4.5--36 (38) & 2 & 1.1 fixed & SOT-23-6 thin, 2.9$\times$1.6 mm & \rlcandStockB & HS limit up to 5.1 A: needs a larger inductor; larger package \\
+TI LMR50410XDBVR & 4--36 & 1 & 0.7 fixed & SOT-23-6 & \rlcandStockC & below 1 MHz \\
+\bottomrule
+\end{longtable}
+}
+
+Rejected on stock (DigiKey, same day): TPS560430YFDBVR (3), TPS560430XDBVR (0), TPS62175DQCR (0, and 0.5 A),
+LMR33620CRNXR (0), Diodes AP63205WU-7 (0). The TPS62933 (3 A) works too, but its high-side limit of up to 5.8 A (SLUSEA4D p.6) would need a larger
+inductor. The TPS62932 is the smallest package, needs no frequency resistor for 1.2 MHz, has internal compensation, and
+KiCad 10's own library has both its symbol (\texttt{Regulator\_Switching:TPS62932}, pins RT 1, EN 2, VIN 3, GND 4, SW 5,
+BST 6, SS 7, FB 8) and its footprint (\texttt{Package\_TO\_SOT\_SMD:SOT-583-8}). It runs in PFM at light load
+(section~\ref{sec:ind}).
+
+\section{U2: input voltage, timing and frequency}
+
+\begin{itemize}
+\item \textbf{Highest input.} \rlVinMax\ V against \rlTpsVinRec\ V recommended and \rlTpsVinAbs\ V absolute maximum
+(SLUSEA4D 8.3, 8.1): \rlheadRec\ V (\rlheadRecPct\ \%) and \rlheadAbs\ V (\rlheadAbsPct\ \%) of margin for overshoot and
+ripple.
+\item \textbf{Lowest input.} With the maximum duty of \rlDmax\ \%,
+$V_{IN(min)} = (V_{OUT} + I\,(R_{DS,HS}+R_L))/D_{max} = \rlVinReg\unit{V}$ at \rlIdes\ A, far under \rlVinLo\ V.
+\item \textbf{Timing.} At the fastest frequency (\rlfHi\ MHz) the on-time at \rlVinMax\ V is
+$D/f = \rlDhi/\rlfHi\unit{MHz} = \rltonHi\unit{ns}$ ($\geq$ \rltonMin\ ns) and the off-time at \rlVinLo\ V is
+$(1-D)/f = \rltoffLo\unit{ns}$ ($\geq$ \rltoffMin\ ns). The on-time would only reach its minimum at about
+\rlVinTonLim\ V in.
+\item \textbf{Frequency.} RT tied to GND gives \rlfLo--\rlfHi\ MHz (SLUSEA4D p.7), with $\pm$\rlfss\ \% spread spectrum
+modulated at $f_{SW}/128$ = \rlfm\ kHz. That band covers the \rlharmLo th to \rlharmHi th harmonic of the 50 kHz PWM,
+so no low harmonic is near it. Because U2 is not synchronised to the PWM, its ripple aliases into the 50 kHz current
+samples at an arbitrary low frequency whatever $f_{SW}$ is chosen; the defence is attenuation (U3's PSRR and the
++3V3A filter, sections~\ref{sec:psrr} and \ref{sec:filter}).
+\end{itemize}
+
+\section{U2: output voltage}
+
+SLUSEA4D eq.\ 1, with the recommended $R_{FBB}$ = \rlRfbb\ k$\Omega$:
+\begin{gather*}
+R_{FBT} = \frac{V_{OUT}-V_{REF}}{V_{REF}}\,R_{FBB} = \frac{5-0.8}{0.8}\times\rlRfbb\unit{k\Omega} = \rlRfbtIdeal\unit{k\Omega}
+\ \to\ \rlRfbt\unit{k\Omega}\ (E96),\\
+V_{OUT} = 0.8\times\Bigl(1+\frac{\rlRfbt}{\rlRfbb}\Bigr) = \rlVfive\unit{V}.
+\end{gather*}
+With $V_{REF}$ = \rlVfbMin--\rlVfbMax\ mV over temperature and 1 \% resistors at opposite corners,
++5V is \rlVfiveLo\ to \rlVfiveHi\ V: inside the TCAN1044's 4.5--5.5 V and under U3's 5.5 V. The divider draws
+\rlIfb\ $\mu$A. $R_{FBT}$ is under 100 k$\Omega$, so TI's feed-forward capacitor (10.2.2.10) is not needed; a 0402
+footprint across $R_{FBT}$, left empty, costs nothing.
+
+\section{U2: inductor L2}\label{sec:ind}
+
+SLUSEA4D eq.\ 16 with TI's ripple ratio $K$ = 0.4 of the 2 A rating gives
+$L = \frac{V_{IN}-V_{OUT}}{f_{SW}K I_{OUT,max}}\cdot\frac{V_{OUT}}{V_{IN}} = \rlLeqSixteen\unit{\mu H}$ at \rlVinMax\ V;
+Table 10-2 lists \rlLtab\ $\mu$H for 5 V at 1.2 MHz. \textbf{L2 = 3.3 $\mu$H, Würth 74438336033} (WE-MAPI 3020,
+3.0$\times$3.0$\times$\rlLH\ mm). Its ripple (eq.\ 15):
+\begin{gather*}
+\Delta I_L = \frac{V_{OUT}}{V_{IN}}\cdot\frac{V_{IN}-V_{OUT}}{L\,f_{SW}} = \rldInom\unit{A}\ \text{at}\ \rlVinMax\unit{V}\ (K = \rlKnom\ \%),\\
+\rldImax\unit{A}\ \text{with}\ L = \rlLmin\unit{\mu H},\ f = \rlfLo\unit{MHz}.
+\end{gather*}
+At \rlVinLo\ V the ripple is \rldIlo\ A ($K$ = \rlKmin\ \%), above the 10 \% TI asks for to avoid subharmonic
+oscillation. Peak and rms current at the \rlIdes\ A design current (eq.\ 17, 18):
+\begin{gather*}
+I_{L,peak} = I_{OUT} + \frac{\Delta I_L}{2} = \rlIpk\unit{A}\ <\ I_{HS,min} = \rlIhsMin\unit{A},\\
+I_{L,rms} = \sqrt{I_{OUT}^2 + \Delta I_L^2/12} = \rlILrms\unit{A}\ <\ I_{RP} = \rlIrp\unit{A}.
+\end{gather*}
+U2 could deliver \rlIavail\ A before the minimum current limit. TI asks for $I_{sat}$ at least the high-side limit, so
+that a short cannot saturate the inductor: L2 holds 30 \% of its inductance up to \rlIsatThirty\ A, \rlIsatRatio\
+times the \rlIhsMax\ A maximum limit, and loses under 10 \% up to \rlIsatTen\ A, above the \rlIpk\ A working peak. Its
+DCR loss is \rlPL\ mW at \rlIdes\ A. It is \rlLH\ mm tall, inside the \rlhBot\ mm envelope under the board where U2 sits
+today. KiCad 10 has its footprint: \texttt{Inductor\_SMD:L\_Wuerth\_MAPI-3020}. Figure~\ref{fig:buck} shows the
+currents over the input range.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{fig/06_buck.png}
+\caption{L2 peak currents against U2's input voltage, with $L$ = \rlLmin\ $\mu$H and $f_{SW}$ = \rlfLo\ MHz.}
+\label{fig:buck}
+\end{figure}
+
+\textbf{PFM.} At light load the TPS62932 sends pulses that peak at \rlIpeakMin\ A (minimum peak current, p.7). Each
+rises for $L I_{pk}/(V_{IN}-V_{OUT})$ = \rltonPfm\ ns, falls for $L I_{pk}/V_{OUT}$ = \rltfallPfm\ ns and carries
+$Q = \tfrac12 I_{pk}(t_{on}+t_{fall})$ = \rlQpfm\ nC. The pulse rate $I_{OUT}/Q$ is \rlfpfmHundred\ kHz at 100 mA and
+\rlfpfmThirty\ kHz at 30 mA; above about \rlIpfm\ mA U2 switches at the full 1.2 MHz. With the MCU running, +5V draws
+well over 100 mA, so in service the ripple stays in the high hundreds of kHz or above.
+
+\section{U2: output capacitors}
+
+Table 10-2 gives, for 5 V at 1.2 MHz with 3.3 $\mu$H, \rlCtabTyp\ $\mu$F typical and \rlCtabMin\ $\mu$F minimum
+\emph{effective} output capacitance, and says the minimum must be checked over all conditions. C13 (proxy Murata
+GRM21BZ71A226ME15) holds \rlCthirteenFive\ $\mu$F at 5.0 V and \rlCthirteenHi\ $\mu$F at \rlVfiveHi\ V; worst
+($\times 0.8\times0.85\times0.95$) \rlCthirteenW\ $\mu$F. One part fails the \rlCtabMin\ $\mu$F minimum. \textbf{Two
+in parallel} (C13 and a new C21, same part) give \rlCoutW\ $\mu$F worst and \rlCoutN\ $\mu$F nominal, matching TI's
+typical value. The second 22 $\mu$F is therefore kept, now as a requirement of the new buck.
+
+Ripple at \rlVinMax\ V, worst parts (eq.\ 20, 19):
+\begin{gather*}
+\Delta V_C = \frac{\Delta I_L}{8 f_{SW} C_{OUT}} = \rldVc\unit{mV},\qquad \Delta V_{ESR} = \Delta I_L\,R_{ESR} = \rldVesr\unit{mV};\\
+\text{PFM:}\ \Delta V \leq Q/C_{OUT} = \rldVpfm\unit{mV}.
+\end{gather*}
+Load step: an AUX device plugging in draws up to the \rlIauxLim\ mA limit. Eq.\ 21 with that step, 5 \%
+(\rldVstep\ mV) allowed and $K$ from the nominal ripple asks for \rlCminStep\ $\mu$F: met. The output LC corner is
+\rlfLC\ kHz.
+
+\section{U2: input capacitors and their placement}\label{sec:cin}
+
+\textbf{Value.} C12 (proxy Murata GRM21BZ71E106KE15, 10 $\mu$F 25 V 0805) holds \rlCtwelveLo\ $\mu$F at \rlVinLo\ V,
+\rlCtwelveSet\ $\mu$F at \rlVinSetLo\ V and \rlCtwelveMax\ $\mu$F at \rlVinMax\ V, from \rlCtwelveZero\ $\mu$F at 0 V:
+at the top of the range it keeps less than a fifth (\rlCtwelveLossPct\ \% lost); worst \rlCtwelveW\ $\mu$F. The new
+100 nF 50 V 0402 (C18, Murata GRM155R71H104KE14J) holds \rlChfMax\ nF at \rlVinMax\ V (\rlChfW\ nF worst). Input
+ripple (eq.\ 23) at \rlIdes\ A and the lowest frequency:
+\[
+\Delta V_{IN} = \frac{I_{OUT}\times 0.25}{C_{IN} f_{SW}} = \rldVin\ \text{mV p-p}\ (\rldVinW\ \text{mV at the worst load}),
+\]
+against the 400 mV of TI's own design example; C10 and C40 on the same rail add to it. The rms current is
+$I_{OUT}\sqrt{D(1-D)}$ = \rlIcinrms\ A at \rlVinLo\ V (eq.\ 22). Pass. A 10 $\mu$F 50 V 1206 would keep about twice the
+capacitance, but the two TDK parts checked (CGA5L1X7R1H106K160AC, C3216X7R1H106K160AC) had no DigiKey stock.
+
+\textbf{Placement} (second check, item 5). The review found the old U2's C12 by its AGND end,
+\rldCtwelvePgnd\ mm from PGND, and no via in its pad: \textbf{confirmed} on the board. The new part changes the pins,
+so the fix becomes a layout rule for the new site (SLUSEA4D 12.1):
+\begin{enumerate}
+\item C18 (100 nF) directly across pin 3 (VIN) and pin 4 (GND), on the same side as U2, with C12 next to it.
+\item L2, C12, C13, C21 and U2 on the same side; the SW trace short and wide.
+\item GND vias at C12, C13, C21 and C18 ground pads and at U2 pin 4 (the old item-15 finding at C13.2,
+\rldViaCthirteen\ mm from a via, applies to the new site too).
+\item The FB divider close to pin 8, its top fed by a separate trace from the output capacitors, away from SW; the SS
+capacitor and the RT ground close to pins 7 and 1; the BST capacitor close to pins 6 and 5.
+\end{enumerate}
+
+\section{U2: loop, BST, RT}
+
+The TPS62932 is peak-current-mode with internal compensation; there is no external loop network. Stability rests on
+staying inside Table 10-2: $L$ = 3.3 $\mu$H (\rlLmin\ $\mu$H at $-$20 \%) and effective $C_{OUT}$ from
+\rlCoutW\ to \rlCoutN\ $\mu$F against \rlCtabMin\ minimum and \rlCtabTyp\ typical. TI says a design at the minimum must
+be verified with a Bode plot and load steps; this note does not measure, so that is open for the first boards. BST:
+100 nF X7R, rated at least 16 V (10.2.2.5): Murata GRM155R71C104KA88J (16 V), already on the BOM; the optional BST
+resistor is not fitted. RT: pin 1 tied to GND ($<$ 1 k$\Omega$, Table 9-1) for 1.2 MHz; no part.
+
+\section{U2: EN undervoltage lockout}
+
+The 5 V rail should start at about 8 V on +16V and must start below the \rlVinLo\ V that +16V can fall to at a 12 V
+bus. With R1 from +16V to EN and R2 from EN to GND, SLUSEA4D eq.\ 3 and 4 for a target start of \rlVstartT\ V and stop
+of \rlVstopT\ V give R1 = \rlRoneIdeal\ k$\Omega$ and R2 = \rlRtwoIdeal\ k$\Omega$; E96: \textbf{R1 = \rlRone\ k$\Omega$,
+R2 = \rlRtwo\ k$\Omega$}. The thresholds follow from the EN pin's pull-up currents ($I_p$ below the threshold, $I_p+I_h$
+above it):
+\[
+V_{START} = V_{EN,rise}\Bigl(1+\frac{R_1}{R_2}\Bigr) - I_p R_1,\qquad V_{STOP} = V_{EN,fall}\Bigl(1+\frac{R_1}{R_2}\Bigr) - (I_p+I_h) R_1.
+\]
+Typical: start \rlVstart\ V, stop \rlVstop\ V. Worst high start (rise threshold \rlVenRiseMax\ V, R1 +1 \%, R2 $-$1 \%,
+$I_p$ $-$\rlIpTol\ \%): \rlVstartHi\ V, \rlstartMargin\ V under the \rlVinLo\ V low-bus rail. Worst low start
+\rlVstartLo\ V. Stop over the corners: \rlVstopLo\ to \rlVstopHi\ V, so once running U2 stays on at a 12 V bus.
+The typical start sits a little under 8 V so that the worst case keeps margin to 9 V. On EN at 17 V in (eq.\ 5):
+\rlVenMax\ V, under \rlVenRec\ V. The internal VIN UVLO (\rlUvloInt\ V max) is below all of this.
+
+\section{U2: soft start and efficiency}
+
+\textbf{Soft start} (eq.\ 6): $t_{SS} = C_{SS} V_{REF}/I_{SS}$ = \rlCss\ nF $\times$ 0.8 V / 5.5 $\mu$A = \rltss\ ms
+(\rltssMin--\rltssMax\ ms), above the \rlCssMin\ nF minimum: Murata GRM155R71H103KA88D, already on the BOM. The
+fastest ramp is \rlslope\ mV/$\mu$s. Inrush into +5V, \rlCfivezero\ $\mu$F at 0 V plus an assumed \rlCaux\ $\mu$F AUX
+device, is \rlIinrfive\ mA; U3 follows the ramp and draws \rlIinrthree\ mA for +3V3. Together \rlItotstart\ mA, well
+under the \rlIhsMin\ A limit.
+
+\textbf{Efficiency and dissipation.}\label{sec:eff} TI has no TPS62932 5 V curve at 1.2 MHz. The loss is built from
+three traced curves (vector paths, by script): Fig.\ 8-21 (TPS62932, 5 V, 500 kHz) gives the loss at 500 kHz, and the
+difference between Fig.\ 8-19 and 8-18 (TPS62933, 3.3 V, 1200 vs 500 kHz) gives the extra switching loss at 1.2 MHz,
+taken as the same for 5 V out. The 19 V curves bound 16.64 V. At \rlIdes\ A:
+\[
+P = \underbrace{\rlPfiveHundred\unit{mW}}_{5\,V,\ 500\,kHz\ (\eta = \rletaFive\,\%)} + \underbrace{\rlPfreq\unit{mW}}_{\text{1.2 MHz penalty}}
+= \rlPdes\unit{mW}\ (\eta\approx\rletaDes\ \%),\qquad T_J = \rlTamb + \theta_{JA}P = \rlTjEvm\ \text{to}\ \rlTjJedec\ ^\circ\mathrm{C}
+\]
+with the EVM (\rlthEvmTps\ $^\circ$C/W) and JEDEC (\rlthJedecTps\ $^\circ$C/W) $\theta_{JA}$, against \rlTjMaxTps\
+$^\circ$C. The curves include their own inductor; L2's DCR loss is \rlPL\ mW. \textbf{Load on +16V} at the worst
+5 V load: \rlIinMax\ mA at \rlVinMax\ V, \rlIinSet\ mA at \rlVinSetLo\ V, \rlIinLo\ mA at \rlVinLo\ V
+(about \rlIinNorm\ mA at the normal load). This is block 05's load from this block.
+
+\section{Proposed U2 circuit}\label{sec:bom}
+
+Replaces U2, L2 and the U2 pin map of \texttt{design.py} l.128--138. Net \texttt{+12V} is the +16V rail.
+
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{1.6cm}}
+\toprule
+Ref & Value & Footprint & MPN & Nets & DigiKey \\
+\midrule
+\endhead
+U2 & TPS62932 & Package\_TO\_\allowbreak SOT\_SMD: SOT-583-8 & TI TPS62932DRLR & 1 RT, 4 GND = GND; 2 EN = EN5; 3 VIN = +12V; 5 SW = SW5; 6 BST = BST5; 7 SS = SS5; 8 FB = FB5 & \rlstockTps \\
+L2 & 3.3 $\mu$H & Inductor\_SMD: L\_Wuerth\_MAPI-3020 & Würth 74438336033 & SW5 -- +5V & \rlstockLtwo \\
+C12 & 10 $\mu$F 25 V & C\_0805 & Cal-Chip GMC21X7R106K25NT (unchanged) & +12V -- GND & \rlstockCtwelve \\
+C18 & 100 nF 50 V & C\_0402 & Murata GRM155R71H104\-KE14J & +12V -- GND, at pins 3/4 & \rlstockHf \\
+C19 & 100 nF 16 V & C\_0402 & Murata GRM155R71C104KA88J & BST5 -- SW5 & \rlstockBst \\
+C20 & 10 nF 50 V & C\_0402 & Murata GRM155R71H103KA88D & SS5 -- GND & \rlstockSs \\
+C13 & 22 $\mu$F 10 V & C\_0805 & Cal-Chip GMC21X7R226M10NT (unchanged) & +5V -- GND & \rlstockCthirteen \\
+C21 & 22 $\mu$F 10 V & C\_0805 & Cal-Chip GMC21X7R226M10NT & +5V -- GND & \rlstockCthirteen \\
+R9 & 52.3 k$\Omega$ 1 \% & R\_0402 & Panasonic ERJ-2RKF5232X & +5V -- FB5 & \rlstockRfbt \\
+R10 & 10.0 k$\Omega$ 1 \% & R\_0402 & Vishay CRCW040210K0FKED & FB5 -- GND & \rlstockRfbb \\
+R11 & \rlRone\ k$\Omega$ 1 \% & R\_0402 & Panasonic ERJ-2RKF3833X & +12V -- EN5 & \rlstockRone \\
+R12 & \rlRtwo\ k$\Omega$ 1 \% & R\_0402 & Vishay CRCW040269K8FKED & EN5 -- GND & \rlstockRtwo \\
+\bottomrule
+\end{longtable}
+}
+Footprints are in KiCad 10's standard libraries (\texttt{Capacitor\_SMD}, \texttt{Resistor\_SMD} for the passives).
+Refs C18--C21 and R9--R12 are unused in \texttt{design.py} today. R11 sees at most about 14 V; an 0402 is rated 50 V.
+
+\section{U3: dropout and input range}
+
+The TLV757P's pass transistor acts as a resistor in dropout, so
+$R_{DO}$ = \rlVdoMax\ mV / 1 A = \rlRdo\ $\Omega$ (the TLV755P's \rlVdoFive\ mV at 500 mA gives the same) and
+$V_{DO}$ = \rlRdo\ $\Omega\times$ \rlIthree\ mA = \rlVdo\ mV. U3 needs \rlVthreeHi\ V + \rlVdo\ mV = \rlVinNeed\ V;
++5V is at least \rlVfiveLo\ V, leaving \rlheadLdo\ V. +5V is at most \rlVfiveHi\ V, under 5.5 V recommended.
+
+\section{U3: capacitors C14 and C15}
+
+SBVS320D/SBVS322C Table 4-1 note 1: the effective capacitance at each pin must exceed 0.47 $\mu$F. \textbf{C14} as built
+(1 $\mu$F 10 V 0402, proxy Murata GRM155Z71A105KE01) holds \rlCfourteenHi\ $\mu$F at \rlVfiveHi\ V; worst
+\rlCfourteenW\ $\mu$F: fails on its own (second check, minor item, \textbf{confirmed}; the board meets the rule only
+through C13 a few mm away). Change C14 to 2.2 $\mu$F 10 V X7R 0603, Murata GRM188R71A225KE15D: \rlCfourteenNew\ $\mu$F
+at \rlVfiveHi\ V, \rlCfourteenNewW\ $\mu$F worst. \textbf{C15}: \rlCfifteenThree\ $\mu$F at 3.3 V and 25 $^\circ$C,
+\rlCfifteenHot\ $\mu$F at 85 $^\circ$C; worst \rlCfifteenW\ $\mu$F. All capacitance on +3V3 and +3V3A, damper
+included, is at most \rlCoutTot\ $\mu$F, under \rlCoutMax\ $\mu$F.
+
+\section{U3: dissipation, current limit and PSRR}\label{sec:psrr}
+
+\begin{gather*}
+P_{U3} = (V_{IN} - V_{OUT})(I_{OUT}+I_{GND}) = (\rlVfiveHi - \rlVthreeLo)\times \rlIthree\unit{mA} = \rlPUthree\unit{W},\\
+T_J = \rlTjUthreeJedec\ ^\circ\mathrm{C}\ (\theta_{JA}\ \rlthJedec),\ \rlTjUthreeEvm\ ^\circ\mathrm{C}\ (\rlthEvm).
+\end{gather*}
+The JEDEC board has no vias to its planes; this board has four ground planes and U3's GND pin has a via
+\rldViaUthree\ mm away, and the budget is a bound (\rlTjUthreeJedecRaw\ $^\circ$C without the margin). Still
+\textbf{marginal} against 125 $^\circ$C on the JEDEC figure (ambient limit \rlTaMaxJedec\ $^\circ$C); more GND copper
+and vias at U3 pin 2 are the cheap fix. Current limit \rlIclSeven\ A minimum; a short is held near \rlIscSeven\ mA
+(\rlPshortSeven\ W) until thermal shutdown cycles the part.
+
+\textbf{PSRR.} The +5V ripple is at most \rlrippFive\ mV p-p and sits at 0.2--1.4 MHz. The lowest PSRR on SBVS320D
+Fig.\ 5-1 between 100 kHz and 3 MHz (traced) is \rlpsrrHundred\ dB at 100 mA and \rlpsrrFiveHundred\ dB at 500 mA (the
+table in 5.5 quotes 52 dB at 1 MHz; the curve is lower and is used). +3V3 ripple:
+$\rlrippFive\unit{mV}\times 10^{-\rlpsrrFiveHundred/20}$ = \rlrippThree\ mV p-p, before FB1.
+
+\section{U3: stock and replacement}
+
+TLV75533PDBVR: \rlstockTlvFive\ at DigiKey on 11 Dec 2026; TLV75533PDYDR also 0. \textbf{Replacement: TI
+TLV75733PDBVR}, \rlstockTlvSeven\ the same day: the 1 A member of the family, with the same DBV pin-out (IN 1, GND 2,
+EN 3, NC 4, OUT 5; SBVS322C Fig.\ 4-1), the same capacitor rules, $\theta_{JA}$, $I_{GND}$ and PSRR table, and the same
+dropout resistance. No schematic or footprint change.
+
+\section{The +3V3A filter}\label{sec:filter}
+
+\textbf{DC.} \rlIthreeA\ mA through FB1 (DCR \rlRfbdc\ $\Omega$ max): \rlVdropfb\ mV. +3V3A stays above the DRV8353's
+3.0 V VREF minimum.
+
+\textbf{The resonance.} Below 1 MHz FB1 is an inductor in series with its DCR:
+$L = |X|/(2\pi f)$ = \rlXfbone\ $\Omega$ / ($2\pi\times$1 MHz) = \rlLfb\ $\mu$H (Murata's data starts at 1 MHz;
+the inductance is taken as flat below it, \asm). The capacitance on +3V3A at 3.3 V:
+\begin{gather*}
+C = 2\times\rlConeuthree\unit{\mu F} + 3\times \rlChundredthree\unit{nF} = \rlCA\unit{\mu F}\ (\rlCAlo\ \text{to}\ \rlCAhi),\\
+f_0 = \frac{1}{2\pi\sqrt{LC}} = \rlfzero\unit{kHz},\quad Z_0 = \sqrt{L/C} = \rlZzero\unit{\Omega},\quad Q = \frac{Z_0}{R_{DCR}+R_{ESR}} = \rlQzero
+\end{gather*}
+($f_0$ = \rlfzeroLo--\rlfzeroHi\ kHz over tolerance; $Q$ is \rlQzeroHalf\ at half the maximum DCR). The resonance sits on
+the second harmonics of the PWM (\rlharmTwo\ kHz) and the torque loop (\rlharmTq\ kHz). Disturbance on +3V3 reaches
++3V3A amplified by up to +\rlHpkBuilt\ dB, and current drawn from +3V3A sees up to \rlZpkBuilt\ $\Omega$: 1 mA at the
+peak moves VREF+ by \rlvmABuilt\ mV, \rllsbBuilt\ LSB of the 12-bit ADC. The CSA bias and the ADC reference share the
+node, so the zero reading is ratiometric; the current signal, the bus-voltage reading and the thermistor readings are
+not all. Being synchronous with the PWM, the error is a fixed offset or gain error that moves with operating point.
+Against the 2 $\Omega$ target used here (\asm), the as-built filter fails.
+
+\textbf{Damping.} A series R--C branch across C (Erickson and Maksimovi\'c, \emph{Fundamentals of Power Electronics},
+2nd ed., 10.4) leaves the DC path and FB1's high-frequency isolation untouched. With $n = C_b/C$:
+\[
+R_{opt} = Z_0\sqrt{\frac{(2+n)(4+3n)}{2n^2(4+n)}},\qquad \|Z_{out}\|_{peak} = Z_0\sqrt{\frac{2(2+n)}{n}}.
+\]
+$C_b$ = 4.7 $\mu$F 10 V X7R 0603 holds \rlCd\ $\mu$F at 3.3 V (proxy), so $n$ = \rlnrat, $R_{opt}$ = \rlRopt\ $\Omega$ and
+the lossless peak \rlZpkopt\ $\Omega$. Sweeping $R_f$ over every tolerance corner with FB1's real loss, \rlRd\ $\Omega$
+gives the lowest worst peak, \rlZpkDamp\ $\Omega$ (from \rlZpkBuilt), and the transfer peak falls from +\rlHpkBuilt\ to
++\rlHpkDamp\ dB at \rlfHpkDamp\ kHz. Attenuation at the bottom of U2's band stays $\rlHswDamp$ dB. The alternatives
+(1 $\Omega$ in series with FB1: +\rlHpkSer\ dB, \rlZpkSer\ $\Omega$, but a track cut and a \rlVdropser\ mV
+load-dependent drop; 1 $\Omega$ in FB1's place: no peak, but only $\rlHswRes$ dB at U2's band and $\rlHtenRes$ dB at
+10 MHz) were not chosen.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig/06_filter.png}
+\caption{+3V3A filter, nominal capacitances. Left: transfer from +3V3. Right: impedance seen by the loads on +3V3A.
+Capacitors modelled as $C$ + ESR only, so the curves above a few MHz are optimistic.}
+\label{fig:filter}
+\end{figure}
+
+\section{Sequencing and start-up}\label{sec:seq}
+
+\begin{enumerate}
+\item \textbf{+16V $\to$ +5V.} U2 starts when +16V passes \rlVstart\ V (\rlVstartHi\ V worst), then ramps +5V in
+\rltss\ ms.
+\item \textbf{+5V $\to$ +3V3.} U3's EN is tied to IN; above its UVLO (\rlTlvUvlo\ V max) +3V3 follows +5V, so it
+rises no faster than \rlslope\ mV/$\mu$s.
+\item \textbf{VDD and VDDA} (DS13122 3.10): while VDD $<$ 1 V, VDDA must stay below VDD + 300 mV. VDDA is VDD through
+FB1; on the ramp it can lead by at most $S\sqrt{LC}$ = \rlovershoot\ mV. At power-down VDD may fall below VDDA only if
+under 1 mJ is involved; +3V3A stores \rlEpd\ $\mu$J. Pass.
+\item \textbf{Power-down reverse current in U3} (SBVS322C 7.1.1, OUT $>$ IN + 0.3 V): if the AUX and CAN loads pull
++5V down faster than +3V3 discharges, the +3V3 capacitors feed +5V back through U3 for a fraction of a millisecond.
+Not sized here (open item).
+\end{enumerate}
+
+\section{Second check findings in this block}
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{9.4cm}}
+\toprule
+Finding & Verdict & Evidence \\
+\midrule
+\endhead
+Item 2: raise +12V to about 14 V; TPS62163 VIN max 17 V & confirmed; superseded & The owner raised the rail to 15.2--16.64 V and replaced U2 with a 30 V part: \rlheadRec\ V margin to its recommended maximum. \\
+Item 5: U2 GND pins have no via; C12 by the AGND end & confirmed & Old pin 1 nearest via 2.29 mm, pin 4 0.85 mm, pad 0 vias; C12 GND pad \rldCtwelvePgnd\ mm from PGND. The new U2 needs a new layout; the rule is in section~\ref{sec:cin}. \\
+Item 15: C13.2, C14.2 far from a via & confirmed & \rldViaCthirteen\ and \rldViaCfourteen\ mm; add a via at each. \\
+Item 4: VBUS to +5V via 0.33 mm & confirmed & +5V via (147.30, 88.30) is \rldViaVbus\ mm edge to edge from R3 pad 1 (VBUS, F.Cu), under the \rlclrBtwo\ mm IPC B2 gap unless coated (O6). \\
+Minor: DC-bias derating of C14 & confirmed & \rlCfourteenW\ $\mu$F worst, below 0.47 $\mu$F. \\
+Minor: TPS62163 is an 85 $^\circ$C part & confirmed; superseded & The TPS62932 is rated $T_J$ $-40$ to 150 $^\circ$C. \\
+Stock: TLV75533PDBVR now 0 & confirmed & \rlstockTlvFive; TLV75733PDBVR \rlstockTlvSeven. \\
+\bottomrule
+\end{longtable}
+}
+
+\section{Changes this note calls for}
+
+DigiKey stock read through the API on 11 Dec 2026, all package types. No design file has been changed.
+
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.9cm}}
+\toprule
+Ref & Now & Change to & Why (section) & DigiKey stock \\
+\midrule
+\endhead
+U2 circuit & TPS62163DSGT, L2 2.2 $\mu$H, C12, C13 & TPS62932DRLR circuit, every line in section~\ref{sec:bom} & owner decision; VIN $\geq$ 28 V (\ref{sec:cand}--\ref{sec:bom}) & see \ref{sec:bom} \\
+U3 & TLV75533\-PDBVR & TI TLV75733PDBVR & no stock & \rlstockTlvSeven \\
+C14 & 1 $\mu$F 10 V 0402 & 2.2 $\mu$F 10 V X7R 0603, Murata GRM188R71A225KE15D & 0.47 $\mu$F effective & \rlstockCfifteen \\
+new, +3V3A & -- & damper to GND near C16/C65: \rlRd\ $\Omega$ 1 \% 0402 Vishay CRCW04021R00FKED in series with 4.7 $\mu$F 10 V X7R 0603 Cal-Chip GMC10X7R475K10NT & +3V3A resonance (\ref{sec:filter}) & \rlstockRd\ / \rlstockCd \\
+C13.2, C14.2, new U2 site & vias 2.6--2.8 mm away & GND via at each capacitor ground pad and at U2 pin 4 & item 15 (\ref{sec:cin}) & -- \\
++5V via at (147.30, 88.30) & \rldViaVbus\ mm to R3 & $\geq$ \rlclrBtwo\ mm from VBUS copper, or coat (O6) & item 4 & -- \\
+U3 pin 2 & one via & more GND copper / vias & $T_J$ marginal (\ref{sec:psrr}) & -- \\
+\bottomrule
+\end{longtable}
+}
+The previous revision's L2 MPN correction (DFE252012F-2R2M to -2R2M=P2) is dropped: L2 changes part.
+
+\section{Not covered}
+
+\begin{itemize}
+\item \textbf{Measurements.} Nothing is measured. U2's loop (Bode plot and load step, as TI asks for designs near the
+Table 10-2 minimum), its ripple, U3's temperature and the +3V3A ripple should be checked on the first boards.
+\item \textbf{The new U2 layout}: placement, copper and vias are a rule list here, not a checked layout; the U2 site
+must be re-placed.
+\item \textbf{Efficiency at 1.2 MHz} is an estimate from three curves, two of them for a sister part at 3.3 V.
+\item \textbf{Cal-Chip capacitors}: no maker DC-bias data; Murata curves stand in (open item).
+\item \textbf{Assumed inputs}: EN pull-up current tolerance, MLCC ageing and ESR, LED forward voltages, MCU I/O and
+other VDDA current, AUX device capacitance, the 20 \% margin, FB1's inductance below 1 MHz, the 2 $\Omega$ target.
+\item \textbf{+16V ripple and overshoot} from the LM5017 (block 05), the TPS2552's own behaviour (block 08), the
+clearance fix as a whole (blocks 03/05), U3 reverse current at power-down, heat from the power stage nearby (O3), EMI.
+\end{itemize}
+
+\textbf{New open items.} (a) Is R5's AUX 5 V 150 mA per port or in total (the limiter now bounds it at
+\rlIauxLim\ mA)? (b) Input capacitance of AUX devices. (c) DC-bias data for the Cal-Chip MLCCs. (d) Whether to guard
+U3 against reverse current at power-down. (e) U2 loop verification on the first boards.
+
+\textbf{Dependencies.} Block 05: +16V of \rlVinSetLo--\rlVinMax\ V (\rlVinLo\ V at a 12 V bus); it carries up to
+\rlIinMax\ mA at \rlVinMax\ V and \rlIinLo\ mA at \rlVinLo\ V for U2. Block 08: TPS2552 limit \rlIauxLimLo--\rlIauxLim\
+mA, CAN, RS-422 and AUX loads. Block 07: MCU current and VDDA / VREF+ decoupling (C65, C66). Blocks 02/04: DRV8353 VREF
+on +3V3A.
+
+\end{document}

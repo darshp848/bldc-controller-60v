@@ -17,7 +17,10 @@ from spicelib import RawRead
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
-LTSPICE = r"C:\Users\darsh\AppData\Local\Programs\ADI\LTspice\LTspice.exe"
+# LTspice: $LTSPICE, else the per-user install under %LOCALAPPDATA%
+LTSPICE = os.environ.get("LTSPICE") or os.path.join(
+    os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local"),
+    "Programs", "ADI", "LTspice", "LTspice.exe")
 
 FET = (".model ISC022 VDMOS(Rg=1.4 Vto=2.8 Rd=0.9m Rs=0.4m Rb=1.5m Kp=180 lambda=0.02 "
        "Cgdmax=2.2n Cgdmin=19p a=0.45 Cgs=5.2n Cjo=9.0n m=0.55 VJ=0.9 Is=5p N=1.05 TT=12n "

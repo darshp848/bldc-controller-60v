@@ -18,3 +18,5 @@ hardware/base/*.kicad_prl
 sim/out/bus_sweep.json
 sim/out/sens_*/
 sim/out/_aborted/
+docs/design/tex/build/
+docs/design/calc/out/*.log

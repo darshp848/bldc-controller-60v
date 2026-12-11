@@ -30,9 +30,30 @@ Coordinates below are STEP coordinates, origin on the rotor axis, +Y towards AUX
 | Encoder IC | (0, 0), bottom side | TSSOP-14, 1.2 mm tall (MD80 part is also 1.2 mm) |
 
 Height envelope measured from the STEP: components reach **4.0 mm above** the top copper
-(excluding connectors) and **2.3 mm below** the bottom. The tallest top parts here are the
-SMB TVS (2.3 mm), the 1210 capacitor (2.5 mm) and L1 (1.8 mm); the tallest bottom parts
-are SOIC-8 (1.75 mm) and SOP-4 (2.1 mm). All fit inside the MD80 envelope.
+(excluding connectors) and **2.3 mm below** the bottom (`docs/design/00_requirements.md`, R6).
+Heights below are for the parts of `docs/design/09_change_list.md`.
+
+Top side, tallest parts:
+
+- **L1**, Eaton SDCHA1V8040-101-R, 8.0 x 8.0 x 4.0 mm max (Eaton ELX1097, read 11 Dec 2026), exactly the
+  4.0 mm limit. The part fails electrically (20 V rated voltage; change list section 4) and is to be replaced.
+  The best candidate, Panasonic ETQ-P4M101KVC, is 10.7 x 10.0 x 4.0 mm max and needs the U1/L1 area
+  re-placed. The old L1 (Wurth MAPI-4020) was 2.1 mm.
+- **D1**, 5.0SMDJ60A (SMC), 2.3 mm.
+
+Bottom side, tallest parts:
+
+- **L2**, Wurth 74438336033 (MAPI-3020), 2.0 mm (block 06).
+- **Bus capacitors** C100-C123 and C5, TDK C3216X7S2A225K160AE, 1.9 mm maximum (block 03).
+- **C10**, Samsung CL31B106KLHNNNE (1206), 1.8 mm maximum (block 05). The old C10, a 1210 at 2.5 mm nominal,
+  sits on the bottom and did not fit the 2.3 mm envelope. This file used to place it on the top side and say
+  every part fit; that was wrong.
+- **SOIC-8** (U6 TCAN1044, U8 MAX3490), 1.75 mm.
+- **K1**, Omron G3VM-101UR (VSON-4), 1.3 mm (block 08). The CPC1017N SOP-4 it replaces was 2.1 mm.
+- **C76**, 47 nF C0G 1206, 0.95 mm (block 02).
+
+The notes do not list the heights of U2 (TPS62932, SOT-583-8) or the TPS2552 (SOT-23-6); check them when they
+are placed.
 
 ## Things to verify before the first build
 
@@ -41,9 +62,11 @@ are SOIC-8 (1.75 mm) and SOP-4 (2.1 mm). All fit inside the MD80 envelope.
    board uses: edge row (x = -21.98) CAN H / GND / VBUS at y = +10 / +7 / +4, rear row
    CAN L / GND / VBUS. Check continuity against a genuine MD80 or a MAB cable before power-up;
    getting this wrong puts 60 V on CAN. The mapping is one line (`MICROFIT_PINS` in
-   `tools/design.py`). The CAN side has no CAN-to-VBUS fault tolerance: the TCAN1044A is
-   rated +/-58 V on the bus pins, the PESD2CAN ESD diode 24 V and the CPC1017N termination
-   switch 60 V, so a mis-wired cable or a short in the harness destroys them.
+   `tools/design.py`). The CAN side does not tolerate a short to a 60 V bus: the TCAN1044A is
+   rated +/-58 V on the bus pins. The new ESD diode D70 (PESD2CANFD60LT-QR, 60 V working) and
+   termination switch K1 (G3VM-101UR, 100 V) do survive it while K1 is off. If K1 is on, R71 takes
+   about 26 W and opens (block 08). Whether to claim "CAN survives a short up to 58 V" or move
+   to a higher-rated transceiver is an open owner decision (block 08).
 2. **AUX pin order.** Pin 1 = +5 V is assumed at the end shown on MAB's AUX photos
    (+x end for AUX1, -y end for AUX2). Same check with a MAB encoder cable.
 3. **Screw notch next to AUX1.** The only remaining DRC error is J3's courtyard touching the

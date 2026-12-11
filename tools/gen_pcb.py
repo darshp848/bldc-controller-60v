@@ -21,9 +21,9 @@ import pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from sexp import parse, find, find1  # noqa: E402
+from localpaths import KICAD_FOOTPRINTS as STOCK  # noqa: E402
 
 HW = os.path.normpath(os.path.join(HERE, "..", "hardware"))
-STOCK = "C:/Users/darsh/AppData/Local/Programs/KiCad/10.0/share/kicad/footprints/"
 MECH = json.load(open(os.path.join(HERE, "..", "mech", "md80_v3_mech.json")))
 OX, OY = 150.0, 100.0  # board origin (rotor axis) in KiCad page coordinates
 

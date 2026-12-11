@@ -4,7 +4,10 @@
 # usage: bash tools/route_finish.sh <route_dir with pre.kicad_pcb + board.ses>
 set -uo pipefail
 cd "$(dirname "$0")/../hardware"
-KICAD="${KICAD:-/c/Users/darsh/AppData/Local/Programs/KiCad/10.0/bin}"
+# KiCad: $KICAD, else the per-user install under %LOCALAPPDATA% (no user name in the repo)
+LAD="${LOCALAPPDATA:-$HOME/AppData/Local}"
+command -v cygpath >/dev/null 2>&1 && LAD="$(cygpath -u "$LAD")"
+KICAD="${KICAD:-$LAD/Programs/KiCad/10.0/bin}"
 K="$KICAD/kicad-cli.exe"; PY="$KICAD/python.exe"
 RD="$1"
 cp "$RD/pre.kicad_pcb" better-md80.kicad_pcb

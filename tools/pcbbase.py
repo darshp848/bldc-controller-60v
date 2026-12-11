@@ -12,7 +12,9 @@ import sys
 
 import pcbnew
 
-sys.path.insert(0, os.environ.get("VIBE_PCB_SCRIPTS", "C:/Users/darsh/.claude/skills/vibe-pcb/scripts"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from localpaths import VIBE_PCB_SCRIPTS  # noqa: E402
+sys.path.insert(0, VIBE_PCB_SCRIPTS)
 import kipcb  # noqa: E402
 from kipcb_net import read_net  # noqa: E402
 

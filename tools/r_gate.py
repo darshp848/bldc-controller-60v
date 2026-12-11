@@ -27,14 +27,16 @@ def gate_drive(B):
         B.via("GND", x, y)
 
     # ---- top-row supply pins: DVDD and VGLS caps on F
-    B.trk("DVDD", [U4p(38), (143.75, 93.75), ("C46", "1")], 0.2)
-    B.trk("VGLS", [U4p(40), (142.75, 94.05), (141.95, 94.05), (141.95, 92.0), ("C45", "1")], 0.2)
+    B.trk("DVDD", [U4p(38), (143.75, 93.75), (143.25, 93.25), ("C46", "1")], 0.2)
+    B.trk("VGLS", [U4p(40), (142.75, 94.05), (141.95, 94.05), (141.7, 93.8), ("C45", "1")], 0.2)
+    # their GND pads join on top and return through C77's GND via (r_pwr): no via between them and R8's SW pad
+    B.trk("GND", [("C45", "2"), ("C46", "2"), ("C77", "2")], 0.25)
 
     # ---- left column: charge pump on F to C43; pins 3-9 to the via columns
     B.trk("CPL", [U4p(1), (141.62, 95.05), (141.2, 94.63), ("C43", "2")], WE)
     B.trk("CPH", [U4p(2), (140.8, 95.55), (139.625, 94.375), ("C43", "1")], WE)
     XO, XI = 140.2, 140.9
-    for n, net, x in ((3, "+12V", XI), (4, "VDRAIN", XO), (5, "VCP", XI), (6, "GHA", XO), (7, "PHA", XI),
+    for n, net, x in ((3, "+16V", XI), (4, "VDRAIN", XO), (5, "VCP", XI), (6, "GHA", XO), (7, "PHA", XI),
                       (8, "GLA", XO), (9, "SPA", XI)):
         y = 95.05 + 0.5 * (n - 1)
         B.trk(net, [U4p(n), (x, y)], WE)
@@ -47,9 +49,17 @@ def gate_drive(B):
     B.trk("SNA", [(143.73, 105.15), (143.73, 112.0), (146.3, 112.0)], WK, "In3.Cu")
     B.via("SNA", 146.3, 112.0, **VS)
     B.trk("SNA", [(146.3, 112.0), ("RS1", "3")], WK)
-    # VM (pin 3) caps and VCP / VDRAIN cap on B.Cu; VDRAIN's via lands in the In4 VBUS plane
-    B.trk("+12V", [(XI, 96.05), (XI, 95.4), (140.35, 94.85), ("C41", "1")], 0.3, "B.Cu")
-    B.trk("+12V", [("C41", "1"), (136.0, 94.82), ("C40", "1")], 0.3, "B.Cu")
+    # VM (pin 3) caps on B.Cu (block 02: C40 / C77 / C78 10 uF 1206, C41 100 nF, C11 1 uF): pin 3's via -> C41 ->
+    # C78 -> C11 -> C40, and C11 on to the 16 V feedback divider's top (C8 / R6, r_pwr); C77 is at L1 (r_pwr)
+    B.trk("+16V", [(XI, 96.05), (XI, 95.4), (140.35, 94.85), ("C41", "1")], 0.3, "B.Cu")
+    B.trk("+16V", [("C41", "1"), (139.0, 94.0)], 0.3, "B.Cu")
+    B.trk("+16V", [("C78", "1"), ("C11", "1"), (136.6, 93.225), (136.2, 93.625), ("C40", "1")], 0.4, "B.Cu")
+    B.trk("+16V", [("C8", "2"), (137.12, 92.745), ("C11", "1")], 0.25, "B.Cu")
+    B.trk("+16V", [("R6", "1"), (135.925, 90.9), (136.4, 91.375), ("C8", "2")], 0.25, "B.Cu")
+    B.via("GND", 137.6, 95.6, **VS)                        # C11 return (D1's GND pad above)
+    B.trk("GND", [("C11", "2"), (137.6, 95.6)], 0.3, "B.Cu")
+    B.via("GND", 142.5, 93.45, **VS)                       # C78 return (between C45 / C46 and U4's top row)
+    B.trk("GND", [("C78", "2"), (142.5, 93.45)], 0.4, "B.Cu")
     B.trk("VCP", [(XI, 97.05), ("C44", "1")], WE, "B.Cu")
     # VDRAIN slew filter (B.Cu, west of the via columns): pin 4's via -> C44 (VCP cap) -> R82 (22 ohm to VBUS,
     # whose VBUS end joins TVS D1's east via) and C76 (2.2 uF to GND); one GND via serves C76 and C40
@@ -65,7 +75,8 @@ def gate_drive(B):
     B.trk("GND", [("C40", "2"), (135.65, 97.95), ("C76", "2")], 0.3, "B.Cu")
 
     # ---- phase A lanes
-    B.trk("GHA", [(XO, 97.55), (139.3, 98.45), (139.3, 101.0), (141.9, 103.6), (141.9, 113.95), (142.52, 114.25),
+    # (GHA / SHA at x 142.1 pass 0.2 mm east of Q1's drain-tab via array)
+    B.trk("GHA", [(XO, 97.55), (139.3, 98.45), (139.3, 101.0), (142.1, 103.8), (142.1, 113.95), (142.4, 114.25),
                   (142.82, 114.25)], WG, "In2.Cu")
     B.trk("GLA", [(XO, 98.55), (139.9, 98.85), (139.9, 100.6), (142.6, 103.3), (142.6, 113.0), (142.82, 113.3)],
           WG, "In2.Cu")
@@ -73,7 +84,7 @@ def gate_drive(B):
     # via: the Kelvin pair encloses no more area than phase C's
     B.trk("SPA", [(XI, 99.05), (XI, 100.3), (143.2, 102.6), (143.2, 105.35), (143.73, 105.88), (143.73, 113.2),
                   (146.3, 113.2)], WK, "In2.Cu")
-    B.trk("PHA", [(XI, 98.05), (141.5, 98.65), (141.5, 101.0), (141.9, 101.4), (141.9, 116.8), (140.3, 117.36)],
+    B.trk("PHA", [(XI, 98.05), (141.5, 98.65), (141.5, 101.0), (142.1, 101.6), (142.1, 116.8), (140.3, 117.36)],
           WG, "In3.Cu")
     B.via("GHA", 142.82, 114.25, **VS)
     B.via("GLA", 142.82, 113.3, **VS)
@@ -98,17 +109,18 @@ def gate_drive(B):
     for net, x, y, rest, w in (
             ("GLB", 143.75, 104.65, [(147.75, 104.65), (147.75, 117.9), (147.45, 118.2), (147.45, 122.9)], 0.25),
             ("GHB", 144.75, 104.1, [(152.85, 104.1), (152.85, 113.6)], WG),
-            ("GHC", 145.25, 103.55, [(158.1, 103.55), (158.1, 112.6), (162.85, 112.6), (162.85, 113.35),
-                                     (162.6, 113.6)], WG),
+            # GHC and SHC run east of Q5's drain-tab via array (between the DC-link GND via at x 162.0 and the VBUS
+            # via at x 164.0), GHC inside: SHC turns down east of GHC's column, so they do not cross
+            ("GHC", 145.25, 103.55, [(162.75, 103.55), (162.75, 113.45), (162.6, 113.6)], WG),
             # SHC lands on the row via beside Q5's source pin 3, like SHA and SHB, not out in the phase pour
-            ("PHC", 145.75, 103.0, [(158.9, 103.0), (158.9, 111.9), (163.35, 111.9), (163.35, 117.9),
-                                    (161.8, 117.9), (161.25, 117.36)], WG)):
+            ("PHC", 145.75, 103.0, [(163.25, 103.0), (163.25, 117.9), (161.8, 117.9), (161.25, 117.36)], WG)):
         y0 = 101.2 if net in ("GLB", "GHB", "PHC") else 101.9
         B.trk(net, [(x, y0), (x, y - 0.3)], WE, "In2.Cu")
         B.trk(net, [(x, y - 0.3), (x, y)] + rest, w, "In2.Cu")
     # In3: SHB to a phase-B via beside the high-side source pins
-    B.trk("PHB", [(144.25, 101.9), (144.25, 103.0), (152.85, 103.0), (152.85, 112.9), (151.6, 112.9),
-                  (151.6, 115.6), (151.0, 116.2)], WG, "In3.Cu")
+    # (stepping west round GHB's gate-resistor via at 152.85 / 113.6, 0.25 mm east of Q3's drain-tab via array)
+    B.trk("PHB", [(144.25, 101.9), (144.25, 103.0), (152.85, 103.0), (152.85, 112.25), (152.2, 112.9),
+                  (152.2, 115.6), (151.6, 116.2), (151.0, 116.2)], WG, "In3.Cu")
     B.via("PHB", 151.0, 116.2, **VS)
 
     # ---- pins 18-20 on F.Cu: GLC and SPC to In3 vias, SNC straight to the RS3 Kelvin pad

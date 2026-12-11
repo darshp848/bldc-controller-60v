@@ -15,7 +15,10 @@ from spicelib import RawRead
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
-LTSPICE = r"C:\Users\darsh\AppData\Local\Programs\ADI\LTspice\LTspice.exe"
+# LTspice: $LTSPICE, else the per-user install under %LOCALAPPDATA%
+LTSPICE = os.environ.get("LTSPICE") or os.path.join(
+    os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local"),
+    "Programs", "ADI", "LTspice", "LTspice.exe")
 TVS = "\n".join([
     ".model SMBJ60A D(BV=70 IBV=1m Rs=4.3 Cjo=1.2n Is=1p)",   # 96.8 V @ 6.2 A
     ".model SMCJ60A D(BV=70 IBV=1m Rs=1.73 Cjo=3n Is=1p)",    # 96.8 V @ 15.5 A

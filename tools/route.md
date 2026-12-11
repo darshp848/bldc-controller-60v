@@ -3,11 +3,13 @@
 Only needed if the placement is regenerated (`REGEN_PCB=1 bash tools/build.sh`), which
 discards all routing. Normal edits should be made in KiCad directly.
 
-Tools: KiCad 10 (per-user install), Freerouting 2.4.1 (`C:/Users/darsh/tools/freerouting-2.4.1.jar`)
-and the JRE 25 next to it. Commands assume Git Bash in the repo root.
+Tools: KiCad 10 (per-user install), Freerouting 2.4.1 (`$FREEROUTING`, e.g. `~/tools/freerouting-2.4.1.jar`)
+and the JRE 25 next to it (`$JAVA`). Commands assume Git Bash in the repo root.
 
 ```bash
-K=/c/Users/darsh/AppData/Local/Programs/KiCad/10.0/bin
+K="$(cygpath -u "$LOCALAPPDATA")/Programs/KiCad/10.0/bin"
+FREEROUTING="${FREEROUTING:-$HOME/tools/freerouting-2.4.1.jar}"
+JAVA="${JAVA:-$HOME/tools/jdk-25.0.4.1+1-jre/bin/java.exe}"
 cd hardware
 # 1. local power pours, power vias, QFN fan-out, Specctra export -> route/board.dsn
 "$K/python.exe" ../tools/route_pcb.py pours
@@ -15,7 +17,7 @@ cp better-md80.kicad_pcb route/pre.kicad_pcb
 # 2. keep the In1 GND plane free of signals
 sed -i '/(layer In1.Cu/{n;s/(type signal)/(type power)/}' route/board.dsn
 # 3. autoroute
-/c/Users/darsh/tools/jdk-25.0.4.1+1-jre/bin/java.exe -jar /c/Users/darsh/tools/freerouting-2.4.1.jar \
+"$JAVA" -jar "$FREEROUTING" \
     -de route/board.dsn -do route/board.ses -mp 8 -mt 16 --gui.enabled=false
 cd ..
 # 4. import, hand-route leftovers, board-wide pours + stitching, silkscreen, DRC

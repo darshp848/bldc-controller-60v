@@ -1,0 +1,862 @@
+\input{preamble.tex}
+\input{../calc/out/05_numbers.tex}
+\title{better-md80, block 05: the gate-drive supply\\(U1, TI LM5017 constant on-time buck from the bus)}
+\author{Design record, December 2026}
+\date{}
+\newcommand{\us}{\,\mu\mathrm{s}}
+\begin{document}
+\maketitle
+
+U1 makes the rail that feeds the DRV8353 VM pin (U4) and the 5\,V buck U2. The net is called \texttt{+12V}. This note
+derives every part around U1 from the 12--60\,V bus. Block~02 asked for \textbf{VM = \bkVMreq--\bkVMceil\,V at U4},
+because the DRV8353F gives $V_{GSH} \ge 9$\,V only at $V_{VM} = 15$\,V.
+
+\textbf{Owner decisions, 11 Dec 2026} (\dec), applied in this issue:
+\begin{itemize}
+\item The rail is this note's recommended design: 16\,V nominal, R6 576\,k$\Omega$ / R7 49.9\,k$\Omega$ (0.1\,\%),
+R5 130\,k$\Omega$, R8 33.2\,k$\Omega$, net renamed \texttt{+16V}.
+\item U2 (TPS62163, 17\,V maximum input) is replaced by a 5\,V buck rated for 28\,V or more; block~06 chooses it. The
+downstream limit is now: every part on \texttt{+16V} rated $\ge$ 25\,V.
+\item L1 becomes a larger inductor (82--150\,$\mu$H) instead of 22\,$\mu$H with a soft-start. No soft-start is added.
+\end{itemize}
+
+Every number is printed by \texttt{calc/b05\_supply\_12v.py}. LM5017 page, table and equation numbers refer to
+TI SNVS783K (Aug 2021), written ``DS''. Nothing here has been measured.
+
+\textbf{The short answer.}
+\begin{itemize}
+\item VM is \bkVloR--\bkVhiR\,V over the tolerance stack, for buses above \bkVinokR\,V. The LM5017 regulates the valley
+of an injected ripple, and that ripple grows with the bus. The ripple offset (\bksprrip\,V) and the reference
+tolerance (\bksprref\,V) alone are wider than block~02's 1\,V window. The owner accepted the \bkVhiR\,V top.
+\item A buck cannot exceed its input. Worst case, VM reaches \bkVMreq\,V only above a \bkVinokR\,V bus
+(\bkVinokRtyp\,V typical). At the 12\,V bus VM is \bkVtwelvewR\,V worst case, \bkVtwelvetR\,V typical. Block~02
+assumed 10--10.5\,V; the typical value agrees, the worst case is lower.
+\item \textbf{L1:} no inductor of 82--150\,$\mu$H with $I_{SAT} \ge 1.1$\,A exists within 6$\times$6$\times$4\,mm. The
+smallest is 8.0$\times$8.0$\times$4.0\,mm. The pick is \textbf{Eaton SDCHA1V8040-101-R} (100\,$\mu$H, 1.45\,A,
+\bkstockLnew\ in stock). It costs about \bkAdelta\,mm$^2$ more than today's site (section~\ref{sec:Lsel}). Eaton's
+datasheet ELX1097, read on 11 Dec 2026, confirms $L$, $I_{SAT}$ and $I_{rms}$, gives the DCR as \bkRdcnewtyp\,m$\Omega$
+$\pm$20\,\% and the land pattern, and brings two findings. \textbf{(1)} In current limit at 60\,V the peak,
+\bkIpkcl\,A on Eaton's $L(I)$ curve, is at $I_{SAT}$ (\bkIsatnew\,A, Eaton's 30\,\% roll-off point): margin
+\bkIsatmargin\,\%. During a TVS clamp event in current limit it is \bkIpkcltvs\,A. \textbf{(2)} Eaton states a rated
+operating voltage across the inductor of \bkVratednew\,V (``ref.''). L1 sees \bkVlsixty\,V at a 60\,V bus
+(\bkVlratio$\times$), and more than \bkVratednew\,V above a \bkVbusatrated\,V bus. Both are reported to the owner;
+the part is not changed here (section~\ref{sec:L}).
+\item The 82\,$\mu$H part (SDCHA1V8040-820-R, $I_{SAT}$ 1.6\,A) was checked at its $-$20\,\% tolerance, \bkLaltmin\,$\mu$H,
+as the coordinator asked. It starts in every corner, but the current fall in the forced off-time is \bkIfallE\,A, over
+the 0.70\,A rule. \textbf{It breaks the rule, so the 100\,$\mu$H part stays} (section~\ref{sec:Lalt}).
+\item With it the model starts at a 60\,V bus in every corner, whichever way the synchronous switch behaves during the
+forced off-time (section~\ref{sec:start}). The 68\,$\mu$H test case does not, so 82\,$\mu$H is the practical minimum.
+\end{itemize}
+
+\clearpage
+\section{The circuit}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig/05_circuit.png}
+\caption{U1 and its parts, redrawn from \texttt{tools/design.py}. Red dashed: what this note adds or changes.}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig/05_sch_a.png}\\[2pt]
+\includegraphics[width=\textwidth]{fig/05_sch_b.png}
+\caption{The same parts on \texttt{hardware/regulators.kicad\_sch} (the sheet is drawn with net labels, not wires).}
+\end{figure}
+
+\begin{center}
+\small
+\begin{longtable}{p{1.3cm}p{3.6cm}p{9.6cm}}
+\toprule
+Ref & Value (design.py line) & Job \\
+\midrule
+U1 & LM5017MRE (98) & 100\,V, 600\,mA synchronous buck. Constant on-time: each switching pulse lasts $t_{ON}$, set by
+R5 and the bus; the next pulse starts when FB falls below 1.225\,V. \\
+C5, C6, C42 & 2.2\,$\mu$F, 100\,nF, 100\,nF, 100\,V (103, 104, 215) & input capacitors: carry the pulsed input
+current. \\
+R5 & 178\,k$\Omega$ 0603 (111) & $R_{ON}$, from VIN to pin 4: sets $t_{ON}$ and so the switching frequency. \\
+R3, R4 & 100\,k$\Omega$, 12.7\,k$\Omega$ (105, 107) & UVLO divider: the bus voltage at which U1 starts and stops. \\
+C7 & 10\,nF (113) & bootstrap capacitor for the high-side switch's gate. \\
+C3 & 1\,$\mu$F 25\,V (114) & bypass of VCC, U1's internal 7.6\,V supply. \\
+L1 & 22\,$\mu$H WE-MAPI 4020 (115) & output inductor (becomes 100\,$\mu$H, 8$\times$8\,mm). \\
+R6, R7 & 422\,k$\Omega$, 49.9\,k$\Omega$ (118, 120) & feedback divider: sets the output voltage. \\
+R8, C8, C9 & 56.2\,k$\Omega$, 3.3\,nF, 100\,nF (121--125) & ripple injection (DS type 3): R8 and C8 integrate
+the switch-node voltage into a triangle; C9 couples it onto FB. The comparator needs at least 25\,mV of ripple there. \\
+C10, C11 & 22\,$\mu$F 25\,V 1210, 1\,$\mu$F (126, 127) & output capacitors. C12 (10\,$\mu$F, U2 input), C40, C41
+(U4 VM) sit on the same net. \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Result}
+
+Recommended design unless the row says ``today''. Bus range 12--\bkVbmax\,V; the TVS clamp
+(\bkVtvs\,V) is checked as an absolute-maximum event.
+
+\begin{center}
+\small
+\begin{longtable}{p{6.3cm}p{2.7cm}p{3.3cm}p{2.3cm}}
+\toprule
+Check & Value & Limit & Verdict \\
+\midrule
+\endhead
+VM lowest, bus $\ge$ \bkVinokR\,V, all tolerances & \bkVloR\,V & $\ge$ \bkVMreq\,V (block 02) & \ok \\
+VM highest, all tolerances & \bkVhiR\,V & \bkVMceil\,V asked; \bkVhiR\,V accepted (\dec) & \ok{} (by decision) \\
+VM highest against the parts on \texttt{+16V} & \bkRatingpctR\,\% of 25\,V & every part $\ge$ 25\,V & \ok \\
+Bus above which VM $\ge$ \bkVMreq\,V, worst / typical & \bkVinokR\,V / \bkVinokRtyp\,V & 12\,V bus (R1) & \bad{} (a
+buck cannot) \\
+VM at the 12\,V bus, worst / typical & \bkVtwelvewR\,V / \bkVtwelvetR\,V & DRV8353 VM $\ge$ 9.0\,V & \marg \\
+On-time at 60\,V, shortest & \bktonsixtyR\,ns & $\ge$ 100\,ns & \ok \\
+On-time at the \bkVtvs\,V clamp, shortest & \bktontvsR\,ns & $\ge$ 100\,ns & \marg \\
+Switching frequency range & \bkfminR--\bkfmaxR\,kHz & none in the DS & note \\
+FB ripple, lowest (bus \bkVinokR\,V) & \bkdfbminR\,mV & $\ge$ 25\,mV & \ok \\
+FB ripple, highest (60\,V) / FB peak & \bkdfbmaxR\,mV / \bkfbpkR\,V & FB OV 1.62\,V & \ok \\
+Peak inductor current, 60\,V, worst & \bkIpkR\,A & $<$ 0.70\,A & \ok \\
+Peak inductor current, 60\,V, worst, \emph{today} & \bkIpkT\,A & $<$ 0.70\,A & \bad \\
+Load the rail can carry before the limit, 60\,V & \bkImaxCOT\,A & load \bkIallR\,mA & \ok \\
+Current fall in the forced off-time at regulation & \bkIfallR\,A & $<$ 0.70\,A (no reversal) & \ok{} (\bkLfoldratio) \\
+Start-up at 60\,V, all corners, both sync-switch readings & \bksrBonworst{} (worst) & reaches VM & \ok{} (model) \\
+L1 footprint & 8.0$\times$8.0\,mm & $\le$ 6$\times$6\,mm (owner target) & \bad{} (none exists) \\
+L1 land pattern & Eaton ELX1097 p.3 (L 8.5, G 2.8, H 6.6\,mm) & maker's pattern & \ok \\
+L1 peak in current limit (1.30\,A + response), 60\,V & \bkIpkcl\,A & $I_{SAT}$ \bkIsatnew\,A & \bad{} (\bkIsatmargin\,\%;
+$L$ still \bkLfacpkcl\,\%) \\
+L1 peak in current limit at the \bkVtvs\,V clamp & \bkIpkcltvs\,A & $I_{SAT}$ \bkIsatnew\,A & \bad{} (clamp event; risk
+stated) \\
+82\,$\mu$H alternative: fall in the forced off-time at \bkLaltmin\,$\mu$H & \bkIfallE\,A & $<$ 0.70\,A & \bad{} (not
+used) \\
+L1 voltage at 60\,V / at the clamp & \bkVlsixty\,V / \bkVltvs\,V & \bkVratednew\,V rated operating (Eaton, ``ref.'')
+& \bad{} (above a \bkVbusatrated\,V bus) \\
+L1 RMS current, 60\,V & \bkIrms\,A & $I_{rms}$ \bkIrpnew\,A (40\,K rise) & \ok \\
+Output ripple / capacitive-to-injected ratio & \bkdVoutR\,mV / \bkcapratioR & ratio $<$ 1 (DS 8.2.1.2.6) & \ok \\
+C10 height, proposed part & 1.8\,mm max & $\le$ 2.0\,mm (R6: 2.3) & \ok \\
+C10 height, \emph{today} & 2.5\,mm nominal & $\le$ 2.3\,mm & \bad \\
+C40 (VM local) effective at \bkVhiR\,V & \bkCfdcR\,$\mu$F & DRV8353 $\ge$ 10\,$\mu$F & \bad{} (block 02) \\
+Input capacitance at 60\,V & \bkCin\,$\mu$F & $\ge$ \bkCinreq\,$\mu$F (eq. 17) & \ok \\
+UVLO turn-on, highest & \bkVonmax\,V & $<$ 12\,V bus & \ok \\
+UVLO turn-off, lowest & \bkVoffmin\,V & $\ge$ 7.5\,V (LM5017 VIN min) & \marg \\
+VIN at the TVS clamp & \bkVtvs\,V & 100\,V abs. max & \marg \\
+VCC fed from the rail through a diode & \bkVccdiode\,V & VCC $\le$ 13\,V abs. max & not allowed \\
+Junction temperature, 60\,V, highest frequency & \bkTjsx\,$^\circ$C & $\le$ 125\,$^\circ$C & \ok \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Inputs}
+
+\begin{center}
+\small
+\begin{longtable}{p{6.0cm}p{3.2cm}p{6.3cm}}
+\toprule
+Quantity & Value & Tag, source \\
+\midrule
+\endhead
+Bus range, nominal & \bkVbmin--\bkVbmax\,V, \bkVbnom\,V & \dec{} 11 Dec 2026; \pub{} (00\_requirements R1) \\
+TVS clamp, D1 5.0SMDJ60A & \bkVtvs\,V at 51.7\,A & \ds{} Littelfuse rev 07/02/26 v.4; \brd{} design.py 82 \\
+PWM frequency & \bkfpwm\,kHz & \study{} (00\_requirements R4) \\
+Ambient & \bkTamb\,$^\circ$C & \asm{} (open item O2) \\
+VM contract at U4 & \bkVMreq--\bkVMceil\,V asked; \bkVloR--\bkVhiR\,V accepted & block 02, 11 Dec 2026; \dec{} 11
+Dec 2026 \\
+FB reference & 1.200 / 1.225 / 1.250\,V & \ds{} Table 6.5 p.5 \\
+FB bias current; FB over-voltage & 60\,nA; 1.62\,V & \ds{} Table 6.5 p.5 \\
+On-time test points (min/typ/max) & 32\,V, 100\,k: 270/350/460\,ns; 48\,V, 100\,k: 188/250/336\,ns; 75\,V, 250\,k:
+250/370/500\,ns; 10\,V, 250\,k: 1880/3200/4425\,ns & \ds{} Table 6.6 p.5 \\
+Minimum off-time & 144\,ns (one value); 200\,ns used by TI in eq.~10 & \ds{} Table 6.6 p.6; p.16 \\
+Minimum on-time at max VIN & 100\,ns & \ds{} pin table p.3, Sec.~7.3.5 \\
+Minimum FB ripple & 25\,mV & \ds{} Sec.~7.3.1 p.10, Table 7-1 \\
+Current limit; response time & 0.70 / 1.02 / 1.30\,A; 150\,ns & \ds{} Table 6.5 p.5 \\
+Forced off-time after a limit trip & $0.07\,V_{IN}/(V_{FB}+0.2)\us$ & \ds{} eq.~4 p.11 \\
+Switch resistance, buck / sync & 0.8, 1.8\,$\Omega$ / 0.45, 1.0\,$\Omega$ (typ, max) & \ds{} Table 6.5 p.5 \\
+VCC regulator; VCC abs. max & 6.25 / 7.6 / 8.55\,V; 13\,V & \ds{} Table 6.5 p.5; Table 6.1 p.4 \\
+VIN operating current; VCC current at high frequency & 1.75\,mA; up to 7\,mA at 48\,V & \ds{} Table 6.5; Sec.~7.3.2
+p.11 \\
+UVLO threshold; hysteresis current & 1.19 / 1.225 / 1.26\,V; 10 / 20 / 29\,$\mu$A & \ds{} Table 6.5 p.5 \\
+$R_{\theta JA}$ (DDA); recommended $T_J$ max & 41.1\,$^\circ$C/W; 125\,$^\circ$C & \ds{} Tables 6.4, 6.3 \\
+L1 74438356220: L, tolerance & \bkLnom\,$\mu$H $\pm$20\,\% & \ds{} Würth rev 003.002 (2026-09-01) p.1 \\
+L1 $I_{SAT,10\%}$, $I_{SAT,30\%}$, $I_{RP}$ & 1.1, 2.45, 1.85\,A & same, p.1 \\
+L1 $R_{DC}$ typ / max (20\,$^\circ$C); operating voltage & \bkRdctyp / \bkRdcmax\,m$\Omega$; 80\,V & same, p.1 \\
+L1 inductance against current & 94\,\% at 0.7\,A, \bkLfaconethree\,\% at 1.3\,A & \calc{} traced from the vector curve,
+p.2 (linear axes) \\
+L1 winding temperature for $R_{DC}$ & 100\,$^\circ$C ($\times$\bkCuHot) & \asm \\
+New L1, Eaton SDCHA1V8040-101-R: $L$ (100\,kHz, 1\,Vrms, 0\,A, 25\,$^\circ$C); FLL min at $I_{SAT}$ & \bkLnewnom\,$\mu$H
+$\pm$20\,\%; 56\,$\mu$H & \ds{} Eaton ELX1097 (Dec 2022) p.2 table and notes 1--2 \\
+New L1 $I_{SAT}$ (peak for about 30\,\% roll-off, 25\,$^\circ$C); $I_{rms}$ (DC, about 40\,K rise) & \bkIsatnew\,A;
+\bkIrpnew\,A & \ds{} same, p.2 notes 3--4 \\
+New L1 DCR at 25\,$^\circ$C, typical / max & \bkRdcnewtyp{} / \bkRdcnew\,m$\Omega$ (300\,m$\Omega$ $\pm$20\,\%) & \ds{}
+same, p.2 \\
+New L1 rated operating voltage across the inductor & \bkVratednew\,V (``ref.'') & \ds{} same, p.2 note 6 \\
+New L1 inductance against current & \bkLfacnewpsevn\,\% at 0.7\,A, \bkLfacnewone\,\% at 1.0\,A, \bkLfacnewonethree\,\% at
+1.3\,A, \bkLfacnewsat\,\% at $I_{SAT}$; 40\,\% at 2.0\,A & \calc{} traced from the raster curve p.7 (0--1.6\,A); the
+2.0\,A point \asm{} (beyond the curve) \\
+New L1 size; land pattern & 8.0$\pm$0.3 $\times$ 8.0$\pm$0.3 $\times$ 3.7$\pm$0.3\,mm (4.0 max), semi-shielded, NiZn
+ferrite; pads L 8.5, G 2.8, H 6.6\,mm & \ds{} same, p.1 and p.3 \\
+ELX1097 source & eaton.com PDF (full URL and sha256 in the script), downloaded 11 Dec 2026; sha256 3ae6a4d9\ldots &
+\ds \\
+MLCC DC bias & see section~\ref{sec:cout} & \ds{} Samsung web datasheets (read 11 Dec 2026); other makers' parts by the
+Samsung part of the same size, voltage and dielectric (\asm{} proxy) \\
+X7R temperature, tolerance & $-$15\,\%, $-$10\,\% & EIA X7R; part data \\
+DRV8353F VM current, idle & 8.5 / 13\,mA & \ds{} TI SLVSFV1B Table 7.5 p.8 \\
+DRV8353F VM range; UVLO & 9--75\,V; falling 8.0--8.8\,V, rising 8.2--9.0\,V & \ds{} SLVSFV1B Tables 7.3, 7.5 \\
+ISC022N10NM6 $Q_g$, $Q_{gs}$, $Q_{gd}$ (0--10\,V), plateau & 73/91, 24/32, 11.9/18\,nC; 4.4\,V & \ds{} Infineon rev 2.1
+Table 6 \\
+Gate swing & 12\,V & \ds{} SLVSFV1B Table 7.5 (VGSH, VGSL max at VM 15\,V) \\
+5\,V buck U2 & replaced by a $\ge$28\,V part (block 06); the model starts it at the TPS62163's 2.9\,V & \dec{} 11
+Dec 2026; \ds{} TI SLVSAM2E Table 7.5 \\
+5\,V loads: AUX, CAN, 3.3\,V rail & 150, \bkIcan, \bkIthree\,mA & \pub{}; \ds{} TI SLLSFN9 ($I_{CC}$ dominant, 60\,$\Omega$);
+\asm{} (block 06 owns it) \\
+5\,V buck efficiency & \bketafive\,\% & \asm{} (block 06) \\
+SW rise + fall time & \bktrf\,ns & \asm \\
+Board values and geometry & design.py; distances below & \brd{} main @ 85cb311 \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Derivation}
+
+\subsection{The load on the rail}
+
+\textbf{DRV8353 VM.} The gate charge of the FET at the 12\,V gate swing, extending the datasheet's 0--10\,V figure with
+the slope above the plateau:
+\[
+Q_g(12) = Q_{g,10} + (12-10)\,\frac{Q_{g,10}-Q_{gs}-Q_{gd}}{10-V_{pl}}
+= \bkQgTenmax + 2\times\bkQgslope = \bkQgtwmax\unit{nC}\ (\text{max}),\quad \bkQgtwtyp\unit{nC}\ (\text{typ})
+\]
+Six gates switched once per PWM period: $6\,Q_g f_{PWM} = 6\times\bkQgtwmax\unit{nC}\times\bkfpwm\unit{kHz} =
+\bkIgatemax\unit{mA}$. Three low-side gates come from VGLS, a linear regulator from VM, so VM supplies that charge once
+(\bkIvglsmax\,mA). Three high-side gates come from the charge pump VCP; for a doubler VM supplies the delivered
+charge once ($k=1$) and the bound used here is twice ($k=2$, \asm, block 02 owns the exact figure):
+\[
+I_{VM} = I_{VM,idle} + 3Q_gf + k\cdot 3Q_gf = 13 + \bkIvglsmax + 2\times\bkIvglsmax = \bkIvmmax\unit{mA}\
+(\text{bound}),\qquad \bkIvmtyp\unit{mA}\ (\text{typical},\ k=1)
+\]
+
+\textbf{5\,V buck U2.} The 5\,V side: AUX 150\,mA + CAN \bkIcan\,mA + 3.3\,V rail \bkIthree\,mA = \bkIfive\,mA, so
+$P_5 = \bkPfive$\,W and $P_5/\eta = \bkPfivein$\,W from the rail. U2 is a constant-power load: it draws \bkItpsR\,mA at
+the new rail's lowest regulated value, \bkItpsT\,mA at today's, \bkItpstwelve\,mA in dropout at the 12\,V bus.
+
+Rail load bound used throughout: $I = I_{VM} + P_5/(\eta V) + V/(R_6+R_7)$ = \bkIallR\,mA at \bkVloR\,V
+(\bkIallT\,mA today). The original design.py note says ``about 0.2\,A''; the bound agrees.
+
+\subsection{On-time and frequency (R5)}
+
+The datasheet gives $t_{ON} = K\,R_{ON}/V_{IN}$ with $K = 1\times10^{-10}$ (eq.~3) and the frequency
+$f_{SW} = V_{OUT}/(K\,R_{ON})$ with $K = 9\times10^{-11}$ (eq.~1). Its own timing table (Table 6.6) spans more:
+$K = t_{ON}V_{IN}/R_{ON}$ gives, in units of $10^{-10}$,
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Test point & min & typ & max \\
+\midrule
+10\,V, 250\,k$\Omega$ & \bkKamin & \bkKatyp & \bkKamax \\
+32\,V, 100\,k$\Omega$ & \bkKbmin & \bkKbtyp & \bkKbmax \\
+48\,V, 100\,k$\Omega$ & \bkKcmin & \bkKctyp & \bkKcmax \\
+75\,V, 250\,k$\Omega$ & \bkKdmin & \bkKdtyp & \bkKdmax \\
+\bottomrule
+\end{tabular}
+\end{center}
+This note uses the table, interpolated linearly in $V_{IN}$ (at 60\,V: \bkKsixtymin / \bkKsixtytyp / \bkKsixtymax).
+\textbf{R5 = \bkRonNew\,k$\Omega$} (\dec, 11 Dec 2026). The first issue of this note derived it with 22\,$\mu$H, as
+the largest E96 value whose worst-case 60\,V peak stays at or below 95\,\% of the 0.70\,A minimum limit. With the
+100\,$\mu$H L1 that constraint is loose. R5 = 178\,k$\Omega$ would give a peak of \bkIpknewoneseventyeight\,A, a
+12\,V-bus rail of \bkVtwnewoneseventyeight\,V instead of \bkVtwnewonethirty\,V, and at most
+\bkfmaxnewoneseventyeight\,kHz. That would also need R6 and R8 re-derived, so it is noted, not proposed. Then:
+\[
+t_{ON,min}(60\unit{V}) = \frac{K_{min}R_{ON}}{V_{IN}} = \frac{\bkKsixtymin\times10^{-10}\times\bkRonNew\unit{k\Omega}}{60}
+= \bktonsixtyR\unit{ns} \ \ge 100\unit{ns};\qquad \text{at \bkVtvs\,V: } \bktontvsR\unit{ns}
+\]
+\[
+f_{SW} = \frac{V_{OUT}}{K R_{ON}}:\quad \bkfnomR\unit{kHz}\ \text{typ at 48\,V}\ (\text{eq.~1 with } 9\times10^{-11}:
+\bkfeqR\unit{kHz}),\quad \text{range } \bkfminR\text{--}\bkfmaxR\unit{kHz}
+\]
+The datasheet sets no frequency ceiling other than the minimum on- and off-times (eqs.~10, 11). The cost of the higher
+frequency is VCC and switching loss (section~\ref{sec:loss}). Today's 178\,k$\Omega$ gives \bkfnomT\,kHz typical.
+
+\subsection{Dropout: the rail at a low bus}\label{sec:drop}
+
+Below some bus voltage the converter runs at its largest duty cycle: an on-time, then the minimum off-time.
+\[
+D_{max} = \frac{t_{ON}}{t_{ON}+t_{OFF,min}},\qquad
+V_{OUT} = D_{max}V_{IN} - I\,[D\,R_{DS1} + (1-D)R_{DS2} + R_{L}]
+\]
+This is DS eq.~10 turned around; the bracket is the resistive drop of the two switches and the inductor. Worst case:
+$K_{min}$, $t_{OFF,min} = 200$\,ns (TI's own value in eq.~10; the table gives only 144\,ns), maximum resistances, the
+new inductor at 100\,$^\circ$C (\bkRdcnewhot\,m$\Omega$; today's \bkRdchot\,m$\Omega$) and the load bound. At the 12\,V bus:
+\[
+t_{ON} = \bktontwelvewR\unit{ns},\ D = \bkDtwelvewR,\ V_{OUT} = \bkVtwelvewR\unit{V}\ \text{(worst)}
+\]
+\[
+t_{ON} = \bktontwelvetR\unit{ns},\ D = \bkDtwelvetR,\ V_{OUT} = \bkVtwelvetR\unit{V}\ \text{(typical)}
+\]
+Today's parts give \bkVtwelvewT\,V and \bkVtwelvetT\,V. The lower $R_{ON}$ costs some of this headroom.
+\textbf{Block~02's assumption of 10--10.5\,V is right for a typical part; a worst-case part gives \bkVtwelvewR\,V}, just
+above the DRV8353's 9\,V minimum and its 9.0\,V highest rising UVLO.
+
+The worst-case rail reaches \bkVMreq\,V at a \bkVinokR\,V bus (typical \bkVinokRtyp\,V). Figure~\ref{fig:rail} is the
+curve block~02 should use. Over 12--\bkVinokR\,V the rail follows the bus; no buck can do better.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{fig/05_rail_vs_bus.png}
+\caption{Rail (VM) against bus voltage. Dashed: worst-case low corner (short on-time, 200\,ns off-time, high
+resistances, full load, low reference and divider). The flat part is regulation; the sloped part is dropout.}
+\label{fig:rail}
+\end{figure}
+
+\subsection{Inductor L1: ripple, peak against the current limit}\label{sec:L}
+
+\[
+\Delta I_L = \frac{(V_{IN}-V_{OUT})\,t_{ON}}{L},\qquad I_{pk} = I_{OUT} + \frac{\Delta I_L}{2}
+\]
+(DS eqs.~13 and 14.) The worst case is at 60\,V with $K_{max}$, the lowest output and the full load, with $L$ at
+$-$20\,\% (\bkLeffR\,$\mu$H for the new L1; the current is far below its saturation):
+\[
+\Delta I_L = \frac{(60-\bkVloR)\times\bkKsixtymax\times10^{-10}\times\bkRonNew\unit{k\Omega}/60}{\bkLeffR\unit{\mu H}}
+= \bkdIsixtyR\unit{A}
+\]
+\[
+I_{pk} = 0.\bkIallR + \bkdIsixtyR/2 = \bkIpkR\unit{A} < 0.70\unit{A}
+\]
+The load the rail can carry at 60\,V before the limit trips is $0.70 - \Delta I_L/2 = \bkImaxCOT$\,A, against the
+\bkIallR\,mA bound.
+
+\textbf{Today} (22\,$\mu$H, 178\,k$\Omega$): the same corner gives $\Delta I_L = \bkdIsixtyT$\,A and $I_{pk} =
+\bkIpkT$\,A, over the limit even with no load ($0.70 - \Delta I_L/2 = \bkImaxCOTToday$\,A). At typical $K$ and nominal $L$ with a 0.25\,A
+load it is \bkIpkrevtyp\,A. \textbf{The review's ``0.69\,A at 0.25\,A'' is confirmed as a typical figure; the worst
+case is worse.}
+
+TI's own rule (DS 8.2.1.2.4) puts the ripple at 15--40\,\% of the load; with 100\,$\mu$H it is \bkdIratio\,\%. That
+would need about \bkLti\,$\mu$H. Here the ripple only matters for the current limit, and that margin is large.
+
+\textbf{Saturation.} In current limit the peak is the 1.30\,A maximum limit plus 150\,ns of response at 60\,V:
+$1.30 + 60\times150\unit{ns}/L = \bkIpkcl$\,A (\bkIpkcltvs\,A at the clamp), with $L = 80\,\mu\mathrm{H} \times
+L(I)/L(0)$ from Eaton's curve (ELX1097 p.7). The first issue, on DigiKey data and an assumed flat curve, had 1.44\,A and
++1\,\%. Eaton's curve falls earlier (\bkLfacnewone\,\% at 1.0\,A), so the peak is now \bkIsatmargin\,\% against the
+\bkIsatnew\,A $I_{SAT}$: \textbf{it reaches $I_{SAT}$}. Eaton defines $I_{SAT}$ as the peak current for about 30\,\%
+roll-off at 25\,$^\circ$C (note 4), not a hard limit: at \bkIpkcl\,A the curve still gives \bkLfacpkcl\,\% of $L$
+(\bkLfacpkcltvs\,\% during a clamp event), and the full-load inductance at $I_{SAT}$ is 56\,$\mu$H minimum (note 2), the
+same as $80\times0.70$. The current-limit comparator still ends each pulse. The owner's search asked for
+$I_{SAT} \ge 1.1$\,A as ``above the current-limit maximum''; the LM5017's maximum limit is 1.30\,A (Table 6.5), and with
+the 150\,ns response this part sits at its $I_{SAT}$ rather than under it. Today's L1 reached \bkIpkclold\,A at
+\bkLfacpkclold\,\%. RMS current \bkIrms\,A against \bkIrpnew\,A rated; copper loss \bkPL\,mW at the maximum DCR
+(\bkRdcnew\,m$\Omega$) and a 100\,$^\circ$C winding.
+
+\textbf{Voltage.} L1 sees $V_{IN}-V_{OUT}$ = \bkVlsixty\,V at 60\,V and \bkVltvs\,V during a clamp event. Eaton's
+ELX1097 gives the series a rated operating voltage across the inductor of \bkVratednew\,V, marked ``ref.'' (p.2 note 6),
+with no further definition. Taken at face value it is exceeded above a bus of $V_{OUT,min} + \bkVratednew =
+\bkVloR + \bkVratednew = \bkVbusatrated$\,V, i.e. over most of the 12--60\,V range (\bkVlratio$\times$ at 60\,V).
+The core is NiZn ferrite, an insulator, and the voltage is spread over the turns, which is why the first issue treated
+the voltage as acceptable; Eaton's own figure overrides that. \textbf{This check fails on the datasheet.} This note does
+not change the part: the owner decides between asking Eaton what the 20\,V ``reference'' means for a buck winding, and
+a part with a stated rating of 80\,V or more (today's WE-MAPI states
+80\,V; the Panasonic ETQ-P4M101KVC fallback of section~\ref{sec:Lalt} would need the same check).
+
+\subsection{Choosing the larger L1}\label{sec:Lsel}
+
+\textbf{Requirement} (owner, 11 Dec 2026): 82--150\,$\mu$H; $I_{SAT} \ge 1.1$\,A (in fact 1.45\,A, see above); shielded;
+body as close to 4$\times$4\,mm as possible, at most about 6$\times$6\,mm; at most 4.0\,mm tall (top side, R6).
+82\,$\mu$H is also the floor from the start-up model (section~\ref{sec:start}).
+
+\textbf{Search} (DigiKey API v4, 11 Dec 2026, scratch scripts \texttt{dkparind.py} and \texttt{dkind.py}):
+\begin{itemize}
+\item A parametric search of Fixed Inductors (category 71): inductance 82--150\,$\mu$H, $I_{SAT} \ge 1.1$\,A, height
+$\le$ 4.0\,mm, surface mount, shielded or semi-shielded. It returns 88 parts. \textbf{The smallest body is
+8.0$\times$8.0\,mm. Nothing is at 6$\times$6\,mm or below.}
+\item Keyword searches for 82, 100, 120 and 150\,$\mu$H shielded parts up to 6.3\,mm found the best 6$\times$6\,mm part
+at 100\,$\mu$H: Pulse AWVS00606028101M00, $I_{SAT}$ 0.82\,A, below the 1.30\,A current limit.
+\item Below 82\,$\mu$H the 4$\times$4 and 5$\times$5\,mm parts do reach 1.1--1.5\,A, but they fail the start-up model
+(68\,$\mu$H stalls in the worst corner, section~\ref{sec:start}). An example is Laird TYA4020470M-10: 47\,$\mu$H,
+4$\times$4$\times$2.1\,mm, 1.1\,A, 1.2\,$\Omega$.
+\end{itemize}
+
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.45cm}ccccp{2.1cm}>{\raggedright\arraybackslash}p{1.55cm}c}
+\toprule
+MPN & $L$ ($\mu$H) & $I_{SAT}$ (A) & $I_{rms}$ (A) & DCR (m$\Omega$) & body (mm) & core, shield & stock \\
+\midrule
+Eaton\newline SDCHA1V8040-101-R (pick) & 100 & 1.45 & 1.2 & 300 & 8.0$\times$8.0$\times$4.0 & NiZn, semi & \bkstockLnew \\
+Eaton\newline SDCHA1V8040-820-R & 82 & 1.6 & 1.4 & 230 & 8.0$\times$8.0$\times$4.0 & NiZn, semi & \bkstockLalt \\
+Taiyo Yuden\newline NRS8040T101MJGKV & 100 & 1.1 & 1.0 & 364 max & 8.0$\times$8.0$\times$4.0 & ferrite, semi & \bkstockLnrs \\
+Panasonic\newline ETQ-P4M101KVC & 100 & 3.5 & 2.5 & 266 max & 10.7$\times$10.0$\times$4.0 & metal, full & \bkstockLetq \\
+Vishay\newline IHLP4040DZER101M11 & 100 & 2.25 & 2.5 & 270 max & 10.8$\times$10.2$\times$4.0 & powder, full & \bkstockLbig \\
+\bottomrule
+\end{tabular}
+\end{center}
+All values are DigiKey product data, read 11 Dec 2026; ``semi'' and ``full'' are DigiKey's shielding classes. Eaton's
+ELX1097 p.2 confirms both Eaton rows ($L$, $I_{SAT}$, $I_{rms}$) and gives their DCR as typical $\pm$20\,\% (360 and
+276\,m$\Omega$ maximum); the note uses the maxima. DigiKey stock of the pick, read again through the API on 11 Dec 2026:
+5,270.
+Fully shielded parts that meet the current need start at about 10$\times$10\,mm.
+
+\textbf{Pick: Eaton SDCHA1V8040-101-R}, 100\,$\mu$H.
+\begin{itemize}
+\item It is the smallest body (8.0$\times$8.0$\times$4.0\,mm) that meets 1.45\,A, it is AEC-Q200, and it has the most
+stock.
+\item 100\,$\mu$H leaves margin over the 82\,$\mu$H floor. The 82\,$\mu$H Eaton part has more $I_{SAT}$ margin but
+breaks the forced-off-time rule at its low tolerance (next subsection).
+\item The NRS8040 is under the 1.30\,A limit.
+\item The Panasonic part removes both concerns (3.5\,A, fully shielded) at \bkAbodyetq\,mm$^2$ of body.
+\end{itemize}
+
+\textbf{Footprint.} The body is 8.0$\times$8.0\,mm, \bkAbodynew\,mm$^2$ against today's \bkAbodyold\,mm$^2$. With a
+0.25\,mm courtyard margin that is \bkAcrtnew\,mm$^2$ against \bkAcrtold\,mm$^2$: about \bkAdelta\,mm$^2$ more.
+\begin{itemize}
+\item KiCad 10's library has no Eaton SDCHA footprint. Its nearest 8$\times$8\,mm two-pad footprints are
+\texttt{L\_Bourns-SRN8040\_8x8.15mm} (pads 2.6$\times$8.2\,mm at $x = \pm 2.8$\,mm) and \texttt{L\_Taiyo-Yuden\_NR-80xx}
+(pads 1.8$\times$7.5\,mm at $\pm 2.8$\,mm).
+\item The first issue put L1 on the library's \texttt{L\_Bourns-SRN8040\_8x8.15mm} (\asm) until Eaton's land pattern
+was read: pads 2.6\,mm in $x$ by 8.2\,mm in $y$ at $x = \pm 2.8$\,mm, gap 3.0\,mm, outer extent 8.2\,mm.
+\item \textbf{Eaton's recommended PCB layout} (\ds{} ELX1097 p.3) is different: two pads with outer extent
+$L$ = 8.5\,mm, gap $G$ = 2.8\,mm and width $H$ = 6.6\,mm. Each pad is therefore
+\[
+\frac{L - G}{2} = \frac{8.5 - 2.8}{2} = 2.85\ \text{mm long, centred at}\ \pm\frac{G + 2.85}{2} = \pm 2.825\ \text{mm}.
+\]
+Against the Bourns pattern the pads are 0.25\,mm longer, 1.6\,mm narrower, 0.15\,mm further out at each end and the gap
+is 0.2\,mm smaller. The board now uses \texttt{better\_md80:L\_Eaton\_SDCHA1V8040} (tools/gen\_fp.py), drawn to these
+numbers with the pad row along $x$ (pad 1 west), an 8.0\,mm fab outline, and a courtyard of
+$\pm$4.50\,mm in $x$ (0.25\,mm past the pads) and $\pm$4.40\,mm in $y$ (0.25\,mm past the 8.3\,mm maximum body).
+\item Re-placement (tools/r\_pwr.py, r\_mcu.py): L1 moves 0.10\,mm east to $x$ = 147.05, so pad 1 (SW12) keeps 0.6\,mm
+(D5) from U1's exposed pad, whose edge is at $x$ = 142.20 (pad 1 edge 142.80). The four SPI3 transfer vias east of L1
+move 0.25\,mm east so the MOSI via clears pad 2 (pad edge 151.30, via edge 151.485, hole edge 151.61: 0.185\,mm copper,
+0.31\,mm hole clearance); the B.Cu lanes keep their spacing. R75 moves 0.15\,mm east, clear of L1's courtyard. The GND via
+between the pads (C18 / C12 / U2 pin 4) moves 0.1\,mm east to keep 0.6\,mm from pad 1. C77's +16V tie now enters pad 2
+from below, since the narrower pad ends at $y$ = 88.35.
+\item \textbf{Not followed:} Eaton's note ``traces or vias underneath the inductor is not recommended''. The first
+issue's layout already put vias in L1's pad gap (+16V to C10 / C12, the U2 GND return, two SPI3 branch vias) and inner
+and B.Cu traces under the body; this revision does not move them. It is a layout item for the owner (EMI coupling into
+SPI3 under a semi-shielded switching inductor).
+\end{itemize}
+
+\subsection{The 82\,\texorpdfstring{$\mu$}{u}H alternative, checked}\label{sec:Lalt}
+
+The coordinator proposed Eaton SDCHA1V8040-820-R (82\,$\mu$H, $I_{SAT}$ \bkIsatE\,A, \bkRdcE\,m$\Omega$, same
+8$\times$8$\times$4\,mm body, \bkstockLalt\ in stock) for its larger saturation margin. Every L1 check, at its $-$20\,\%
+tolerance (\bkLaltmin\,$\mu$H), the same R5, R6, R8 and the same corners:
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+& 100\,$\mu$H (pick) & 82\,$\mu$H & limit \\
+\midrule
+Ripple $\Delta I_L$, 60\,V worst (A) & \bkdIsixtyR & \bkdIsixtyE & --- \\
+Peak $I_L$, 60\,V worst (A) & \bkIpkR & \bkIpkE & $<$ 0.70 \\
+Load before the limit trips, 60\,V (A) & \bkImaxCOT & \bkImaxCOTE & $\ge$ 0.\bkIallR \\
+Forced-off-time fall, $V_{OUT}t_{OFF(ILIM)}/L_{min}$ (A) & \bkIfallRthree & \textbf{\bkIfallE} & $<$ 0.70 \\
+Start-up, worst, switch on / diode & \bksrBonworst{} / \bksrBdioworst & \bksrConworst{} / \bksrCdioworst & reaches VM \\
+Peak in current limit, 60\,V (A) & \bkIpkcl{} (\bkIsatmargin\,\%) & \bkIpkclE{} (\bkIsatmarginE\,\%) & $< I_{SAT}$ \\
+Peak in current limit, \bkVtvs\,V clamp (A) & \bkIpkcltvs{} (\bkIsatmargintvs\,\%) & \bkIpkcltvsE{} (\bkIsatmargintvsE\,\%) & $< I_{SAT}$ \\
+Output ripple (mV) / ratio & \bkdVoutR{} / \bkcapratioR & \bkdVoutE{} / \bkcapratioE & ratio $<$ 1 \\
+VM at the 12\,V bus, worst / typ (V) & \bkVtwelvewR{} / \bkVtwelvetR & \bkVtwelvewE{} / \bkVtwelvetE & --- \\
+L1 copper / U1 loss, 60\,V (mW) & \bkPlsx{} / \bkPicsx & \bkPlsxE{} / \bkPicsxE & --- \\
+$T_J$, 60\,V ($^\circ$C) & \bkTjsx & \bkTjsxE & $\le$ 125 \\
+\bottomrule
+\end{tabular}
+\end{center}
+(Percentages in brackets are the margin under $I_{SAT}$; negative means over it.)
+
+\textbf{The 82\,$\mu$H part breaks the forced-off-time rule:} at \bkLaltmin\,$\mu$H the current falls by \bkIfallE\,A,
+\bkIfallexcessE\,mA more than the 0.70\,A minimum limit it starts from. That is the rule this issue set
+(section~\ref{sec:start}, $L \ge \bkLfoldfree$\,$\mu$H nominal); 82\,$\mu$H is under 84. Counting the 150\,ns response
+the current is about \bkIstartE\,A when the forced off-time begins, so it would end at about \bkIendE\,A and not
+reverse. The datasheet gives the response time as one figure, not as a guaranteed minimum, so that cannot be relied on.
+The start-up model passes, but it uses the same assumed timing. \textbf{Decision: keep the 100\,$\mu$H
+SDCHA1V8040-101-R.}
+
+\textbf{The saturation risk that comes with it.}
+\begin{itemize}
+\item In normal running the peak is \bkIpkR\,A, a fifth of $I_{SAT}$. Saturation only matters while U1 is in current
+limit (start-up, overload, a short on the rail).
+\item In current limit at 60\,V the peak is \bkIpkcl\,A against \bkIsatnew\,A (\bkIsatmargin\,\%), on Eaton's $L(I)$
+curve scaled to the $-$20\,\% part.
+\item During a \bkVtvs\,V clamp event \emph{and} current limit at the same time, the peak is \bkIpkcltvs\,A, over
+$I_{SAT}$. Eaton's curve ends at 1.6\,A with \bkLfacnewsat\,\% at $I_{SAT}$ and about 65\,\% at 1.6\,A, so the clamp-event
+peak is still on the published curve. Beyond 1.6\,A the note keeps the first issue's 40\,\% at 2.0\,A (\asm). The
+LM5017 datasheet gives no peak rating for its switch beyond the current limit, so this is not bounded here.
+\item Mitigations: the Panasonic ETQ-P4M101KVC (3.5\,A, 10.7$\times$10.0\,mm), or the 82\,$\mu$H part once a
+measurement shows the switch behaves as a diode in the forced off-time. Either also has to pass the voltage check above.
+\end{itemize}
+
+\subsection{Current-limit fold-back and start-up}\label{sec:start}
+
+After a current-limit trip the LM5017 holds the high-side switch off for (DS eq.~4)
+\[
+t_{OFF(ILIM)} = \frac{0.07\,V_{IN}}{V_{FB}+0.2}\unit{\mu s} = \frac{0.07\times 60}{1.225+0.2} = \bktoffilimR\us\
+\text{at regulation}
+\]
+The datasheet says the synchronous switch is on whenever the high-side switch is off and that there is no diode
+emulation (Sec.~7.3.1, 7.3.8). It does not say so for the forced off-time. If the switch is on, the inductor current
+falls during that time by
+\[
+\Delta I_{fall} = \frac{V_{OUT}\,t_{OFF(ILIM)}}{L_{min}} = \bkIfallR\unit{A}\quad(\text{\bkLfoldratio}\ \text{of the
+0.70\,A limit})
+\]
+With 100\,$\mu$H the current does not reverse; that needs $L \ge \bkLfoldfree$\,$\mu$H nominal. With today's
+22\,$\mu$H it fell by \bkIfallT\,A and reversed, so the converter took charge back out of the rail.
+
+Without a soft-start the limit always trips at start-up, because the converter charges the rail at maximum duty. A
+cycle-by-cycle model in the script covers:
+\begin{itemize}
+\item the on-timer, the 144\,ns minimum off-time, and the limit with 150\,ns response and eq.~4;
+\item $L(I)$ for each inductor and \bkCsim\,$\mu$F of effective rail capacitance;
+\item U2 as a constant-power load from a 2.9\,V rail, so the load arrives early and in full.
+\end{itemize}
+At a 60\,V bus it gives:
+
+\begin{center}
+\small
+\begin{tabular}{p{4.6cm}cccc}
+\toprule
+& \multicolumn{2}{c}{sync switch on} & \multicolumn{2}{c}{sync switch as diode} \\
+Configuration & worst & typ & worst & typ \\
+\midrule
+A today: 22\,$\mu$H, R5 178\,k$\Omega$ & \bksrAonworst & \bksrAontyp & \bksrAdioworst & \bksrAdiotyp \\
+B recommended: \bkLnewnom\,$\mu$H, R5 \bkRonNew\,k$\Omega$ & \bksrBonworst & \bksrBontyp & \bksrBdioworst & \bksrBdiotyp \\
+C \bkLalt\,$\mu$H, R5 \bkRonNew\,k$\Omega$ & \bksrConworst & \bksrContyp & \bksrCdioworst & \bksrCdiotyp \\
+D \bkLtest\,$\mu$H, R5 \bkRonNew\,k$\Omega$ & \bksrDonworst & \bksrDontyp & \bksrDdioworst & \bksrDdiotyp \\
+\bottomrule
+\end{tabular}
+\end{center}
+``Worst'': $K_{max}$, $L$ $-$20\,\%, limit 0.70\,A. ``Typ'': typical $K$, nominal $L$, 1.02\,A. Times are to 95\,\% of
+the setpoint. The model is \calc, not measured. The 82 and 68\,$\mu$H cases use the same assumed $L(I)$ shape.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig/05_startup.png}
+\caption{Model start-up at a 60\,V bus. Solid: sync switch on during the forced off-time; dashed: as a diode.}
+\end{figure}
+
+With 100\,$\mu$H the rail starts in every corner, whichever way the switch behaves, so the open question of the first
+issue no longer decides the design. 82\,$\mu$H also starts; 68\,$\mu$H stalls in the worst corner. A bench start-up at a
+60\,V bus with U2 loaded remains the first test on the first board.
+
+\subsection{Ripple injection (R8, C8, C9)}
+
+During $t_{ON}$ the switch node sits at $V_{IN}$ and R8 charges C8 (whose other end is the rail) with
+$(V_{IN}-V_{OUT})/R_r$. C9 passes this triangle to FB unchanged: its 100\,nF is large against FB's
+$R_6\parallel R_7$ = \bkRp\,k$\Omega$ at the switching frequency. DS Table 7-1 eq.~7 in the form used here:
+\[
+\Delta V_{FB} = \frac{(V_{IN}-V_{OUT})\,t_{ON}}{R_r C_r} = \frac{(V_{IN}-V_{OUT})\,K R_{ON}}{V_{IN}\,R_rC_r}
+\]
+$R_r$ and $C_r$ carry 1\,\% and 5\,\% (C0G). The requirement of 25\,mV applies where the converter regulates. The lowest
+such bus is the worst-case dropout edge, \bkVinokR\,V. There the ripple is smallest: low $K$, the highest output and
+the largest $R_rC_r$. With $C_r$ = 3.3\,nF kept, the largest E96 $R_r$ meeting it is \textbf{\bkRrNew\,k$\Omega$}:
+\[
+\Delta V_{FB,min} = \bkdfbminR\unit{mV}\ \text{at \bkVinokR\,V};\qquad \Delta V_{FB,max} = \bkdfbmaxR\unit{mV}\ \text{at
+60\,V} \ (\bkdfbtvsR\unit{mV}\ \text{at the clamp})
+\]
+The FB peak, $1.25 + \bkdfbmaxR$\,mV = \bkfbpkR\,V, stays under the 1.62\,V over-voltage comparator.
+
+\textbf{Review finding 11 (under 25\,mV below about 16\,V).} With today's parts at 16\,V: eq.~3's $K$ gives
+\bkdfbsixteeneq\,mV, the table's typical $K$ \bkdfbsixteentyp\,mV, its minimum \bkdfbsixteenmin\,mV.
+\textbf{Confirmed} for a low-$K$ part. Today's rail regulates down to a \bkVinokT\,V bus (worst case), so the problem band is real.
+The new $R_r$ is re-sized for the new output and $R_{ON}$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{fig/05_ripple_peak.png}
+\caption{Left: FB ripple of the recommended design against bus voltage over the regulating range. Right: worst-case
+peak inductor current, today and recommended.}
+\end{figure}
+
+\subsection{Output voltage: R6, R7 and the tolerance stack}\label{sec:vout}
+
+The comparator turns the switch on when FB falls to the reference, so the reference sets the \emph{valley} of FB.
+The average sits half a ripple higher, and the divider scales it:
+\[
+V_{OUT} = \left(V_{FB} + \frac{\Delta V_{FB}}{2}\right)\left(1+\frac{R_6}{R_7}\right) \pm I_{FB}R_6
+\]
+(DS eq.~2 plus the ripple offset; $I_{FB}$ = 60\,nA.) The offset grows with the bus, because $\Delta V_{FB}$ does.
+
+\textbf{Today:} $1.225\times(1+422/49.9) = \bkVdivToday$\,V without the offset and \bkVnomT\,V typical at 48\,V.
+\textbf{Review finding 2 is confirmed.}
+
+The sweep keeps $R_{ON}$ = \bkRonNew\,k$\Omega$ and $C_r$ = 3.3\,nF. For each target the divider is exact and $R_r$ is
+re-sized. Corners: reference 1.200/1.250\,V, resistors $\pm$0.1\,\% (today $\pm$1\,\%), $K$ min or max, $R_rC_r$ max or
+min, over buses from the worst-case dropout edge to 60\,V.
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+& Today & 15.0\,V nominal & 15.5\,V nominal & \textbf{Recommended} \\
+\midrule
+$R_{ON}$ (k$\Omega$) & \bkRonT & \bkRonF & \bkRonG & \bkRonR \\
+$R_6$ / $R_7$ (k$\Omega$) & \bkRsixT{} / 49.9 & \bkRsixF{} / 49.9 & \bkRsixG{} / 49.9 & \bkRsixR{} / 49.9 \\
+$R_r$ (k$\Omega$) & \bkRrT & \bkRrF & \bkRrG & \bkRrR \\
+$1+R_6/R_7$ (min--max) & \bkGminT--\bkGmaxT & \bkGminF--\bkGmaxF & \bkGminG--\bkGmaxG & \bkGminR--\bkGmaxR \\
+Setpoint without offset (V) & \bkVsetT & \bkVsetF & \bkVsetG & \bkVsetR \\
+Typical at 48\,V (V) & \bkVnomT & \bkVnomF & \bkVnomG & \bkVnomR \\
+Lowest, regulating (V) & \bkVloT & \bkVloF & \bkVloG & \textbf{\bkVloR} \\
+Highest (V) & \bkVhiT & \bkVhiF & \bkVhiG & \textbf{\bkVhiR} \\
+Bus where worst case regulates (V) & \bkVinokT & \bkVinokF & \bkVinokG & \bkVinokR \\
+VM at 12\,V bus, worst / typ (V) & \bkVtwelvewT{} / \bkVtwelvetT & \bkVtwelvewF{} / \bkVtwelvetF & \bkVtwelvewG{} /
+\bkVtwelvetG & \bkVtwelvewR{} / \bkVtwelvetR \\
+FB ripple min / max (mV) & \bkdfbminT{} / \bkdfbmaxT & \bkdfbminF{} / \bkdfbmaxF & \bkdfbminG{} / \bkdfbmaxG &
+\bkdfbminR{} / \bkdfbmaxR \\
+$f_{SW}$ range (kHz) & \bkfminT--\bkfmaxT & \bkfminF--\bkfmaxF & \bkfminG--\bkfmaxG & \bkfminR--\bkfmaxR \\
+Peak $I_L$, 60\,V worst (A) & \bkIpkT & \bkIpkF & \bkIpkG & \bkIpkR \\
+Highest, \% of 25\,V rating & \bkRatingpctT & \bkRatingpctF & \bkRatingpctG & \bkRatingpctR \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Recommended:} R6 = \bkRsixR\,k$\Omega$, R7 = 49.9\,k$\Omega$, both 0.1\,\%. This is the smallest E96 R6 that
+keeps the low corner at or above \bkVMreq\,V. With 1\,\% resistors the same values give
+\bkVloRone--\bkVhiRone\,V, below the floor.
+
+Where the \bksprtot\,V spread goes:
+\begin{center}
+\small
+\begin{tabular}{lc}
+\toprule
+Reference $\pm$2\,\% & \bksprref\,V \\
+Ripple offset, 25\,mV to \bkdfbmaxR\,mV & \bksprrip\,V \\
+Divider 0.1\,\% & \bksprdiv\,V \\
+FB bias current & \bksprifb\,V \\
+\bottomrule
+\end{tabular}
+\end{center}
+The reference alone takes \bksprref\,V of the 1.0\,V window. The ripple offset is the price of a 12--60\,V input on a
+valley-regulated converter. \textbf{The block 02 window of \bkVMreq--\bkVMceil\,V cannot be met by this regulator.}
+The 15.5\,V-nominal column (\bkVloG--\bkVhiG\,V) would trade the floor for the ceiling. \textbf{The owner chose the
+recommended column (\dec, 11 Dec 2026)} and replaced the TPS62163, so the ceiling is set by the parts on the rail.
+Every part on \texttt{+16V} is rated 25\,V or more:
+\begin{itemize}
+\item C10 (new) 35\,V; C11, C12, C40, C41 and C9 25\,V; C8 50\,V;
+\item DRV8353 VM 75\,V;
+\item the new 5\,V buck at least 28\,V (block 06).
+\end{itemize}
+\bkVhiR\,V is \bkRatingpctR\,\% of 25\,V. C9 sees the rail less FB, at most about 15.4\,V.
+
+\textbf{Name of the rail.} The rail is \bkVnomR\,V typical at 48\,V and falls to \bkVtwelvewR\,V at a 12\,V bus.
+\textbf{Rename the net from \texttt{+12V} to \texttt{+16V}.} The old name invites a 16\,V-rated part, and every check on
+the net now has to use \bkVhiR\,V.
+
+\subsection{Output capacitors (C10, C11, and the net)}\label{sec:cout}
+
+A constant on-time converter needs ripple at FB, not a minimum capacitance. The datasheet asks that the injected ripple
+exceed the capacitive ripple of $C_{OUT}$ (8.2.1.2.6), and a 16\,V-or-higher X5R/X7R rating at 10\,V out (8.2.1.2.5).
+Through C8 and C9 the rail's own ripple reaches FB undivided, so the comparison is direct.
+
+Effective capacitance at the rail's \bkVhiR\,V: nominal $\times$ (1 + DC-bias $\Delta C$) $\times$ 0.9 (tolerance)
+$\times$ 0.85 (X7R at temperature). $\Delta C$ comes from Samsung's curves: CL31B106KLHNN for the proposed C10;
+CL32B226KAJNN for today's C10; CL21B106KAYQNN for C12 and C40 (Cal-Chip 0805 10\,$\mu$F 25\,V); CL10B105KA8NN for C11.
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+& Today (at \bkVhiT\,V) & Recommended (at \bkVhiR\,V) \\
+\midrule
+C10 & \bkCtendcT\,$\mu$F (22\,$\mu$F 25\,V 1210) & \bkCtendcR\,$\mu$F (10\,$\mu$F 35\,V 1206) \\
+C12 (at U2, 2.6\,mm from U1) & \bkCtwdcT\,$\mu$F & \bkCtwdcR\,$\mu$F \\
+C11 & \bkCeldcT\,$\mu$F & \bkCeldcR\,$\mu$F \\
+Sum near U1 & \bkCoutT\,$\mu$F & \bkCoutR\,$\mu$F \\
+C40 (at U4 VM) & \bkCfdcT\,$\mu$F & \bkCfdcR\,$\mu$F \\
+\bottomrule
+\end{tabular}
+\end{center}
+\[
+\Delta V_{OUT} = \frac{\Delta I_L}{8 f_{SW} C_{OUT}} = \bkdVoutR\unit{mV}\ (60\unit{V, worst});\qquad
+\frac{\Delta V_{OUT}}{\Delta V_{FB}} = \bkcapratioR < 1
+\]
+(DS eq.~15.)
+
+\textbf{C10 replacement (review finding 6, confirmed).} TMK325B7226KMHT is 2.5\,mm nominal, 2.7\,mm maximum (DigiKey).
+It sits on the bottom, where the limit is 2.3\,mm (R6). It is also ``Not For New Designs'', with 250 in stock. The
+proposal is \textbf{Samsung CL31B106KLHNNNE}: 10\,$\mu$F, 35\,V, X7R, 1206, 1.8\,mm maximum; \bkstockCLten\ in stock at
+DigiKey on 11 Dec 2026. It runs at \bkCtenRatingPct\,\% of its rating at \bkVhiR\,V. A 1210 part at 2.0\,mm or less with 25\,V or
+more was not in stock. The footprint changes to 1206; its pads fall inside the old 1210 pads (same pitch), so nothing else moves.
+Its effective value is lower than today's, but the ripple check passes.
+
+\textbf{C40 (to block 02).} The DRV8353 asks for at least 10\,$\mu$F local to VM. At the new rail the 0805 25\,V part
+gives \bkCfdcR\,$\mu$F effective (\bkCfdcT\,$\mu$F today). The review's DC-bias item on C40 is \textbf{confirmed}.
+
+\subsection{Input capacitors and the bypass at U1}
+
+DS eq.~17 with TI's 0.5\,V input ripple: $C_{IN} \ge I_{OUT}/(4 f_{SW}\Delta V_{IN}) = \bkCinreq$\,$\mu$F at the lowest
+frequency. At 60\,V, C5 keeps \bkCfive\,$\mu$F ($-$\bkCfivedcPct\,\% DC bias, Samsung CL31B225KCHSNN as proxy). Each
+100\,nF 0603 keeps \bkChundred\,nF ($-$\bkChunddcPct\,\%, CL10B104KC8NNN). Total near U1: \bkCin\,$\mu$F. Enough.
+
+\textbf{Placement (review finding 5, confirmed).} The datasheet (10.1 item 1, 8.2.1.2.8) asks for 0.1 or 0.47\,$\mu$F
+directly across VIN and RTN, pins 2 and 1. On the board, measured centre to centre from U1 pin 2:
+\begin{itemize}
+\item C5 at \bkgeoCfiveU\,mm, with its VBUS pad on the pin-1 side, so the loop crosses itself;
+\item C6 at \bkgeoCsixU\,mm, its GND pad \bkgeoCsixGnd\,mm from the nearest GND via;
+\item C42 at \bkgeoCfortytwoU\,mm.
+\end{itemize}
+\textbf{Add a 100\,nF 100\,V X7R 0603, Murata GRM188R72A104KA35D} (the C6/C42 part; \bkstockByp\ in stock). Place it
+across the tips of pins 2 and 1, with two GND vias at its RTN pad. At 60\,V it holds \bkChundred\,nF. Moving C6 there
+instead gives the same result.
+
+\subsection{VCC (C3) and the VCC diode}
+
+The internal regulator takes its current from VIN. Its current is the 1.75\,mA operating current plus gate charge times
+frequency; the datasheet's ``up to 7\,mA at 48\,V'' is taken as the value at 1\,MHz (\asm), so $Q_{int}$ =
+\bkQint\,nC. At \bkfmaxR\,kHz that is \bkIvccsx\,mA and $P = V_{IN}I_{VCC}$ = \bkPvccsx\,mW at 60\,V, \bkPvcctvs\,mW at
+the clamp (today: \bkPvccToday\,mW).
+
+\textbf{The diode from the rail to VCC} (DS Fig.~8-1, D2, and the review's minor item). The datasheet allows an
+external VCC between 8.55 and 13\,V. With the diode, VCC = $V_{OUT}-V_F$. Today: $\bkVhiT - \bkVFmin = \bkVccdiodeToday$\,V,
+which is allowed. At the new rail: $\bkVhiR - \bkVFmin = \bkVccdiode$\,V, over the 13\,V absolute maximum.
+\textbf{Not allowed at the new output; the review item is refuted for the new rail.} A Zener in series could drop the
+difference and save about \bkPvccSave\,mW at 60\,V. It is not proposed: the junction temperature is fine without it
+(section~\ref{sec:loss}), and it adds two parts at a crowded IC.
+
+\textbf{C3:} 1\,$\mu$F 25\,V, the datasheet value (it recommends 1\,$\mu$F). At 7.6\,V it keeps \bkCthreeeff\,$\mu$F
+(CL10B105KA8NN proxy). Its GND pad is \bkgeoCthreeGnd\,mm from the nearest GND via (review finding 5,
+\textbf{confirmed}). Add a GND via at C3 pad 2. C3 is on the bottom, \bkgeoCthreeU\,mm from pin 6.
+
+\subsection{Bootstrap C7}
+10\,nF 50\,V: the datasheet value (pin table p.3, 8.2.1.2.7). It sees VCC less a diode, at most 8.55\,V. Pass. It is on
+the bottom, \bkgeoCsevenU\,mm from pin 7, with one via.
+
+\subsection{UVLO (R3, R4)}
+DS eqs.~18--19, with the 1\,\% resistors and the threshold and hysteresis-current spread:
+\[
+V_{ON} = V_{UV}\left(1+\frac{R_3}{R_4}\right) = 1.225\times\left(1+\frac{100}{12.7}\right) = \bkVonnom\unit{V}\ 
+(\bkVonmin\text{--}\bkVonmax)
+\]
+\[
+V_{HYS} = I_{HYS}R_3 = \bkVhysnom\unit{V}\ (\bkVhysmin\text{--}\bkVhysmax)
+\]
+Turn-off is at \bkVoffnom\,V (\bkVoffmin--\bkVoffmax). The highest turn-on, \bkVonmax\,V, is below the 12\,V bus:
+pass. The lowest turn-off, \bkVoffmin\,V, touches the LM5017's 7.5\,V minimum input: marginal, but harmless, since the
+DRV8353 has stopped by then. UVLO pin at 60\,V: \bkVuvpinsixty\,V; at the clamp \bkVuvpin\,V (100\,V abs.\ max).
+Divider current \bkIuvdiv\,$\mu$A. No change.
+
+\subsection{Losses and temperature}\label{sec:loss}
+At the highest frequency (\bkfmaxR\,kHz) and the load bound (\bkIoutsx\,mA):
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+mW & 48\,V & 60\,V \\
+\midrule
+High-side switch, $I^2R_{DS1,max}D$ & \bkPhsff & \bkPhssx \\
+Sync switch, $I^2R_{DS2,max}(1-D)$ & \bkPlsff & \bkPlssx \\
+Switching, $\tfrac12 V_{IN}I(t_r+t_f)f_{SW}$ & \bkPswff & \bkPswsx \\
+VCC regulator, $V_{IN}I_{VCC}$ & \bkPvccff & \bkPvccsx \\
+\textbf{U1 total} & \textbf{\bkPicff} & \textbf{\bkPicsx} \\
+L1 copper (100\,$^\circ$C) & \bkPlff & \bkPlsx \\
+\bottomrule
+\end{tabular}
+\end{center}
+Output \bkPoutsx\,W, so efficiency is about \bketasx\,\% at 60\,V (\bketaff\,\% at 48\,V). Junction rise:
+$P\,R_{\theta JA}$ = \bkPicsx\,mW $\times$ 41.1 = \bkdTsx\,K, so $T_J$ = \bkTjsx\,$^\circ$C at \bkTamb\,$^\circ$C ambient.
+That is before any heating from the FETs nearby (block 01). Today's parts: \bkPicToday\,mW. The VCC regulator dominates.
+
+\subsection{Absolute maximum at the TVS clamp}
+VIN \bkVtvs\,V against 100\,V: marginal (block 03 owns the clamp and its temperature rise). Other items at the clamp:
+\begin{itemize}
+\item SW follows VIN.
+\item R5, R3 and R8 are 0603 parts, rated 75\,V working (design.py notes, lines 105, 111, 121). They see close to
+\bkVtvs\,V for the length of the surge, so they rely on their short-time overload rating, which was not checked here.
+\item C5, C6, C42 and the new bypass are 100\,V parts.
+\item L1 sees \bkVltvs\,V against Eaton's \bkVratednew\,V rated operating voltage (section~\ref{sec:L}).
+\item The on-time is \bktontvsR\,ns.
+\end{itemize}
+
+\subsection{Layout requirements (DS Sec.~10.1)}
+\begin{enumerate}
+\item \textbf{Input loop:} add the 100\,nF across pins 2 and 1, as close as the pads allow, with two GND vias at its
+RTN end. Rotate C5 so its GND pad faces pin 1 and its VBUS pad faces pin 2.
+\item \textbf{VCC and BST:} add a GND via at C3 pad 2. Keep C3 and C7 within 2\,mm of pins 6 and 7.
+\item \textbf{L1 (8.0$\times$8.0\,mm):} it no longer fits its site against the board edge and J3. Re-place it with
+pad 1 as close to U1 pin 8 (SW) as the body allows, and C10 at pad 2. Footprint from Eaton's land pattern (done,
+section~\ref{sec:Lsel}). Eaton recommends no traces or vias under the part; see there.
+Keep FB, RIPL and the divider out from under the body; it is only semi-shielded.
+\item \textbf{SW node:} today SW12 has \bkgeoSWlen\,mm of track (\bkgeoSWarea\,mm$^2$), including a \bkgeoSWbot\,mm,
+0.2\,mm track on B.Cu to R8. Move R8 next to the SW pin or L1 pad 1 so this track goes. SW must not join any pour.
+Review finding 4 measured 0.25\,mm from SW12 to a +12V via; the clearance fix is block 03's, but it is the same copper.
+\item \textbf{FB:} keep FB12 short (it is on F.Cu only today) and away from L1 and SW. Keep R6, R7 and C9 on the FB side
+of U1.
+\item C10 GND pad: \bkgeoCtenGndVia\,mm to the nearest GND via today. Add one at the new 1206.
+\end{enumerate}
+
+\subsection{Review findings in this block}
+\begin{center}
+\small
+\begin{longtable}{p{3.2cm}p{2.0cm}p{10.0cm}}
+\toprule
+Finding & Verdict & Evidence \\
+\midrule
+2: rail too low & confirmed & \bkVdivToday\,V set, \bkVnomT\,V typical. The review's ``523\,k$\Omega$ gives 14.1\,V''
+is superseded by the 15\,V contract: R6 = \bkRsixR\,k$\Omega$ (0.1\,\%) with R5 and R8 changed. \\
+5: U1 decoupling & confirmed & \bkgeoCthreeGnd\,mm and \bkgeoCsixGnd\,mm to GND vias (\brd). Fix above. \\
+6: C10 height & confirmed & 2.5\,mm on B.Cu against 2.3\,mm. CL31B106KLHNNNE, 1.8\,mm. \\
+11: ripple $<$25\,mV & confirmed & \bkdfbsixteenmin--\bkdfbsixteentyp\,mV at 16\,V with today's parts. $R_r$ =
+\bkRrNew\,k$\Omega$. \\
+VCC diode & refuted at the new rail & VCC would be \bkVccdiode\,V, over the 13\,V absolute maximum. \\
+L1 peak 0.69\,A; ``use 33\,$\mu$H'' & confirmed, worse & \bkIpkrevtyp\,A typical; \bkIpkT\,A worst case. 33\,$\mu$H
+would not be enough for start-up: the floor is 82\,$\mu$H. Fixed by L1 = \bkLnewnom\,$\mu$H (\bkIpkR\,A). \\
+DC bias of C40 & confirmed & \bkCfdcR\,$\mu$F effective at the new rail (block 02). \\
+4: SW12--via 0.25\,mm & not checked here & block 03 / layout. \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Changes this note calls for}
+
+DigiKey stock on 11 Dec 2026.
+\begin{center}
+\small
+\begin{longtable}{p{1.6cm}p{3.0cm}p{5.4cm}p{2.0cm}p{3.0cm}}
+\toprule
+Ref & Old & New, MPN & Stock & Set by \\
+\midrule
+\endhead
+L1 & 22\,$\mu$H WE-MAPI 4020, 4.1$\times$4.1\,mm & 100\,$\mu$H $\pm$20\,\%, $I_{SAT}$ 1.45\,A, 300\,m$\Omega$
+$\pm$20\,\%, 8.0$\times$8.0$\times$4.0\,mm, Eaton SDCHA1V8040-101-R. Footprint \texttt{better\_md80:L\_Eaton\_SDCHA1V8040}
+from Eaton's land pattern (ELX1097 p.3: 2.85$\times$6.6\,mm pads at $\pm$2.825\,mm), applied; L1 at $x$ = 147.05. Open:
+Eaton's \bkVratednew\,V rated voltage against \bkVlsixty\,V, and the peak at $I_{SAT}$ in current limit. The 82\,$\mu$H
+SDCHA1V8040-820-R was checked and not used (forced-off-time fall \bkIfallE\,A) & \bkstockLnew & start-up in all corners,
+sec.~\ref{sec:start}; fall $<$ 0.70\,A; sec.~\ref{sec:Lalt} \\
+R5 & 178\,k$\Omega$ 0603 & 130\,k$\Omega$ 1\,\% 0603, Panasonic ERJ-3EKF1303V & \bkstockRonnew & \dec; sec.~\ref{sec:L} \\
+R6 & 422\,k$\Omega$ 1\,\% 0402 & \bkRsixR\,k$\Omega$ 0.1\,\% 0603, Yageo RT0603BRD07576KL (no 0402 0.1\,\% part
+in stock) & \bkstockRsix & VM $\ge$ \bkVMreq\,V, sec.~\ref{sec:vout} \\
+R7 & 49.9\,k$\Omega$ 1\,\% & 49.9\,k$\Omega$ 0.1\,\% 0402, Vishay TNPW040249K9BEED & \bkstockRsev & same \\
+R8 & 56.2\,k$\Omega$ 0603 & \bkRrNew\,k$\Omega$ 1\,\% 0603, Vishay CRCW060333K2FKEA & \bkstockRr & 25\,mV at
+\bkVinokR\,V, eq.~7 \\
+C10 & 22\,$\mu$F 25\,V 1210, 2.5\,mm & 10\,$\mu$F 35\,V X7R 1206, 1.8\,mm, Samsung CL31B106KLHNNNE & \bkstockCLten & R6
+height; sec.~\ref{sec:cout} \\
+new & --- & 100\,nF 100\,V X7R 0603 across U1 pins 2--1, Murata GRM188R72A104KA35D & \bkstockByp & DS 10.1 item 1 \\
+net & \texttt{+12V} & rename \texttt{+16V}; every part on it rated $\ge$ 25\,V & --- & sec.~\ref{sec:vout} \\
+layout & & L1 re-placed; GND vias at C3, C10 and the new bypass; R8 at the SW pin; rotate C5 & --- & DS 10.1 \\
+\bottomrule
+\end{longtable}
+\end{center}
+No soft-start and no VCC diode (owner decision; section on VCC).
+
+\section{Not covered}
+\begin{itemize}
+\item \textbf{Eaton's 20\,V ``rated operating voltage (ref.)''} (ELX1097 p.2 note 6) is not defined further in the
+datasheet. Whether it limits a buck winding at \bkVlsixty--\bkVltvs\,V is for Eaton to answer; until then the voltage
+check fails on the datasheet (section~\ref{sec:L}).
+\item The $L(I)$ curve was traced from a raster image (ELX1097 p.7) and is a typical part; the $-$20\,\% part is assumed
+to follow the same ratio, which agrees with Eaton's 56\,$\mu$H FLL minimum at $I_{SAT}$. Beyond 1.6\,A the curve is \asm.
+\item Saturation of the 100\,$\mu$H part during a clamp event in current limit (\bkIpkcltvs\,A against \bkIsatnew\,A) is
+stated, not bounded: the LM5017 switch's peak capability is not known.
+\item Eaton recommends no traces or vias under the part; the layout still has them (section~\ref{sec:Lsel}).
+\item Whether the 82\,$\mu$H part would in fact be safe depends on two things TI does not state: the minimum
+current-limit response time, and the sync switch's state in the forced off-time. If a bench test shows the switch acts
+as a diode, the 82\,$\mu$H part becomes usable.
+\item The synchronous switch's state during the forced off-time is still not stated by TI. With 100\,$\mu$H the result
+no longer depends on it, but the 60\,V start-up should still be measured on the first board.
+\item The start-up model is idealised. It leaves out:
+\begin{itemize}
+\item the switch-node ringing, the VCC start-up delay and the BST undervoltage lockout;
+\item the new 5\,V buck's own soft-start (the model loads the rail in full from 2.9\,V);
+\item the DRV8353's VDRAIN and charge-pump start-up.
+\end{itemize}
+\item The VM current uses a bound ($k=2$, maximum $Q_g$). Block 02 owns the exact figure. The 3.3\,V load (150\,mA) and
+the 5\,V buck efficiency (85\,\%) are \asm; block 06 owns them.
+\item The VCC current against frequency is extrapolated from one sentence of the datasheet. The switching edges are
+\asm. The losses are therefore estimates.
+\item DC-bias data for the Taiyo Yuden, Cal-Chip, Yageo and TDK parts comes from Samsung parts of the same size, rating
+and dielectric.
+\item The 0603 resistors' overload rating during a \bkVtvs\,V clamp, and the TVS clamp itself (block 03).
+\item The voltage drop on the rail copper from U1 to U4, taken as negligible at tens of mA.
+\item Clearances in the buck area (review finding 4); thermal coupling to the power stage (block 01).
+\item Nothing here has been measured.
+\end{itemize}
+
+\end{document}

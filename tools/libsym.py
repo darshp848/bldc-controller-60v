@@ -5,8 +5,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from sexp import Sym, parse, find, find1  # noqa: E402
-
-STOCK = r"C:/Users/darsh/AppData/Local/Programs/KiCad/10.0/share/kicad/symbols/"
+from localpaths import KICAD_SYMBOLS as STOCK  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT_LIB = os.path.join(HERE, "..", "hardware", "lib", "better_md80.kicad_sym")
 
@@ -143,5 +142,29 @@ def custom_library():
         footprint="Package_DFN_QFN:Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm",
         datasheet="https://www.ti.com/lit/ds/symlink/drv8353.pdf",
         description="100V three-phase smart gate driver, 3 CSAs, SPI, WQFN-40 6x6 (RTA)")
+    # TPS2552 SOT-23-6 (TI SLVS841, Table 5-1): 1 IN, 2 GND, 3 EN (active low), 4 FAULT, 5 ILIM, 6 OUT
+    lim = make_ic(
+        "TPS2552DBV",
+        left=[("1", "IN", "power_in"), ("3", "~{EN}", "input"), ("5", "ILIM", "passive"), ("2", "GND", "power_in")],
+        right=[("6", "OUT", "power_out"), ("4", "~{FAULT}", "open_collector")],
+        value="TPS2552DBVR", footprint="Package_TO_SOT_SMD:SOT-23-6",
+        datasheet="https://www.ti.com/lit/ds/symlink/tps2552.pdf",
+        description="Current-limited power switch, adjustable limit, active-low enable, SOT-23-6", width=15.24)
     return [Sym("kicad_symbol_lib"), [Sym("version"), 20241209], [Sym("generator"), "better_md80_gen"],
-            [Sym("generator_version"), "9.0"], drv]
+            [Sym("generator_version"), "9.0"], drv, lim, mosfet_relay()]
+
+
+def mosfet_relay():
+    """Omron G3VM-101UR: the stock CPC1017N symbol (LED anode 1, cathode 2, MOSFET output 3 / 4, the same pin
+    functions; Omron K269 terminal arrangement) renamed, with the VSON-4 footprint."""
+    s = copy.deepcopy(_raw("Relay_SolidState", "CPC1017N"))
+    s[1] = "G3VM-101UR"
+    for item in s:
+        if isinstance(item, list) and item and item[0] == "symbol":
+            item[1] = item[1].replace("CPC1017N", "G3VM-101UR", 1)
+        if isinstance(item, list) and item and item[0] == "property":
+            item[2] = {"Value": "G3VM-101UR", "Footprint": "better_md80:Omron_VSON-4_2.45x1.45mm",
+                       "Datasheet": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g3vm_61ur_81ur_101ur.pdf",
+                       "Description": "MOS FET relay, 1 form A, 100 V, 100 mA, VSON-4",
+                       "ki_keywords": "MOSFET relay solid state", "ki_fp_filters": "*VSON*4*"}.get(item[1], item[2])
+    return s
