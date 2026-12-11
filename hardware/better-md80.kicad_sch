@@ -117,7 +117,7 @@
 			(color 0 0 0 0)
 		)
 		(uuid "2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e")
-		(property "Sheetname" "Auxiliary supplies: 60V->12V->5V->3.3V"
+		(property "Sheetname" "Auxiliary supplies: 60V->16V->5V->3.3V"
 			(at 106.68 39.9284 0)
 			(show_name no)
 			(do_not_autoplace no)

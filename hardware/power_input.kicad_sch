@@ -2610,7 +2610,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 109.22 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -2711,7 +2711,7 @@
 				)
 			)
 		)
-		(property "Note" "VBUS divider 20.6:1, 68 V -> 3.30 V; 0603 for its 75 V rating"
+		(property "Note" "VBUS divider 28.4:1 with R2 (block 03), 93.7 V -> 3.30 V; 0603 for its 75 V rating"
 			(at 271.78 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -2914,7 +2914,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 309.88 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -3004,7 +3004,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 147.32 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -3094,7 +3094,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 48.26 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -3184,7 +3184,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 167.64 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -3375,7 +3375,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 68.58 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -3465,7 +3465,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 88.9 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -3723,7 +3723,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 231.14 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -3813,7 +3813,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 248.92 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -3903,7 +3903,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 330.2 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -3993,7 +3993,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 289.56 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -4040,7 +4040,7 @@
 				)
 			)
 		)
-		(property "Value" "5.1k"
+		(property "Value" "3.65k"
 			(at 293.88 80.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4083,7 +4083,18 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2RKF5101X"
+		(property "MPN" "Panasonic ERJ-2RKF3651X"
+			(at 292.1 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 03 VBUS sense: PA3 stays <= 4.0 V with the TVS clamping (104.3 V hot); 4.3k fails"
 			(at 292.1 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -4173,7 +4184,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 251.46 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -4263,7 +4274,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 208.28 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -4353,7 +4364,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 228.6 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -4443,7 +4454,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 210.82 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -4533,7 +4544,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 269.24 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -4623,7 +4634,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 170.18 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -4713,7 +4724,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 187.96 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -4803,7 +4814,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 27.94 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -4893,7 +4904,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 129.54 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -4983,7 +4994,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 350.52 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -5175,7 +5186,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 149.86 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -5265,7 +5276,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 190.5 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -5355,7 +5366,7 @@
 				)
 			)
 		)
-		(property "MPN" "TDK C3216X7S2A225K160AB"
+		(property "MPN" "TDK C3216X7S2A225K160AE"
 			(at 127 41.91 0)
 			(hide yes)
 			(show_name no)

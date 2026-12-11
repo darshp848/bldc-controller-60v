@@ -1,0 +1,941 @@
+\input{preamble.tex}
+\input{../calc/out/08_numbers.tex}
+\title{better-md80, block 08: interfaces (CAN-FD, RS-422, encoder, AUX ports, thermistors)}
+\author{Design record, December 2026}
+\date{}
+\begin{document}
+\maketitle
+\sloppy
+
+This note checks the parts that connect the board to the outside: the CAN-FD transceiver U6 with its ESD diode D70 and
+the switched termination K1/R70/R71; the RS-422 transceiver U8 for the RLS AksIM-2; the on-board encoder U7; the AUX1
+and AUX2 ports with their series resistors and 5 V output; and the two thermistor inputs. Each value is derived from its
+requirement, an equation and a sourced input. The numbers come from \texttt{calc/b08\_interfaces.py}. Nothing here has
+been measured; no board has been built.
+
+Documents cited throughout:
+\begin{itemize}
+\item \textbf{TCAN}: TI TCAN1044AEV-Q1 datasheet, SLLSFN9 (October 2021). Sections and page numbers as printed.
+\item \textbf{RM}: ST RM0440 Rev 9 (STM32G4 reference manual), FDCAN chapter, p.1960--1961 and register map p.1995.
+\item \textbf{MCU}: ST STM32G491xC/xE datasheet DS13122 Rev 4.
+\item \textbf{PESD}: Nexperia PESD2CAN, Rev.~2 (27 September 2012). \textbf{PESD60}: Nexperia PESD2CANFD60LT-Q product
+data sheet (23 January 2025).
+\item \textbf{CPC}: Littelfuse CPC1017N, CPC1017N\_R13 (6/19/2024). Curves on p.3--4 have linear axes; values marked
+\emph{curve} were read by eye from them ($\pm$5 \% of full scale).
+\item \textbf{G3VM}: Omron (now Aratas) G3VM-61UR(x)/81UR(x)/101UR datasheet, tables p.2, curves p.3
+(linear axes except the $I_F$ axis of the $I_F$--$V_F$ plot, which was read only at the labelled 10 mA line).
+\item \textbf{MAX}: Analog Devices (Maxim) MAX3483E--MAX3491E datasheet, 19-1474 Rev 1 (5/19). This is the ``E'' family
+datasheet, separate from the MAX3483--MAX3491 one.
+\item \textbf{HVD}: TI SN65HVD30-EP datasheet. \textbf{AKSIM}: RLS AksIM-2 data sheet MBD01\_15, issue 15 (13 May 2026).
+\item \textbf{AS}: Infineon (ams) AS5147P datasheet V1.00 (2026-10-23). \textbf{AS47}: ams AS5047P datasheet v2-00
+(2021-07-22), used only to compare the die position.
+\item \textbf{NCU}: Murata NCU18 series specification JEWB01BR-4700I. \textbf{NCP}: Murata NCP18 specification.
+\item \textbf{TPS}: TI TPS2552/TPS2553, SLVS841G (revised October 2026). \textbf{TPS6}: TI TPS62163, SLVSAM2E.
+\item \textbf{BOARD}: \texttt{tools/design.py} at commit 85cb311 (line numbers given), and
+\texttt{hardware/}\allowbreak\texttt{better-md80.kicad\_pcb} measured with KiCad's python.
+\item \textbf{REVIEW}: \texttt{hardware/review/second\_check\_2026-12-11.md}. Every finding that touches this block is
+confirmed or refuted in section \ref{s:review}.
+\end{itemize}
+
+\section{The circuit}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig/08_sch_can.png}\\[3mm]
+\includegraphics[width=\textwidth]{fig/08_sch_aux1.png}\\[3mm]
+\includegraphics[width=0.80\textwidth]{fig/08_sch_aux2.png}\\[3mm]
+\includegraphics[width=0.22\textwidth]{fig/08_sch_enc.png}\qquad
+\includegraphics[width=0.28\textwidth]{fig/08_sch_th1.png}
+\caption{First row: CAN transceiver U6 with C70/C71, ESD diode D70, termination switch K1 with R70 (LED) and R71.
+Second row: AUX1 J3 with R72--R75, RS-422 U8 with C74 and R76. Third row: AUX2 J4 with R77/R78, motor thermistor pads
+J5 with R79, R80, C75 (all comms\_sensors sheet). Bottom: encoder U7 (comms\_sensors; its caps C72/C73 and R81 sit next
+to it on the sheet) and the FET thermistor TH1 with R33 and C32 (power\_stage sheet). The generated schematic joins
+parts by net label; overlapping reference and value text is the generator's.}
+\end{figure}
+
+\begin{center}
+\small
+\begin{longtable}{@{}p{2.3cm}p{13.9cm}@{}}
+\toprule
+\textbf{Part} & \textbf{Job} \\ \midrule
+\endhead
+U6 & TI TCAN1044AEVDRQ1, CAN-FD transceiver, VCC from +5V, VIO from +3V3, STB (pin 8) tied to GND (l.292). \\
+C70, C71 & 100 nF on U6 VCC and VIO (l.296--297). \\
+D70 & Nexperia PESD2CAN, two-line CAN ESD diode, SOT-23, CANH/CANL to GND (l.298). \\
+K1, R70, R71 & Switched 120 $\Omega$ termination: PhotoMOS CPC1017N between CANH and TERM\_MID; R71 110 $\Omega$
+TERM\_MID to CANL; R70 680 $\Omega$ from PB12 (\texttt{CAN\_TERM\_EN}) to the PhotoMOS LED (l.300--305). \\
+J1, J2 & Micro-Fit 2$\times$3: CANH, GND, VBUS on one row and CANL, GND, VBUS on the other (l.65). CAN shares the
+connector with the 60 V bus. \\
+U7, R81, C72, C73 & ams/Infineon AS5147P on-axis encoder on SPI3; 3.3 V mode with VDD3V3 tied to VDD through
+R81 0 $\Omega$; 100 nF and 1 \textmu F on +3V3 (l.306--316). \\
+J3, R72--R75 & AUX1 SPI port (PicoBlade 6): +5V, GND, nCS, SCK, MOSI, MISO; 33 $\Omega$ in each signal (l.317--323).
+SCK, MOSI and MISO are shared with U7. \\
+U8, C74, R76 & MAX3490EESA+ full-duplex RS-422 at 3.3 V; 120 $\Omega$ across the receiver inputs A--B (l.324--330). \\
+J4, R77, R78 & AUX2 (PicoBlade 8): +5V, GND, two GPIOs through 100 $\Omega$ (PB6, PB7), RS-422 Y/Z/A/B (l.331--335). \\
+TH1, R33, C32 & FET thermistor Murata NCP18XH103F03RB (10 k$\Omega$, B 3380 K) to GND, 10 k$\Omega$ pull-up to +3V3A,
+100 nF at the ADC pin PB0 (l.189--192). \\
+J5, R79, R80, C75 & Motor thermistor pads, 10 k$\Omega$ pull-up to +3V3A, 1 k$\Omega$ series, 100 nF at PB1
+(l.336--340). \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Result}
+
+\begin{center}
+\small
+\begin{longtable}{@{}p{6.1cm}p{3.6cm}p{3.6cm}p{1.9cm}@{}}
+\toprule
+\textbf{Check} & \textbf{Value} & \textbf{Limit} & \textbf{Verdict} \\ \midrule
+\endhead
+\multicolumn{4}{@{}l}{\emph{CAN transceiver U6 (sections \ref{s:can}--\ref{s:stb})}} \\
+VCC current, dominant, $R_L = 50\unit{\Omega}$ & $\le\ioIccdomfifty\unit{mA}$ & block 06 budgets $\ioIccdom\unit{mA}$ & note \\
+Bus pins against a CAN-to-VBUS short at $\ioVbusmax\unit{V}$ & $\ioVbusmax\unit{V}$ & $\pm\ioVfault\unit{V}$ & \bad \\
+Same at the $\ioVbusnom\unit{V}$ nominal bus & margin $\ioMfaultnom\unit{V}$ & & \ok \\
+Lost node ground at $\ioVbusmax\unit{V}$ & $\ioVlog\unit{V}$ & $-\ioVfault\unit{V}$ & \marg \\
+Loop delay against the data bit & $\ioTloopa\unit{ns}$ ($\ioTloopbits$ bit) & $\ioTbit\unit{ns}$ & TDC needed \\
+Secondary sample point margins, TDCO $\ioTdcotq$ mtq & $\ioMssplo$ / $\ioMssphi\unit{ns}$ & $>0$ & \ok \\
+SSP position, worst loop & $\ioSsptq$ mtq, $\ioSspbits$ bit & $\ioSsplim$ mtq, 6 bit & \ok \\
+STB tied to GND & normal mode always & & \ok \\
+\multicolumn{4}{@{}l}{\emph{CAN ESD diode D70 (section \ref{s:esd})}} \\
+Working voltage against a CAN-to-VBUS short & $\ioVrwmold\unit{V}$ & $\ge\ioVbusmax\unit{V}$ & \bad \\
+Capacitance per line & $\ioCdold\unit{pF}$ max & $\le\ioCdlim\unit{pF}$ & \bad \\
+Part status & Not For New Designs, 0 stock & active & \bad \\
+Proposed PESD2CANFD60LT-Q & $\ioVrwmnew\unit{V}$, $\ioCdnew\unit{pF}$ & as above & \ok \\
+\multicolumn{4}{@{}l}{\emph{Termination K1, R70, R71 (section \ref{s:term})}} \\
+K1 LED current, R70 $680\unit{\Omega}$, 85 \textdegree C & $\ioIfcminhot\unit{mA}$ min & $\ioIfcrec\unit{mA}$ (above 60 \textdegree C) & \bad \\
+Termination total, 85 \textdegree C, CPC1017N & $\ioRtcmin$--$\ioRtchot\unit{\Omega}$ & $\ioRtlo$--$\ioRthi\unit{\Omega}$ & \bad \\
+Open K1 on a 60 V short (CPC1017N) & $\ioVkoneshort\unit{V}$ & $\ioVdrmc\unit{V}$ & \marg \\
+K1 part status & obsolete & active & \bad \\
+Proposed G3VM-101UR, R70 $\ioRseventynew\unit{\Omega}$: LED current & $\ioIfnmincold$--$\ioIfnmax\unit{mA}$ & $\ioIfnreclo$--$\ioIfnrechi\unit{mA}$ & \ok \\
+Proposed, R71 $\ioRsevonenew\unit{\Omega}$: termination total & $\ioRtnmin$--$\ioRtnhot\unit{\Omega}$ & $\ioRtlo$--$\ioRthi\unit{\Omega}$ & \ok \\
+Proposed: open K1 on a 60 V short & $\ioVkoneshort\unit{V}$ & $\ioVoffn\unit{V}$ & \ok \\
+K1 on during a CAN-to-VBUS short & $\ioIshorton\unit{mA}$, $\ioPshorton\unit{W}$ in R71 & 100 mA & \bad\ (accepted) \\
+\multicolumn{4}{@{}l}{\emph{RS-422 U8 (section \ref{s:rs})}} \\
+Data rate & $\ioRsrate\unit{Mbit/s}$ & BiSS $\ioBissclk\unit{MHz}$, UART $\ioUartrate\unit{Mbaud}$ & \ok \\
+Receiver with no encoder (120 $\Omega$ across A--B) & $V_{ID}=0$ & $>\ioVth\unit{V}$ & \bad \\
+Same with 680 $\Omega$ bias & $\ioVid\unit{V}$ & $>\ioVth\unit{V}$ & \ok \\
+R76 power & $\le\ioPrsevsix\unit{mW}$ & $\ioPrsevsixrate\unit{mW}$ & \ok \\
+Temperature grade & $\ioTrshi$ \textdegree C & board temperature at U8 (O2, O3) & open \\
+AksIM-2 supply with its line load & $\ioAksimtot\unit{mA}$ & $\ioIaux\unit{mA}$ (R5) & \marg \\
+\multicolumn{4}{@{}l}{\emph{Encoder U7 (section \ref{s:enc})}} \\
+3.3 V mode wiring & VDD = VDD3V3 & datasheet Fig.~3 & \ok \\
+Nearest decoupling to VDD (pin 11) & $\ioDcsevone\unit{mm}$ (C71); C72 at $\ioDcseven\unit{mm}$ & 100 nF at the pin & \marg \\
+SPI clock, mode 1, read budget & needs $\ge\ioTclkreq\unit{ns}$ period & 10 MHz planned & \bad \\
+SPI at $\ioFfive\unit{MHz}$ & margin $\ioMfive\unit{ns}$ & $>0$ & \ok \\
+Magnet field, reference magnet, gap $\ioGap\pm\ioGaptol\unit{mm}$ & $\ioBzfarhot$--$\ioBznearcold\unit{mT}$ & $\ioBzmin$--$\ioBzmax\unit{mT}$ & \ok\ (\asm) \\
+Angle error at $\ioFe\unit{Hz}$ electrical, DAEC on & $\ioDaee$\textdegree\ el. & & \ok \\
+Same with DAEC off & $\ioThetanodae$\textdegree\ el. & & keep DAEC on \\
+\multicolumn{4}{@{}l}{\emph{AUX ports (section \ref{s:aux})}} \\
+Output pin current, 33 $\Omega$, shorted to GND / +5V & $\ioIgnd$ / $\ioIfive\unit{mA}$ & $\ioIiomax\unit{mA}$ & \bad \\
+GPIO pin current, 100 $\Omega$, shorted to GND / +5V & $\ioIgpiognd$ / $\ioIgpiofive\unit{mA}$ & $\ioIiomax\unit{mA}$ & \bad \\
+Same with $\ioRauxnew\unit{\Omega}$ & $\ioIgnew$ / $\ioIfivenew\unit{mA}$ & $\ioIiomax\unit{mA}$ & \ok \\
+Far-end overshoot on a 0.3 m cable, 33 $\Omega$ & $\ioVfirst\unit{V}$ & $\ioVfarabs\unit{V}$ & \marg\ (\asm) \\
+5 V device on AUX MISO into U7's MISO clamp, 33 $\Omega$ & $\ioIinj\unit{mA}$ & no injection allowed & \bad \\
+U7 MISO load through 33 $\Omega$, 0.3 / 1 m cable & $\ioCutseven$ / $\ioCutsevenlong\unit{pF}$ & $\ioClimit\unit{pF}$ & \marg \\
+AUX 5 V shorted & +5V collapses, MCU resets & keep the board running & \bad \\
+Proposed TPS2552 limit, $R_{ILIM}=\ioRilim\unit{k\Omega}$ & $\ioIosmin$--$\ioIosmax\unit{mA}$ & $\ge\ioIlimreq\unit{mA}$ & \ok \\
+5 V tolerance of the MCU AUX inputs & FT / FT\_c & 5 V & \ok \\
+\multicolumn{4}{@{}l}{\emph{Thermistors (section \ref{s:ntc})}} \\
+Resolution at $\ioTfetoff$ \textdegree C (FET) & $\ioKHundred\unit{K/LSB}$ & & \ok \\
+Resolution at $\ioTmotoff$ \textdegree C (motor, \asm\ type) & $\ioKFourty\unit{K/LSB}$ & & \ok \\
+Tolerance error at $\ioTfetoff$ \textdegree C & $\ioErrlo$ to $\ioErrhi\unit{K}$ & & note \\
+ADC error from sampling, $\le$1 kHz & $\ioDvavglsbOne$ LSB & & \ok \\
+Open / shorted motor NTC detectable & codes 4095 / 0 & $\ioCCold$ / $\ioCFourty$ & \ok \\
+TH1 part status & Not For New Designs & active & \bad \\
+\multicolumn{4}{@{}l}{\emph{Layout (section \ref{s:review})}} \\
+CANL via to VBUS copper, F.Cu & $\ioViaclr\unit{mm}$ & $\ioClrbtwo\unit{mm}$ (uncoated) & \bad \\
+TEMP\_FET coupling from phase copper & $\ioDvtflsb$ LSB per edge & & \ok \\
+CANH/CANL on different layers & $\ioVclcoup\unit{V}$ per V/ns & $\ioVitmin\unit{V}$ & \ok\ (note) \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Inputs}
+
+\begin{center}
+\small
+\begin{longtable}{@{}p{4.6cm}p{4.0cm}p{1.6cm}p{5.0cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Tag} & \textbf{Source} \\ \midrule
+\endhead
+Bus maximum, nominal & $\ioVbusmax$, $\ioVbusnom\unit{V}$ & \pub & 00\_requirements R1 \\
+CAN-FD data rate & $\ioCanrate\unit{Mbit/s}$ & \pub & R5 \\
+AUX 5 V output & $\ioIaux\unit{mA}$ & \pub & R5 \\
+FET / motor shutdown & $\ioTfetoff$ / $\ioTmotoff$ \textdegree C & \pub & R3 \\
+Ambient & $\ioTamb$ \textdegree C & \asm & O2 \\
+Top electrical frequency (AK70-10, 21 pole pairs) & $\ioFe\unit{Hz}$, rotor $\ioRpm$ rpm & \ds & R7 \\
+Torque-loop period & $\ioTctrl\unit{\mu s}$ & \pub & R4 \\
+D1 clamp at 51.7 A & $\ioVtvs\unit{V}$ & \brd & design.py l.82 \\
++3V3 range; +5V range & $\ioVthreelo$--$\ioVthreehi$; $\ioVfivelo$--$\ioVfivehi\unit{V}$ & \calc & block 06 \\
+FDCAN kernel clock & $\ioFker\unit{MHz}$ & \asm & docs/firmware.md; block 07 \\
+U6 ICC dominant typ / max (60 $\Omega$) / max (50 $\Omega$) & $\ioIccdomtyp$ / $\ioIccdom$ / $\ioIccdomfifty\unit{mA}$ & \ds & TCAN 6.6 p.5 \\
+U6 ICC recessive / with bus fault & $\ioIccrec$ / $\ioIccflt\unit{mA}$ & \ds & TCAN 6.6 \\
+U6 IIO dominant / recessive & $\ioIiodom$ / $\ioIiorec\unit{\mu A}$ & \ds & TCAN 6.6 \\
+U6 dissipation, RthJA & $\ioPdtcan\unit{mW}$, $\ioRthtcan\unit{K/W}$ & \ds & TCAN 6.7 p.6, 6.5 \\
+U6 bus pins, CANH--CANL abs.\ max & $\pm\ioVfault\unit{V}$, $\pm\ioVdiffmax\unit{V}$ & \ds & TCAN 6.1 p.4 \\
+U6 ESD, bus pins & $\pm\ioEsdhbm\unit{kV}$ HBM; $\pm\ioEsdcontact\unit{kV}$ contact, $\pm\ioEsdair\unit{kV}$ air & \ds & TCAN 6.2, 6.3 \\
+U6 loop delay $t_{PROP(LOOP1/2)}$ & $\le\ioTloopa\unit{ns}$ & \ds & TCAN 6.9 p.8 \\
+U6 received bit at 125 ns & $\ioTbrxdmin$--$\ioTbrxdmax\unit{ns}$ & \ds & TCAN 6.9 p.9 (characterisation) \\
+U6 input capacitance $C_I$, $C_{ID}$ & $\ioCi$, $\ioCid\unit{pF}$ typ & \ds & TCAN 6.8 p.8 \\
+U6 $V_{OD}$ test load & 50--65 $\Omega$; $V_{OD}\le\ioVodmax\unit{V}$ (45--70 $\Omega$) & \ds & TCAN 6.8 p.6 \\
+U6 receiver threshold & $\ioVitmin$--0.9 V & \ds & TCAN 6.8 \\
+FDCAN TDC limits & SSP $\le\ioSsplim$ mtq, $<$ 6 bit & \ds & RM p.1961 \\
+PESD2CAN & $V_{RWM}$ $\ioVrwmold\unit{V}$, $V_{BR}\ge\ioVbrold\unit{V}$, $C_d\le\ioCdold\unit{pF}$, $\ioIppold\unit{A}$ 8/20 & \ds & PESD Table 8, 5 \\
+PESD2CANFD60LT-Q & $V_{RWM}$ $\ioVrwmnew\unit{V}$, $V_{BR}$ $\ioVbrnewlo$--$\ioVbrnewhi\unit{V}$, $C_d\le\ioCdnew\unit{pF}$, $V_{CL}$ $\ioVclnew\unit{V}$ at 4 A & \ds & PESD60 Table 6, p.4 \\
+SOT-23 RthJA & $\ioRthsot\unit{K/W}$ & \asm & typical small-signal value \\
+Chain of nodes on one bus & $\ioNnodes$ & \asm & illustration only \\
+CPC1017N & $R_{ON}\le\ioRonc\unit{\Omega}$, $V_F$ $\ioVfcmin$--$\ioVfcmax\unit{V}$ (5 mA), 1 \textmu A at 60 V & \ds & CPC p.2 \\
+CPC1017N: 3 mA above 60 \textdegree C & note 3 & \ds & CPC p.2 \\
+CPC1017N curves: $R_{ON}$ 85/25 \textdegree C, $V_F$ shift & $\times\ioKronc$; $\ioDvfchot$ / $+\ioDvfccold\unit{V}$ & \ds & CPC p.3--4, curve \\
+G3VM-101UR & 100 V; $R_{ON}$ $\ioRonntyp$/$\ioRonn\unit{\Omega}$; $C_{OFF}$ $\ioCoffntyp$/$\ioCoffn\unit{pF}$; $I_{FT}\le\ioIftn\unit{mA}$ & \ds & G3VM p.2 \\
+G3VM-101UR recommended $I_F$; $V_F$ & $\ioIfnreclo$--$\ioIfnrechi\unit{mA}$; $\ioVfnmin$--$\ioVfnmax\unit{V}$ at 10 mA & \ds & G3VM p.2 \\
+G3VM-101UR curves: $R_{ON}$ 85/25, $V_F$ shift & $\times\ioKronn$; $\ioDvfnhot$ / $+\ioDvfncold\unit{V}$ & \ds & G3VM p.3, curve \\
+STM32 GPIO & $V_{OH}\ge V_{DD}-0.4\unit{V}$ at 8 mA ($R_{out}\le\ioRout\unit{\Omega}$); $I_{IO}\le\ioIiomax\unit{mA}$ & \ds & MCU Tables 54, 15 \\
+STM32 SPI master & $t_{su(MI)}=\ioTsu\unit{ns}$, $t_{h(MI)}=\ioThd\unit{ns}$ & \ds & MCU Table 83 \\
+STM32 ADC & $C_{ADC}=\ioCadc\unit{pF}$, $R_{AIN}\le\ioRain\unit{k\Omega}$ & \ds & MCU Table 60 \\
+MAX3490E & 12 Mbit/s; $V_{TH}$ $\pm\ioVth\unit{V}$; $R_{IN}\ge 12\unit{k\Omega}$; ICC $\ioIccrs\unit{mA}$; $-40$ to $\ioTrshi$ \textdegree C & \ds & MAX p.1--4 \\
+MAX3490E ESD & $\pm\ioEsdrsair\unit{kV}$ air, $\pm\ioEsdrscontact\unit{kV}$ contact & \ds & MAX p.4 \\
+AksIM-2 & 4.5--5.5 V, $\ioAksimityp$/$\ioAksimimax\unit{mA}$; BiSS $\le\ioBissclk\unit{MHz}$; UART $\le\ioUartrate\unit{Mbaud}$ & \ds & AKSIM p.11, 29 \\
+AksIM-2 driver swing into R76 & 3.0 V & \asm & for its supply current only \\
+AS5147P & VDD 3.0--3.6 V; IDD $\le\ioIdd\unit{mA}$; $t_{clk}\ge\ioTclkmin\unit{ns}$; $t_{MISO}\le\ioTmiso\unit{ns}$; $C_L\le\ioClimit\unit{pF}$ & \ds & AS Tables 4, 9 \\
+AS5147P magnet, delay & $B_z$ $\ioBzmin$--$\ioBzmax\unit{mT}$ at 1.1 mm; $t_{delay}\le\ioTdelay\unit{\mu s}$; $t_{delay\_DAEC}\le\ioTdaec\unit{\mu s}$ & \ds & AS Tables 5, 6 \\
+AS5147P die depth & $\ioDie\pm\ioDietol\unit{mm}$ below the top & \ds & AS Fig.~17 (same as AS47 Fig.~44) \\
+Magnet (N35H, 8 mm $\times$ 3 mm, Br) & $\ioBr\unit{T}$, $-\ioKtemp\,\%/K$ & \asm & datasheet reference magnet \\
+Magnet gap to the package top & $\ioGap\pm\ioGaptol\unit{mm}$ & \asm & docs/architecture.md claim \\
+TPS2552 current limit & eq.~1--3 & \ds & TPS p.16--17 \\
+TPS62163 forward current limit & $\ioIlimflo$--$\ioIlimfhi\unit{A}$ & \ds & TPS6 p.6 \\
+AUX cable & $Z_0$ $\ioZcab\unit{\Omega}$, $\ioLcab\unit{m}$, 5 ns/m, device $\ioCdev\unit{pF}$ & \asm & no cable defined \\
+GPIO output resistance, typical & $\ioRouttyp\unit{\Omega}$ & \asm & \\
+NCU18XH103F60RB / NCP18XH103F03RB & 10 k$\Omega$ $\pm$1 \%, B25/50 $\ioBfifty\unit{K}$ $\pm$1 \%, B25/85 $\ioBeightyfive\unit{K}$ & \ds & NCU p.2, NCP p.2 \\
+B25/100 & $\ioBhundred\unit{K}$ typ & \ds & Murata (DigiKey listing of NCU18XH103F60RB) \\
+NTC dissipation constant & 1.0 mW/K (unmounted) & \ds & NCU p.2 \\
+Motor thermistor type & same 10 k / 3380 K family & \asm & MAB does not publish it \\
+FR-4 $\varepsilon_r$, fringe factor & $\ioEps$, $\ioFringe$ & \asm & coupling estimates \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{CAN transceiver U6: supply}\label{s:can}
+
+U6 takes its bus-side supply VCC from +5V and its logic level VIO from +3V3. The current it draws from VCC depends
+on the bus state:
+\[
+I_{CC} = \begin{cases}
+\ioIccdomtyp\unit{mA}\ \text{typ},\ \ioIccdom\unit{mA}\ \text{max} & \text{dominant},\ R_L = 60\unit{\Omega}\\
+\ioIccdomfifty\unit{mA}\ \text{max} & \text{dominant},\ R_L = 50\unit{\Omega}\\
+\ioIccrec\unit{mA}\ \text{max} & \text{recessive}\\
+\ioIccflt\unit{mA}\ \text{max} & \text{dominant, CANH = CANL} = \pm 25\unit{V}
+\end{cases}
+\]
+\begin{itemize}
+\item TCAN 6.6, p.5. $R_L$ is the load across CANH--CANL: two 120 $\Omega$ terminations in parallel are 60 $\Omega$.
+\item At 50 \% dominant time, the worst average is $(\ioIccdomfifty + \ioIccrec)/2 = \ioIccavg\unit{mA}$.
+\item Block 06 budgets $\ioIccdom\unit{mA}$ (60 $\Omega$). With the termination at its low end (section \ref{s:term})
+the load approaches 50 $\Omega$ and the maximum is $\ioIccdomfifty\unit{mA}$: $\ioIccextra\unit{mA}$ more on +5V.
+\item VIO draws at most $\ioIiodom\unit{\mu A}$ (dominant) and $\ioIiorec\unit{\mu A}$ (recessive). Negligible.
+\item The +5V range ($\ioVfivelo$--$\ioVfivehi\unit{V}$, block 06) sits inside VCC $\ioVcclo$--$\ioVcchi\unit{V}$
+(TCAN 6.4). +3V3 sits inside VIO 1.7--5.5 V.
+\end{itemize}
+
+Heat in U6:
+\[
+\Delta T_J = P_D\, R_{\theta JA} = \ioPdtcan\unit{mW}\times\ioRthtcan\unit{K/W} = \ioDttcan\unit{K}
+\]
+\begin{itemize}
+\item $P_D$: the datasheet's worst average dissipation (TCAN 6.7, 5.5 V, 2.5 MHz toggling, 60 $\Omega$). No concern.
+\end{itemize}
+
+\section{CAN bus-fault rating against the 60 V bus}\label{s:fault}
+
+The Micro-Fits carry VBUS and CAN in the same housing (BOARD l.65). The pins CANH and VBUS are not neighbours (GND sits
+between them), but a mis-wired or crushed cable, or a reversed cable, can join them. TCAN 6.1 rates CANH and CANL at
+$\pm\ioVfault\unit{V}$ to GND. Three cases:
+
+\textbf{CAN shorted to VBUS at the top of the range.}
+\[
+V_{CAN} = V_{BUS,max} = \ioVbusmax\unit{V} > \ioVfault\unit{V}\qquad \text{margin } \ioMfaultmax\unit{V}
+\]
+At the $\ioVbusnom\unit{V}$ nominal bus the margin is $\ioMfaultnom\unit{V}$. During a hot-plug the bus can sit
+at the TVS clamp, up to $\ioVtvs\unit{V}$; nothing on the CAN side survives that combined with a short.
+
+\textbf{A node loses its ground wire.} Its local ground floats up towards VBUS through its own load, while the other
+nodes hold CANH/CANL near 2.5 V:
+\[
+V_{CAN} - V_{GND,node} \approx 2.5 - \ioVbusmax = \ioVlog\unit{V}\qquad\text{against } -\ioVfault\unit{V}:
+\ \text{margin } \ioMlog\unit{V}
+\]
+That is marginal, and it is the most common real fault in a daisy chain where power and CAN share a cable.
+
+\textbf{What the system needs.} To claim CAN survives a short to the bus, every part on CANH/CANL must hold
+$\ioVbusmax\unit{V}$ with margin: the transceiver, the ESD diode and the termination switch.
+\begin{itemize}
+\item No CAN-FD transceiver rated for 8 Mbit/s with a bus-fault rating above $\pm 58\unit{V}$ was found at DigiKey (11
+Dec 2026). The parts listed there with higher fault ratings (ADI MAX33012E, LTC2875, MAX14883E) are listed at 5, 4 and
+1 Mbit/s, below the 8 Mbit/s requirement (R5).
+\item So the honest claim is: \emph{CAN survives a short to the bus up to $\ioVfault\unit{V}$}, which covers the
+$\ioVbusnom\unit{V}$ nominal system. At $\ioVbusmax\unit{V}$ it is not guaranteed. This is a new open item for the
+owner (section \ref{s:changes}).
+\item The ESD diode and the termination switch must not be weaker than the transceiver. Today both are
+(sections \ref{s:esd}, \ref{s:term}). docs/thermal\_layout.md item 6 says ``the PESD2CAN clamps the rest''. It does not:
+a 24 V diode on a 60 V short is destroyed and, if it fails short, takes the whole bus down.
+\end{itemize}
+
+\section{CAN-FD timing at 8 Mbit/s}\label{s:tdc}
+
+The data-phase bit lasts
+\[
+t_{bit} = \frac{1}{\ioCanrate\unit{Mbit/s}} = \ioTbit\unit{ns}
+\qquad
+\text{mtq} = \frac{1}{f_{FDCAN}} = \frac{1}{\ioFker\unit{MHz}} = \ioTmtq\unit{ns},\quad \ioNtq\ \text{tq per bit}
+\]
+\begin{itemize}
+\item $f_{FDCAN}$: the FDCAN kernel clock, 80 MHz from the PLL Q output (docs/firmware.md; block 07 owns it). mtq
+(minimum time quantum) is one kernel clock period.
+\end{itemize}
+
+The transmitting node checks every bit it sends by reading it back on RXD. The echo returns after the loop delay:
+\[
+t_{LOOP} \le \ioTloopa\unit{ns} = \ioTloopbits\ \text{bit}
+\]
+\begin{itemize}
+\item TCAN 6.9 p.8, $t_{PROP(LOOP1)}$ and $t_{PROP(LOOP2)}$, VIO 2.8--5.5 V, 60 $\Omega$ and 100 pF.
+\item The echo of a bit arrives after the bit has ended, so the normal sample point cannot check it. ISO 11898-1
+provides transmitter delay compensation (TDC): the controller measures the loop delay once per frame and checks
+each data bit at a secondary sample point (SSP) a fixed offset after the delayed edge. \textbf{TDC is required at 8
+Mbit/s on this board.} It is not optional.
+\end{itemize}
+
+\textbf{Where the SSP must fall.} RM p.1961: the delay is measured on the recessive-to-dominant edge between the FDF
+and res bits, and SSP = measured delay + TDCO. On RXD, a 125 ns transmitted bit comes back
+$\ioTbrxdmin$--$\ioTbrxdmax\unit{ns}$ long (TCAN 6.9 p.9, $t_{BIT(RXD)}$). A shortened recessive bit starts late; its end is
+the next recessive-to-dominant edge, which has the same delay as the measured one. Measured from the delayed edge, a
+received bit is therefore valid from
+\[
+t_{start} = t_{bit} - t_{BIT(RXD),min} = \ioTbit - \ioTbrxdmin = \ioWstart\unit{ns}
+\quad\text{to}\quad t_{end} = t_{bit} = \ioWend\unit{ns}.
+\]
+Place TDCO at the centre:
+\[
+\text{TDCO} = \mathrm{round}\!\left(\frac{t_{start}+t_{end}}{2\,\text{mtq}}\right) = \ioTdcotq\ \text{mtq} =
+\ioTdco\unit{ns},\qquad
+\text{margins } \ioMssplo\unit{ns}\ \text{and}\ \ioMssphi\unit{ns}
+\]
+That is the same as a $\ioSpdata$ \% data sample point (7 of 10 tq), the usual choice of TDCO = data sample point.
+
+\textbf{RM limits.} SSP = $t_{LOOP}$ + TDCO = $\ioTloopa + \ioTdco = \ioSsp\unit{ns} = \ioSsptq$ mtq. RM p.1961 limits the
+sum to $\ioSsplim$ mtq and to under 6 data bits; it is $\ioSspbits$ bits. Both pass.
+
+\textbf{Firmware.} Set FDCAN\_DBTP.TDC = 1, FDCAN\_TDCR.TDCO = 7, and TDCF a few mtq below the expected SSP so a glitch
+cannot end the delay measurement early (RM p.1995). The bit-symmetry figures used above are TI characterisation data,
+not production-tested (TCAN 6.9, note 1); the $\ioMssplo\unit{ns}$ margins allow for that.
+
+\section{STB pin}\label{s:stb}
+
+STB (pin 8) is tied to GND (BOARD l.293). Low on STB is normal mode (TCAN 8.3.1.7).
+\begin{itemize}
+\item The transceiver can never be put in standby. A motor drive does not need it; the board has no low-power mode.
+\item STB has an internal pull-up: $I_{IL}$ is $-2$ to $-20\unit{\mu A}$ at 0 V (TCAN 6.8 p.8). Tying it to GND
+costs at most $20\unit{\mu A}$ from VIO.
+\item While the MCU is in reset, PA12 (\texttt{CAN\_TX}) floats. TXD's internal pull-up ($I_{IL}$ $-20$ to
+$-200\unit{\mu A}$) holds it recessive, so the node stays off the bus. The dominant time-out (1.2--4 ms, TCAN 6.9)
+frees the bus if TXD is ever stuck low.
+\end{itemize}
+
+\section{CAN ESD diode D70}\label{s:esd}
+
+\textbf{The present part against a short.} PESD2CAN starts to conduct at $V_{BR}\ge\ioVbrold\unit{V}$ (PESD Table 8).
+A short to a 48 V or 60 V bus drives it hard into breakdown with the battery behind it. Its rating is a
+$\ioIppold\unit{A}$ 8/20 \textmu s pulse; as a DC load a SOT-23 can shed about
+\[
+P = \frac{T_{J,max} - T_A}{R_{\theta JA}} = \frac{150 - \ioTamb}{\ioRthsot\unit{K/W}} = \ioPsot\unit{mW},
+\quad\text{i.e.}\ \frac{\ioPsot\unit{mW}}{\ioVbrold\unit{V}} = \ioIsot\unit{mA}\ \text{at breakdown}.
+\]
+The bus delivers amperes, so the diode is destroyed. It usually fails short, which holds CANH and CANL at GND and
+stops every node on the bus. This confirms REVIEW item 8.
+
+\textbf{Capacitance the bus can take.} A diode on each line adds capacitance to GND. The limit used here is
+\[
+C_d \le C_I = \ioCi\unit{pF}\ \text{per line}
+\]
+\begin{itemize}
+\item $C_I$: the transceiver's own input capacitance to GND (TCAN 6.8). The diode may at most double what the
+transceiver already puts on the bus.
+\item Why it matters: each node's capacitance slows the edges passing it. A shunt $C$ on one line of a 120 $\Omega$ pair
+sees the line in both directions, $Z_{odd}/2 = \ioZhalf\unit{\Omega}$, so $\tau = 30\unit{\Omega}\times C$. Per node:
+$\tau = \ioTauold\unit{ns}$ with PESD2CAN ($\ioCnodeold\unit{pF}$ per line) and $\ioTaunew\unit{ns}$ with the proposed
+part ($\ioCnodenew\unit{pF}$). Alone, both are small against the $\ioTrtcan\unit{ns}$ transceiver edge.
+\item A chain of $\ioNnodes$ actuators on short cables (\asm, an illustration) lumps them: $\tau \approx
+\ioTauchainold\unit{ns}$ against $\ioTauchainnew\unit{ns}$, out of a $\ioTbit\unit{ns}$ bit. Here the diode's capacitance
+decides whether the chain still works at 8 Mbit/s.
+\item The two lines must also match, or the capacitance converts common-mode noise into differential signal.
+\end{itemize}
+PESD2CAN is $\ioCdold\unit{pF}$ max: it fails this limit as well. It was designed for classical CAN. DigiKey lists
+PESD2CAN,215 as Not For New Designs with no stock (11 Dec 2026).
+
+\textbf{Replacement.} Nexperia PESD2CANFD60LT-Q (PESD60), SOT-23 with the same pinout as PESD2CAN (pins 1, 2 to the
+lines, pin 3 common to GND):
+\begin{itemize}
+\item $V_{RWM} = \ioVrwmnew\unit{V}$, $V_{BR}$ $\ioVbrnewlo$--$\ioVbrnewhi\unit{V}$, leakage $\le\ioIrmnew\unit{nA}$ at
+60 V. It stays off with a line sitting at the $\ioVbusmax\unit{V}$ bus.
+\item $C_d = \ioCdnewtyp\unit{pF}$ typ, $\ioCdnew\unit{pF}$ max, matched to $\ioCdmatch$ \% between the lines.
+\item Clamp $\ioVclnew\unit{V}$ at 4 A (8/20), $\ioVcltlp\unit{V}$ at 16 A (TLP); $\pm 24\unit{kV}$ contact.
+\item DigiKey PESD2CANFD60LT-QR: Active, $\ioSdseventy$ in stock (11 Dec 2026).
+\end{itemize}
+
+\textbf{What the 60 V diode does and does not do.} Its clamp ($\ioVclnew\unit{V}$) is above the transceiver's
+$\ioVfault\unit{V}$ rating, so it no longer limits the voltage U6 sees during ESD. U6 carries its own system-level
+rating: $\pm\ioEsdcontact\unit{kV}$ contact and $\pm\ioEsdair\unit{kV}$ air (TCAN 6.3, IEC 62228-3 / ISO 10605 with
+150 pF/330 $\Omega$), the same as IEC 61000-4-2 level 4. The diode shares the ESD current, protects K1 and R71, and
+survives the 60 V short. A design with no diode at all would rely on U6's level-4 rating alone and leave K1's output
+unprotected. The note recommends the PESD2CANFD60LT-Q as a drop-in on the same footprint.
+
+\section{Switched termination K1, R70, R71}\label{s:term}
+
+\subsection{LED current from PB12}
+
+PB12 drives the PhotoMOS LED through R70:
+\[
+I_F = \frac{V_{DD} - V_F}{R_{70} + R_{out}}
+\]
+\begin{itemize}
+\item $V_{DD}$: +3V3, $\ioVthreelo$--$\ioVthreehi\unit{V}$. $V_F$: the LED forward voltage. $R_{out}$: the GPIO's
+output resistance, $\le\ioRout\unit{\Omega}$ from $V_{OH}\ge V_{DD}-0.4\unit{V}$ at 8 mA (MCU Table 54).
+\item CPC1017N: $V_F$ $\ioVfcmin$--$\ioVfcmax\unit{V}$ at 5 mA, 25 \textdegree C (CPC p.2). The typical curve (CPC p.3)
+shifts $V_F$ by $\ioDvfchot\unit{V}$ from 25 to 85 \textdegree C and by $+\ioDvfccold\unit{V}$ at $-40$ \textdegree C.
+\end{itemize}
+With R70 = $\ioRseventy\unit{\Omega}$ (1 \%):
+\[
+I_{F,min}(25\,^\circ\mathrm{C}) = \frac{\ioVthreelo - \ioVfcmax}{\ioRseventy\times 1.01 + \ioRout} = \ioIfcminroom\unit{mA},
+\qquad
+I_{F,min}(85\,^\circ\mathrm{C}) = \ioIfcminhot\unit{mA}
+\]
+Typical at 25 \textdegree C: $\ioIfctyp\unit{mA}$. The datasheet's own limit is 1 mA to operate at 25 \textdegree C, but
+note 3 (CPC p.2) asks for at least $\ioIfcrec\unit{mA}$ above 60 \textdegree C. \textbf{R70 fails that}, which
+confirms REVIEW item 12 (the review's 2.6--2.9 mA is the typical-to-hot range). The review's 390 $\Omega$ gives
+$\ioIfcthreeninetyroom\unit{mA}$ at 25 \textdegree C and $\ioIfcthreeninety\unit{mA}$ at 85 \textdegree C, which would
+pass for the CPC1017N. The CPC1017N is to be replaced anyway (below), so R70 is set for the new part.
+
+\subsection{On-resistance and the 120 $\Omega$ total}
+
+The end node's termination is $R_T = R_{71} + R_{ON}$. Its limit comes from the transceiver: TCAN 6.8 specifies the
+driver into $R_L = 50$--$65\unit{\Omega}$, i.e.\ two terminations each $\ioRtlo$--$\ioRthi\unit{\Omega}$.
+\[
+R_T = R_{71}(1\pm 0.01) + R_{ON}
+\]
+\begin{itemize}
+\item CPC1017N: $R_{ON}\le\ioRonc\unit{\Omega}$ at 25 \textdegree C (CPC p.2). The typical curve (CPC p.4) rises by
+$\times\ioKronc$ from 25 to 85 \textdegree C; that ratio is applied to the maximum.
+\item $R_T$ = $\ioRtcmin$ ($R_{ON}\to 0$) to $\ioRtcroom\unit{\Omega}$ at 25 \textdegree C, and up to
+$\ioRtchot\unit{\Omega}$ at 85 \textdegree C. \textbf{Over the $\ioRthi\unit{\Omega}$ limit when hot.} design.py's
+note (``16 ohm max $\le$ 130 ohm'') and docs/firmware.md (``$\le$ 126 Ohm'') both use the 25 \textdegree C figure.
+\item Signal quality: the reflection at the end is $\Gamma = (R_T - Z_0)/(R_T + Z_0) = \ioGchot$ at the worst
+case. A few per cent of each edge; harmless at 8 Mbit/s. The failure is against the transceiver's specified load,
+not against eye opening.
+\item With K1 off (every node except the two ends), its output capacitance in series with R71 hangs across the pair:
+CPC1017N $\ioCoutchi\unit{pF}$ at 50 V rising to about $\ioCoutclo\unit{pF}$ at 0 V (CPC p.4, curve). The CAN lines sit
+within a few volts of each other, so the higher figure applies.
+\end{itemize}
+
+\subsection{Off state against a 60 V short}
+
+With CANH on the 60 V bus and CANL held near 2.5 V by the other nodes, an open K1 sees
+$\ioVbusmax - 2.5 = \ioVkoneshort\unit{V}$. The CPC1017N blocks $\ge\ioVdrmc\unit{V}$ at 1 \textmu A (CPC p.2): margin
+$\ioMkoneold\unit{V}$, marginal. Leakage, $\le 1\unit{\mu A}$ at 60 V, is nothing against the receiver's 40--90
+k$\Omega$ input.
+
+If K1 is on during the short, the termination conducts $(\ioVbusmax - 2.5)/(R_{71} + 8\unit{\Omega}) = \ioIshorton\unit{mA}$
+and R71 dissipates $\ioPshorton\unit{W}$. R71 opens and the PhotoMOS (100 mA rating) may fail. No small part survives
+this; it is listed as a known consequence, not a change.
+
+\subsection{Replacement part}
+
+DigiKey lists CPC1017NTR as Obsolete (\ioScpcold\ left in stock, 11 Dec 2026), and the CPC1017N datasheet is marked Not For
+New Designs. The other Littelfuse 4-pin SOP PhotoMOS parts (CPC1002N, CPC1006N, CPC1008N, CPC1018N, CPC1004N) are all
+obsolete with no stock. The candidates compared:
+\begin{itemize}
+\item \textbf{Low-resistance 60 V SOP-4 parts} (Panasonic AQY212/232, Omron G3VM-61VY2, Vishay VO1400AEF, Broadcom
+ASSR-1218): active and stocked, but none of their datasheets gives an output capacitance, and a 0.3--2.5 $\Omega$
+MOSFET carries far more than the CPC1017N's few pF. The termination does not need low resistance.
+\item \textbf{Omron (Aratas) G3VM-101UR(TR05)}, VSON-4: chosen. Rated 100 V, so it blocks the 60 V short with
+$\ioMkonenew\unit{V}$ to spare and even the TVS-clamped bus ($\ioMkonetvs\unit{V}$ margin). $R_{ON}$ $\ioRonntyp\unit{\Omega}$
+typ, $\ioRonn\unit{\Omega}$ max, close to the CPC1017N, so R71 stays near 110 $\Omega$. $C_{OFF}$ $\ioCoffntyp$ typ,
+$\ioCoffn\unit{pF}$ max. Leakage $\le\ioIleakn\unit{nA}$. 100 mA continuous. $-40$ to $+110$ \textdegree C. DigiKey:
+Active, $\ioSkone$ in stock (11 Dec 2026).
+\item The G3VM-101UR is a VSON-4, $2.45\times 1.45\times 1.3\unit{mm}$. It needs a new footprint; its height is well
+inside the 2.3 mm envelope under the board (K1 sits on B.Cu at (138.7, 92.0)). Pins: 1 anode, 2 cathode, 3 and 4
+the switch, the same functions as the CPC1017N pins in BOARD l.301.
+\end{itemize}
+
+\textbf{R70 for the new part.} The G3VM asks for $I_F$ $\ioIfnreclo$--$\ioIfnrechi\unit{mA}$ (recommended operating
+conditions, $\ioIfnrectyp\unit{mA}$ typ) and triggers at $\le\ioIftn\unit{mA}$ at 25 \textdegree C. The typical trigger
+current rises about $\ioIftrise$ \% by 85 \textdegree C (G3VM p.3 curve), to about $\ioIftnhot\unit{mA}$ worst case; the 5 mA
+floor covers it. $V_F$ is $\ioVfnmin$--$\ioVfnmax\unit{V}$ at 10 mA, $+\ioDvfncold\unit{V}$ at $-40$ \textdegree C and
+$\ioDvfnhot\unit{V}$ at 85 \textdegree C (curve).
+\[
+R_{70} \le \frac{1}{1.01}\left(\frac{V_{DD,min} - V_{F,max}(-40)}{I_{F,min}} - R_{out}\right) =
+\frac{1}{1.01}\left(\frac{\ioVthreelo - (\ioVfnmax + \ioDvfncold)}{5\unit{mA}} - \ioRout\right) = \ioRseventymax\unit{\Omega}
+\]
+R70 = $\ioRseventynew\unit{\Omega}$ (E24) gives
+\[
+I_F = \ioIfnmincold\unit{mA}\ (-40\,^\circ\mathrm{C}),\quad \ioIfnminroom\unit{mA}\ (25\,^\circ\mathrm{C}),\quad
+\le\ioIfnmax\unit{mA}\ (85\,^\circ\mathrm{C},\ R_{out}=0)
+\]
+Inside 5--20 mA, and inside the GPIO's 20 mA rating. Panasonic ERJ-2RKF2700X, 0402: DigiKey Active, $\ioSreseventy$ in
+stock.
+
+\textbf{R71 for the new part.}
+\[
+R_T = R_{71}(1\pm0.01) + R_{ON}:\quad \ioRtnmin\unit{\Omega}\ (R_{ON}\to0)\ \text{to}\ \ioRtnroom\unit{\Omega}\
+(25\,^\circ\mathrm{C}),\ \ioRtnhot\unit{\Omega}\ (85\,^\circ\mathrm{C},\ \times\ioKronn)
+\]
+with R71 = $\ioRsevonenew\unit{\Omega}$ (E96); typical $\ioRtntyp\unit{\Omega}$. Keeping 110 $\Omega$ would give
+$\ioRtoldnewr\unit{\Omega}$ hot, just over. Reflection $\Gamma$ = $\ioGnmin$ to $\ioGnhot$. R71 carries
+$V_{OD}/R_T\le\ioIkone\unit{mA}$ and dissipates $\ioPrsevone\unit{mW}$ if the bus were dominant all the time; CAN frames
+are at most about half dominant, $\ioPrsevonehalf\unit{mW}$, against the ERJ-3EK's $\ioPrsevonederate\unit{mW}$ at
+85 \textdegree C. Panasonic ERJ-3EKF1070V, 0603: DigiKey Active, $\ioSresevone$ in stock. (The 1/3 W 0603 parts at
+107 $\Omega$ had no stock.)
+
+\section{RS-422, U8}\label{s:rs}
+
+\textbf{Supply.} MAX3490E runs from 3.0--3.6 V (MAX p.3); +3V3 is $\ioVthreelo$--$\ioVthreehi\unit{V}$. It draws
+$\le\ioIccrs\unit{mA}$ unloaded plus the driver's line current, bounded by $V_{CC}/120\unit{\Omega} = \ioIline\unit{mA}$
+into the encoder's 120 $\Omega$ input termination. Block 06 carries this in its +3V3 budget.
+
+\textbf{Data rate.} The AksIM-2 offers BiSS-C at up to $\ioBissclk\unit{MHz}$ clock and asynchronous serial up to
+$\ioUartrate\unit{Mbaud}$ (AKSIM p.29); its SPI and PWM outputs are logic level, not RS-422. The MAX3490E is guaranteed
+to $\ioRsrate\unit{Mbit/s}$ (MAX p.1, p.4), more than twice the fastest BiSS clock. Pass.
+
+\textbf{Termination R76.} AKSIM p.29: the encoder terminates its own input (MA); termination at the controller is
+required only for cables over 5 m, nominal 120 $\Omega$. R76 = 120 $\Omega$ across A--B matches that cable. If the
+encoder's driver swung a full 5 V, R76 would dissipate $5^2/120 = \ioPrsevsix\unit{mW}$ against the ERJ-PA3's
+$\ioPrsevsixrate\unit{mW}$. Pass.
+
+\textbf{Fail-safe.} The MAX3490E guarantees a high output only with both inputs open (MAX p.1). With R76 across A--B and
+no encoder plugged in (AUX2 is optional), the inputs see $V_{ID}=0$, inside the $\pm\ioVth\unit{V}$ threshold band:
+RO is undefined and the UART sees noise as data. Fix with a bias pair, A pulled to +3V3 and B to GND through $R_b$:
+\[
+V_{ID} = V_{DD}\,\frac{R_T}{2R_b + R_T}\ \ge\ \ioVidtarget\unit{V}
+\quad\Rightarrow\quad
+R_b \le \frac{1}{1.01}\cdot\frac{1}{2}\left(\frac{V_{DD,min}R_T}{\ioVidtarget} - R_T\right) = \ioRbmax\unit{\Omega}
+\]
+\begin{itemize}
+\item $R_T = 120\times0.99\,\|\,2\times\ioRin\unit{\Omega} = \ioRtrs\unit{\Omega}$: R76 in parallel with the two receiver
+inputs ($R_{IN}\ge 12\unit{k\Omega}$, MAX p.3).
+\item $\ioVidtarget\unit{V}$ puts the idle input clear of the $\ioVth\unit{V}$ threshold.
+\item $R_b = \ioRb\unit{\Omega}$ (E12): $V_{ID} = \ioVid\unit{V}$ worst case; bias current $\ioIb\unit{mA}$;
+$\ioPb\unit{mW}$ per resistor. A driven low still reaches $V_{ID}\approx\ioVidlow\unit{V}$ with the RS-422 minimum
+$\ioVodmin\unit{V}$ swing. Panasonic ERJ-2RKF6800X: Active, $\ioSbias$ in stock.
+\end{itemize}
+
+\textbf{ESD.} The MAX3490E bus pins are rated $\pm\ioEsdrsair\unit{kV}$ air and, for this part number, $\pm\ioEsdrscontact\unit{kV}$
+contact (IEC 1000-4-2), $\pm 15\unit{kV}$ HBM (MAX p.4; the MAX3485E/91E are $\pm 8\unit{kV}$ contact, the 90E is not). The
+AksIM-2 itself is rated only $\pm 2\unit{kV}$ HBM on its RS-422 pins (AKSIM p.11), so the cable end is the weaker one.
+
+\textbf{Temperature grade.} MAX3490EESA is $-40$ to $\ioTrshi$ \textdegree C. The board can run with the FET
+thermistor near $\ioTfetoff$ \textdegree C, and U8 sits on B.Cu at (168.2, 90.6), about 25 mm from the FETs. Its
+temperature there is unknown until O2 and O3 are closed. REVIEW lists the same 85 \textdegree C grade for U5, Y1 and U2,
+so the question is board-wide, not U8's alone. If U8 must go above 85 \textdegree C, TI SN65HVD30MDREP is a pin-for-pin
+replacement (HVD Fig.~5-1: 1 VCC, 2 R, 3 D, 4 GND, 5 Y, 6 Z, 7 B, 8 A, as MAX p.1), $-55$ to $125$ \textdegree C, 25
+Mbit/s, with true fail-safe built in (receiver threshold $-20$ to $-150\unit{mV}$, HVD 8.3.4), so it would need no bias
+pair. It carries no IEC 61000-4-2 rating (16 kV HBM only). DigiKey: Active, $\ioSrsep$ in stock.
+
+\textbf{Encoder supply.} The AksIM-2 draws $\ioAksimityp\unit{mA}$ typ, $\ioAksimimax\unit{mA}$ max with no output load
+(AKSIM p.11). Its RS-422 driver into R76 adds about $3\unit{V}/120\unit{\Omega}$ (\asm), so
+$\approx\ioAksimtot\unit{mA}$ in all: above MAB's published $\ioIaux\unit{mA}$ AUX rating. The AUX 5 V output is sized
+for $\ioAksimtot\unit{mA}$ in section \ref{s:aux5}.
+
+\section{Encoder U7}\label{s:enc}
+
+\subsection{Supply and decoupling}
+
+3.3 V mode: AS p.12 says ``VDD and VREG must be tied together''. VDD (pin 11) is on +3V3 and VDD3V3 (pin 12) reaches
++3V3 through R81 0 $\Omega$ (BOARD l.306--314). +3V3 lies inside 3.0--3.6 V (AS Table 4). In this mode the part is rated
+to $\ioTencmax$ \textdegree C with NOISESET = 0. AS Fig.~3 asks for 100 nF on VDD in 3.3 V mode (the 1 \textmu F is for
+the LDO output in 5 V mode only). R81 is a 0 $\Omega$ link; it keeps the option of 5 V mode, which would need R81 removed,
+VDD on +5V and 1 \textmu F on pin 12.
+
+The decoupling is on the board, but not at U7. KiCad measurement:
+\begin{itemize}
+\item C72 (100 nF, U7's in design.py) is $\ioDcseven\unit{mm}$ from pin 11; C73 (1 \textmu F) $\ioDcseventhree\unit{mm}$.
+\item The nearest +3V3 capacitor to U7 is C71, $\ioDcsevone\unit{mm}$ away, which design.py gives to U6's VIO. U6's VIO
+pin is then $\ioDcsevoneu\unit{mm}$ from C71. (C70 is $\ioDcseventyu\unit{mm}$ from U6 VCC, as it should be.)
+\end{itemize}
+U7 draws $\le\ioIdd\unit{mA}$; VIO draws $\le 0.3\unit{mA}$. Neither is likely to misbehave, but both should have their
+100 nF within about 2 mm. Layout change, no part change.
+
+\subsection{SPI timing}
+
+AS5147P uses SPI mode 1 (CPOL 0, CPHA 1): it changes MISO on the rising SCK edge and the master samples it on the
+falling edge, half a period later (AS p.14). The read budget:
+\[
+\frac{t_{clk}}{2} - \Delta_{duty} \ \ge\ t_{MISO} + t_{trace} + t_{su(MI)}
+\quad\Rightarrow\quad
+t_{clk} \ge 2\,(\ioTmiso + \ioTtrace + \ioTsu + \ioDuty) = \ioTclkreq\unit{ns}\ (\ioFspimax\unit{MHz})
+\]
+\begin{itemize}
+\item $t_{MISO}\le\ioTmiso\unit{ns}$: clock edge to valid data, AS Table 9. $t_{su(MI)}=\ioTsu\unit{ns}$: the STM32 master
+input set-up (MCU Table 83). $\Delta_{duty}=\ioDuty\unit{ns}$: the SCK high/low time error (MCU Table 83).
+$t_{trace}$: $\ioLspi\unit{mm}$ of SPI3\_MISO at 6.7 ps/mm (\asm).
+\item docs/firmware.md plans ``up to 10 MHz''. From a 160 MHz APB clock the SPI prescaler gives $\ioFten\unit{MHz}$
+(/16) or $\ioFfive\unit{MHz}$ (/32). At 10 MHz the margin is $\ioMten\unit{ns}$: \textbf{fail}. At $\ioFfive\unit{MHz}$ it is
+$\ioMfive\unit{ns}$: pass. Run SPI3 at 5 MHz. (The AS5147P's own 10 MHz maximum is a clock limit; it does not include the
+master's set-up time.)
+\item A pipelined angle read is one 16-bit frame plus $t_L$, $t_H$ and $t_{CSn}$ (350, 100, 350 ns): $\ioTframe\unit{ns}$
+at 5 MHz, $\ioFrameshare$ \% of the $\ioTctrl\unit{\mu s}$ torque-loop period.
+\end{itemize}
+
+\subsection{Magnet and air gap}
+
+AS Table 5 asks for $B_z$ = $\ioBzmin$--$\ioBzmax\unit{mT}$ at the die surface on the 1.1 mm Hall circle. The die surface
+is $\ioDie\pm\ioDietol\unit{mm}$ below the package top (AS Fig.~17). The AS5047P has the same die position (AS47 Fig.~44)
+and the same 35--70 mT range, so if the MD80 uses an AS5047P-class TSSOP-14 at the same height (docs/mechanical.md says
+the package and height match; the MD80's part is \asm), the actuator's magnet gives the AS5147P exactly the field it
+gave the MD80.
+
+To put a number on it without the actuator's magnet data, Figure \ref{f:mag} computes $B_z$ for the datasheet's
+reference magnet (N35H, 8 mm $\times$ 3 mm, diametric; \asm\ as the actuator's), from the surface-charge model of a
+uniformly magnetised cylinder:
+\[
+B_z(r_0, z) = \frac{B_r}{4\pi}\int_{-h}^{0}\!\!\int_0^{2\pi}
+\frac{\cos\varphi\,(z - z')}{\left[(r_0 - a\cos\varphi)^2 + a^2\sin^2\varphi + (z-z')^2\right]^{3/2}}\,a\,d\varphi\,dz'
+\]
+\begin{itemize}
+\item $a$ = 4 mm, $h$ = 3 mm: magnet radius and height. $r_0$ = 1.1 mm: the Hall circle. $z$: height above the
+magnet's top face. $B_r$ = $\ioBr\unit{T}$: remanence (\asm). Checked against the far field of the same magnet as a point dipole: $\ioBzcheck\unit{mT}$ against $\ioBzdipole\unit{mT}$ at 20 mm.
+\item With the gap \asm\ at $\ioGap\pm\ioGaptol\unit{mm}$ (docs/architecture.md; not measured) the die sits
+$\ioZlo$--$\ioZhi\unit{mm}$ from the magnet: $B_z$ = $\ioBzfar$--$\ioBznear\unit{mT}$, and $\ioBzfarhot$--$\ioBznearcold\unit{mT}$
+over $-40$ to $125$ \textdegree C with $-\ioKtemp$ \%/K for NdFeB (\asm). Inside 35--70 mT.
+\item The curve peaks at $\ioBzpeak\unit{mT}$ near $\ioZpeak\unit{mm}$ and never reaches 70 mT, so this magnet cannot
+saturate the sensor at any gap. It falls to 35 mT at $\ioZthirtyfive\unit{mm}$: the gap may grow to $\ioGapmax\unit{mm}$
+at 25 \textdegree C or $\ioGapmaxhot\unit{mm}$ at 125 \textdegree C (deepest die).
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig/08_magnet.png}
+\caption{$B_z$ on the 1.1 mm Hall circle against magnet-to-die distance, datasheet reference magnet (\asm). Shaded:
+the sensor's range and this board's distance band.}\label{f:mag}
+\end{figure}
+
+\subsection{Propagation delay and DAE compensation}
+
+The angle the sensor reports is late by its propagation delay. At the top electrical frequency of the R7 table
+($\ioFe\unit{Hz}$, AK70-10, $\ioPp$ pole pairs, rotor $\ioRpm$ rpm):
+\[
+\theta_{err} = 360^\circ\, f_e\, t_{delay}
+\]
+\begin{itemize}
+\item Without compensation, $t_{delay}\le\ioTdelay\unit{\mu s}$ (AS Table 6): $\theta_{err}=\ioThetanodae^\circ$
+electrical ($\ioThetanodaemech^\circ$ mechanical). Field orientation would be lost.
+\item With the dynamic angle error compensation (DAEC, on unless DAECDIS is set), the residual delay is
+$\le\ioTdaec\unit{\mu s}$: $\ioThetadaec^\circ$ electrical. AS Table 6 also gives DAE $\le 0.36^\circ$ mechanical at
+28 000 rpm; scaled to $\ioRpm$ rpm that is $\ioDaem^\circ$ mechanical, $\ioDaee^\circ$ electrical.
+\item Effect: torque falls by $1-\cos\theta = \ioCosloss$ \% and $\sin\theta = \ioSincross$ \% of the torque current
+appears on the d axis. Negligible.
+\item \textbf{Firmware}: keep DAEC on above 100 rpm (AS p.13). The firmware adds its own delay, from the SPI read to the
+PWM update: one loop period is $\ioThetaloop^\circ$ electrical at $\ioFe\unit{Hz}$, so the angle must be extrapolated
+with the speed ($\theta + \omega\,\Delta t$).
+\item Noise: $\ioOnl^\circ$ rms mechanical (ONL) is $\ioOnle^\circ$ rms electrical at 21 pole pairs. The non-linearity
+with a 0.5 mm displaced magnet, $\pm\ioInl^\circ$ mechanical, is $\pm\ioInle^\circ$ electrical: the firmware's encoder
+calibration table must remove it, as MAB's does.
+\item Speed: $\ioRpm$ rpm against the sensor's $\ioRpmmax$ rpm.
+\end{itemize}
+
+\section{AUX ports}\label{s:aux}
+
+\subsection{Series resistors on the AUX1 outputs (R72, R74, R75) and AUX2 GPIOs (R77, R78)}
+
+These pins leave the board on a cable. A short at the connector, or a mis-wired cable, connects them to GND or +5V
+(J3 pin 3, nCS, sits next to GND). The pin then carries
+\[
+I = \frac{V}{R_s + R_{out}}\quad\text{with}\ R_{out}\to 0\ \text{(worst)}
+\]
+\begin{itemize}
+\item 33 $\Omega$, output high shorted to GND: $\ioVthreehi/33 = \ioIgnd\unit{mA}$ ($\ioIgndrout\unit{mA}$ with
+$R_{out}=\ioRout\unit{\Omega}$). Output low shorted to +5V: $\ioIfive\unit{mA}$.
+\item 100 $\Omega$ (GPIOs): $\ioIgpiognd$ and $\ioIgpiofive\unit{mA}$.
+\item The STM32 allows $\ioIiomax\unit{mA}$ per pin (MCU Table 15). nCS idles high, so a short to GND on pin 3 is a
+continuous overload. \textbf{Both values fail.}
+\end{itemize}
+The smallest resistor that keeps a short to +5V inside $\ioIiomax\unit{mA}$:
+\[
+R_s \ge \frac{V_{5,max}}{I_{IO,max}} = \frac{\ioVfivehi}{\ioIiomax\unit{mA}} = \ioRprot\unit{\Omega}\quad\Rightarrow\quad
+R_s = \ioRauxnew\unit{\Omega}
+\]
+giving $\ioIgnew\unit{mA}$ (to GND) and $\ioIfivenew\unit{mA}$ (to +5V). With the pin driven high into +5V,
+$\ioIfivehigh\unit{mA}$ flows back through the output stage into +3V3: acceptable.
+
+\textbf{Edges and ringing on the cable.} No AUX cable is defined. Assume (\asm) $\ioLcab\unit{m}$ of discrete wire,
+$Z_0 = \ioZcab\unit{\Omega}$ to its return, 5 ns/m (one-way delay $t_d = \ioTdcab\unit{ns}$, $C = t_d/Z_0 = \ioCcab\unit{pF}$),
+and a $\ioCdev\unit{pF}$ device input.
+\begin{itemize}
+\item With 33 $\Omega$ the source is $33 + \ioRouttyp = 58\unit{\Omega}$ (\asm\ typical $R_{out}$), below $Z_0$:
+source reflection $\Gamma_s = \ioGsrc$. The GPIO's fast edge (a few ns, shorter than the $\ioTwotd\unit{ns}$ round trip)
+arrives at the open far end at $2\times 3.3\times Z_0/(Z_0 + 58) = \ioVfirst\unit{V}$: $\ioVover\unit{V}$ of overshoot
+against a 3.3 V device's usual $\ioVfarabs\unit{V}$ input maximum. Marginal; it depends on the cable.
+\item With $\ioRauxnew\unit{\Omega}$ the source is above $Z_0$ ($\Gamma_s = +\ioGsrcnew$): no overshoot. The edge
+becomes an RC: $\tau = (\ioRauxnew + \ioRouttyp)\times\ioCtot\unit{pF} = \ioTauauxnew\unit{ns}$, 10--90 \%
+$\ioTrauxnew\unit{ns}$, 50 \% delay $\ioTdauxnew\unit{ns}$. At 5 MHz SPI the half period is 100 ns. Pass.
+\item An external encoder's read at 5 MHz: SCK delay $\ioTdauxnew$ + cable $2\times\ioTdcab$ + its $t_{MISO}$ (\asm\ 51 ns,
+like the AS5147P) + R73 delay (below) + $t_{su}$ = $\ioRtext\unit{ns}$, inside $\ioRtextlim\unit{ns}$. Pass.
+\end{itemize}
+
+\subsection{AUX1 MISO, R73}
+
+R73 sits between the AUX cable and SPI3\_MISO, which U7's MISO pin also drives. Two problems with 33 $\Omega$:
+\begin{itemize}
+\item \textbf{A 5 V-logic AUX device.} When U7 is deselected its MISO is high-impedance, but its input may not exceed
+$V_{DD}+0.3\unit{V}$ (AS Table 3, p.7). A device driving AUX\_MISO to 5 V pushes
+$(\ioVfivehi - (\ioVthreelo+0.3))/33 = \ioIinj\unit{mA}$ into U7's clamp diode and the +3V3 rail. PB4 itself is FT\_c,
+5 V tolerant, and is not the problem.
+\item \textbf{U7's output load.} When U7 drives MISO, the AUX cable hangs on it through only 33 $\Omega$: about
+$\ioCutseven\unit{pF}$ with the 0.3 m cable and $\ioCutsevenlong\unit{pF}$ with 1 m, against U7's $C_L\le\ioClimit\unit{pF}$
+(AS Table 4).
+\end{itemize}
+R73 = $\ioRsevthreenew\unit{\Omega}$ limits the clamp current to $\ioIinjnew\unit{mA}$ and hides the cable behind
+470 $\Omega$, so U7 sees only the $\ioCmiso\unit{pF}$ of the on-board net (MCU pin, U7 pin, trace; \asm). An external
+encoder now drives SPI3\_MISO through 470 $\Omega$: $\tau = \ioTaumiso\unit{ns}$, counted in the round trip above.
+Panasonic ERJ-2RKF4700X: Active, $\ioSrseventhree$ in stock. Even with R73, an AUX1 device should be a 3.3 V-logic part:
+the MCU drives SCK, MOSI and nCS at 3.3 V, which a 5 V CMOS input ($V_{IH}=3.5\unit{V}$) does not reliably read. MAB
+does not publish the AUX1 logic level; this is a new open item.
+
+\subsection{5 V tolerance of the MCU pins}
+
+PB4 (AUX MISO) and PB6 (GPIO1) are FT\_c: 5 V operating, 5.5 V absolute (MCU Tables 17 and 14). PB3, PB5, PB7, PB9 are FT /
+FT\_f: up to $\min(V_{DD}+3.6, 5.5)\unit{V}$ while powered, only $V_{DD}+4$ (4 V) while unpowered. AUX devices are powered
+from the board's own +5V, so they are off whenever the MCU is. Pass. Positive injection is not possible on these pins
+(MCU Table 15, note 3): the series resistors protect against shorts, not against more than 5.5 V. PB4 and PB6 are also
+UCPD1\_CC2/CC1: their dead-battery pull-downs are on until firmware sets UCPD1\_DBDIS (REVIEW; block 07), so AUX
+GPIO1 reads a pull-down after reset.
+
+\subsection{The AUX 5 V output}\label{s:aux5}
+
+Today J3 pin 1 and J4 pin 1 are the +5V rail itself (BOARD l.318, l.332), straight from the TPS62163 (U2, l.128). There
+is no current limit. A short at either connector:
+\begin{itemize}
+\item U2 limits its high-side current at $\ioIlimflo$--$\ioIlimfhi\unit{A}$ and restarts when the low-side current falls
+below about $\ioIlimvalley\unit{A}$ (TPS6 p.6, p.9). It does not hiccup: it keeps $\approx\ioIlimvalley$--$\ioIlimfhi\unit{A}$ flowing into the short.
+\item +5V collapses, so +3V3 (TLV75533 from +5V) collapses: the MCU resets, U6 loses VCC and the node drops off CAN.
+The DRV8353's ENABLE pull-down (R42) turns the bridge off, so the motor coasts.
+\item $\ioIlimvalley$--$\ioIlimfhi\unit{A}$ through a PicoBlade contact rated about $\ioPicoamp\unit{A}$ (\asm; Molex rates it by wire gauge).
+\end{itemize}
+A shorted encoder cable therefore kills the whole node. Add a current-limited switch between +5V and the two AUX 5 V
+pins:
+\begin{itemize}
+\item Required minimum limit: the AksIM-2 load, $\ioIauxneed\unit{mA}$, plus 10 \%: $\ioIlimreq\unit{mA}$.
+\item TI TPS2552DBVR (SOT-23-6; 1 IN, 2 GND, 3 $\overline{\text{EN}}$ to GND, 4 $\overline{\text{FAULT}}$, 5 ILIM, 6 OUT).
+TPS p.16--17:
+\[
+I_{OS,min} = \frac{25230}{R_{ILIM}^{1.016}},\quad I_{OS,max} = \frac{22980}{R_{ILIM}^{0.94}}\qquad (R_{ILIM}\ \text{in k}\Omega,\ I\ \text{in mA})
+\]
+$R_{ILIM}$ must be $\le\ioRilimmax\unit{k\Omega}$. With $\ioRilim\unit{k\Omega}$ $\pm$1 \%: $I_{OS}$ =
+$\ioIosmin$--$\ioIosmax\unit{mA}$ ($\ioIosnom\unit{mA}$ nominal). $R_{DS(on)}\le\ioRdsls\unit{m\Omega}$ drops
+$\ioVdropls\unit{mV}$ at the load. Into a short it holds $\le\ioIosmax\unit{mA}$ and dissipates $\ioPshortls\unit{W}$
+until its thermal shutdown cycles it; +5V stays up with $\ioIheadroom\unit{mA}$ left of U2's 1 A after block 06's
+$\ioIinternal\unit{mA}$ of internal load.
+\item Parts: TPS2552DBVR (DigiKey Active, $\ioSltwo$ in stock; the active-high TPS2553DBVR had none), ERJ-2RKF1003X
+100 k$\Omega$ ($\ioSrilim$), 100 nF at IN (TPS p.4 asks $\ge$0.1 \textmu F), 1 \textmu F at OUT. FAULT may stay
+unconnected (no free MCU pin).
+\end{itemize}
+
+\section{Thermistors}\label{s:ntc}
+
+\subsection{Voltage and code against temperature}
+
+Both channels are a 10 k$\Omega$ pull-up from +3V3A to the NTC to GND. The ADC reference VREF+ is also +3V3A
+(BOARD l.265), so the code is ratiometric and independent of the rail:
+\[
+N = 4096\,\frac{R_{NTC}}{R_{NTC} + R_p}
+\]
+The NTC follows $R(T) = R_{25}\exp\!\left[B\left(\frac{1}{T} - \frac{1}{298.15}\right)\right]$, with the B constant
+quoted for each range: B25/50 = $\ioBfifty$, B25/85 = $\ioBeightyfive$, B25/100 = $\ioBhundred\unit{K}$. These give
+$R_{50} = \ioRfifty$, $R_{85} = \ioReightyfiveval$, $R_{100} = \ioRhundredval\unit{\Omega}$ exactly. A Steinhart--Hart
+curve $1/T = A + B\ln R + C\ln^3 R$ through 25, 50 and 100 \textdegree C reproduces the 85 \textdegree C point to
+$\ioShcheck\unit{K}$, and is used between and beyond those points. Murata's R--T table was not available as a file; this
+replaces it.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+$T$ & $R_{NTC}$ ($\Omega$) & $V$ (V) & code & codes/K & K/LSB \\ \midrule
+$-40$ \textdegree C & \ioRCold & \ioVCold & \ioCCold & \ioSCold & \ioKCold \\
+25 \textdegree C & \ioRTwentyfive & \ioVTwentyfive & \ioCTwentyfive & \ioSTwentyfive & \ioKTwentyfive \\
+80 \textdegree C (FET restart) & \ioREighty & \ioVEighty & \ioCEighty & \ioSEighty & \ioKEighty \\
+100 \textdegree C (FET shutdown) & \ioRHundred & \ioVHundred & \ioCHundred & \ioSHundred & \ioKHundred \\
+140 \textdegree C (motor, \asm\ type) & \ioRFourty & \ioVFourty & \ioCFourty & \ioSFourty & \ioKFourty \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item Resolution: $\ioKHundred\unit{K/LSB}$ at the FET shutdown and $\ioKFourty\unit{K/LSB}$ at the motor limit. Plenty.
+\item Tolerance (R25 $\pm$1 \%, B $\pm$1 \%, $R_p$ $\pm$1 \%, every corner, read back with the nominal curve):
+$\ioErrlo$ to $\ioErrhi\unit{K}$ at 100 \textdegree C, $\pm\ioErrfortyhi\unit{K}$ at 140 \textdegree C. This sets how much
+earlier than 100 \textdegree C the firmware should trip if it must never exceed it.
+\item Self-heating: $V^2R/(R+R_p)^2$ = $\ioPshTwentyfive\unit{mW}$ at 25 \textdegree C and $\ioPshHundred\unit{mW}$ at
+100 \textdegree C; at 1.0 mW/K (unmounted, NCU p.2) that is $\ioDtshTwentyfive$ and $\ioDtshHundred\unit{K}$. Soldered to
+copper it is less.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig/08_ntc.png}
+\caption{Left: ADC code against NTC temperature (10 k$\Omega$ pull-up, ratiometric); the open and shorted-sensor codes
+are marked. Right: resolution in K per LSB. Grey lines: 100 \textdegree C FET shutdown and 140 \textdegree C motor
+limit.}
+\end{figure}
+
+\subsection{Filter and source impedance (for block 07)}
+
+The source seen by the ADC pin is the pull-up in parallel with the NTC, plus R80 on the motor channel:
+\[
+R_{th} = R_p\,\|\,R_{NTC} \le \frac{R_p}{2} = \ioRthmax\unit{\Omega}\ \text{(FET)},\qquad
+R_{th} + R_{80} \le \ioRthmmax\unit{\Omega}\ \text{(motor)}
+\]
+\begin{itemize}
+\item At 100 \textdegree C: $\ioRthHundred\unit{\Omega}$ (FET), $\ioRthmHundred\unit{\Omega}$ (motor). At 140
+\textdegree C: $\ioRthFourty$ / $\ioRthmFourty\unit{\Omega}$. All below the ADC's $R_{AIN}\le\ioRain\unit{k\Omega}$.
+\item C32/C75 = 100 nF at the pins. Corner $1/(2\pi R_{th}C)$ = $\ioFcmin\unit{Hz}$ at worst ($\tau = \ioTauf\unit{ms}$),
+$\ioFcHundred\unit{Hz}$ at 100 \textdegree C. PWM pickup at 50 kHz is attenuated by at least $\ioAttfifty\unit{dB}$
+relative to its level at the source.
+\item Each sample takes its charge from the 100 nF: the step is $3.3\unit{V}\times\ioCadc\unit{pF}/100\unit{nF} =
+\ioDvshare\unit{mV}$ ($\ioDvsharelsb$ LSB), so the sample time can be short; block 07 owns it.
+\item Repeated sampling draws an average current $f_s C_{ADC}\Delta V$ through $R_{th}$. With $\Delta V$ up to 3.3 V
+(the previous channel at the other end of the range) and 6 k$\Omega$: $\ioDvavgOne\unit{mV}$ ($\ioDvavglsbOne$ LSB) at
+1 kHz, but $\ioDvavgFifty\unit{mV}$ ($\ioDvavglsbFifty$ LSB) at 50 kHz. \textbf{Sample the thermistors at 1 kHz or
+less.}
+\end{itemize}
+
+\subsection{Fault cases on the motor NTC}
+
+\begin{itemize}
+\item \textbf{Open} (no sensor fitted, broken wire): R79 pulls TEMP\_MOTOR\_C to +3V3A and no current flows in R80, so
+the code is 4095. The coldest real reading, $-40$ \textdegree C, is $\ioCCold$. Firmware should treat codes above about
+4000 as ``sensor open'', not as ``very cold'', and refuse to run if a motor limit is configured.
+\item \textbf{Shorted} (pads bridged, wire short): code 0. The hottest legitimate reading, 140 \textdegree C, is
+$\ioCFourty$. A short reads as over-temperature, which stops the motor: fail-safe. Codes below about 30 can be
+reported as ``sensor shorted''.
+\item Not covered: the motor NTC sits in the winding. If its insulation fails, phase voltage reaches J5 through the
+NTC leads; R80 (1 k$\Omega$) then feeds up to about $\ioIntcfault\unit{mA}$ into PB1, a TT\_a pin with no injection allowed. A clamp after
+R80 would protect PB1; it is listed under ``not covered'' because the motor's insulation class is not known.
+\end{itemize}
+
+\subsection{TH1 part status}
+
+DigiKey lists NCP18XH103F03RB as Not For New Designs (\ioSthold\ in stock, 11 Dec 2026), and every NCP18XH103 variant
+likewise. Murata's NCU18 series replaces it: \textbf{NCU18XH103F60RB}, 0603, 10 k$\Omega$ $\pm$1 \%, B25/50
+$\ioBfifty\unit{K}$ $\pm$1 \%, B25/85 $\ioBeightyfive\unit{K}$ typ, $-55$ to $+125$ \textdegree C, 100 mW (NCU p.2): the
+same curve, so nothing in this section changes. DigiKey: Active, $\ioSthone$ in stock. The thermal question (TH1 is
+about 17 s from the FET junctions, REVIEW item 3) belongs to block 01.
+
+\section{Layout and review findings}\label{s:review}
+
+\begin{center}
+\small
+\begin{longtable}{@{}p{4.6cm}p{2.0cm}p{9.4cm}@{}}
+\toprule
+\textbf{REVIEW finding} & \textbf{Verdict} & \textbf{Evidence} \\ \midrule
+\endhead
+4/7: CANL via inside the VBUS\_D1 pour, 0.150 mm & confirmed & KiCad: the CANL via at (137.9, 103.5), 0.45 mm pad, is
+$\ioViaclr\unit{mm}$ from VBUS copper on F.Cu and on In4. On uncoated outer copper IPC-2221B B2 needs
+$\ioClrbtwo\unit{mm}$ (B4 coated $\ioClrbfour\unit{mm}$). A breakdown here is exactly the 60 V-on-CAN fault of section
+\ref{s:fault}. Move the via out of the pour. \\
+8: CAN ESD diode 24 V & confirmed & section \ref{s:esd}; also fails the capacitance limit and is NFND with no stock. \\
+12: K1 end of life; R70 gives 2.6--2.9 mA & confirmed & section \ref{s:term}: $\ioIfcminroom$--$\ioIfcminhot\unit{mA}$
+worst case, $\ioIfctyp\unit{mA}$ typ. The review's 390 $\Omega$ is right for the CPC1017N; for the replacement R70 is
+$\ioRseventynew\unit{\Omega}$. \\
+14: TEMP\_FET runs about 17 mm over phase copper & confirmed, harmless & KiCad: 18.8 mm on In3 over PHA/PHB/PHC on In4,
+0.2 mm apart: $\approx\ioCtf\unit{pF}$ (\asm\ $\varepsilon_r$, fringe $\times 2$). A 60 V phase edge moves the 100 nF
+node by $\ioDvtf\unit{mV}$ ($\ioDvtflsb$ LSB, $\ioDvtfk\unit{K}$ at 100 \textdegree C), and alternate edges cancel. \\
+14: CAN pair split between In2 and In3 & confirmed, minor & CANH $\ioLcanh\unit{mm}$ on In2 (over In1 GND); CANL
+$\ioLcanl\unit{mm}$ on In3, of which $\ioLclvbus\unit{mm}$ over VBUS copper: $\approx\ioCcl\unit{pF}$ to VBUS, CANL only. A VBUS slew of
+1 V/ns couples $\approx\ioVclcoup\unit{V}$ onto CANL against a $\ioVitmin\unit{V}$ minimum receiver threshold. Not a
+failure; route the pair together on one layer at the next revision for EMC. \\
+14: INHB runs 16 mm under CAN\_TERM\_EN & confirmed, harmless & $\approx\ioCinhb\unit{pF}$; a 3.3 V/2 ns INHB edge puts
+$\approx\ioVterm\unit{V}$ for a few ns on the PB12-driven line. The PhotoMOS needs mA for 0.1--0.5 ms to change state. \\
+15: ground pads with no nearby via & confirmed, low impact & KiCad nearest GND via: U6.2 $\ioGusixtwo$, U6.8 (STB, no
+current) $\ioGusixeight$, C70.2 $\ioGcseventy$, U8.4 $\ioGueighttwo$, U7.13 $\ioGuseven$, C75.2 $\ioGcsevenfive\unit{mm}$.
+At $\approx$0.5 nH/mm (\asm) U6's dominant-edge current ($\ioIccdomfifty\unit{mA}$ in 28 ns) bounces its ground by
+$\approx\ioVgnd\unit{mV}$. Add the vias; nothing fails without them. \\
+``85 \textdegree C parts'': MAX3490EESA, CPC1017N & confirmed & section \ref{s:rs}; the CPC1017N goes; the G3VM-101UR is
+rated to 110 \textdegree C. \\
+Stock: TH1 NFND, CPC1017NTR obsolete & confirmed & sections \ref{s:term}, \ref{s:ntc}. \\
+expected\_nets.py docstring swaps AS5147P pins 11/12 & not checked here & design.py l.306--314 has pin 11 = +3V3 (VDD),
+pin 12 = ENC\_V3 (VDD3V3), which matches AS p.5. \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Changes this note calls for}\label{s:changes}
+
+DigiKey stock read through the API on 11 Dec 2026.
+
+\begin{center}
+\small
+\begin{longtable}{@{}p{1.5cm}p{2.4cm}p{5.3cm}p{2.0cm}p{3.6cm}@{}}
+\toprule
+\textbf{Ref} & \textbf{Now} & \textbf{New (MPN)} & \textbf{Stock} & \textbf{Why} \\ \midrule
+\endhead
+D70 & PESD2CAN,\allowbreak 215 & Nexperia PESD2CANFD60\-LT-QR, SOT-23, same footprint and pins & $\ioSdseventy$ & sec.~\ref{s:esd}: 60 V working, $\le\ioCdnew\unit{pF}$ \\
+K1 & CPC1017NTR & Omron/Aratas G3VM-101UR(TR05), VSON-4 2.45$\times$1.45 mm, \textbf{new footprint} & $\ioSkone$ & sec.~\ref{s:term}: active, 100 V \\
+R70 & 680 $\Omega$ & 270 $\Omega$ 0402, Panasonic ERJ-2RKF2700X & $\ioSreseventy$ & $I_F\ge 5\unit{mA}$, eq.\ for $R_{70}$ \\
+R71 & 110 $\Omega$ & 107 $\Omega$ 0603, Panasonic ERJ-3EKF1070V & $\ioSresevone$ & $R_T\le\ioRthi\unit{\Omega}$ hot \\
+R72, R74, R75 & 33 $\Omega$ & 270 $\Omega$ 0402, ERJ-2RKF2700X & $\ioSaux$ & pin current $\le 20\unit{mA}$ \\
+R73 & 33 $\Omega$ & 470 $\Omega$ 0402, ERJ-2RKF4700X & $\ioSrseventhree$ & U7 MISO clamp, $C_L$ \\
+R77, R78 & 100 $\Omega$ & 270 $\Omega$ 0402, ERJ-2RKF2700X & $\ioSaux$ & pin current $\le 20\unit{mA}$ \\
+new $\times$2 & -- & 680 $\Omega$ 0402 ERJ-2RKF6800X: RS422\_A to +3V3, RS422\_B to GND & $\ioSbias$ & receiver fail-safe \\
+new & -- & TI TPS2552DBVR from +5V to a new net +5V\_AUX (J3.1, J4.1); EN to GND; $R_{ILIM}$ 100 k$\Omega$ ERJ-2RKF1003X; 100 nF at IN, 1 \textmu F at OUT & $\ioSltwo$; $\ioSrilim$ & AUX short must not reset the node \\
+TH1 & NCP18XH103\-F03RB & Murata NCU18XH103F60RB, 0603 & $\ioSthone$ & NFND; same curve \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+Layout:
+\begin{itemize}
+\item Move the CANL via at (137.9, 103.5) out of the VBUS\_D1 pour, $\ge\ioClrbtwo\unit{mm}$ from VBUS on the outer
+layers unless the area is coated (O6).
+\item Put a 100 nF within about 2 mm of U7 pin 11 (move C72) and of U6 pin 5 (move C71); GND vias at U6.2, C70.2, U8.4,
+C75.2.
+\item Next revision: CANH and CANL together on one layer, over GND.
+\end{itemize}
+
+Firmware (for docs/firmware.md):
+\begin{itemize}
+\item FDCAN: TDC on, TDCO = $\ioTdcotq$ mtq at $\ioFker\unit{MHz}$, data sample point $\ioSpdata$ \%, TDCF a few mtq below the SSP.
+\item SPI3 at $\ioFfive\unit{MHz}$, not 10 MHz. Keep the AS5147P's DAEC on; extrapolate the angle over the loop delay.
+\item Thermistors sampled at $\le$1 kHz; codes $>$ about 4000 = open sensor, $<$ about 30 = shorted sensor.
+\item CAN\_TERM\_EN (PB12) push-pull high to terminate: it sources $\le\ioIfnmax\unit{mA}$.
+\end{itemize}
+
+Owner decisions (new open items):
+\begin{itemize}
+\item \textbf{CAN fault claim.} The bus pins are rated $\pm\ioVfault\unit{V}$. Either state ``CAN survives a short to the
+bus up to 58 V'' or give up 8 Mbit/s for a higher-rated transceiver. A lost node ground at 60 V leaves only
+$\ioMlog\unit{V}$ margin.
+\item \textbf{AUX1 logic level.} Which logic level MAB's AUX1 encoders use; this board drives 3.3 V.
+\item \textbf{AUX 5 V rating.} MAB publishes $\ioIaux\unit{mA}$; an AksIM-2 needs about $\ioAksimtot\unit{mA}$. The proposed
+limit ($\ge\ioIosmin\unit{mA}$) supports it.
+\item \textbf{U8 temperature.} If O2/O3 put the board above 85 \textdegree C at U8, fit SN65HVD30MDREP ($\ioSrsep$ in
+stock) instead of MAX3490EESA+ and drop the bias pair.
+\end{itemize}
+
+\section{Not covered}
+
+\begin{itemize}
+\item No simulation or measurement. CAN signal quality on a real chain (cable, number of nodes, stub lengths) is
+judged from per-node capacitance only.
+\item The actuator's magnet: size, grade and gap are \asm\ (the datasheet's reference magnet and a $\ioGap\unit{mm}$ gap). Measure
+$B_z$ with the AS5147P's AGC/MAG registers on the first build; the AGC reading tells whether the field is in range.
+\item The board temperature at U8, U6, K1 and U7 (open items O2, O3).
+\item ESD protection on the AUX lines: the MCU and AS5147P pins are rated only to component-level HBM (AS5147P
+$\pm 2\unit{kV}$); there is no IEC-level protection on AUX1 or the AUX2 GPIOs.
+\item Overvoltage on the motor NTC input from a winding insulation failure (section \ref{s:ntc}).
+\item The STM32 FDCAN bit timing of the arbitration phase (1 Mbit/s) and the bus-length budget; block 07 owns the
+clock tree.
+\item Whether the MD80 uses an AS5047P-class part in the same position; the magnet argument relies on it.
+\item Molex PicoBlade contact rating with the actual cable gauge.
+\end{itemize}
+
+\end{document}

@@ -39,21 +39,24 @@ def placement():
     """Rev B kept the MD80-fixed parts; rev C moves parts so each sits next to the pins it serves, and clears the
     bottom side under the power stage for via arrays."""
     mv = B.move
-    # DC-link: three extra bulk caps under Q3, VBUS pad up on the bottom VBUS strip
+    # DC-link: three extra bulk caps under Q3 / Q5, VBUS pad on the drain-tab via array, GND pad just south of the
+    # tab (0.25 mm from the array's last row)
     for ref, x in (("C109", 148.4), ("C110", 150.9), ("C111", 158.5)):
-        mv(ref, x, 111.9, 270, "B")
+        mv(ref, x, 113.6, 270, "B")
     # 100 nF high-frequency caps: phases A and C at the inner end of their capacitor row, phase B's on the bottom
     # VBUS strip (the RS3 Kelvin lane channel takes its row-end spot)
     mv("C22", 141.7, 106.6, 90, "F")
     mv("C26", 145.2, 111.0, 270, "B")    # phase B's: VBUS pad on the bottom VBUS strip, GND pad to its own via
     mv("C30", 158.6, 106.6, 90, "F")
-    # snubbers (DNP): R on a phase via under the low-side tab, C to the bottom GND fill
-    mv("R30", 138.2, 119.9, 270, "B")
-    mv("C23", 141.0, 122.4, 0, "B")
-    mv("R31", 149.5, 119.9, 270, "B")
-    mv("C27", 151.9, 121.9, 270, "B")
-    mv("R32", 159.6, 120.2, 270, "B")
-    mv("C31", 161.9, 120.4, 90, "B")
+    # snubbers (DNP): R's phase pad on the low-side tab's via array, its snubber pad and the C south of the tab
+    # (C to the bottom GND fill)
+    for r, c, x in (("R30", "C23", 138.2), ("R32", "C31", 159.6)):
+        mv(r, x, 121.25, 270, "B")
+        mv(c, x + 2.75, 122.71, 0, "B")
+    # phase B: J11's lug pad sits close below the tab, so R31 goes to the east half of the tab and C27 stands
+    # between the J11 and J12 lugs
+    mv("R31", 152.4, 121.15, 270, "B")
+    mv("C27", 152.9, 125.0, 270, "B")
     # FET temperature NTC under the phase A low-side source copper
     mv("TH1", 144.9, 120.8, 90, "B")
     # gate resistors: bottom side, next to each FET's gate pin (as on the MD80), between the gate-lane via and
@@ -62,7 +65,8 @@ def placement():
     mv("R21", 143.85, 114.0, 270, "B")   # GLA -> Q2 gate
     mv("R22", 152.95, 115.45, 270, "B")  # GHB -> Q3 gate
     mv("R23", 146.95, 123.6, 180, "B")   # GLB -> Q4 gate (pad 1 east)
-    mv("R24", 161.9, 114.9, 270, "B")    # GHC -> Q5 gate
+    mv("R24", 162.25, 115.1, 270, "B")   # GHC -> Q5 gate (south-east of Q5's drain-tab via array, out of the
+                                         # (165.5, 115.5) screw-head ring)
     mv("R25", 155.1, 120.0, 270, "B")    # GLC -> Q6 gate
     # gate driver: rotated so pins 1-10 (charge pump, VDRAIN, phase A) face the bridge, 11-20 (phase B/C) face
     # their channel, 21-30 (current-sense outputs, SPI) face the MCU. Support caps on the pins they serve.
@@ -74,7 +78,7 @@ def placement():
     mv("C41", 138.9, 95.3, 270, "B")     # VM 100 nF, pin 3 through a via (pad 1 +12V on top)
     mv("R82", 138.45, 99.9, 180, "B")    # VDRAIN slew filter: 22 ohm from VBUS (pad 1 east) ...
     mv("C76", 135.65, 100.35, 90, "B")   # ... and 2.2 uF to GND (VDRAIN pad 1 south)
-    mv("C40", 135.6, 96.2, 270, "B")     # VM 22 uF 0805
+    # VM bulk C40 / C77 / C78 (three 1206, block 02) are placed in r_pwr.place
     # MCU support on the bottom side under/around U5 (MD80 keeps its MCU caps there too)
     mv("Y1", 155.0, 94.0, 90, "B")       # 8 MHz crystal under HSE pins 5/6
     mv("C68", 155.0, 91.3, 0, "B")
@@ -97,7 +101,7 @@ def placement():
     # CAN transceiver and RS-422 transceiver where the MD80 has them; CAN ESD by the Micro-Fit CAN pins
     mv("U6", 149.4, 94.0, 0, "B")
     mv("U8", 168.2, 90.6, 0, "B")
-    mv("D70", 129.6, 85.9, 0, "B")
+    mv("D70", 129.45, 85.9, 0, "B")     # (its CANL lead runs down x 131.45, outside MECH1's screw-head ring)
     B.solid("J5", "U7", pads={"2", "5", "13"})
     mv("C72", 149.6, 90.6, 0, "B")       # U6 decoupling
     mv("C73", 163.9, 90.6, 90, "B")      # U8 decoupling
@@ -105,34 +109,7 @@ def placement():
     mv("R40", 160.0, 88.0, 0, "F")       # nFAULT pull-up, at the MCU end (pin 39 via)
     mv("R41", 157.6, 101.6, 0, "F")      # MISO pull-up, at the MCU end
     mv("C47", 145.2, 95.4, 90, "B")      # AREF bypass, under U4 beside U6's GND pin (fed from pin 24's via)
-    # 12 V buck (LM5164): inductor at the MD80's inductor spot, SW and BST loops short, feedback network beside
-    # pin 5, input caps on VIN
-    mv("L1", 139.3, 77.9, 0, "F")
-    mv("C10", 139.3, 77.6, 0, "B")       # 22 uF output cap under the inductor
-    mv("C11", 143.0, 78.6, 90, "F")
-    mv("C7", 139.2, 82.0, 180, "B")      # BST cap under pins 7/8
-    mv("C5", 139.9, 89.1, 0, "F")
-    mv("C6", 136.7, 88.9, 90, "F")
-    mv("R7", 144.0, 82.2, 90, "F")
-    mv("R6", 145.0, 82.2, 90, "F")
-    mv("C9", 146.0, 82.2, 90, "F")
-    mv("R8", 146.4, 84.6, 0, "F")
-    mv("C8", 146.0, 86.0, 0, "F")
-    mv("R5", 144.4, 88.0, 90, "F")
-    mv("R4", 143.2, 89.4, 90, "F")
-    mv("R3", 146.5, 89.4, 0, "F")
-    # 5 V buck and 3.3 V LDO on the bottom, next to each other; CAN termination relay at the MD80's spot
-    mv("L2", 138.8, 87.65, 0, "B")
-    B.solid("U2")
-    # AUX1 SPI series resistors in a row under the AUX1 connector pins
-    for ref, x in (("R73", 146.15), ("R74", 148.05), ("R72", 149.95), ("R75", 151.85)):
-        mv(ref, x, 80.9, 0, "B")
-    mv("C12", 141.9, 84.5, 90, "B")
-    mv("C13", 142.4, 87.9, 90, "B")
-    mv("U3", 145.5, 87.4, 90, "B")
-    mv("C15", 148.3, 88.4, 90, "B")
-    mv("C14", 145.5, 90.4, 0, "B")
-    mv("K1", 138.7, 92.0, 180, "B")
+    # the 16 V buck, the 5 V buck, the LDO and the AUX resistors are placed in r_pwr.place
     # analogue 3.3 V ferrite and caps by the MCU's VDDA pins
     mv("FB1", 163.6, 97.6, 0, "B")
     mv("C16", 161.05, 97.6, 0, "B")
@@ -276,6 +253,21 @@ def power_stage():
         B.trk("GND", [(ref, "2"), (x, y)], 0.3, side)
     B.via("GND", 145.2, 112.6)
     B.trk("GND", [("C26", "2"), (145.2, 112.6)], 0.3, "B.Cu")
+    # ---- drain-tab via arrays (block 01 sec. 9): 4 x 4 vias, 0.6/0.3 at 1.0 mm pitch, inside pad 5 of each FET with
+    # centres >= 0.6 mm from the pad edge; epoxy filled and capped (board setup, below). High side VBUS (F.Cu tab,
+    # In4 plane, the B.Cu bulk caps' VBUS pads), low side the phase (F.Cu tab, In4 phase copper, the snubber R's
+    # pad). Q1's array sits 0.1 mm west of centre: the GHA / SHA lanes pass 0.2 mm east of it.
+    for net, cx, cy in (("VBUS", 139.9, 112.45), ("VBUS", 150.0, 112.45), ("VBUS", 160.0, 112.45),
+                        ("PHA", 138.95, 120.1), ("PHB", 151.05, 120.0), ("PHC", 161.05, 120.1)):
+        for i in range(4):
+            for j in range(4):
+                B.via(net, round(cx - 1.5 + i, 3), round(cy - 1.5 + j, 3))
+    # bulk caps C109 / C110 / C111: GND pads to vias south of the tabs
+    for v in ((149.65, 115.2), (159.75, 115.2)):
+        B.via("GND", *v, d=0.45, drill=0.2)
+    B.trk("GND", [("C109", "2"), (149.65, 115.075), (149.65, 115.2)], 0.4, "B.Cu")
+    B.trk("GND", [("C110", "2"), (149.65, 115.075)], 0.4, "B.Cu")
+    B.trk("GND", [("C111", "2"), (159.75, 115.075), (159.75, 115.2)], 0.4, "B.Cu")
 
 
 def gate_drive():
@@ -310,8 +302,8 @@ def models():
     model of the same package outline (body and pins match; the exposed pad size differs slightly). J3 / J4
     (PicoBlade 53048 right-angle) have no stock model at all."""
     fix = {"U1": "Package_SO.3dshapes/HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm.step",
-           "U2": "Package_SON.3dshapes/WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm.step",
-           "U4": "Package_DFN_QFN.3dshapes/QFN-40-1EP_6x6mm_P0.5mm_EP4.6x4.6mm.step"}
+           "U4": "Package_DFN_QFN.3dshapes/QFN-40-1EP_6x6mm_P0.5mm_EP4.6x4.6mm.step",
+           "L1": "Inductor_SMD.3dshapes/L_Sunlord_SWPA8040S.step"}     # 8 x 8 x 4 mm body, as SRN8040
     for ref, path in fix.items():
         ms = B.b.FindFootprintByReference(ref).Models()
         for i in range(len(ms)):     # by index: iterating yields copies
@@ -325,9 +317,10 @@ def planes():
         B.zone("GND", layer, BOARD_BOX, priority=0, thermal=True, name=f"GND_fill_{layer[:-3]}")
 
 
-SECTIONS = [("placement", placement), ("rings", fab_rings), ("power", power_stage), ("gate", gate_drive),
+SECTIONS = [("placement", lambda: (placement(), r_mcu.place(B), r_pwr.place(B))), ("rings", fab_rings),
+            ("power", power_stage), ("gate", gate_drive),
             ("mcu", lambda: r_mcu.route(B)),
-            ("supplies", lambda: (r_pwr.place(B), r_pwr.route(B), r_pwr.sense(B))),
+            ("supplies", lambda: (r_pwr.route(B), r_pwr.sense(B))),
             ("planes", planes), ("fiducials", lambda: fiducials()), ("models", models),
             ("silk", lambda: silk.place_refs(B.b))]
 
@@ -341,6 +334,14 @@ if not STOP:
 DRU = open(os.path.join(HERE, "rules.kicad_dru"), encoding="utf-8").read()
 B.save(rules=DRU, fill=False)
 stackup.write(os.path.join(HW, "better-md80.kicad_pcb"))
+# Via protection (board setup): every via epoxy filled and copper capped, matching the fab order. Block 03 (vias in
+# the bus-cap pads C116 / C119 / C120) and block 01 (the via-in-pad arrays in Q1-Q6's drain tabs) need it.
+_pcb = os.path.join(HW, "better-md80.kicad_pcb")
+_txt = open(_pcb, encoding="utf-8").read()
+if "(capping no)" not in _txt or "(filling no)" not in _txt:
+    sys.exit("board setup: via capping / filling entries not found")
+open(_pcb, "w", encoding="utf-8", newline="\n").write(
+    _txt.replace("(capping no)", "(capping yes)", 1).replace("(filling no)", "(filling yes)", 1))
 
 # Save the board with its pours filled. The fill is done by kicad-cli (a pcbnew fill ignores .kicad_dru rules);
 # without this step the board file, its 3D renders and anything that plots it show no pours at all.

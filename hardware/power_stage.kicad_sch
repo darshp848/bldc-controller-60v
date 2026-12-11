@@ -3321,7 +3321,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "2.2"
 			(at 80.52 41.91 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3364,7 +3364,7 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2GE0R00X"
+		(property "MPN" "Vishay CRCW04022R20FKED"
 			(at 78.74 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -3375,7 +3375,7 @@
 				)
 			)
 		)
-		(property "Note" "Gate resistor, tune for ringing"
+		(property "Note" "Blocks 01, 02 gate loop: Q 2.5-3.4 at 0 ohm, >= 1.43 ohm for Q <= 1"
 			(at 78.74 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -3616,7 +3616,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "2.2"
 			(at 100.84 41.91 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3659,7 +3659,7 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2GE0R00X"
+		(property "MPN" "Vishay CRCW04022R20FKED"
 			(at 99.06 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -3813,7 +3813,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "2.2"
 			(at 121.16 81.28 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3856,7 +3856,7 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2GE0R00X"
+		(property "MPN" "Vishay CRCW04022R20FKED"
 			(at 119.38 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -4103,7 +4103,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "2.2"
 			(at 292.61 41.91 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4146,7 +4146,7 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2GE0R00X"
+		(property "MPN" "Vishay CRCW04022R20FKED"
 			(at 290.83 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -4491,7 +4491,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "2.2"
 			(at 100.84 81.28 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4534,7 +4534,7 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2GE0R00X"
+		(property "MPN" "Vishay CRCW04022R20FKED"
 			(at 99.06 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -4545,7 +4545,7 @@
 				)
 			)
 		)
-		(property "Note" "Gate resistor, tune for ringing"
+		(property "Note" "Blocks 01, 02 gate loop: Q 2.5-3.4 at 0 ohm, >= 1.43 ohm for Q <= 1"
 			(at 99.06 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -4679,7 +4679,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "2.2"
 			(at 272.29 41.91 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4722,7 +4722,7 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2GE0R00X"
+		(property "MPN" "Vishay CRCW04022R20FKED"
 			(at 270.51 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -4733,7 +4733,7 @@
 				)
 			)
 		)
-		(property "Note" "Gate resistor, tune for ringing"
+		(property "Note" "Blocks 01, 02 gate loop: Q 2.5-3.4 at 0 ohm, >= 1.43 ohm for Q <= 1"
 			(at 270.51 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -5241,6 +5241,28 @@
 				)
 			)
 		)
+		(property "MPN" "TDK C1608C0G2A222J080AA"
+			(at 351.79 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 01 snubbers: C0G, still DNP; orderable if fitted"
+			(at 351.79 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "d3d7a432-f2c0-5bb3-b7ae-3a9c16e8bac0")
 		)
@@ -5320,6 +5342,28 @@
 				)
 			)
 		)
+		(property "MPN" "TDK C1608C0G2A222J080AA"
+			(at 160.02 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 01 snubbers: C0G, still DNP; orderable if fitted"
+			(at 160.02 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "6b05643d-fba5-5809-a228-da788f284f35")
 		)
@@ -5389,6 +5433,28 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 180.34 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TDK C1608C0G2A222J080AA"
+			(at 180.34 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 01 snubbers: C0G, still DNP; orderable if fitted"
 			(at 180.34 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -5568,7 +5634,7 @@
 				)
 			)
 		)
-		(property "MPN" "Murata NCP18XH103F03RB"
+		(property "MPN" "Murata NCU18XH103F60RB"
 			(at 241.3 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -5579,7 +5645,7 @@
 				)
 			)
 		)
-		(property "Note" "Place between phase B FETs"
+		(property "Note" "Block 08 thermistors: NCU18 replaces the NFND NCP18, same R25 and B"
 			(at 241.3 86.36 0)
 			(hide yes)
 			(show_name no)

@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "C:\\Users\\darsh\\Projects\\bldc-controller-60v\\hardware\\better-md80.kicad_sch")
-		(date "2026-12-05T06:02:35")
+		(date "2026-12-11T08:36:34")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -102,10 +102,10 @@
 		)
 		(sheet
 			(number "3")
-			(name "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+			(name "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 			(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			(title_block
-				(title "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(title "Auxiliary supplies: 60V->16V->5V->3.3V")
 				(company "better-md80")
 				(rev "A")
 				(date "2026-09-28")
@@ -409,7 +409,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Note") "DC-link row, 12 top + 12 bottom as on MD80")
 				(field
@@ -427,7 +427,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Note")
@@ -475,7 +475,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -491,7 +491,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -535,7 +535,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -551,7 +551,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -595,7 +595,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -611,7 +611,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -655,7 +655,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -671,7 +671,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -715,7 +715,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -731,7 +731,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -775,7 +775,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -791,7 +791,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -835,7 +835,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -851,7 +851,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -895,7 +895,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -911,7 +911,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -955,7 +955,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -971,7 +971,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1015,7 +1015,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1031,7 +1031,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1075,7 +1075,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1091,7 +1091,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1135,7 +1135,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1151,7 +1151,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1195,7 +1195,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1211,7 +1211,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1255,7 +1255,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1271,7 +1271,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1315,7 +1315,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1331,7 +1331,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1375,7 +1375,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1391,7 +1391,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1435,7 +1435,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1451,7 +1451,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1495,7 +1495,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1511,7 +1511,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1555,7 +1555,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1571,7 +1571,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1615,7 +1615,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1631,7 +1631,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1675,7 +1675,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1691,7 +1691,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1735,7 +1735,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1751,7 +1751,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -1795,7 +1795,7 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1811,7 +1811,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
 			)
 			(property
 				(name "Sheetname")
@@ -2073,7 +2073,7 @@
 				(field
 					(name "MPN") "Vishay CRCW0603100KFKEA")
 				(field
-					(name "Note") "VBUS divider 20.6:1, 68 V -> 3.30 V; 0603 for its 75 V rating")
+					(name "Note") "VBUS divider 28.4:1 with R2 (block 03), 93.7 V -> 3.30 V; 0603 for its 75 V rating")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2093,7 +2093,7 @@
 			)
 			(property
 				(name "Note")
-				(value "VBUS divider 20.6:1, 68 V -> 3.30 V; 0603 for its 75 V rating")
+				(value "VBUS divider 28.4:1 with R2 (block 03), 93.7 V -> 3.30 V; 0603 for its 75 V rating")
 			)
 			(property
 				(name "Sheetname")
@@ -2132,12 +2132,14 @@
 		)
 		(comp
 			(ref "R2")
-			(value "5.1k")
+			(value "3.65k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF5101X")
+					(name "MPN") "Panasonic ERJ-2RKF3651X")
+				(field
+					(name "Note") "Block 03 VBUS sense: PA3 stays <= 4.0 V with the TVS clamping (104.3 V hot); 4.3k fails")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -2153,7 +2155,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF5101X")
+				(value "Panasonic ERJ-2RKF3651X")
+			)
+			(property
+				(name "Note")
+				(value "Block 03 VBUS sense: PA3 stays <= 4.0 V with the TVS clamping (104.3 V hot); 4.3k fails")
 			)
 			(property
 				(name "Sheetname")
@@ -2191,6 +2197,138 @@
 			)
 		)
 		(comp
+			(ref "C1")
+			(value "4.7u")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Cal-Chip GMC10X7R475K10NT")
+				(field
+					(name "Note") "Block 06 sec. 13: damper")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Cal-Chip GMC10X7R475K10NT")
+			)
+			(property
+				(name "Note")
+				(value "Block 06 sec. 13: damper")
+			)
+			(property
+				(name "Sheetname")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
+			)
+			(property
+				(name "Sheetfile")
+				(value "regulators.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
+				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
+			)
+			(tstamps "6816947b-b41e-5212-9d35-3a26929bc678")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C2")
+			(value "100n 100V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Murata GRM188R72A104KA35D")
+				(field
+					(name "Note") "Block 05 sec. 4.9: directly across U1 pin 2 (VIN) and pin 1 (RTN), two GND vias at its RTN pad")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM188R72A104KA35D")
+			)
+			(property
+				(name "Note")
+				(value "Block 05 sec. 4.9: directly across U1 pin 2 (VIN) and pin 1 (RTN), two GND vias at its RTN pad")
+			)
+			(property
+				(name "Sheetname")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
+			)
+			(property
+				(name "Sheetfile")
+				(value "regulators.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
+				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
+			)
+			(tstamps "852ec04d-ddc9-5143-9840-841733521a5e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "C3")
 			(value "1u 25V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
@@ -2199,7 +2337,7 @@
 				(field
 					(name "MPN") "Yageo CC0603KRX7R8BB105")
 				(field
-					(name "Note") "LM5017 VCC (7.6 V, 8.55 V max): 1 uF")
+					(name "Note") "LM5017 VCC (7.6 V, 8.55 V max): 1 uF; GND via at pad 2 (block 05 sec. 4.9)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -2219,11 +2357,11 @@
 			)
 			(property
 				(name "Note")
-				(value "LM5017 VCC (7.6 V, 8.55 V max): 1 uF")
+				(value "LM5017 VCC (7.6 V, 8.55 V max): 1 uF; GND via at pad 2 (block 05 sec. 4.9)")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -2238,7 +2376,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "fc386fc3-b4f8-5fbe-bb45-1d3810491121")
@@ -2263,7 +2401,9 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "TDK C3216X7S2A225K160AE")
+				(field
+					(name "Note") "Block 05 sec. 4.9: GND pad faces U1 pin 1")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -2279,11 +2419,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "TDK C3216X7S2A225K160AE")
+			)
+			(property
+				(name "Note")
+				(value "Block 05 sec. 4.9: GND pad faces U1 pin 1")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -2298,7 +2442,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "e0fc4ef4-4c7a-5d07-bf1d-7af5e136d401")
@@ -2343,7 +2487,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -2358,7 +2502,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "9c1056fb-c015-50ab-89f5-2e4b31dae56c")
@@ -2409,7 +2553,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -2424,7 +2568,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "5fe241bf-5dc9-560d-b49f-c03ab00cff55")
@@ -2475,7 +2619,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -2490,7 +2634,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "41c612e6-1b53-5997-aa52-2e56e48380a0")
@@ -2517,7 +2661,7 @@
 				(field
 					(name "MPN") "Murata GRM155R71E104KE14J")
 				(field
-					(name "Note") "Cac; ~10.8 V DC across it")
+					(name "Note") "Cac; ~15 V DC across it")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -2537,11 +2681,11 @@
 			)
 			(property
 				(name "Note")
-				(value "Cac; ~10.8 V DC across it")
+				(value "Cac; ~15 V DC across it")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -2556,7 +2700,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "17f82174-a807-5b37-95c4-255c7a40cb24")
@@ -2576,14 +2720,16 @@
 		)
 		(comp
 			(ref "C10")
-			(value "22u 25V")
-			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(value "10u 35V")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Taiyo Yuden TMK325B7226KMHT")
+					(name "MPN") "Samsung CL31B106KLHNNNE")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+					(name "Note") "Block 05 sec. 4.8: X7R 1.8 mm max, under the 2.3 mm bottom envelope (R6); at L1 pad 2 with a GND via")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -2597,11 +2743,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "Taiyo Yuden TMK325B7226KMHT")
+				(value "Samsung CL31B106KLHNNNE")
+			)
+			(property
+				(name "Note")
+				(value "Block 05 sec. 4.8: X7R 1.8 mm max, under the 2.3 mm bottom envelope (R6); at L1 pad 2 with a GND via")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -2616,7 +2766,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "0a3734ab-aa08-5e17-9077-4b3238f413b1")
@@ -2661,7 +2811,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -2676,7 +2826,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "73c91c3e-38f8-5159-9e54-fa24c110edc9")
@@ -2727,7 +2877,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -2742,7 +2892,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "a80dec7c-5047-55c8-a18b-1d0d4b1b040c")
@@ -2769,7 +2919,7 @@
 				(field
 					(name "MPN") "Cal-Chip GMC21X7R226M10NT")
 				(field
-					(name "Note") "X7R; Murata GRM21BZ71A226ME15L is the same grade")
+					(name "Note") "Block 06, TI Table 10-2: C13 + C21 for >= 10 uF effective")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
@@ -2789,11 +2939,11 @@
 			)
 			(property
 				(name "Note")
-				(value "X7R; Murata GRM21BZ71A226ME15L is the same grade")
+				(value "Block 06, TI Table 10-2: C13 + C21 for >= 10 uF effective")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -2808,7 +2958,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "5a2513de-f692-57c0-a082-5a045284c43f")
@@ -2828,14 +2978,16 @@
 		)
 		(comp
 			(ref "C14")
-			(value "1u")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(value "2.2u")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Cal-Chip GMC04X7R105K10NT")
+					(name "MPN") "Murata GRM188R71A225KE15D")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Note") "Block 06 sec. 10: 0.47 uF effective")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -2849,11 +3001,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "Cal-Chip GMC04X7R105K10NT")
+				(value "Murata GRM188R71A225KE15D")
+			)
+			(property
+				(name "Note")
+				(value "Block 06 sec. 10: 0.47 uF effective")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -2868,7 +3024,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "f902868e-1742-5536-bb67-7ac72e5cf85f")
@@ -2913,7 +3069,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -2928,7 +3084,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "a58695f6-1873-5754-bb45-0dc3c88db75e")
@@ -2973,7 +3129,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -2988,7 +3144,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "fbb1752c-f0da-5e74-9a46-53cad19a145e")
@@ -3033,7 +3189,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -3048,10 +3204,268 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "ded292b4-4d3d-560c-834a-5a5ac58b8b81")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C18")
+			(value "100n 50V")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Murata GRM155R71H104KE14J")
+				(field
+					(name "Note") "Block 06 input-cap rule: directly across U2 pin 3 (VIN) and pin 4 (GND), same side as U2")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71H104KE14J")
+			)
+			(property
+				(name "Note")
+				(value "Block 06 input-cap rule: directly across U2 pin 3 (VIN) and pin 4 (GND), same side as U2")
+			)
+			(property
+				(name "Sheetname")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
+			)
+			(property
+				(name "Sheetfile")
+				(value "regulators.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
+				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
+			)
+			(tstamps "036fa8be-3996-5825-9b37-0ae81a81a05b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C19")
+			(value "100n")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
+					(name "Note") "Block 06: BST, X7R 16 V")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
+			)
+			(property
+				(name "Note")
+				(value "Block 06: BST, X7R 16 V")
+			)
+			(property
+				(name "Sheetname")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
+			)
+			(property
+				(name "Sheetfile")
+				(value "regulators.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
+				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
+			)
+			(tstamps "294bbc30-aeef-5f8a-b167-66e25013d302")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C20")
+			(value "10n 50V")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Murata GRM155R71H103KA88D")
+				(field
+					(name "Note") "Block 06 eq. 6: 1.45 ms soft start")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71H103KA88D")
+			)
+			(property
+				(name "Note")
+				(value "Block 06 eq. 6: 1.45 ms soft start")
+			)
+			(property
+				(name "Sheetname")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
+			)
+			(property
+				(name "Sheetfile")
+				(value "regulators.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
+				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
+			)
+			(tstamps "56158aec-91f3-5bcf-830a-950dbd322e8d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C21")
+			(value "22u 10V")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Cal-Chip GMC21X7R226M10NT")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Cal-Chip GMC21X7R226M10NT")
+			)
+			(property
+				(name "Sheetname")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
+			)
+			(property
+				(name "Sheetfile")
+				(value "regulators.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
+				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
+			)
+			(tstamps "fb3746b1-0bf1-5535-b0e0-209a8fb0b3fb")
 			(units
 				(unit
 					(name "A")
@@ -3093,7 +3507,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -3108,7 +3522,7 @@
 				(value "Inductor_* L_* *Ferrite*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "663f9efe-a3d0-51a8-838a-0172209f7922")
@@ -3128,16 +3542,16 @@
 		)
 		(comp
 			(ref "L1")
-			(value "22u")
-			(footprint "Inductor_SMD:L_Wuerth_MAPI-4020")
+			(value "100u")
+			(footprint "Inductor_SMD:L_Bourns-SRN8040_8x8.15mm")
 			(description "Inductor")
 			(fields
 				(field
-					(name "MPN") "Wurth 74438356220")
+					(name "MPN") "Eaton SDCHA1V8040-101-R")
 				(field
-					(name "Note") "WE-MAPI 4020, 22 uH, Isat 1.1 A (10 % drop) / 2.45 A (30 %), Irms 1.85 A, 2.1 mm tall; about 12 % drop at the 1.3 A max current limit")
+					(name "Note") "Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A, 300 mOhm, 8.0 x 8.0 x 4.0 mm, semi-shielded. Footprint is the Bourns SRN8040 land pattern, ASSUMED until Eaton's ELX1097 is read")
 				(field
-					(name "Footprint") "Inductor_SMD:L_Wuerth_MAPI-4020")
+					(name "Footprint") "Inductor_SMD:L_Bourns-SRN8040_8x8.15mm")
 				(field
 					(name "Datasheet")
 				)
@@ -3151,15 +3565,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "Wurth 74438356220")
+				(value "Eaton SDCHA1V8040-101-R")
 			)
 			(property
 				(name "Note")
-				(value "WE-MAPI 4020, 22 uH, Isat 1.1 A (10 % drop) / 2.45 A (30 %), Irms 1.85 A, 2.1 mm tall; about 12 % drop at the 1.3 A max current limit")
+				(value "Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A, 300 mOhm, 8.0 x 8.0 x 4.0 mm, semi-shielded. Footprint is the Bourns SRN8040 land pattern, ASSUMED until Eaton's ELX1097 is read")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -3174,7 +3588,7 @@
 				(value "Choke_* *Coil* Inductor_* L_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "fed1ca6a-ee02-51e2-82c4-2967d11e5d06")
@@ -3194,14 +3608,16 @@
 		)
 		(comp
 			(ref "L2")
-			(value "2.2u")
-			(footprint "Inductor_SMD:L_1008_2520Metric")
+			(value "3.3u")
+			(footprint "Inductor_SMD:L_Wuerth_MAPI-3020")
 			(description "Inductor")
 			(fields
 				(field
-					(name "MPN") "Murata DFE252012F-2R2M")
+					(name "MPN") "Wurth 74438336033")
 				(field
-					(name "Footprint") "Inductor_SMD:L_1008_2520Metric")
+					(name "Note") "Block 06 eq. 15-18: WE-MAPI 3020, 3.3 uH, 2.0 mm tall")
+				(field
+					(name "Footprint") "Inductor_SMD:L_Wuerth_MAPI-3020")
 				(field
 					(name "Datasheet")
 				)
@@ -3215,11 +3631,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "Murata DFE252012F-2R2M")
+				(value "Wurth 74438336033")
+			)
+			(property
+				(name "Note")
+				(value "Block 06 eq. 15-18: WE-MAPI 3020, 3.3 uH, 2.0 mm tall")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -3234,7 +3654,7 @@
 				(value "Choke_* *Coil* Inductor_* L_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "c578b282-2c0a-5bde-8cc7-bd1868b7dde8")
@@ -3261,7 +3681,7 @@
 				(field
 					(name "MPN") "Vishay CRCW0603100KFKEA")
 				(field
-					(name "Note") "UVLO on at 1.225*(1+100/12.7) = 10.9 V; 20 uA hysteresis current gives off at 8.9 V")
+					(name "Note") "UVLO on at 1.225*(1+100/12.7) = 10.9 V; 20 uA hysteresis current gives off at 8.9 V (block 05, UVLO)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -3281,11 +3701,11 @@
 			)
 			(property
 				(name "Note")
-				(value "UVLO on at 1.225*(1+100/12.7) = 10.9 V; 20 uA hysteresis current gives off at 8.9 V")
+				(value "UVLO on at 1.225*(1+100/12.7) = 10.9 V; 20 uA hysteresis current gives off at 8.9 V (block 05, UVLO)")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -3300,7 +3720,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "c5f75b75-0b30-52a6-9e7d-1a05ad683036")
@@ -3345,7 +3765,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -3360,7 +3780,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "ef678136-ec47-5f34-9219-2363cef0a675")
@@ -3380,14 +3800,14 @@
 		)
 		(comp
 			(ref "R5")
-			(value "178k")
+			(value "130k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-3EKF1783V")
+					(name "MPN") "Panasonic ERJ-3EKF1303V")
 				(field
-					(name "Note") "RON to VIN (LM5017 pin 4); up to 60 V across it, 0603 is rated 75 V")
+					(name "Note") "Block 05 sec. 4.4: RON to VIN (LM5017 pin 4), 1023 kHz typical (723-1576 kHz); up to 60 V across it, 0603 is rated 75 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -3403,15 +3823,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-3EKF1783V")
+				(value "Panasonic ERJ-3EKF1303V")
 			)
 			(property
 				(name "Note")
-				(value "RON to VIN (LM5017 pin 4); up to 60 V across it, 0603 is rated 75 V")
+				(value "Block 05 sec. 4.4: RON to VIN (LM5017 pin 4), 1023 kHz typical (723-1576 kHz); up to 60 V across it, 0603 is rated 75 V")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -3426,7 +3846,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "f47a3923-ba59-5e8c-8ff2-ef98d0f616bf")
@@ -3446,16 +3866,16 @@
 		)
 		(comp
 			(ref "R6")
-			(value "422k")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(value "576k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF4223X")
+					(name "MPN") "Yageo RT0603BRD07576KL")
 				(field
-					(name "Note") "Vout = (1.225 + FB ripple / 2) x (1 + 422/49.9): 11.9 V at 48 V in, 11.7 V at 18 V")
+					(name "Note") "Block 05 sec. 4.7: 0.1 %; Vout 15.16-16.64 V, 15.96 V typical")
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -3469,15 +3889,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF4223X")
+				(value "Yageo RT0603BRD07576KL")
 			)
 			(property
 				(name "Note")
-				(value "Vout = (1.225 + FB ripple / 2) x (1 + 422/49.9): 11.9 V at 48 V in, 11.7 V at 18 V")
+				(value "Block 05 sec. 4.7: 0.1 %; Vout 15.16-16.64 V, 15.96 V typical")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -3492,7 +3912,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "be47df98-950a-5910-a44b-585ae646fe9f")
@@ -3517,7 +3937,9 @@
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF4992X")
+					(name "MPN") "Vishay TNPW040249K9BEED")
+				(field
+					(name "Note") "Block 05 sec. 4.7: 0.1 %")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -3533,11 +3955,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF4992X")
+				(value "Vishay TNPW040249K9BEED")
+			)
+			(property
+				(name "Note")
+				(value "Block 05 sec. 4.7: 0.1 %")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -3552,7 +3978,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "8772114f-311c-5bbd-bd39-33b33116a694")
@@ -3572,14 +3998,14 @@
 		)
 		(comp
 			(ref "R8")
-			(value "56.2k")
+			(value "33.2k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Vishay CRCW060356K2FKEA")
+					(name "MPN") "Vishay CRCW060333K2FKEA")
 				(field
-					(name "Note") "Type 3 ripple (LM5017 eq. 7): Rr Cr <= (VIN(min) - VOUT) tON / 25 mV = 214 us at 18 V in, so Rr <= 64.7k with Cr 3.3 nF. FB ripple 29 mV at 18 V, 65-86 mV at 48 V. Up to 48 V across it; 0603 is 75 V")
+					(name "Note") "Block 05 sec. 4.6, eq. 7: type 3 ripple, >= 25 mV at FB from a 16 V bus. At U1's SW pin. Up to 60 V across it; 0603 is 75 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -3595,15 +4021,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "Vishay CRCW060356K2FKEA")
+				(value "Vishay CRCW060333K2FKEA")
 			)
 			(property
 				(name "Note")
-				(value "Type 3 ripple (LM5017 eq. 7): Rr Cr <= (VIN(min) - VOUT) tON / 25 mV = 214 us at 18 V in, so Rr <= 64.7k with Cr 3.3 nF. FB ripple 29 mV at 18 V, 65-86 mV at 48 V. Up to 48 V across it; 0603 is 75 V")
+				(value "Block 05 sec. 4.6, eq. 7: type 3 ripple, >= 25 mV at FB from a 16 V bus. At U1's SW pin. Up to 60 V across it; 0603 is 75 V")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -3618,10 +4044,328 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "d9219cd2-404c-58a9-abd8-133d100f145b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R9")
+			(value "52.3k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERJ-2RKF5232X")
+				(field
+					(name "Note") "Block 06 eq. 1: 4.98 V with R10")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF5232X")
+			)
+			(property
+				(name "Note")
+				(value "Block 06 eq. 1: 4.98 V with R10")
+			)
+			(property
+				(name "Sheetname")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
+			)
+			(property
+				(name "Sheetfile")
+				(value "regulators.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
+				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
+			)
+			(tstamps "89c40171-fd2b-56a0-a571-b70d1491a6a2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R10")
+			(value "10.0k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Vishay CRCW040210K0FKED")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Vishay CRCW040210K0FKED")
+			)
+			(property
+				(name "Sheetname")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
+			)
+			(property
+				(name "Sheetfile")
+				(value "regulators.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
+				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
+			)
+			(tstamps "97b5882c-1ad5-5df4-8bf4-e060889b2ad4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R11")
+			(value "383k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERJ-2RKF3833X")
+				(field
+					(name "Note") "Block 06 eq. 3-5: start 7.58 V, stop 6.79 V on +16V, with R12")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF3833X")
+			)
+			(property
+				(name "Note")
+				(value "Block 06 eq. 3-5: start 7.58 V, stop 6.79 V on +16V, with R12")
+			)
+			(property
+				(name "Sheetname")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
+			)
+			(property
+				(name "Sheetfile")
+				(value "regulators.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
+				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
+			)
+			(tstamps "0e8f86eb-0733-59be-835a-ebd73c1eac18")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R12")
+			(value "69.8k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Vishay CRCW040269K8FKED")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Vishay CRCW040269K8FKED")
+			)
+			(property
+				(name "Sheetname")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
+			)
+			(property
+				(name "Sheetfile")
+				(value "regulators.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
+				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
+			)
+			(tstamps "2473803f-ebe0-541d-b3f2-7aa8a1362445")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R13")
+			(value "1.0")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Vishay CRCW04021R00FKED")
+				(field
+					(name "Note") "Block 06 sec. 13: +3V3A damper, near C16 / C65")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Vishay CRCW04021R00FKED")
+			)
+			(property
+				(name "Note")
+				(value "Block 06 sec. 13: +3V3A damper, near C16 / C65")
+			)
+			(property
+				(name "Sheetname")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
+			)
+			(property
+				(name "Sheetfile")
+				(value "regulators.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
+				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
+			)
+			(tstamps "0f3b2a01-f0c9-5d60-92fe-a0c03cc5606a")
 			(units
 				(unit
 					(name "A")
@@ -3646,7 +4390,7 @@
 				(field
 					(name "MPN") "TI LM5017MRE/NOPB")
 				(field
-					(name "Note") "100 V, 600 mA COT sync buck; 12 V rail for gate drive. Load about 0.2 A (gate drive ~30 mA, 5 V rail ~0.3 A at 5 V)")
+					(name "Note") "100 V, 600 mA COT sync buck; +16V rail for the gate drive and the 5 V buck (block 05)")
 				(field
 					(name "Footprint") "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm")
 				(field
@@ -3665,11 +4409,11 @@
 			)
 			(property
 				(name "Note")
-				(value "100 V, 600 mA COT sync buck; 12 V rail for gate drive. Load about 0.2 A (gate drive ~30 mA, 5 V rail ~0.3 A at 5 V)")
+				(value "100 V, 600 mA COT sync buck; +16V rail for the gate drive and the 5 V buck (block 05)")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -3684,7 +4428,7 @@
 				(value "SOIC*1EP*3.9x4.9mm*P1.27mm*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "972cc5c5-e5ee-5073-a899-657053af7180")
@@ -3725,38 +4469,38 @@
 		)
 		(comp
 			(ref "U2")
-			(value "TPS62163DSGT")
-			(footprint "Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm")
-			(datasheet "http://www.ti.com/lit/ds/symlink/tps62160.pdf")
-			(description "1A Step-Down Converter with DCS-Control, fixed 5.0V output, 3-17V input voltage, WSON-8")
+			(value "TPS62932DRLR")
+			(footprint "Package_TO_SOT_SMD:SOT-583-8")
+			(datasheet "https://www.ti.com/lit/ds/symlink/tps62933.pdf")
+			(description "3.8-30V, 2A  Synchronous Buck Converters with pulse frequency modulation (PFM), SOT583-8")
 			(fields
 				(field
-					(name "MPN") "TI TPS62163DSGT")
+					(name "MPN") "TI TPS62932DRLR")
 				(field
-					(name "Note") "Fixed 5.0 V, 1 A; FB tied to GND for fixed version. DSGT = 250-piece reel of the same part (DSGR, the 3000 reel, had no DigiKey or Mouser stock on 5 Dec 2026)")
+					(name "Note") "Block 06: 5 V, 1.2 MHz (RT pin 1 to GND); layout per SLUSEA4D 12.1, C18 across pins 3 / 4")
 				(field
-					(name "Footprint") "Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm")
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-583-8")
 				(field
-					(name "Datasheet") "http://www.ti.com/lit/ds/symlink/tps62160.pdf")
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/tps62933.pdf")
 				(field
-					(name "Description") "1A Step-Down Converter with DCS-Control, fixed 5.0V output, 3-17V input voltage, WSON-8")
+					(name "Description") "3.8-30V, 2A  Synchronous Buck Converters with pulse frequency modulation (PFM), SOT583-8")
 			)
 			(libsource
 				(lib "Regulator_Switching")
-				(part "TPS62163DSG")
-				(description "1A Step-Down Converter with DCS-Control, fixed 5.0V output, 3-17V input voltage, WSON-8")
+				(part "TPS62932")
+				(description "3.8-30V, 2A  Synchronous Buck Converters with pulse frequency modulation (PFM), SOT583-8")
 			)
 			(property
 				(name "MPN")
-				(value "TI TPS62163DSGT")
+				(value "TI TPS62932DRLR")
 			)
 			(property
 				(name "Note")
-				(value "Fixed 5.0 V, 1 A; FB tied to GND for fixed version. DSGT = 250-piece reel of the same part (DSGR, the 3000 reel, had no DigiKey or Mouser stock on 5 Dec 2026)")
+				(value "Block 06: 5 V, 1.2 MHz (RT pin 1 to GND); layout per SLUSEA4D 12.1, C18 across pins 3 / 4")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -3764,14 +4508,14 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "step-down dc-dc buck regulator")
+				(value "synchronous buck converter pulse frequency modulation")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "*WSON*EP*2x2mm*P0.5mm*")
+				(value "SOT?583*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "776688c5-21ea-5e51-ac2e-aee5ec3a154b")
@@ -3780,16 +4524,13 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
 							(num "3")
 						)
 						(pin
-							(num "8")
+							(num "2")
 						)
 						(pin
-							(num "9")
+							(num "7")
 						)
 						(pin
 							(num "1")
@@ -3798,13 +4539,13 @@
 							(num "4")
 						)
 						(pin
-							(num "7")
-						)
-						(pin
 							(num "6")
 						)
 						(pin
 							(num "5")
+						)
+						(pin
+							(num "8")
 						)
 					)
 				)
@@ -3812,32 +4553,38 @@
 		)
 		(comp
 			(ref "U3")
-			(value "TLV75533PDBVR")
+			(value "TLV75733PDBVR")
 			(footprint "Package_TO_SOT_SMD:SOT-23-5")
-			(datasheet "http://www.ti.com/lit/ds/symlink/tlv755p.pdf")
-			(description "500mA Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5")
+			(datasheet "https://www.ti.com/lit/ds/symlink/tlv757p.pdf")
+			(description "1A Low IQ Small Size Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5")
 			(fields
 				(field
-					(name "MPN") "TI TLV75533PDBVR")
+					(name "MPN") "TI TLV75733PDBVR")
+				(field
+					(name "Note") "Block 06 sec. 12: the 1 A member of the TLV755 family, same pinout (TLV75533 had 0 stock)")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
 				(field
-					(name "Datasheet") "http://www.ti.com/lit/ds/symlink/tlv755p.pdf")
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/tlv757p.pdf")
 				(field
-					(name "Description") "500mA Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5")
+					(name "Description") "1A Low IQ Small Size Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5")
 			)
 			(libsource
 				(lib "Regulator_Linear")
-				(part "TLV75533PDBV")
-				(description "500mA Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5")
+				(part "TLV75733PDBV")
+				(description "1A Low IQ Small Size Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5")
 			)
 			(property
 				(name "MPN")
-				(value "TI TLV75533PDBVR")
+				(value "TI TLV75733PDBVR")
+			)
+			(property
+				(name "Note")
+				(value "Block 06 sec. 12: the 1 A member of the TLV755 family, same pinout (TLV75533 had 0 stock)")
 			)
 			(property
 				(name "Sheetname")
-				(value "Auxiliary supplies: 60V->12V->5V->3.3V")
+				(value "Auxiliary supplies: 60V->16V->5V->3.3V")
 			)
 			(property
 				(name "Sheetfile")
@@ -3852,7 +4599,7 @@
 				(value "SOT?23*")
 			)
 			(sheetpath
-				(names "/Auxiliary supplies: 60V->12V->5V->3.3V/")
+				(names "/Auxiliary supplies: 60V->16V->5V->3.3V/")
 				(tstamps "/2e2ba3c9-f1bb-52dd-9d72-aff8ac9f047e/")
 			)
 			(tstamps "eb0dfa74-1246-5ca7-99f7-9d4ea27732da")
@@ -3952,6 +4699,10 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "TDK C1608C0G2A222J080AA")
+				(field
+					(name "Note") "Block 01 snubbers: C0G, still DNP; orderable if fitted")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -3963,6 +4714,14 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "TDK C1608C0G2A222J080AA")
+			)
+			(property
+				(name "Note")
+				(value "Block 01 snubbers: C0G, still DNP; orderable if fitted")
 			)
 			(property
 				(name "Sheetname")
@@ -4075,6 +4834,10 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "TDK C1608C0G2A222J080AA")
+				(field
+					(name "Note") "Block 01 snubbers: C0G, still DNP; orderable if fitted")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -4086,6 +4849,14 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "TDK C1608C0G2A222J080AA")
+			)
+			(property
+				(name "Note")
+				(value "Block 01 snubbers: C0G, still DNP; orderable if fitted")
 			)
 			(property
 				(name "Sheetname")
@@ -4198,6 +4969,10 @@
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
+					(name "MPN") "TDK C1608C0G2A222J080AA")
+				(field
+					(name "Note") "Block 01 snubbers: C0G, still DNP; orderable if fitted")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
@@ -4209,6 +4984,14 @@
 				(lib "Device")
 				(part "C_Small")
 				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "TDK C1608C0G2A222J080AA")
+			)
+			(property
+				(name "Note")
+				(value "Block 01 snubbers: C0G, still DNP; orderable if fitted")
 			)
 			(property
 				(name "Sheetname")
@@ -4889,14 +5672,14 @@
 		)
 		(comp
 			(ref "R20")
-			(value "0")
+			(value "2.2")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2GE0R00X")
+					(name "MPN") "Vishay CRCW04022R20FKED")
 				(field
-					(name "Note") "Gate resistor, tune for ringing")
+					(name "Note") "Blocks 01, 02 gate loop: Q 2.5-3.4 at 0 ohm, >= 1.43 ohm for Q <= 1")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -4912,11 +5695,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2GE0R00X")
+				(value "Vishay CRCW04022R20FKED")
 			)
 			(property
 				(name "Note")
-				(value "Gate resistor, tune for ringing")
+				(value "Blocks 01, 02 gate loop: Q 2.5-3.4 at 0 ohm, >= 1.43 ohm for Q <= 1")
 			)
 			(property
 				(name "Sheetname")
@@ -4955,12 +5738,12 @@
 		)
 		(comp
 			(ref "R21")
-			(value "0")
+			(value "2.2")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2GE0R00X")
+					(name "MPN") "Vishay CRCW04022R20FKED")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -4976,7 +5759,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2GE0R00X")
+				(value "Vishay CRCW04022R20FKED")
 			)
 			(property
 				(name "Sheetname")
@@ -5015,14 +5798,14 @@
 		)
 		(comp
 			(ref "R22")
-			(value "0")
+			(value "2.2")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2GE0R00X")
+					(name "MPN") "Vishay CRCW04022R20FKED")
 				(field
-					(name "Note") "Gate resistor, tune for ringing")
+					(name "Note") "Blocks 01, 02 gate loop: Q 2.5-3.4 at 0 ohm, >= 1.43 ohm for Q <= 1")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -5038,11 +5821,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2GE0R00X")
+				(value "Vishay CRCW04022R20FKED")
 			)
 			(property
 				(name "Note")
-				(value "Gate resistor, tune for ringing")
+				(value "Blocks 01, 02 gate loop: Q 2.5-3.4 at 0 ohm, >= 1.43 ohm for Q <= 1")
 			)
 			(property
 				(name "Sheetname")
@@ -5081,12 +5864,12 @@
 		)
 		(comp
 			(ref "R23")
-			(value "0")
+			(value "2.2")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2GE0R00X")
+					(name "MPN") "Vishay CRCW04022R20FKED")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -5102,7 +5885,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2GE0R00X")
+				(value "Vishay CRCW04022R20FKED")
 			)
 			(property
 				(name "Sheetname")
@@ -5141,14 +5924,14 @@
 		)
 		(comp
 			(ref "R24")
-			(value "0")
+			(value "2.2")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2GE0R00X")
+					(name "MPN") "Vishay CRCW04022R20FKED")
 				(field
-					(name "Note") "Gate resistor, tune for ringing")
+					(name "Note") "Blocks 01, 02 gate loop: Q 2.5-3.4 at 0 ohm, >= 1.43 ohm for Q <= 1")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -5164,11 +5947,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2GE0R00X")
+				(value "Vishay CRCW04022R20FKED")
 			)
 			(property
 				(name "Note")
-				(value "Gate resistor, tune for ringing")
+				(value "Blocks 01, 02 gate loop: Q 2.5-3.4 at 0 ohm, >= 1.43 ohm for Q <= 1")
 			)
 			(property
 				(name "Sheetname")
@@ -5207,12 +5990,12 @@
 		)
 		(comp
 			(ref "R25")
-			(value "0")
+			(value "2.2")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2GE0R00X")
+					(name "MPN") "Vishay CRCW04022R20FKED")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -5228,7 +6011,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2GE0R00X")
+				(value "Vishay CRCW04022R20FKED")
 			)
 			(property
 				(name "Sheetname")
@@ -5683,9 +6466,9 @@
 			(description "Temperature dependent resistor, negative temperature coefficient")
 			(fields
 				(field
-					(name "MPN") "Murata NCP18XH103F03RB")
+					(name "MPN") "Murata NCU18XH103F60RB")
 				(field
-					(name "Note") "Place between phase B FETs")
+					(name "Note") "Block 08 thermistors: NCU18 replaces the NFND NCP18, same R25 and B")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -5701,11 +6484,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Murata NCP18XH103F03RB")
+				(value "Murata NCU18XH103F60RB")
 			)
 			(property
 				(name "Note")
-				(value "Place between phase B FETs")
+				(value "Block 08 thermistors: NCU18 replaces the NFND NCP18, same R25 and B")
 			)
 			(property
 				(name "Sheetname")
@@ -5744,16 +6527,16 @@
 		)
 		(comp
 			(ref "C40")
-			(value "10u 25V")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(value "10u 50V")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Cal-Chip GMC21X7R106K25NT")
+					(name "MPN") "Murata GRM31CD71H106KE11L")
 				(field
-					(name "Note") "0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; C41 and C10 (22 uF 1210) add to it. No 22 uF 25 V 0805 was in stock at any authorized distributor on 3 Dec 2026 (the X5R part it replaced is obsolete); Murata GRM21BC81E226ME44L (22 uF X6S) fits when it returns")
+					(name "Note") "Block 02 VM capacitor: one of three in parallel within about 10 mm of U4 pin 3. TI asks >= 10 uF on VM; read as effective at 16.64 V over -40 to 125 C, each part keeps 4.26 uF worst, three give 12.8 uF")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -5767,11 +6550,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Cal-Chip GMC21X7R106K25NT")
+				(value "Murata GRM31CD71H106KE11L")
 			)
 			(property
 				(name "Note")
-				(value "0805: a 1206 does not fit between K1 and the VDRAIN filter. DRV8353 asks >= 10 uF on VM; C41 and C10 (22 uF 1210) add to it. No 22 uF 25 V 0805 was in stock at any authorized distributor on 3 Dec 2026 (the X5R part it replaced is obsolete); Murata GRM21BC81E226ME44L (22 uF X6S) fits when it returns")
+				(value "Block 02 VM capacitor: one of three in parallel within about 10 mm of U4 pin 3. TI asks >= 10 uF on VM; read as effective at 16.64 V over -40 to 125 C, each part keeps 4.26 uF worst, three give 12.8 uF")
 			)
 			(property
 				(name "Sheetname")
@@ -6116,14 +6899,16 @@
 		)
 		(comp
 			(ref "C46")
-			(value "1u")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(value "1u 25V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Cal-Chip GMC04X7R105K10NT")
+					(name "MPN") "Yageo CC0603KRX7R8BB105")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Note") "Block 02: 25 V 0603 for DC-bias margin")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -6137,7 +6922,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Cal-Chip GMC04X7R105K10NT")
+				(value "Yageo CC0603KRX7R8BB105")
+			)
+			(property
+				(name "Note")
+				(value "Block 02: 25 V 0603 for DC-bias margin")
 			)
 			(property
 				(name "Sheetname")
@@ -6249,7 +7038,7 @@
 				(field
 					(name "MPN") "Murata GRM1555C1H471JA01D")
 				(field
-					(name "Note") "CSA output filter, at MCU pin")
+					(name "Note") "CSA output filter at U5 pin 8, behind R43 (block 04 SOx filter)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -6269,7 +7058,7 @@
 			)
 			(property
 				(name "Note")
-				(value "CSA output filter, at MCU pin")
+				(value "CSA output filter at U5 pin 8, behind R43 (block 04 SOx filter)")
 			)
 			(property
 				(name "Sheetname")
@@ -6315,6 +7104,8 @@
 				(field
 					(name "MPN") "Murata GRM1555C1H471JA01D")
 				(field
+					(name "Note") "At U5 pin 9, behind R44 (block 04)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6330,6 +7121,10 @@
 			(property
 				(name "MPN")
 				(value "Murata GRM1555C1H471JA01D")
+			)
+			(property
+				(name "Note")
+				(value "At U5 pin 9, behind R44 (block 04)")
 			)
 			(property
 				(name "Sheetname")
@@ -6375,6 +7170,8 @@
 				(field
 					(name "MPN") "Murata GRM1555C1H471JA01D")
 				(field
+					(name "Note") "At U5 pin 10, behind R45 (block 04)")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -6390,6 +7187,10 @@
 			(property
 				(name "MPN")
 				(value "Murata GRM1555C1H471JA01D")
+			)
+			(property
+				(name "Note")
+				(value "At U5 pin 10, behind R45 (block 04)")
 			)
 			(property
 				(name "Sheetname")
@@ -6428,14 +7229,14 @@
 		)
 		(comp
 			(ref "C76")
-			(value "2.2u 100V")
+			(value "47n 100V")
 			(footprint "Capacitor_SMD:C_1206_3216Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "TDK C3216X7S2A225K160AB")
+					(name "MPN") "Murata GRM3195C2A473JA01D")
 				(field
-					(name "Note") "VDRAIN slew filter")
+					(name "Note") "Block 02 VDRAIN: C0G")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -6451,11 +7252,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "TDK C3216X7S2A225K160AB")
+				(value "Murata GRM3195C2A473JA01D")
 			)
 			(property
 				(name "Note")
-				(value "VDRAIN slew filter")
+				(value "Block 02 VDRAIN: C0G")
 			)
 			(property
 				(name "Sheetname")
@@ -6478,6 +7279,138 @@
 				(tstamps "/090160dc-4659-577d-b44a-f2aa86e6f696/")
 			)
 			(tstamps "b8d536c1-8252-549f-9204-084f25d189cf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C77")
+			(value "10u 50V")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Murata GRM31CD71H106KE11L")
+				(field
+					(name "Note") "Block 02 VM capacitor: one of three in parallel within about 10 mm of U4 pin 3. TI asks >= 10 uF on VM; read as effective at 16.64 V over -40 to 125 C, each part keeps 4.26 uF worst, three give 12.8 uF")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM31CD71H106KE11L")
+			)
+			(property
+				(name "Note")
+				(value "Block 02 VM capacitor: one of three in parallel within about 10 mm of U4 pin 3. TI asks >= 10 uF on VM; read as effective at 16.64 V over -40 to 125 C, each part keeps 4.26 uF worst, three give 12.8 uF")
+			)
+			(property
+				(name "Sheetname")
+				(value "DRV8353S gate driver and current-sense amplifiers")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gate_driver.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/DRV8353S gate driver and current-sense amplifiers/")
+				(tstamps "/090160dc-4659-577d-b44a-f2aa86e6f696/")
+			)
+			(tstamps "bca23f67-0afe-5859-ad0b-9ca4a48647e9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C78")
+			(value "10u 50V")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Murata GRM31CD71H106KE11L")
+				(field
+					(name "Note") "Block 02 VM capacitor: one of three in parallel within about 10 mm of U4 pin 3. TI asks >= 10 uF on VM; read as effective at 16.64 V over -40 to 125 C, each part keeps 4.26 uF worst, three give 12.8 uF")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM31CD71H106KE11L")
+			)
+			(property
+				(name "Note")
+				(value "Block 02 VM capacitor: one of three in parallel within about 10 mm of U4 pin 3. TI asks >= 10 uF on VM; read as effective at 16.64 V over -40 to 125 C, each part keeps 4.26 uF worst, three give 12.8 uF")
+			)
+			(property
+				(name "Sheetname")
+				(value "DRV8353S gate driver and current-sense amplifiers")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gate_driver.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/DRV8353S gate driver and current-sense amplifiers/")
+				(tstamps "/090160dc-4659-577d-b44a-f2aa86e6f696/")
+			)
+			(tstamps "38f59ef5-ed39-5ffa-85d5-ade11f8c2056")
 			(units
 				(unit
 					(name "A")
@@ -6554,12 +7487,14 @@
 		)
 		(comp
 			(ref "R41")
-			(value "10k")
+			(value "1.0k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Vishay CRCW040210K0FKED")
+					(name "MPN") "Panasonic ERJ-2RKF1001X")
+				(field
+					(name "Note") "Block 02 logic pins: SDO open-drain rise allows 5 MHz SPI (10k limited it to 2.3 MHz)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -6575,7 +7510,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Vishay CRCW040210K0FKED")
+				(value "Panasonic ERJ-2RKF1001X")
+			)
+			(property
+				(name "Note")
+				(value "Block 02 logic pins: SDO open-drain rise allows 5 MHz SPI (10k limited it to 2.3 MHz)")
 			)
 			(property
 				(name "Sheetname")
@@ -6673,15 +7612,213 @@
 			)
 		)
 		(comp
+			(ref "R43")
+			(value "47")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERJ-2RKF47R0X")
+				(field
+					(name "Note") "Block 04 output filter: at U4 pin 23")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF47R0X")
+			)
+			(property
+				(name "Note")
+				(value "Block 04 output filter: at U4 pin 23")
+			)
+			(property
+				(name "Sheetname")
+				(value "DRV8353S gate driver and current-sense amplifiers")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gate_driver.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/DRV8353S gate driver and current-sense amplifiers/")
+				(tstamps "/090160dc-4659-577d-b44a-f2aa86e6f696/")
+			)
+			(tstamps "4ac5f9b5-369a-5774-9cf0-c8d0f4628a23")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R44")
+			(value "47")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERJ-2RKF47R0X")
+				(field
+					(name "Note") "Block 04 output filter: at U4 pin 22")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF47R0X")
+			)
+			(property
+				(name "Note")
+				(value "Block 04 output filter: at U4 pin 22")
+			)
+			(property
+				(name "Sheetname")
+				(value "DRV8353S gate driver and current-sense amplifiers")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gate_driver.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/DRV8353S gate driver and current-sense amplifiers/")
+				(tstamps "/090160dc-4659-577d-b44a-f2aa86e6f696/")
+			)
+			(tstamps "0ac7e65f-28a2-5da4-a429-b8fc7d7f52c5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R45")
+			(value "47")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERJ-2RKF47R0X")
+				(field
+					(name "Note") "Block 04 output filter: at U4 pin 21")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF47R0X")
+			)
+			(property
+				(name "Note")
+				(value "Block 04 output filter: at U4 pin 21")
+			)
+			(property
+				(name "Sheetname")
+				(value "DRV8353S gate driver and current-sense amplifiers")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gate_driver.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/DRV8353S gate driver and current-sense amplifiers/")
+				(tstamps "/090160dc-4659-577d-b44a-f2aa86e6f696/")
+			)
+			(tstamps "4bad938f-66d7-51aa-aaa1-5f1c6ae5937a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "R82")
-			(value "22")
+			(value "1")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Rohm ESR03EZPF22R0")
+					(name "MPN") "Rohm ESR03EZPF1R00")
 				(field
-					(name "Note") "VDRAIN slew filter, anti-surge")
+					(name "Note") "Block 02 VDRAIN: tau 47 ns with C76")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -6697,11 +7834,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Rohm ESR03EZPF22R0")
+				(value "Rohm ESR03EZPF1R00")
 			)
 			(property
 				(name "Note")
-				(value "VDRAIN slew filter, anti-surge")
+				(value "Block 02 VDRAIN: tau 47 ns with C76")
 			)
 			(property
 				(name "Sheetname")
@@ -6748,7 +7885,7 @@
 				(field
 					(name "MPN") "TI DRV8353FSRTAR")
 				(field
-					(name "Note") "VM from 12 V rail so gate-drive losses do not scale with VBUS. DRV8353FS: the functional-safety DRV8353S, same 40-pin map and IDRIVE codes (TI SLVSFV1); the DRV8353SRTAR had no stock")
+					(name "Note") "VM from the +16V rail (block 05) so gate-drive losses do not scale with VBUS. DRV8353FS: the functional-safety DRV8353S, same 40-pin map and IDRIVE codes (TI SLVSFV1); the DRV8353SRTAR had no stock")
 				(field
 					(name "Footprint") "Package_DFN_QFN:Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm")
 				(field
@@ -6767,7 +7904,7 @@
 			)
 			(property
 				(name "Note")
-				(value "VM from 12 V rail so gate-drive losses do not scale with VBUS. DRV8353FS: the functional-safety DRV8353S, same 40-pin map and IDRIVE codes (TI SLVSFV1); the DRV8353SRTAR had no stock")
+				(value "VM from the +16V rail (block 05) so gate-drive losses do not scale with VBUS. DRV8353FS: the functional-safety DRV8353S, same 40-pin map and IDRIVE codes (TI SLVSFV1); the DRV8353SRTAR had no stock")
 			)
 			(property
 				(name "Sheetname")
@@ -7851,12 +8988,14 @@
 		)
 		(comp
 			(ref "R62")
-			(value "1k")
+			(value "1.5k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF1001X")
+					(name "MPN") "Panasonic ERJ-2RKF1501X")
+				(field
+					(name "Note") "Block 07 GPIO: PC13-PC15 total 3.11 -> 2.49 mA (limit 3 mA)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -7872,7 +9011,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF1001X")
+				(value "Panasonic ERJ-2RKF1501X")
+			)
+			(property
+				(name "Note")
+				(value "Block 07 GPIO: PC13-PC15 total 3.11 -> 2.49 mA (limit 3 mA)")
 			)
 			(property
 				(name "Sheetname")
@@ -7895,6 +9038,72 @@
 				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
 			)
 			(tstamps "d8069c04-3bff-5ee6-9842-7269367937b1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R63")
+			(value "0")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERJ-2GE0R00X")
+				(field
+					(name "Note") "Block 07 clock, AN2867 sec. 3.5: footprint for a drive-level resistor REXT in series with OSC_OUT")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2GE0R00X")
+			)
+			(property
+				(name "Note")
+				(value "Block 07 clock, AN2867 sec. 3.5: footprint for a drive-level resistor REXT in series with OSC_OUT")
+			)
+			(property
+				(name "Sheetname")
+				(value "STM32G491 MCU, clock, debug, status LEDs")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/STM32G491 MCU, clock, debug, status LEDs/")
+				(tstamps "/e25acfb1-0469-5fdc-b767-18232041b6d4/")
+			)
+			(tstamps "cb477b2c-06ad-5e81-b4fb-b58ede51f112")
 			(units
 				(unit
 					(name "A")
@@ -8546,13 +9755,147 @@
 			)
 		)
 		(comp
+			(ref "C79")
+			(value "100n")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Murata GRM155R71C104KA88J")
+				(field
+					(name "Note") "Block 08: TPS2552 IN bypass, >= 0.1 uF at the pins")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM155R71C104KA88J")
+			)
+			(property
+				(name "Note")
+				(value "Block 08: TPS2552 IN bypass, >= 0.1 uF at the pins")
+			)
+			(property
+				(name "Sheetname")
+				(value "CAN-FD, onboard encoder, AUX encoder ports, motor thermistor")
+			)
+			(property
+				(name "Sheetfile")
+				(value "comms_sensors.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/CAN-FD, onboard encoder, AUX encoder ports, motor thermistor/")
+				(tstamps "/4eb7cc94-686c-5ae3-a8d5-737095406497/")
+			)
+			(tstamps "81388e16-51a4-5e4e-bcc7-51b307d8a237")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C80")
+			(value "1u")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Cal-Chip GMC04X7R105K10NT")
+				(field
+					(name "Note") "Block 08: TPS2552 OUT")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Cal-Chip GMC04X7R105K10NT")
+			)
+			(property
+				(name "Note")
+				(value "Block 08: TPS2552 OUT")
+			)
+			(property
+				(name "Sheetname")
+				(value "CAN-FD, onboard encoder, AUX encoder ports, motor thermistor")
+			)
+			(property
+				(name "Sheetfile")
+				(value "comms_sensors.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/CAN-FD, onboard encoder, AUX encoder ports, motor thermistor/")
+				(tstamps "/4eb7cc94-686c-5ae3-a8d5-737095406497/")
+			)
+			(tstamps "cf037fc0-a409-52dd-83bd-52cd372adeb7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "D70")
-			(value "PESD2CAN")
+			(value "PESD2CANFD60LT-Q")
 			(footprint "Package_TO_SOT_SMD:SOT-23")
 			(description "Bidirectional dual transient-voltage-suppression diode, center on pin 3")
 			(fields
 				(field
-					(name "MPN") "Nexperia PESD2CAN,215")
+					(name "MPN") "Nexperia PESD2CANFD60LT-QR")
+				(field
+					(name "Note") "Block 08 CAN ESD: 60 V working, <= 6 pF; same SOT-23 pins as the PESD2CAN")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
@@ -8568,7 +9911,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Nexperia PESD2CAN,215")
+				(value "Nexperia PESD2CANFD60LT-QR")
+			)
+			(property
+				(name "Note")
+				(value "Block 08 CAN ESD: 60 V working, <= 6 pF; same SOT-23 pins as the PESD2CAN")
 			)
 			(property
 				(name "Sheetname")
@@ -8828,34 +10175,34 @@
 		)
 		(comp
 			(ref "K1")
-			(value "CPC1017N")
-			(footprint "Package_SO:SOP-4_3.8x4.1mm_P2.54mm")
-			(datasheet "https://www.littelfuse.com/assetdocs/littelfuse-integrated-circuits-cpc1017n-datasheet?assetguid=b4f177f1-629f-4104-97a5-8b8d709e83de")
-			(description "Form A, Solid State Relay (Photo MOSFET) 60V, 0.1A, 16Ohm, AC/DC, SO-4")
+			(value "G3VM-101UR")
+			(footprint "better_md80:Omron_VSON-4_2.45x1.45mm")
+			(datasheet "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g3vm_61ur_81ur_101ur.pdf")
+			(description "MOS FET relay, 1 form A, 100 V, 100 mA, VSON-4")
 			(fields
 				(field
-					(name "MPN") "IXYS CPC1017NTR")
+					(name "MPN") "Omron G3VM-101UR(TR05)")
 				(field
-					(name "Note") "Software termination switch (60 V PhotoMOS)")
+					(name "Note") "Block 08 termination: software termination switch, 100 V MOSFET relay, Ron <= 14 ohm (the CPC1017N is obsolete). Pins 1 anode, 2 cathode, 3 / 4 output")
 				(field
-					(name "Footprint") "Package_SO:SOP-4_3.8x4.1mm_P2.54mm")
+					(name "Footprint") "better_md80:Omron_VSON-4_2.45x1.45mm")
 				(field
-					(name "Datasheet") "https://www.littelfuse.com/assetdocs/littelfuse-integrated-circuits-cpc1017n-datasheet?assetguid=b4f177f1-629f-4104-97a5-8b8d709e83de")
+					(name "Datasheet") "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g3vm_61ur_81ur_101ur.pdf")
 				(field
-					(name "Description") "Form A, Solid State Relay (Photo MOSFET) 60V, 0.1A, 16Ohm, AC/DC, SO-4")
+					(name "Description") "MOS FET relay, 1 form A, 100 V, 100 mA, VSON-4")
 			)
 			(libsource
-				(lib "Relay_SolidState")
-				(part "CPC1017N")
-				(description "Form A, Solid State Relay (Photo MOSFET) 60V, 0.1A, 16Ohm, AC/DC, SO-4")
+				(lib "better_md80")
+				(part "G3VM-101UR")
+				(description "MOS FET relay, 1 form A, 100 V, 100 mA, VSON-4")
 			)
 			(property
 				(name "MPN")
-				(value "IXYS CPC1017NTR")
+				(value "Omron G3VM-101UR(TR05)")
 			)
 			(property
 				(name "Note")
-				(value "Software termination switch (60 V PhotoMOS)")
+				(value "Block 08 termination: software termination switch, 100 V MOSFET relay, Ron <= 14 ohm (the CPC1017N is obsolete). Pins 1 anode, 2 cathode, 3 / 4 output")
 			)
 			(property
 				(name "Sheetname")
@@ -8867,11 +10214,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "MOSFET Output Photorelay 1-Form-A NO")
+				(value "MOSFET relay solid state")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOP*3.8x4.1mm*P2.54mm*")
+				(value "*VSON*4*")
 			)
 			(sheetpath
 				(names "/CAN-FD, onboard encoder, AUX encoder ports, motor thermistor/")
@@ -8953,12 +10300,14 @@
 		)
 		(comp
 			(ref "R70")
-			(value "680")
+			(value "270")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF6800X")
+					(name "MPN") "Panasonic ERJ-2RKF2700X")
+				(field
+					(name "Note") "Block 08: K1 LED current 5.4-8.8 mA")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -8974,7 +10323,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF6800X")
+				(value "Panasonic ERJ-2RKF2700X")
+			)
+			(property
+				(name "Note")
+				(value "Block 08: K1 LED current 5.4-8.8 mA")
 			)
 			(property
 				(name "Sheetname")
@@ -9013,14 +10366,14 @@
 		)
 		(comp
 			(ref "R71")
-			(value "110")
+			(value "107")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-3EKF1100V")
+					(name "MPN") "Panasonic ERJ-3EKF1070V")
 				(field
-					(name "Note") "110 + K1 on-resistance (16 ohm max) <= 130 ohm")
+					(name "Note") "Block 08: 107 + K1 on-resistance gives 105.9-128.7 ohm total termination")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -9036,11 +10389,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-3EKF1100V")
+				(value "Panasonic ERJ-3EKF1070V")
 			)
 			(property
 				(name "Note")
-				(value "110 + K1 on-resistance (16 ohm max) <= 130 ohm")
+				(value "Block 08: 107 + K1 on-resistance gives 105.9-128.7 ohm total termination")
 			)
 			(property
 				(name "Sheetname")
@@ -9079,12 +10432,14 @@
 		)
 		(comp
 			(ref "R72")
-			(value "33")
+			(value "270")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF33R0X")
+					(name "MPN") "Panasonic ERJ-2RKF2700X")
+				(field
+					(name "Note") "Block 08 AUX: a short at the connector stays <= 20 mA per pin")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -9100,7 +10455,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF33R0X")
+				(value "Panasonic ERJ-2RKF2700X")
+			)
+			(property
+				(name "Note")
+				(value "Block 08 AUX: a short at the connector stays <= 20 mA per pin")
 			)
 			(property
 				(name "Sheetname")
@@ -9139,12 +10498,14 @@
 		)
 		(comp
 			(ref "R73")
-			(value "33")
+			(value "470")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF33R0X")
+					(name "MPN") "Panasonic ERJ-2RKF4700X")
+				(field
+					(name "Note") "Block 08 AUX MISO")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -9160,7 +10521,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF33R0X")
+				(value "Panasonic ERJ-2RKF4700X")
+			)
+			(property
+				(name "Note")
+				(value "Block 08 AUX MISO")
 			)
 			(property
 				(name "Sheetname")
@@ -9199,12 +10564,12 @@
 		)
 		(comp
 			(ref "R74")
-			(value "33")
+			(value "270")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF33R0X")
+					(name "MPN") "Panasonic ERJ-2RKF2700X")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -9220,7 +10585,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF33R0X")
+				(value "Panasonic ERJ-2RKF2700X")
 			)
 			(property
 				(name "Sheetname")
@@ -9259,12 +10624,12 @@
 		)
 		(comp
 			(ref "R75")
-			(value "33")
+			(value "270")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF33R0X")
+					(name "MPN") "Panasonic ERJ-2RKF2700X")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -9280,7 +10645,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF33R0X")
+				(value "Panasonic ERJ-2RKF2700X")
 			)
 			(property
 				(name "Sheetname")
@@ -9385,12 +10750,14 @@
 		)
 		(comp
 			(ref "R77")
-			(value "100")
+			(value "270")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Vishay CRCW0402100RFKED")
+					(name "MPN") "Panasonic ERJ-2RKF2700X")
+				(field
+					(name "Note") "Block 08 AUX: a short at the connector stays <= 20 mA per pin")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -9406,7 +10773,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Vishay CRCW0402100RFKED")
+				(value "Panasonic ERJ-2RKF2700X")
+			)
+			(property
+				(name "Note")
+				(value "Block 08 AUX: a short at the connector stays <= 20 mA per pin")
 			)
 			(property
 				(name "Sheetname")
@@ -9445,12 +10816,12 @@
 		)
 		(comp
 			(ref "R78")
-			(value "100")
+			(value "270")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Vishay CRCW0402100RFKED")
+					(name "MPN") "Panasonic ERJ-2RKF2700X")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -9466,7 +10837,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Vishay CRCW0402100RFKED")
+				(value "Panasonic ERJ-2RKF2700X")
 			)
 			(property
 				(name "Sheetname")
@@ -9675,6 +11046,204 @@
 				(tstamps "/4eb7cc94-686c-5ae3-a8d5-737095406497/")
 			)
 			(tstamps "a49aa0ba-9659-5823-a49e-7c18bfd036c2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R83")
+			(value "680")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERJ-2RKF6800X")
+				(field
+					(name "Note") "Block 08 RS-422 fail-safe bias with R84: idle input 0.258 V")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF6800X")
+			)
+			(property
+				(name "Note")
+				(value "Block 08 RS-422 fail-safe bias with R84: idle input 0.258 V")
+			)
+			(property
+				(name "Sheetname")
+				(value "CAN-FD, onboard encoder, AUX encoder ports, motor thermistor")
+			)
+			(property
+				(name "Sheetfile")
+				(value "comms_sensors.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CAN-FD, onboard encoder, AUX encoder ports, motor thermistor/")
+				(tstamps "/4eb7cc94-686c-5ae3-a8d5-737095406497/")
+			)
+			(tstamps "6f262e56-8024-512f-8728-079dd811e8ca")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R84")
+			(value "680")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERJ-2RKF6800X")
+				(field
+					(name "Note") "Block 08 RS-422 fail-safe bias")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF6800X")
+			)
+			(property
+				(name "Note")
+				(value "Block 08 RS-422 fail-safe bias")
+			)
+			(property
+				(name "Sheetname")
+				(value "CAN-FD, onboard encoder, AUX encoder ports, motor thermistor")
+			)
+			(property
+				(name "Sheetfile")
+				(value "comms_sensors.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CAN-FD, onboard encoder, AUX encoder ports, motor thermistor/")
+				(tstamps "/4eb7cc94-686c-5ae3-a8d5-737095406497/")
+			)
+			(tstamps "3e2f86b8-5311-535f-9989-31c72f4b17b7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R85")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERJ-2RKF1003X")
+				(field
+					(name "Note") "Block 08: R_ILIM")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF1003X")
+			)
+			(property
+				(name "Note")
+				(value "Block 08: R_ILIM")
+			)
+			(property
+				(name "Sheetname")
+				(value "CAN-FD, onboard encoder, AUX encoder ports, motor thermistor")
+			)
+			(property
+				(name "Sheetfile")
+				(value "comms_sensors.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CAN-FD, onboard encoder, AUX encoder ports, motor thermistor/")
+				(tstamps "/4eb7cc94-686c-5ae3-a8d5-737095406497/")
+			)
+			(tstamps "9bfacb07-ffb3-5fb9-ae06-d28308d33759")
 			(units
 				(unit
 					(name "A")
@@ -9954,6 +11523,76 @@
 						)
 						(pin
 							(num "5")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U9")
+			(value "TPS2552DBVR")
+			(footprint "Package_TO_SOT_SMD:SOT-23-6")
+			(datasheet "https://www.ti.com/lit/ds/symlink/tps2552.pdf")
+			(description "Current-limited power switch, adjustable limit, active-low enable, SOT-23-6")
+			(fields
+				(field
+					(name "MPN") "TI TPS2552DBVR")
+				(field
+					(name "Note") "Block 08 AUX 5 V: limit 232-306 mA with R85; EN tied low (on); FAULT unused (no free MCU pin)")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
+				(field
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/tps2552.pdf")
+				(field
+					(name "Description") "Current-limited power switch, adjustable limit, active-low enable, SOT-23-6")
+			)
+			(libsource
+				(lib "better_md80")
+				(part "TPS2552DBV")
+				(description "Current-limited power switch, adjustable limit, active-low enable, SOT-23-6")
+			)
+			(property
+				(name "MPN")
+				(value "TI TPS2552DBVR")
+			)
+			(property
+				(name "Note")
+				(value "Block 08 AUX 5 V: limit 232-306 mA with R85; EN tied low (on); FAULT unused (no free MCU pin)")
+			)
+			(property
+				(name "Sheetname")
+				(value "CAN-FD, onboard encoder, AUX encoder ports, motor thermistor")
+			)
+			(property
+				(name "Sheetfile")
+				(value "comms_sensors.kicad_sch")
+			)
+			(sheetpath
+				(names "/CAN-FD, onboard encoder, AUX encoder ports, motor thermistor/")
+				(tstamps "/4eb7cc94-686c-5ae3-a8d5-737095406497/")
+			)
+			(tstamps "44f74880-cdcd-5c4c-bd1b-e6fc94318988")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "4")
 						)
 					)
 				)
@@ -11043,9 +12682,9 @@
 		)
 		(libpart
 			(lib "Regulator_Linear")
-			(part "TLV75533PDBV")
-			(description "500mA Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5")
-			(docs "http://www.ti.com/lit/ds/symlink/tlv755p.pdf")
+			(part "TLV75733PDBV")
+			(description "1A Low IQ Small Size Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5")
+			(docs "https://www.ti.com/lit/ds/symlink/tlv757p.pdf")
 			(footprints
 				(fp "SOT?23*")
 			)
@@ -11053,13 +12692,13 @@
 				(field
 					(name "Reference") "U")
 				(field
-					(name "Value") "TLV75533PDBV")
+					(name "Value") "TLV75733PDBV")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
 				(field
-					(name "Datasheet") "http://www.ti.com/lit/ds/symlink/tlv755p.pdf")
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/tlv757p.pdf")
 				(field
-					(name "Description") "500mA Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5")
+					(name "Description") "1A Low IQ Small Size Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5")
 			)
 			(pins
 				(pin
@@ -11159,112 +12798,64 @@
 		)
 		(libpart
 			(lib "Regulator_Switching")
-			(part "TPS62163DSG")
-			(description "1A Step-Down Converter with DCS-Control, fixed 5.0V output, 3-17V input voltage, WSON-8")
-			(docs "http://www.ti.com/lit/ds/symlink/tps62160.pdf")
+			(part "TPS62932")
+			(description "3.8-30V, 2A  Synchronous Buck Converters with pulse frequency modulation (PFM), SOT583-8")
+			(docs "https://www.ti.com/lit/ds/symlink/tps62933.pdf")
 			(footprints
-				(fp "*WSON*EP*2x2mm*P0.5mm*")
+				(fp "SOT?583*")
 			)
 			(fields
 				(field
 					(name "Reference") "U")
 				(field
-					(name "Value") "TPS62163DSG")
+					(name "Value") "TPS62932")
 				(field
-					(name "Footprint") "Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm_ThermalVias")
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-583-8")
 				(field
-					(name "Datasheet") "http://www.ti.com/lit/ds/symlink/tps62160.pdf")
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/tps62933.pdf")
 				(field
-					(name "Description") "1A Step-Down Converter with DCS-Control, fixed 5.0V output, 3-17V input voltage, WSON-8")
+					(name "Description") "3.8-30V, 2A  Synchronous Buck Converters with pulse frequency modulation (PFM), SOT583-8")
 			)
 			(pins
 				(pin
 					(num "1")
-					(name "PGND")
-					(type "power_in")
+					(name "RT")
+					(type "passive")
 				)
 				(pin
 					(num "2")
-					(name "VIN")
-					(type "power_in")
-				)
-				(pin
-					(num "3")
 					(name "EN")
 					(type "input")
 				)
 				(pin
+					(num "3")
+					(name "VIN")
+					(type "power_in")
+				)
+				(pin
 					(num "4")
-					(name "AGND")
+					(name "GND")
 					(type "power_in")
 				)
 				(pin
 					(num "5")
-					(name "FB")
-					(type "input")
-				)
-				(pin
-					(num "6")
-					(name "VOS")
-					(type "input")
-				)
-				(pin
-					(num "7")
 					(name "SW")
 					(type "output")
 				)
 				(pin
+					(num "6")
+					(name "BST")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "SS")
+					(type "passive")
+				)
+				(pin
 					(num "8")
-					(name "PG")
-					(type "open_collector")
-				)
-				(pin
-					(num "9")
-					(name "PAD")
-					(type "power_in")
-				)
-			)
-		)
-		(libpart
-			(lib "Relay_SolidState")
-			(part "CPC1017N")
-			(description "Form A, Solid State Relay (Photo MOSFET) 60V, 0.1A, 16Ohm, AC/DC, SO-4")
-			(docs "https://www.littelfuse.com/assetdocs/littelfuse-integrated-circuits-cpc1017n-datasheet?assetguid=b4f177f1-629f-4104-97a5-8b8d709e83de")
-			(footprints
-				(fp "SOP*3.8x4.1mm*P2.54mm*")
-			)
-			(fields
-				(field
-					(name "Reference") "U")
-				(field
-					(name "Value") "CPC1017N")
-				(field
-					(name "Footprint") "Package_SO:SOP-4_3.8x4.1mm_P2.54mm")
-				(field
-					(name "Datasheet") "https://www.littelfuse.com/assetdocs/littelfuse-integrated-circuits-cpc1017n-datasheet?assetguid=b4f177f1-629f-4104-97a5-8b8d709e83de")
-				(field
-					(name "Description") "Form A, Solid State Relay (Photo MOSFET) 60V, 0.1A, 16Ohm, AC/DC, SO-4")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "")
-					(type "passive")
-				)
-				(pin
-					(num "4")
-					(name "")
-					(type "passive")
+					(name "FB")
+					(type "input")
 				)
 			)
 		)
@@ -11632,6 +13223,99 @@
 				)
 			)
 		)
+		(libpart
+			(lib "better_md80")
+			(part "G3VM-101UR")
+			(description "MOS FET relay, 1 form A, 100 V, 100 mA, VSON-4")
+			(docs "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g3vm_61ur_81ur_101ur.pdf")
+			(footprints
+				(fp "*VSON*4*")
+			)
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "G3VM-101UR")
+				(field
+					(name "Footprint") "better_md80:Omron_VSON-4_2.45x1.45mm")
+				(field
+					(name "Datasheet") "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g3vm_61ur_81ur_101ur.pdf")
+				(field
+					(name "Description") "MOS FET relay, 1 form A, 100 V, 100 mA, VSON-4")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "better_md80")
+			(part "TPS2552DBV")
+			(description "Current-limited power switch, adjustable limit, active-low enable, SOT-23-6")
+			(docs "https://www.ti.com/lit/ds/symlink/tps2552.pdf")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "TPS2552DBVR")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
+				(field
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/tps2552.pdf")
+				(field
+					(name "Description") "Current-limited power switch, adjustable limit, active-low enable, SOT-23-6")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "IN")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "3")
+					(name "~{EN}")
+					(type "input")
+				)
+				(pin
+					(num "4")
+					(name "~{FAULT}")
+					(type "open_collector")
+				)
+				(pin
+					(num "5")
+					(name "ILIM")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "OUT")
+					(type "power_out")
+				)
+			)
+		)
 	)
 	(libraries
 		(library
@@ -11669,10 +13353,6 @@
 		(library
 			(logical "Regulator_Switching")
 			(uri "${KICAD10_SYMBOL_DIR}/Regulator_Switching.kicad_sym")
-		)
-		(library
-			(logical "Relay_SolidState")
-			(uri "${KICAD10_SYMBOL_DIR}/Relay_SolidState.kicad_sym")
 		)
 		(library
 			(logical "Sensor_Magnetic")
@@ -11781,6 +13461,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R83")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "U3")
 				(pin "5")
 				(pinfunction "OUT_5")
@@ -11864,6 +13549,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R13")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "R33")
 				(pin "1")
 				(pintype "passive")
@@ -11907,20 +13597,18 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C21")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "C70")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "J3")
+				(ref "C79")
 				(pin "1")
-				(pinfunction "Pin_1_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "J4")
-				(pin "1")
-				(pinfunction "Pin_1_1")
 				(pintype "passive")
 			)
 			(node
@@ -11930,10 +13618,9 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "U2")
-				(pin "6")
-				(pinfunction "VOS_6")
-				(pintype "input")
+				(ref "R9")
+				(pin "1")
+				(pintype "passive")
 			)
 			(node
 				(ref "U3")
@@ -11953,10 +13640,44 @@
 				(pinfunction "VCC_3")
 				(pintype "power_in")
 			)
+			(node
+				(ref "U9")
+				(pin "1")
+				(pinfunction "IN_1")
+				(pintype "power_in")
+			)
 		)
 		(net
 			(code "4")
-			(name "+12V")
+			(name "+5V_AUX")
+			(class "Default")
+			(node
+				(ref "C80")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J3")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U9")
+				(pin "6")
+				(pinfunction "OUT_6")
+				(pintype "power_out")
+			)
+		)
+		(net
+			(code "5")
+			(name "+16V")
 			(class "Default")
 			(node
 				(ref "C10")
@@ -11974,12 +13695,27 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C18")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "C40")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
 				(ref "C41")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C77")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C78")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -11995,21 +13731,20 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R11")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "R6")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
 				(ref "U2")
-				(pin "2")
-				(pinfunction "VIN_2")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U2")
 				(pin "3")
-				(pinfunction "EN_3")
-				(pintype "input")
+				(pinfunction "VIN_3")
+				(pintype "power_in")
 			)
 			(node
 				(ref "U4")
@@ -12019,7 +13754,7 @@
 			)
 		)
 		(net
-			(code "5")
+			(code "6")
 			(name "AUX_GPIO1")
 			(class "Default")
 			(node
@@ -12035,7 +13770,7 @@
 			)
 		)
 		(net
-			(code "6")
+			(code "7")
 			(name "AUX_GPIO1_C")
 			(class "Default")
 			(node
@@ -12051,7 +13786,7 @@
 			)
 		)
 		(net
-			(code "7")
+			(code "8")
 			(name "AUX_GPIO2")
 			(class "Default")
 			(node
@@ -12067,7 +13802,7 @@
 			)
 		)
 		(net
-			(code "8")
+			(code "9")
 			(name "AUX_GPIO2_C")
 			(class "Default")
 			(node
@@ -12083,7 +13818,7 @@
 			)
 		)
 		(net
-			(code "9")
+			(code "10")
 			(name "AUX_MISO")
 			(class "Default")
 			(node
@@ -12099,7 +13834,7 @@
 			)
 		)
 		(net
-			(code "10")
+			(code "11")
 			(name "AUX_MOSI")
 			(class "Default")
 			(node
@@ -12115,7 +13850,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "12")
 			(name "AUX_SCK")
 			(class "Default")
 			(node
@@ -12131,7 +13866,7 @@
 			)
 		)
 		(net
-			(code "12")
+			(code "13")
 			(name "AUX_nCS")
 			(class "Default")
 			(node
@@ -12147,7 +13882,7 @@
 			)
 		)
 		(net
-			(code "13")
+			(code "14")
 			(name "AUX_nCS_C")
 			(class "Default")
 			(node
@@ -12163,7 +13898,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "15")
 			(name "BOOT0")
 			(class "Default")
 			(node
@@ -12179,7 +13914,23 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "16")
+			(name "BST5")
+			(class "Default")
+			(node
+				(ref "C19")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "6")
+				(pinfunction "BST_6")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "17")
 			(name "BST12")
 			(class "HV_60V")
 			(node
@@ -12195,7 +13946,7 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "18")
 			(name "CANH")
 			(class "Default")
 			(node
@@ -12229,7 +13980,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "19")
 			(name "CANL")
 			(class "Default")
 			(node
@@ -12263,7 +14014,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "20")
 			(name "CAN_RX")
 			(class "Default")
 			(node
@@ -12280,7 +14031,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "21")
 			(name "CAN_TERM_EN")
 			(class "Default")
 			(node
@@ -12296,7 +14047,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "22")
 			(name "CAN_TX")
 			(class "Default")
 			(node
@@ -12313,7 +14064,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "23")
 			(name "CPH")
 			(class "HV_60V")
 			(node
@@ -12329,7 +14080,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "24")
 			(name "CPL")
 			(class "HV_60V")
 			(node
@@ -12345,7 +14096,22 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "25")
+			(name "DAMP3V3A")
+			(class "Default")
+			(node
+				(ref "C1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R13")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "26")
 			(name "DRV_EN")
 			(class "Default")
 			(node
@@ -12367,7 +14133,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "27")
 			(name "DRV_MISO")
 			(class "Default")
 			(node
@@ -12389,7 +14155,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "28")
 			(name "DRV_MOSI")
 			(class "Default")
 			(node
@@ -12406,7 +14172,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "29")
 			(name "DRV_SCK")
 			(class "Default")
 			(node
@@ -12423,7 +14189,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "30")
 			(name "DRV_nCS")
 			(class "Default")
 			(node
@@ -12440,7 +14206,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "31")
 			(name "DRV_nFAULT")
 			(class "Default")
 			(node
@@ -12462,7 +14228,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "32")
 			(name "DVDD")
 			(class "Default")
 			(node
@@ -12478,7 +14244,28 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "33")
+			(name "EN5")
+			(class "Default")
+			(node
+				(ref "R11")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R12")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "2")
+				(pinfunction "EN_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "34")
 			(name "ENC_V3")
 			(class "Default")
 			(node
@@ -12494,7 +14281,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "35")
 			(name "ENC_nCS")
 			(class "Default")
 			(node
@@ -12511,7 +14298,28 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "36")
+			(name "FB5")
+			(class "Default")
+			(node
+				(ref "R10")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R9")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "8")
+				(pinfunction "FB_8")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "37")
 			(name "FB12")
 			(class "Default")
 			(node
@@ -12537,7 +14345,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "38")
 			(name "GHA")
 			(class "HV_60V")
 			(node
@@ -12553,7 +14361,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "39")
 			(name "GHA_G")
 			(class "HV_60V")
 			(node
@@ -12569,7 +14377,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "40")
 			(name "GHB")
 			(class "HV_60V")
 			(node
@@ -12585,7 +14393,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "41")
 			(name "GHB_G")
 			(class "HV_60V")
 			(node
@@ -12601,7 +14409,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "42")
 			(name "GHC")
 			(class "HV_60V")
 			(node
@@ -12617,7 +14425,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "43")
 			(name "GHC_G")
 			(class "HV_60V")
 			(node
@@ -12633,7 +14441,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "44")
 			(name "GLA")
 			(class "Default")
 			(node
@@ -12649,7 +14457,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "45")
 			(name "GLA_G")
 			(class "Default")
 			(node
@@ -12665,7 +14473,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "46")
 			(name "GLB")
 			(class "Default")
 			(node
@@ -12681,7 +14489,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "47")
 			(name "GLB_G")
 			(class "Default")
 			(node
@@ -12697,7 +14505,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "48")
 			(name "GLC")
 			(class "Default")
 			(node
@@ -12713,7 +14521,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "49")
 			(name "GLC_G")
 			(class "Default")
 			(node
@@ -12729,9 +14537,14 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "50")
 			(name "GND")
 			(class "Default")
+			(node
+				(ref "C1")
+				(pin "2")
+				(pintype "passive")
+			)
 			(node
 				(ref "C10")
 				(pin "2")
@@ -12889,6 +14702,26 @@
 			)
 			(node
 				(ref "C17")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C18")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C2")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C20")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C21")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -13078,6 +14911,26 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C77")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C78")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C79")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C80")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "D1")
 				(pin "2")
 				(pinfunction "A_2")
@@ -13161,6 +15014,16 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R10")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R12")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R2")
 				(pin "2")
 				(pintype "passive")
@@ -13182,6 +15045,16 @@
 			)
 			(node
 				(ref "R7")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R84")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R85")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -13215,25 +15088,13 @@
 			(node
 				(ref "U2")
 				(pin "1")
-				(pinfunction "PGND_1")
-				(pintype "power_in")
+				(pinfunction "RT_1")
+				(pintype "passive")
 			)
 			(node
 				(ref "U2")
 				(pin "4")
-				(pinfunction "AGND_4")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U2")
-				(pin "5")
-				(pinfunction "FB_5")
-				(pintype "input")
-			)
-			(node
-				(ref "U2")
-				(pin "9")
-				(pinfunction "PAD_9")
+				(pinfunction "GND_4")
 				(pintype "power_in")
 			)
 			(node
@@ -13327,6 +15188,18 @@
 				(pintype "power_in")
 			)
 			(node
+				(ref "U9")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U9")
+				(pin "3")
+				(pinfunction "~{EN}_3")
+				(pintype "input")
+			)
+			(node
 				(ref "Y1")
 				(pin "2")
 				(pinfunction "G_2")
@@ -13340,7 +15213,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "51")
 			(name "HSE_IN")
 			(class "Default")
 			(node
@@ -13362,11 +15235,11 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "52")
 			(name "HSE_OUT")
 			(class "Default")
 			(node
-				(ref "C69")
+				(ref "R63")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -13376,6 +15249,21 @@
 				(pinfunction "PF1_6")
 				(pintype "bidirectional")
 			)
+		)
+		(net
+			(code "53")
+			(name "HSE_OUT_X")
+			(class "Default")
+			(node
+				(ref "C69")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R63")
+				(pin "2")
+				(pintype "passive")
+			)
 			(node
 				(ref "Y1")
 				(pin "3")
@@ -13384,7 +15272,23 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "54")
+			(name "ILIM_AUX")
+			(class "Default")
+			(node
+				(ref "R85")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U9")
+				(pin "5")
+				(pinfunction "ILIM_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "55")
 			(name "INHA")
 			(class "Default")
 			(node
@@ -13401,7 +15305,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "56")
 			(name "INHB")
 			(class "Default")
 			(node
@@ -13418,7 +15322,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "57")
 			(name "INHC")
 			(class "Default")
 			(node
@@ -13435,7 +15339,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "58")
 			(name "INLA")
 			(class "Default")
 			(node
@@ -13452,7 +15356,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "59")
 			(name "INLB")
 			(class "Default")
 			(node
@@ -13469,7 +15373,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "60")
 			(name "INLC")
 			(class "Default")
 			(node
@@ -13486,7 +15390,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "61")
 			(name "LED_GREEN")
 			(class "Default")
 			(node
@@ -13502,7 +15406,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "62")
 			(name "LED_G_K")
 			(class "Default")
 			(node
@@ -13518,7 +15422,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "63")
 			(name "LED_RED")
 			(class "Default")
 			(node
@@ -13534,7 +15438,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "64")
 			(name "LED_R_K")
 			(class "Default")
 			(node
@@ -13550,7 +15454,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "65")
 			(name "LSA")
 			(class "Default")
 			(node
@@ -13578,7 +15482,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "66")
 			(name "LSC")
 			(class "Default")
 			(node
@@ -13606,7 +15510,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "67")
 			(name "NRST")
 			(class "Default")
 			(node
@@ -13628,7 +15532,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "68")
 			(name "PHA")
 			(class "HV_60V")
 			(node
@@ -13674,7 +15578,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "69")
 			(name "PHB")
 			(class "HV_60V")
 			(node
@@ -13720,7 +15624,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "70")
 			(name "PHC")
 			(class "HV_60V")
 			(node
@@ -13766,7 +15670,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "71")
 			(name "RIPL12")
 			(class "Default")
 			(node
@@ -13786,7 +15690,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "72")
 			(name "RON12")
 			(class "Default")
 			(node
@@ -13802,7 +15706,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "73")
 			(name "RS422_A")
 			(class "Default")
 			(node
@@ -13817,6 +15721,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R83")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U8")
 				(pin "8")
 				(pinfunction "A_8")
@@ -13824,7 +15733,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "74")
 			(name "RS422_B")
 			(class "Default")
 			(node
@@ -13839,6 +15748,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R84")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U8")
 				(pin "7")
 				(pinfunction "B_7")
@@ -13846,7 +15760,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "75")
 			(name "RS422_RX")
 			(class "Default")
 			(node
@@ -13863,7 +15777,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "76")
 			(name "RS422_TX")
 			(class "Default")
 			(node
@@ -13880,7 +15794,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "77")
 			(name "RS422_Y")
 			(class "Default")
 			(node
@@ -13897,7 +15811,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "78")
 			(name "RS422_Z")
 			(class "Default")
 			(node
@@ -13914,7 +15828,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "79")
 			(name "SNA")
 			(class "Default")
 			(node
@@ -13930,7 +15844,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "80")
 			(name "SNC")
 			(class "Default")
 			(node
@@ -13946,7 +15860,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "81")
 			(name "SNUBA")
 			(class "HV_60V")
 			(node
@@ -13961,7 +15875,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "82")
 			(name "SNUBB")
 			(class "HV_60V")
 			(node
@@ -13976,7 +15890,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "83")
 			(name "SNUBC")
 			(class "HV_60V")
 			(node
@@ -13991,7 +15905,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "84")
 			(name "SOA")
 			(class "Default")
 			(node
@@ -14000,10 +15914,9 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "U4")
-				(pin "23")
-				(pinfunction "SOA_23")
-				(pintype "output")
+				(ref "R43")
+				(pin "2")
+				(pintype "passive")
 			)
 			(node
 				(ref "U5")
@@ -14013,7 +15926,23 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "85")
+			(name "SOA_DRV")
+			(class "Default")
+			(node
+				(ref "R43")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "23")
+				(pinfunction "SOA_23")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "86")
 			(name "SOB")
 			(class "Default")
 			(node
@@ -14022,10 +15951,9 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "U4")
-				(pin "22")
-				(pinfunction "SOB_22")
-				(pintype "output")
+				(ref "R44")
+				(pin "2")
+				(pintype "passive")
 			)
 			(node
 				(ref "U5")
@@ -14035,7 +15963,23 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "87")
+			(name "SOB_DRV")
+			(class "Default")
+			(node
+				(ref "R44")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "22")
+				(pinfunction "SOB_22")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "88")
 			(name "SOC")
 			(class "Default")
 			(node
@@ -14044,10 +15988,9 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "U4")
-				(pin "21")
-				(pinfunction "SOC_21")
-				(pintype "output")
+				(ref "R45")
+				(pin "2")
+				(pintype "passive")
 			)
 			(node
 				(ref "U5")
@@ -14057,7 +16000,23 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "89")
+			(name "SOC_DRV")
+			(class "Default")
+			(node
+				(ref "R45")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "21")
+				(pinfunction "SOC_21")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "90")
 			(name "SPA")
 			(class "Default")
 			(node
@@ -14073,7 +16032,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "91")
 			(name "SPC")
 			(class "Default")
 			(node
@@ -14089,7 +16048,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "92")
 			(name "SPI3_MISO")
 			(class "Default")
 			(node
@@ -14111,7 +16070,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "93")
 			(name "SPI3_MOSI")
 			(class "Default")
 			(node
@@ -14133,7 +16092,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "94")
 			(name "SPI3_SCK")
 			(class "Default")
 			(node
@@ -14155,9 +16114,30 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "95")
+			(name "SS5")
+			(class "Default")
+			(node
+				(ref "C20")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "7")
+				(pinfunction "SS_7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "96")
 			(name "SW5")
 			(class "Default")
+			(node
+				(ref "C19")
+				(pin "2")
+				(pintype "passive")
+			)
 			(node
 				(ref "L2")
 				(pin "1")
@@ -14166,13 +16146,13 @@
 			)
 			(node
 				(ref "U2")
-				(pin "7")
-				(pinfunction "SW_7")
+				(pin "5")
+				(pinfunction "SW_5")
 				(pintype "output")
 			)
 		)
 		(net
-			(code "86")
+			(code "97")
 			(name "SW12")
 			(class "HV_60V")
 			(node
@@ -14199,7 +16179,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "98")
 			(name "SWCLK")
 			(class "Default")
 			(node
@@ -14216,7 +16196,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "99")
 			(name "SWDIO")
 			(class "Default")
 			(node
@@ -14233,7 +16213,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "100")
 			(name "TEMP_FET")
 			(class "Default")
 			(node
@@ -14259,7 +16239,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "101")
 			(name "TEMP_MOTOR")
 			(class "Default")
 			(node
@@ -14280,7 +16260,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "102")
 			(name "TEMP_MOTOR_C")
 			(class "Default")
 			(node
@@ -14301,7 +16281,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "103")
 			(name "TERM_LED")
 			(class "Default")
 			(node
@@ -14316,7 +16296,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "104")
 			(name "TERM_MID")
 			(class "Default")
 			(node
@@ -14331,7 +16311,7 @@
 			)
 		)
 		(net
-			(code "94")
+			(code "105")
 			(name "UVLO12")
 			(class "Default")
 			(node
@@ -14352,7 +16332,7 @@
 			)
 		)
 		(net
-			(code "95")
+			(code "106")
 			(name "VBUS")
 			(class "HV_60V")
 			(node
@@ -14476,6 +16456,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C2")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "C22")
 				(pin "1")
 				(pintype "passive")
@@ -14581,7 +16566,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "107")
 			(name "VBUS_SENSE")
 			(class "Default")
 			(node
@@ -14607,7 +16592,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "108")
 			(name "VCC12")
 			(class "Default")
 			(node
@@ -14623,7 +16608,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "109")
 			(name "VCP")
 			(class "HV_60V")
 			(node
@@ -14639,7 +16624,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "110")
 			(name "VDRAIN")
 			(class "HV_60V")
 			(node
@@ -14665,7 +16650,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "111")
 			(name "VGLS")
 			(class "Default")
 			(node
@@ -14681,7 +16666,7 @@
 			)
 		)
 		(net
-			(code "101")
+			(code "112")
 			(name "unconnected-(J6-SWO-Pad6)")
 			(class "Default")
 			(node
@@ -14692,18 +16677,7 @@
 			)
 		)
 		(net
-			(code "102")
-			(name "unconnected-(U2-PG-Pad8)")
-			(class "Default")
-			(node
-				(ref "U2")
-				(pin "8")
-				(pinfunction "PG_8")
-				(pintype "open_collector+no_connect")
-			)
-		)
-		(net
-			(code "103")
+			(code "113")
 			(name "unconnected-(U3-NC-Pad4)")
 			(class "Default")
 			(node
@@ -14714,7 +16688,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "114")
 			(name "unconnected-(U7-A-Pad7)")
 			(class "Default")
 			(node
@@ -14725,7 +16699,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "115")
 			(name "unconnected-(U7-B-Pad6)")
 			(class "Default")
 			(node
@@ -14736,7 +16710,7 @@
 			)
 		)
 		(net
-			(code "106")
+			(code "116")
 			(name "unconnected-(U7-I{slash}PWM-Pad14)")
 			(class "Default")
 			(node
@@ -14747,7 +16721,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "117")
 			(name "unconnected-(U7-U-Pad10)")
 			(class "Default")
 			(node
@@ -14758,7 +16732,7 @@
 			)
 		)
 		(net
-			(code "108")
+			(code "118")
 			(name "unconnected-(U7-V-Pad9)")
 			(class "Default")
 			(node
@@ -14769,7 +16743,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "119")
 			(name "unconnected-(U7-W{slash}PWM-Pad8)")
 			(class "Default")
 			(node
@@ -14777,6 +16751,17 @@
 				(pin "8")
 				(pinfunction "W/PWM_8")
 				(pintype "output+no_connect")
+			)
+		)
+		(net
+			(code "120")
+			(name "unconnected-(U9-~{FAULT}-Pad4)")
+			(class "Default")
+			(node
+				(ref "U9")
+				(pin "4")
+				(pinfunction "~{FAULT}_4")
+				(pintype "open_collector+no_connect")
 			)
 		)
 	)

@@ -2001,569 +2001,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Relay_SolidState:CPC1017N"
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "U"
-				(at -5.08 5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "CPC1017N"
-				(at 0 5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" "Package_SO:SOP-4_3.8x4.1mm_P2.54mm"
-				(at 0 -5.334 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(italic yes)
-					)
-				)
-			)
-			(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse-integrated-circuits-cpc1017n-datasheet?assetguid=b4f177f1-629f-4104-97a5-8b8d709e83de"
-				(at 0 -9.398 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Form A, Solid State Relay (Photo MOSFET) 60V, 0.1A, 16Ohm, AC/DC, SO-4"
-				(at 0 -7.366 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "MOSFET Output Photorelay 1-Form-A NO"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "SOP*3.8x4.1mm*P2.54mm*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "CPC1017N_0_1"
-				(rectangle
-					(start -5.08 3.81)
-					(end 5.08 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -5.08 2.54) (xy -3.175 2.54) (xy -3.175 -2.54) (xy -5.08 -2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.81 -0.635) (xy -2.54 -0.635)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.175 -0.635) (xy -3.81 0.635) (xy -2.54 0.635) (xy -3.175 -0.635)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.905 0.508) (xy -0.635 0.508) (xy -1.016 0.381) (xy -1.016 0.635) (xy -0.635 0.508)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.905 -0.508) (xy -0.635 -0.508) (xy -1.016 -0.635) (xy -1.016 -0.381) (xy -0.635 -0.508)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 2.159) (xy 1.016 0.635)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 1.397) (xy 0.508 1.397) (xy 0.508 -1.397) (xy 1.016 -1.397)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 -0.635) (xy 1.016 -2.159)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.651 2.159) (xy 2.794 2.159) (xy 2.794 2.54) (xy 5.08 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.651 1.397) (xy 2.794 1.397) (xy 2.794 0.635)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.651 -0.635) (xy 2.794 -0.635) (xy 2.794 0.635) (xy 1.651 0.635)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.651 -1.397) (xy 2.794 -1.397) (xy 2.794 -0.635)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.651 -2.159) (xy 2.794 -2.159) (xy 2.794 -2.54) (xy 5.08 -2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.778 1.397) (xy 2.286 1.524) (xy 2.286 1.27) (xy 1.778 1.397)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.778 -1.397) (xy 2.286 -1.27) (xy 2.286 -1.524) (xy 1.778 -1.397)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 2.794 0.635)
-					(radius 0.127)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 2.794 0) (xy 3.81 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 2.794 0)
-					(radius 0.127)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 2.794 -0.635)
-					(radius 0.127)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.429 1.651) (xy 4.191 1.651)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.429 -1.651) (xy 4.191 -1.651)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 3.81 2.54)
-					(radius 0.127)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.81 1.651) (xy 3.429 0.889) (xy 4.191 0.889) (xy 3.81 1.651)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 3.81 0)
-					(radius 0.127)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.81 -1.651) (xy 3.429 -0.889) (xy 4.191 -0.889) (xy 3.81 -1.651)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.81 -2.54) (xy 3.81 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 3.81 -2.54)
-					(radius 0.127)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "CPC1017N_1_1"
-				(polyline
-					(pts
-						(xy 1.524 2.286) (xy 1.524 2.032)
-					)
-					(stroke
-						(width 0.3302)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.524 1.524) (xy 1.524 1.27)
-					)
-					(stroke
-						(width 0.3302)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.524 0.762) (xy 1.524 0.508)
-					)
-					(stroke
-						(width 0.3302)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.524 -0.508) (xy 1.524 -0.762)
-					)
-					(stroke
-						(width 0.3302)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.524 -1.27) (xy 1.524 -1.524)
-					)
-					(stroke
-						(width 0.3302)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.524 -2.032) (xy 1.524 -2.286)
-					)
-					(stroke
-						(width 0.3302)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin passive line
-					(at -7.62 2.54 0)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -7.62 -2.54 0)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 7.62 -2.54 180)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 7.62 2.54 180)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Sensor_Magnetic:AS5047D"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -3008,6 +2445,755 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "better_md80:G3VM-101UR"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at -5.08 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "G3VM-101UR"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "better_md80:Omron_VSON-4_2.45x1.45mm"
+				(at 0 -5.334 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+				)
+			)
+			(property "Datasheet" "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g3vm_61ur_81ur_101ur.pdf"
+				(at 0 -9.398 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "MOS FET relay, 1 form A, 100 V, 100 mA, VSON-4"
+				(at 0 -7.366 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "MOSFET relay solid state"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "*VSON*4*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "G3VM-101UR_0_1"
+				(rectangle
+					(start -5.08 3.81)
+					(end 5.08 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -5.08 2.54) (xy -3.175 2.54) (xy -3.175 -2.54) (xy -5.08 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.81 -0.635) (xy -2.54 -0.635)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.175 -0.635) (xy -3.81 0.635) (xy -2.54 0.635) (xy -3.175 -0.635)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.905 0.508) (xy -0.635 0.508) (xy -1.016 0.381) (xy -1.016 0.635) (xy -0.635 0.508)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.905 -0.508) (xy -0.635 -0.508) (xy -1.016 -0.635) (xy -1.016 -0.381) (xy -0.635 -0.508)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.016 2.159) (xy 1.016 0.635)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.016 1.397) (xy 0.508 1.397) (xy 0.508 -1.397) (xy 1.016 -1.397)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.016 -0.635) (xy 1.016 -2.159)
+					)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.651 2.159) (xy 2.794 2.159) (xy 2.794 2.54) (xy 5.08 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.651 1.397) (xy 2.794 1.397) (xy 2.794 0.635)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.651 -0.635) (xy 2.794 -0.635) (xy 2.794 0.635) (xy 1.651 0.635)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.651 -1.397) (xy 2.794 -1.397) (xy 2.794 -0.635)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.651 -2.159) (xy 2.794 -2.159) (xy 2.794 -2.54) (xy 5.08 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.778 1.397) (xy 2.286 1.524) (xy 2.286 1.27) (xy 1.778 1.397)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.778 -1.397) (xy 2.286 -1.27) (xy 2.286 -1.524) (xy 1.778 -1.397)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.794 0.635)
+					(radius 0.127)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.794 0) (xy 3.81 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.794 0)
+					(radius 0.127)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.794 -0.635)
+					(radius 0.127)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.429 1.651) (xy 4.191 1.651)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.429 -1.651) (xy 4.191 -1.651)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 3.81 2.54)
+					(radius 0.127)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.81 1.651) (xy 3.429 0.889) (xy 4.191 0.889) (xy 3.81 1.651)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 3.81 0)
+					(radius 0.127)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.81 -1.651) (xy 3.429 -0.889) (xy 4.191 -0.889) (xy 3.81 -1.651)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.81 -2.54) (xy 3.81 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 3.81 -2.54)
+					(radius 0.127)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "G3VM-101UR_1_1"
+				(polyline
+					(pts
+						(xy 1.524 2.286) (xy 1.524 2.032)
+					)
+					(stroke
+						(width 0.3302)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.524 1.524) (xy 1.524 1.27)
+					)
+					(stroke
+						(width 0.3302)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.524 0.762) (xy 1.524 0.508)
+					)
+					(stroke
+						(width 0.3302)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.524 -0.508) (xy 1.524 -0.762)
+					)
+					(stroke
+						(width 0.3302)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.524 -1.27) (xy 1.524 -1.524)
+					)
+					(stroke
+						(width 0.3302)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.524 -2.032) (xy 1.524 -2.286)
+					)
+					(stroke
+						(width 0.3302)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -7.62 2.54 0)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -2.54 0)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -2.54 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 2.54 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "better_md80:TPS2552DBV"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at -7.62 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "TPS2552DBVR"
+				(at 7.62 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify right)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+				(at 0 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps2552.pdf"
+				(at 0 -12.7 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Current-limited power switch, adjustable limit, active-low enable, SOT-23-6"
+				(at 0 -15.24 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TPS2552DBV_0_1"
+				(rectangle
+					(start -7.62 5.08)
+					(end 7.62 -7.62)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "TPS2552DBV_1_1"
+				(pin power_in line
+					(at -10.16 2.54 0)
+					(length 2.54)
+					(name "IN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -10.16 -5.08 0)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -10.16 0 0)
+					(length 2.54)
+					(name "~{EN}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin open_collector line
+					(at 10.16 0 180)
+					(length 2.54)
+					(name "~{FAULT}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -10.16 -2.54 0)
+					(length 2.54)
+					(name "ILIM"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at 10.16 2.54 180)
+					(length 2.54)
+					(name "OUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(no_connect
 		(at 283.21 54.61)
@@ -3024,6 +3210,10 @@
 	(no_connect
 		(at 283.21 49.53)
 		(uuid "7244ad93-a77e-503b-99dc-fe7c3305a4e3")
+	)
+	(no_connect
+		(at 161.29 100.33)
+		(uuid "88ed44f8-1b34-564f-bfe3-710dec4d0c57")
 	)
 	(no_connect
 		(at 283.21 59.69)
@@ -3083,7 +3273,7 @@
 	)
 	(global_label "RS422_B"
 		(shape passive)
-		(at 161.29 119.38 0)
+		(at 273.05 119.38 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3093,7 +3283,7 @@
 		)
 		(uuid "092d1a5f-8bc1-57b8-95d2-c94528c705ef")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 161.29 119.38 0)
+			(at 273.05 119.38 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3107,7 +3297,7 @@
 	)
 	(global_label "RS422_A"
 		(shape passive)
-		(at 203.2 105.41 90)
+		(at 314.96 105.41 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3117,7 +3307,31 @@
 		)
 		(uuid "0eeb65a4-0876-5cf0-8a0f-864668ea69c4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 203.2 105.41 0)
+			(at 314.96 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(global_label "RS422_B"
+		(shape passive)
+		(at 355.6 105.41 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "1220c32b-c773-5853-af37-6e781dd88798")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 355.6 105.41 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3131,7 +3345,7 @@
 	)
 	(global_label "RS422_Y"
 		(shape passive)
-		(at 236.22 107.95 180)
+		(at 41.91 173.99 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3141,7 +3355,7 @@
 		)
 		(uuid "134fe5ed-e28c-5b5f-ab21-69e1f3af5534")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 236.22 107.95 0)
+			(at 41.91 173.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3155,7 +3369,7 @@
 	)
 	(global_label "TEMP_MOTOR_C"
 		(shape passive)
-		(at 302.26 97.79 180)
+		(at 107.95 163.83 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3165,7 +3379,31 @@
 		)
 		(uuid "14291c80-0cbb-5f1f-8a88-51c681b1e729")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 302.26 97.79 0)
+			(at 107.95 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 203.2 106.68 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "172d7faf-086f-5706-a1f1-7272ea5e0a0f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 203.2 106.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3203,7 +3441,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 302.26 100.33 180)
+		(at 107.95 166.37 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3213,7 +3451,31 @@
 		)
 		(uuid "1c45c607-564e-5dae-8911-967a687dbfca")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 302.26 100.33 0)
+			(at 107.95 166.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 182.88 111.76 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1c9ecfc6-6f24-589b-a082-c9ef7a7f8ce1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 182.88 111.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3238,6 +3500,30 @@
 		(uuid "1e37488c-3876-5f31-8090-d534a10f744e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 185.42 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(global_label "+5V_AUX"
+		(shape passive)
+		(at 223.52 105.41 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "20ae3cac-cd32-58a1-97db-a04a184e9d00")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 223.52 105.41 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3286,6 +3572,78 @@
 		(uuid "29f2bb08-0611-5f38-94db-d658bfa208a9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 50.8 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(global_label "+3V3"
+		(shape passive)
+		(at 335.28 110.49 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2bc9ee2a-ea8a-5494-8735-c0b0aec754a3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 335.28 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 355.6 110.49 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2d52ab0c-1085-5a67-9760-5c82355e3bb4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 355.6 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "RS422_A"
+		(shape passive)
+		(at 335.28 105.41 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2fb23b4c-d161-5767-96b3-6ef53bef3e94")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 335.28 105.41 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3371,7 +3729,7 @@
 	)
 	(global_label "+3V3"
 		(shape passive)
-		(at 151.13 106.68 90)
+		(at 262.89 106.68 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3381,7 +3739,7 @@
 		)
 		(uuid "396e050a-7c7b-56d5-9f4c-bba5993c4c5e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 151.13 106.68 0)
+			(at 262.89 106.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3417,9 +3775,9 @@
 			)
 		)
 	)
-	(global_label "+5V"
+	(global_label "+5V_AUX"
 		(shape passive)
-		(at 236.22 97.79 180)
+		(at 41.91 163.83 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3429,7 +3787,55 @@
 		)
 		(uuid "41d48f31-c240-5378-8d56-738197a8cdab")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 236.22 97.79 0)
+			(at 41.91 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 140.97 105.41 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "42c9a0c0-1463-51d7-a099-7310f80ba366")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 140.97 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 140.97 100.33 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "4592c954-60b2-541b-b965-3b96c47d4a71")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 140.97 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3587,7 +3993,7 @@
 	)
 	(global_label "AUX_GPIO1_C"
 		(shape passive)
-		(at 236.22 102.87 180)
+		(at 41.91 168.91 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3597,7 +4003,7 @@
 		)
 		(uuid "58b54725-9110-53d6-b732-65cf6dfa5e96")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 236.22 102.87 0)
+			(at 41.91 168.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3611,7 +4017,7 @@
 	)
 	(global_label "TEMP_MOTOR_C"
 		(shape passive)
-		(at 334.01 110.49 90)
+		(at 138.43 176.53 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3621,7 +4027,31 @@
 		)
 		(uuid "5dbab0b6-5ef0-582b-b44e-cc5302649a0d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 334.01 110.49 0)
+			(at 138.43 176.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(global_label "+5V"
+		(shape passive)
+		(at 203.2 101.6 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "63e415ff-0e32-595f-bd47-08e49ccbe020")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 203.2 101.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3657,6 +4087,30 @@
 			)
 		)
 	)
+	(global_label "GND"
+		(shape passive)
+		(at 223.52 110.49 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "669d89f3-e01d-5e43-8f6b-279dfa8c5ba4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 223.52 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
 	(global_label "CAN_RX"
 		(shape passive)
 		(at 35.56 48.26 180)
@@ -3683,7 +4137,7 @@
 	)
 	(global_label "+3V3A"
 		(shape passive)
-		(at 313.69 110.49 90)
+		(at 118.11 176.53 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3693,7 +4147,7 @@
 		)
 		(uuid "6bdfda4b-8c25-5e0b-90c1-b571af9af63b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 313.69 110.49 0)
+			(at 118.11 176.53 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3803,7 +4257,7 @@
 	)
 	(global_label "RS422_Z"
 		(shape passive)
-		(at 161.29 124.46 0)
+		(at 273.05 124.46 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3813,7 +4267,7 @@
 		)
 		(uuid "7754ace4-fc50-5a2b-8929-9ce3e8477cea")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 161.29 124.46 0)
+			(at 273.05 124.46 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3851,7 +4305,7 @@
 	)
 	(global_label "RS422_TX"
 		(shape passive)
-		(at 140.97 127 180)
+		(at 252.73 127 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3861,7 +4315,7 @@
 		)
 		(uuid "84e18b71-7416-5351-bb8a-9dfb47caff1a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 140.97 127 0)
+			(at 252.73 127 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3875,7 +4329,7 @@
 	)
 	(global_label "AUX_GPIO1"
 		(shape passive)
-		(at 247.65 109.22 90)
+		(at 52.07 175.26 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3885,7 +4339,31 @@
 		)
 		(uuid "87ed8262-5192-511f-8ea7-330c8ad1a1f7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 247.65 109.22 0)
+			(at 52.07 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(global_label "ILIM_AUX"
+		(shape passive)
+		(at 182.88 106.68 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "8ff73e99-0dfd-5f02-9327-067951cc48b3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 182.88 106.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3947,7 +4425,7 @@
 	)
 	(global_label "RS422_Y"
 		(shape passive)
-		(at 161.29 129.54 0)
+		(at 273.05 129.54 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3957,7 +4435,7 @@
 		)
 		(uuid "95a6ba1b-3257-5971-9d75-65754ecd1aee")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 161.29 129.54 0)
+			(at 273.05 129.54 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3971,7 +4449,7 @@
 	)
 	(global_label "TEMP_MOTOR_C"
 		(shape passive)
-		(at 313.69 115.57 270)
+		(at 118.11 181.61 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3981,7 +4459,7 @@
 		)
 		(uuid "9d068e34-bed1-5347-8ab2-de45d94a7e12")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 313.69 115.57 0)
+			(at 118.11 181.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3995,7 +4473,7 @@
 	)
 	(global_label "RS422_RX"
 		(shape passive)
-		(at 140.97 116.84 180)
+		(at 252.73 116.84 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4005,7 +4483,7 @@
 		)
 		(uuid "9effb76e-1190-55bf-ae2a-1faf7221c06d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 140.97 116.84 0)
+			(at 252.73 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4019,7 +4497,7 @@
 	)
 	(global_label "AUX_GPIO2_C"
 		(shape passive)
-		(at 236.22 105.41 180)
+		(at 41.91 171.45 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4029,7 +4507,7 @@
 		)
 		(uuid "9fd1c16f-784a-588b-a6f3-69ba0487cd1d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 236.22 105.41 0)
+			(at 41.91 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4043,7 +4521,7 @@
 	)
 	(global_label "AUX_GPIO1_C"
 		(shape passive)
-		(at 247.65 114.3 270)
+		(at 52.07 180.34 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4053,7 +4531,7 @@
 		)
 		(uuid "a31afbf1-598d-5e47-a5dc-702b05ba2ec6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 247.65 114.3 0)
+			(at 52.07 180.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4137,6 +4615,30 @@
 			)
 		)
 	)
+	(global_label "+5V_AUX"
+		(shape passive)
+		(at 161.29 97.79 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b0006021-ce39-5d7d-b0cf-55fde6231fe4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 161.29 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
 	(global_label "ENC_nCS"
 		(shape passive)
 		(at 257.81 57.15 180)
@@ -4185,7 +4687,7 @@
 			)
 		)
 	)
-	(global_label "+5V"
+	(global_label "+5V_AUX"
 		(shape passive)
 		(at 39.37 97.79 180)
 		(fields_autoplaced yes)
@@ -4211,7 +4713,7 @@
 	)
 	(global_label "RS422_B"
 		(shape passive)
-		(at 203.2 110.49 270)
+		(at 314.96 110.49 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4221,7 +4723,7 @@
 		)
 		(uuid "b8868e64-58b3-555a-8d93-025aaabca4db")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 203.2 110.49 0)
+			(at 314.96 110.49 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4235,7 +4737,7 @@
 	)
 	(global_label "RS422_Z"
 		(shape passive)
-		(at 236.22 110.49 180)
+		(at 41.91 176.53 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4245,7 +4747,7 @@
 		)
 		(uuid "ba81abe6-32fa-5081-b40e-06e24ad591d1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 236.22 110.49 0)
+			(at 41.91 176.53 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4307,7 +4809,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 182.88 106.68 270)
+		(at 294.64 106.68 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4317,7 +4819,7 @@
 		)
 		(uuid "c7a7bed7-e401-5f60-9290-54da2d4c9fc3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 182.88 106.68 0)
+			(at 294.64 106.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4353,9 +4855,33 @@
 			)
 		)
 	)
+	(global_label "+5V"
+		(shape passive)
+		(at 140.97 97.79 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "cbf02b5b-ad7b-578a-a9da-a3f4f2f0bca7")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 140.97 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
 	(global_label "AUX_GPIO2"
 		(shape passive)
-		(at 267.97 109.22 90)
+		(at 72.39 175.26 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4365,7 +4891,7 @@
 		)
 		(uuid "cd159150-c4b9-513b-8f25-899f16910201")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 267.97 109.22 0)
+			(at 72.39 175.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4451,7 +4977,7 @@
 	)
 	(global_label "RS422_A"
 		(shape passive)
-		(at 236.22 113.03 180)
+		(at 41.91 179.07 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4461,7 +4987,7 @@
 		)
 		(uuid "d411df96-a65a-5aaa-95a6-071434e1bf14")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 236.22 113.03 0)
+			(at 41.91 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4475,7 +5001,7 @@
 	)
 	(global_label "RS422_A"
 		(shape passive)
-		(at 161.29 114.3 0)
+		(at 273.05 114.3 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4485,7 +5011,7 @@
 		)
 		(uuid "d739d4b9-8507-5d0c-9832-0fa5ebd069e3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 161.29 114.3 0)
+			(at 273.05 114.3 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4547,7 +5073,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 354.33 114.3 270)
+		(at 158.75 180.34 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4557,7 +5083,7 @@
 		)
 		(uuid "d82d555a-b178-53aa-b379-d5dc8030a88a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 354.33 114.3 0)
+			(at 158.75 180.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4619,7 +5145,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 236.22 100.33 180)
+		(at 41.91 166.37 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4629,7 +5155,7 @@
 		)
 		(uuid "dea68974-cb7d-58ae-b0b0-41ecdc63db0c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 236.22 100.33 0)
+			(at 41.91 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4667,7 +5193,7 @@
 	)
 	(global_label "AUX_GPIO2_C"
 		(shape passive)
-		(at 267.97 114.3 270)
+		(at 72.39 180.34 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4677,7 +5203,7 @@
 		)
 		(uuid "df493408-1376-51e8-97b4-cb434aa9d1c0")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 267.97 114.3 0)
+			(at 72.39 180.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4715,7 +5241,7 @@
 	)
 	(global_label "+3V3"
 		(shape passive)
-		(at 182.88 101.6 90)
+		(at 294.64 101.6 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4725,7 +5251,7 @@
 		)
 		(uuid "e426865e-ef21-573a-b7e8-d284582194b2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 182.88 101.6 0)
+			(at 294.64 101.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4811,7 +5337,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 151.13 137.16 270)
+		(at 262.89 137.16 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4821,7 +5347,7 @@
 		)
 		(uuid "ed3566c7-2a4a-5191-81f2-a446fc6e9361")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 151.13 137.16 0)
+			(at 262.89 137.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4835,7 +5361,7 @@
 	)
 	(global_label "TEMP_MOTOR"
 		(shape passive)
-		(at 334.01 115.57 270)
+		(at 138.43 181.61 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4845,7 +5371,7 @@
 		)
 		(uuid "f018d003-e312-57f9-b542-3631741b4584")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 334.01 115.57 0)
+			(at 138.43 181.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4881,9 +5407,33 @@
 			)
 		)
 	)
+	(global_label "ILIM_AUX"
+		(shape passive)
+		(at 140.97 102.87 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f5dd1f4f-ebf3-516e-a651-0df4fd560de3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 140.97 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
 	(global_label "RS422_B"
 		(shape passive)
-		(at 236.22 115.57 180)
+		(at 41.91 181.61 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4893,7 +5443,7 @@
 		)
 		(uuid "f703cb12-0738-5a0c-9bfd-491614b93260")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 236.22 115.57 0)
+			(at 41.91 181.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4931,7 +5481,7 @@
 	)
 	(global_label "TEMP_MOTOR"
 		(shape passive)
-		(at 354.33 109.22 90)
+		(at 158.75 175.26 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4941,7 +5491,7 @@
 		)
 		(uuid "f960d4eb-8bf2-5e4d-9a72-8417041738fa")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 354.33 109.22 0)
+			(at 158.75 175.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5027,7 +5577,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x08")
-		(at 241.3 105.41 0)
+		(at 46.99 171.45 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5037,7 +5587,7 @@
 		(dnp no)
 		(uuid "044ea684-9067-5ea1-8fe8-58f96bea1ea0")
 		(property "Reference" "J4"
-			(at 241.3 95.25 0)
+			(at 46.99 161.29 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5047,7 +5597,7 @@
 			)
 		)
 		(property "Value" "AUX2 RS422"
-			(at 241.3 118.11 0)
+			(at 46.99 184.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5057,7 +5607,7 @@
 			)
 		)
 		(property "Footprint" "Connector_Molex:Molex_PicoBlade_53048-0810_1x08_P1.25mm_Horizontal"
-			(at 241.3 105.41 0)
+			(at 46.99 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5068,7 +5618,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 241.3 105.41 0)
+			(at 46.99 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5079,7 +5629,7 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x08, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 241.3 105.41 0)
+			(at 46.99 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5090,7 +5640,7 @@
 			)
 		)
 		(property "MPN" "Molex 0530480810"
-			(at 241.3 105.41 0)
+			(at 46.99 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5101,7 +5651,7 @@
 			)
 		)
 		(property "Note" "Molex 53048-0810; MD80 AUX2 pinout; tin (the gold -0850 is obsolete)"
-			(at 241.3 105.41 0)
+			(at 46.99 171.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5165,7 +5715,7 @@
 				)
 			)
 		)
-		(property "Value" "110"
+		(property "Value" "107"
 			(at 227.84 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5208,7 +5758,7 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-3EKF1100V"
+		(property "MPN" "Panasonic ERJ-3EKF1070V"
 			(at 226.06 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -5219,7 +5769,7 @@
 				)
 			)
 		)
-		(property "Note" "110 + K1 on-resistance (16 ohm max) <= 130 ohm"
+		(property "Note" "Block 08: 107 + K1 on-resistance gives 105.9-128.7 ohm total termination"
 			(at 226.06 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -5247,7 +5797,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 354.33 111.76 0)
+		(at 158.75 177.8 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5257,7 +5807,7 @@
 		(dnp no)
 		(uuid "103f9235-9aff-5d19-8f8e-eee32b1b335f")
 		(property "Reference" "C75"
-			(at 354.58 109.98 0)
+			(at 159 176.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5267,7 +5817,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 354.58 113.79 0)
+			(at 159 179.83 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5277,7 +5827,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 354.33 111.76 0)
+			(at 158.75 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5288,7 +5838,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 354.33 111.76 0)
+			(at 158.75 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5299,7 +5849,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 354.33 111.76 0)
+			(at 158.75 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5310,7 +5860,7 @@
 			)
 		)
 		(property "MPN" "Murata GRM155R71C104KA88J"
-			(at 354.33 111.76 0)
+			(at 158.75 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5356,7 +5906,7 @@
 				)
 			)
 		)
-		(property "Value" "33"
+		(property "Value" "470"
 			(at 72.9 110.49 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5399,7 +5949,18 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2RKF33R0X"
+		(property "MPN" "Panasonic ERJ-2RKF4700X"
+			(at 71.12 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08 AUX MISO"
 			(at 71.12 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -5655,7 +6216,7 @@
 				)
 			)
 		)
-		(property "Value" "PESD2CAN"
+		(property "Value" "PESD2CANFD60LT-Q"
 			(at 134.62 31.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5698,7 +6259,18 @@
 				)
 			)
 		)
-		(property "MPN" "Nexperia PESD2CAN,215"
+		(property "MPN" "Nexperia PESD2CANFD60LT-QR"
+			(at 134.62 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08 CAN ESD: 60 V working, <= 6 pF; same SOT-23 pins as the PESD2CAN"
 			(at 134.62 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -5729,7 +6301,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 203.2 107.95 0)
+		(at 314.96 107.95 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5739,7 +6311,7 @@
 		(dnp no)
 		(uuid "3d1aa313-2c10-55d7-a16e-f5611906bd6f")
 		(property "Reference" "R76"
-			(at 203.2 107.95 0)
+			(at 314.96 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5749,7 +6321,7 @@
 			)
 		)
 		(property "Value" "120"
-			(at 204.98 107.95 0)
+			(at 316.74 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5759,7 +6331,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 203.2 107.95 0)
+			(at 314.96 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5770,7 +6342,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 203.2 107.95 0)
+			(at 314.96 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5781,7 +6353,7 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 203.2 107.95 0)
+			(at 314.96 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5792,7 +6364,7 @@
 			)
 		)
 		(property "MPN" "Panasonic ERJ-PA3F1200V"
-			(at 203.2 107.95 0)
+			(at 314.96 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5803,7 +6375,7 @@
 			)
 		)
 		(property "Note" "RX termination; 0.33 W part: a 3 V differential idle line is 75 mW"
-			(at 203.2 107.95 0)
+			(at 314.96 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5829,7 +6401,108 @@
 		)
 	)
 	(symbol
-		(lib_id "Relay_SolidState:CPC1017N")
+		(lib_id "Device:R_Small")
+		(at 355.6 107.95 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3e2f86b8-5311-535f-9989-31c72f4b17b7")
+		(property "Reference" "R84"
+			(at 355.6 107.95 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "680"
+			(at 357.38 107.95 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 355.6 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 355.6 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small symbol"
+			(at 355.6 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2RKF6800X"
+			(at 355.6 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08 RS-422 fail-safe bias"
+			(at 355.6 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1f1d808f-4696-588c-b6fc-e42bfb8c26d8")
+		)
+		(pin "2"
+			(uuid "7eccf09a-5a50-5023-88a4-a7d28c3f1d35")
+		)
+		(instances
+			(project "better-md80"
+				(path "/8389d72d-e15f-5f6c-986a-3533667306b2/4eb7cc94-686c-5ae3-a8d5-737095406497"
+					(reference "R84")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "better_md80:G3VM-101UR")
 		(at 177.8 36.83 0)
 		(unit 1)
 		(body_style 1)
@@ -5849,7 +6522,7 @@
 				)
 			)
 		)
-		(property "Value" "CPC1017N"
+		(property "Value" "G3VM-101UR"
 			(at 177.8 31.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5859,7 +6532,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_SO:SOP-4_3.8x4.1mm_P2.54mm"
+		(property "Footprint" "better_md80:Omron_VSON-4_2.45x1.45mm"
 			(at 177.8 42.16 0)
 			(hide yes)
 			(show_name no)
@@ -5870,7 +6543,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse-integrated-circuits-cpc1017n-datasheet?assetguid=b4f177f1-629f-4104-97a5-8b8d709e83de"
+		(property "Datasheet" "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g3vm_61ur_81ur_101ur.pdf"
 			(at 177.8 46.23 0)
 			(hide yes)
 			(show_name no)
@@ -5881,7 +6554,7 @@
 				)
 			)
 		)
-		(property "Description" "Form A, Solid State Relay (Photo MOSFET) 60V, 0.1A, 16Ohm, AC/DC, SO-4"
+		(property "Description" "MOS FET relay, 1 form A, 100 V, 100 mA, VSON-4"
 			(at 177.8 44.2 0)
 			(hide yes)
 			(show_name no)
@@ -5892,7 +6565,7 @@
 				)
 			)
 		)
-		(property "MPN" "IXYS CPC1017NTR"
+		(property "MPN" "Omron G3VM-101UR(TR05)"
 			(at 177.8 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -5903,7 +6576,7 @@
 				)
 			)
 		)
-		(property "Note" "Software termination switch (60 V PhotoMOS)"
+		(property "Note" "Block 08 termination: software termination switch, 100 V MOSFET relay, Ron <= 14 ohm (the CPC1017N is obsolete). Pins 1 anode, 2 cathode, 3 / 4 output"
 			(at 177.8 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -6020,6 +6693,119 @@
 			(project "better-md80"
 				(path "/8389d72d-e15f-5f6c-986a-3533667306b2/4eb7cc94-686c-5ae3-a8d5-737095406497"
 					(reference "C71")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "better_md80:TPS2552DBV")
+		(at 151.13 100.33 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "44f74880-cdcd-5c4c-bd1b-e6fc94318988")
+		(property "Reference" "U9"
+			(at 143.51 93.98 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TPS2552DBVR"
+			(at 158.75 93.98 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+			(at 151.13 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps2552.pdf"
+			(at 151.13 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Current-limited power switch, adjustable limit, active-low enable, SOT-23-6"
+			(at 151.13 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TI TPS2552DBVR"
+			(at 151.13 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08 AUX 5 V: limit 232-306 mA with R85; EN tied low (on); FAULT unused (no free MCU pin)"
+			(at 151.13 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "13ef0dd2-d6ed-58d9-a435-6bd6105404d3")
+		)
+		(pin "3"
+			(uuid "23d8debb-d5d7-5b2c-88b8-3abc9bdfeb26")
+		)
+		(pin "5"
+			(uuid "e09f9bd9-e18f-5e79-bff0-c6c97c2b0d67")
+		)
+		(pin "2"
+			(uuid "f98710af-fd76-5f17-be39-8786c012541b")
+		)
+		(pin "6"
+			(uuid "efcb61cb-b58f-5fc2-a9af-7f52ff326d1b")
+		)
+		(pin "4"
+			(uuid "290c3e74-a303-54c0-a085-7b3fb95f8aba")
+		)
+		(instances
+			(project "better-md80"
+				(path "/8389d72d-e15f-5f6c-986a-3533667306b2/4eb7cc94-686c-5ae3-a8d5-737095406497"
+					(reference "U9")
 					(unit 1)
 				)
 			)
@@ -6254,7 +7040,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 267.97 111.76 0)
+		(at 72.39 177.8 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6264,7 +7050,7 @@
 		(dnp no)
 		(uuid "6a39243c-f947-5fcc-bb7b-c130bf68c2f3")
 		(property "Reference" "R78"
-			(at 267.97 111.76 0)
+			(at 72.39 177.8 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6273,8 +7059,8 @@
 				)
 			)
 		)
-		(property "Value" "100"
-			(at 269.75 111.76 0)
+		(property "Value" "270"
+			(at 74.17 177.8 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6284,7 +7070,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 267.97 111.76 0)
+			(at 72.39 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6295,7 +7081,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 267.97 111.76 0)
+			(at 72.39 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6306,7 +7092,7 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 267.97 111.76 0)
+			(at 72.39 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6316,8 +7102,8 @@
 				)
 			)
 		)
-		(property "MPN" "Vishay CRCW0402100RFKED"
-			(at 267.97 111.76 0)
+		(property "MPN" "Panasonic ERJ-2RKF2700X"
+			(at 72.39 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6343,8 +7129,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 27.94 163.83 0)
+		(lib_id "Device:R_Small")
+		(at 335.28 107.95 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6352,9 +7138,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "700b7944-3a20-53dd-8083-a132892ef4e3")
-		(property "Reference" "MECH1"
-			(at 27.94 158.75 0)
+		(uuid "6f262e56-8024-512f-8728-079dd811e8ca")
+		(property "Reference" "R83"
+			(at 335.28 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6363,8 +7149,8 @@
 				)
 			)
 		)
-		(property "Value" "MD80 v3 holes"
-			(at 27.94 160.66 0)
+		(property "Value" "680"
+			(at 337.06 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6373,8 +7159,8 @@
 				)
 			)
 		)
-		(property "Footprint" "better_md80:MD80_V3_Mechanical"
-			(at 27.94 163.83 0)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 335.28 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6385,7 +7171,108 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 27.94 163.83 0)
+			(at 335.28 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small symbol"
+			(at 335.28 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2RKF6800X"
+			(at 335.28 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08 RS-422 fail-safe bias with R84: idle input 0.258 V"
+			(at 335.28 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "82ef75e0-98f7-5a03-9d53-9788f6d17adf")
+		)
+		(pin "2"
+			(uuid "a6d5882a-e594-5a5e-8a35-40d598cdd42d")
+		)
+		(instances
+			(project "better-md80"
+				(path "/8389d72d-e15f-5f6c-986a-3533667306b2/4eb7cc94-686c-5ae3-a8d5-737095406497"
+					(reference "R83")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 179.07 163.83 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "700b7944-3a20-53dd-8083-a132892ef4e3")
+		(property "Reference" "MECH1"
+			(at 179.07 158.75 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MD80 v3 holes"
+			(at 179.07 160.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "better_md80:MD80_V3_Mechanical"
+			(at 179.07 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 179.07 163.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6396,7 +7283,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 27.94 163.83 0)
+			(at 179.07 163.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6407,7 +7294,7 @@
 			)
 		)
 		(property "Note" "4x M2.5 holes + Micro-Fit peg holes at MD80 v3.0 coordinates"
-			(at 27.94 163.83 0)
+			(at 179.07 163.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6447,7 +7334,7 @@
 				)
 			)
 		)
-		(property "Value" "33"
+		(property "Value" "270"
 			(at 52.58 109.22 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6490,7 +7377,18 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2RKF33R0X"
+		(property "MPN" "Panasonic ERJ-2RKF2700X"
+			(at 50.8 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08 AUX: a short at the connector stays <= 20 mA per pin"
 			(at 50.8 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -6517,8 +7415,210 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C_Small")
+		(at 203.2 104.14 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "81388e16-51a4-5e4e-bcc7-51b307d8a237")
+		(property "Reference" "C79"
+			(at 203.45 102.36 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100n"
+			(at 203.45 106.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 203.2 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 203.2 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 203.2 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Murata GRM155R71C104KA88J"
+			(at 203.2 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08: TPS2552 IN bypass, >= 0.1 uF at the pins"
+			(at 203.2 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2c7e9b29-7e0a-564e-9087-ad840be7b709")
+		)
+		(pin "2"
+			(uuid "745b0971-1bd6-597b-a2e1-038952868611")
+		)
+		(instances
+			(project "better-md80"
+				(path "/8389d72d-e15f-5f6c-986a-3533667306b2/4eb7cc94-686c-5ae3-a8d5-737095406497"
+					(reference "C79")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small")
+		(at 182.88 109.22 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9bfacb07-ffb3-5fb9-ae06-d28308d33759")
+		(property "Reference" "R85"
+			(at 182.88 109.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100k"
+			(at 184.66 109.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 182.88 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 182.88 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small symbol"
+			(at 182.88 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-2RKF1003X"
+			(at 182.88 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08: R_ILIM"
+			(at 182.88 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7271e3c8-6ccb-539d-9d5e-a5078ce47d5a")
+		)
+		(pin "2"
+			(uuid "35f54284-590c-5ecd-951a-d15f97441fb8")
+		)
+		(instances
+			(project "better-md80"
+				(path "/8389d72d-e15f-5f6c-986a-3533667306b2/4eb7cc94-686c-5ae3-a8d5-737095406497"
+					(reference "R85")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Interface_UART:MAX3490xSA")
-		(at 151.13 121.92 0)
+		(at 262.89 121.92 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6528,7 +7628,7 @@
 		(dnp no)
 		(uuid "9f898d8d-94a8-5f2b-90c7-b26a43aede97")
 		(property "Reference" "U8"
-			(at 143.51 107.95 0)
+			(at 255.27 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6538,7 +7638,7 @@
 			)
 		)
 		(property "Value" "MAX3490EESA+"
-			(at 151.89 107.95 0)
+			(at 263.65 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6548,7 +7648,7 @@
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
-			(at 151.13 137.16 0)
+			(at 262.89 137.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6559,7 +7659,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX3483-MAX3491.pdf"
-			(at 145.03 110.49 0)
+			(at 256.79 110.49 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6570,7 +7670,7 @@
 			)
 		)
 		(property "Description" "Full duplex RS-485/RS-422, 10Mbps, slew-rate limited, no low-power shutdown, no with receiver/driver enable, 32 receiver drive capability, SOIC-8"
-			(at 151.13 121.92 0)
+			(at 262.89 121.92 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6581,7 +7681,7 @@
 			)
 		)
 		(property "MPN" "Analog MAX3490EESA+"
-			(at 151.13 121.92 0)
+			(at 262.89 121.92 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6592,7 +7692,7 @@
 			)
 		)
 		(property "Note" "Full-duplex RS-422 for AksIM-2 / Orbis"
-			(at 151.13 121.92 0)
+			(at 262.89 121.92 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6656,7 +7756,7 @@
 				)
 			)
 		)
-		(property "Value" "33"
+		(property "Value" "270"
 			(at 113.54 110.49 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6699,7 +7799,7 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2RKF33R0X"
+		(property "MPN" "Panasonic ERJ-2RKF2700X"
 			(at 111.76 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -6847,7 +7947,7 @@
 				)
 			)
 		)
-		(property "Value" "680"
+		(property "Value" "270"
 			(at 207.52 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6890,7 +7990,18 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2RKF6800X"
+		(property "MPN" "Panasonic ERJ-2RKF2700X"
+			(at 205.74 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08: K1 LED current 5.4-8.8 mA"
 			(at 205.74 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -7008,7 +8119,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 313.69 113.03 0)
+		(at 118.11 179.07 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7018,7 +8129,7 @@
 		(dnp no)
 		(uuid "b3935e64-ac31-5dfe-a528-82665344c2e7")
 		(property "Reference" "R79"
-			(at 313.69 113.03 0)
+			(at 118.11 179.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7028,7 +8139,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 315.47 113.03 0)
+			(at 119.89 179.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7038,7 +8149,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 313.69 113.03 0)
+			(at 118.11 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7049,7 +8160,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 313.69 113.03 0)
+			(at 118.11 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7060,7 +8171,7 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 313.69 113.03 0)
+			(at 118.11 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7071,7 +8182,7 @@
 			)
 		)
 		(property "MPN" "Vishay CRCW040210K0FKED"
-			(at 313.69 113.03 0)
+			(at 118.11 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7098,7 +8209,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 182.88 104.14 0)
+		(at 223.52 107.95 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7106,9 +8217,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d933da4a-7585-5ec4-8036-91fc80eb010d")
-		(property "Reference" "C74"
-			(at 183.13 102.36 0)
+		(uuid "cf037fc0-a409-52dd-83bd-52cd372adeb7")
+		(property "Reference" "C80"
+			(at 223.77 106.17 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7117,8 +8228,8 @@
 				)
 			)
 		)
-		(property "Value" "100n"
-			(at 183.13 106.17 0)
+		(property "Value" "1u"
+			(at 223.77 109.98 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7128,7 +8239,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 182.88 104.14 0)
+			(at 223.52 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7139,7 +8250,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 182.88 104.14 0)
+			(at 223.52 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7150,7 +8261,108 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 182.88 104.14 0)
+			(at 223.52 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Cal-Chip GMC04X7R105K10NT"
+			(at 223.52 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08: TPS2552 OUT"
+			(at 223.52 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ed0841a2-d988-5490-a84a-ce62a347c4f4")
+		)
+		(pin "2"
+			(uuid "ad2996c1-1e4d-594e-9a3f-6dee32e98771")
+		)
+		(instances
+			(project "better-md80"
+				(path "/8389d72d-e15f-5f6c-986a-3533667306b2/4eb7cc94-686c-5ae3-a8d5-737095406497"
+					(reference "C80")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 294.64 104.14 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d933da4a-7585-5ec4-8036-91fc80eb010d")
+		(property "Reference" "C74"
+			(at 294.89 102.36 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100n"
+			(at 294.89 106.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 294.64 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 294.64 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 294.64 104.14 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7161,7 +8373,7 @@
 			)
 		)
 		(property "MPN" "Murata GRM155R71C104KA88J"
-			(at 182.88 104.14 0)
+			(at 294.64 104.14 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7188,7 +8400,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 334.01 113.03 0)
+		(at 138.43 179.07 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7198,7 +8410,7 @@
 		(dnp no)
 		(uuid "dcc3cf50-ab8e-5792-8417-4a0d72e485e2")
 		(property "Reference" "R80"
-			(at 334.01 113.03 0)
+			(at 138.43 179.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7208,7 +8420,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 335.79 113.03 0)
+			(at 140.21 179.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7218,7 +8430,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 334.01 113.03 0)
+			(at 138.43 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7229,7 +8441,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 334.01 113.03 0)
+			(at 138.43 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7240,7 +8452,7 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 334.01 113.03 0)
+			(at 138.43 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7251,7 +8463,7 @@
 			)
 		)
 		(property "MPN" "Panasonic ERJ-2RKF1001X"
-			(at 334.01 113.03 0)
+			(at 138.43 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7391,7 +8603,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 247.65 111.76 0)
+		(at 52.07 177.8 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7401,7 +8613,7 @@
 		(dnp no)
 		(uuid "ea75f6f8-98a3-53ef-a7f2-8dfff9c2e19a")
 		(property "Reference" "R77"
-			(at 247.65 111.76 0)
+			(at 52.07 177.8 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7410,8 +8622,8 @@
 				)
 			)
 		)
-		(property "Value" "100"
-			(at 249.43 111.76 0)
+		(property "Value" "270"
+			(at 53.85 177.8 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7421,7 +8633,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 247.65 111.76 0)
+			(at 52.07 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7432,7 +8644,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 247.65 111.76 0)
+			(at 52.07 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7443,7 +8655,7 @@
 			)
 		)
 		(property "Description" "Resistor, small symbol"
-			(at 247.65 111.76 0)
+			(at 52.07 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7453,8 +8665,19 @@
 				)
 			)
 		)
-		(property "MPN" "Vishay CRCW0402100RFKED"
-			(at 247.65 111.76 0)
+		(property "MPN" "Panasonic ERJ-2RKF2700X"
+			(at 52.07 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08 AUX: a short at the connector stays <= 20 mA per pin"
+			(at 52.07 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7481,7 +8704,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x02")
-		(at 307.34 97.79 0)
+		(at 113.03 163.83 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7491,7 +8714,7 @@
 		(dnp no)
 		(uuid "f15ab3f9-cbb4-5c41-a0e6-6182325f0c74")
 		(property "Reference" "J5"
-			(at 307.34 95.25 0)
+			(at 113.03 161.29 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7501,7 +8724,7 @@
 			)
 		)
 		(property "Value" "Motor NTC"
-			(at 307.34 102.87 0)
+			(at 113.03 168.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7511,7 +8734,7 @@
 			)
 		)
 		(property "Footprint" "better_md80:MD80_NTC_Pads"
-			(at 307.34 97.79 0)
+			(at 113.03 163.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7522,7 +8745,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 307.34 97.79 0)
+			(at 113.03 163.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7533,7 +8756,7 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 307.34 97.79 0)
+			(at 113.03 163.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7544,7 +8767,7 @@
 			)
 		)
 		(property "Note" "Solder pads for MAB motor thermistor"
-			(at 307.34 97.79 0)
+			(at 113.03 163.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7590,7 +8813,7 @@
 				)
 			)
 		)
-		(property "Value" "33"
+		(property "Value" "270"
 			(at 93.22 110.49 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7633,7 +8856,7 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2RKF33R0X"
+		(property "MPN" "Panasonic ERJ-2RKF2700X"
 			(at 91.44 110.49 0)
 			(hide yes)
 			(show_name no)

@@ -36,15 +36,30 @@ from DigiKey stock: X7R or C0G only, 0603 resistors (75 V) on every VBUS or swit
 Samsung X7R part was out of stock, the BOM names a Cal-Chip part and the note gives the Murata equivalent. Re-read
 stock on the order day.
 
-Sourcing notes, 5 Dec 2026. Every line is stocked at DigiKey, Mouser or Arrow (DigiKey API; Mouser and Arrow
-through findchips). Lines DigiKey cannot fill:
+Sourcing notes, 5 Dec 2026, updated 11 Dec 2026 for the change list (`docs/design/09_change_list.md`). The four
+lines DigiKey could not fill on 5 Dec (the AB-termination bank capacitor, PESD2CAN, CPC1017N, TLV75533) are all
+replaced below.
 
-| Ref | Part | Where | Note |
+Parts changed on 11 Dec 2026 by the change list (DigiKey stock as the design notes record it for 11 Dec 2026; "not
+recorded" means the note gives no number, so read it on the order day):
+
+| Ref | Was | Now | DigiKey stock |
 |---|---|---|---|
-| C5, C76, C100-C123 | TDK C3216X7S2A225K160AB | Mouser 94,968; Arrow 140,000 (Europe) | DigiKey 0 |
-| D70 | Nexperia PESD2CAN,215 | Mouser 1,354 | DigiKey 0, "not for new designs" |
-| K1 | IXYS CPC1017NTR | DigiKey 128,397 | Marked obsolete at DigiKey; buy spares |
-| U3 | TI TLV75533PDBVR | DigiKey 97 | Mouser 0; enough for a small build only |
+| C5, C100-C123 | TDK C3216X7S2A225K160AB (0 stock) | TDK C3216X7S2A225K160AE (soft termination, same value) | 14,863 |
+| C76 | TDK C3216X7S2A225K160AB (2.2 uF) | Murata GRM3195C2A473JA01D (47 nF 100 V C0G 1206) | not recorded |
+| C40, C77, C78 | one Cal-Chip GMC21X7R106K25NT (10 uF 25 V 0805) | three Murata GRM31CD71H106KE11L (10 uF 50 V X7T 1206) | not recorded |
+| L1 | 22 uH WE-MAPI 4020 | Eaton SDCHA1V8040-101-R (100 uH, 8 x 8 mm); land pattern ASSUMED (Bourns SRN8040) until Eaton's | not recorded |
+| U2 | TI TPS62163DSGT | TI TPS62932DRLR (SOT-583-8) | 42,023 |
+| L2 | 2.2 uH 1008 | Wurth 74438336033 (3.3 uH, WE-MAPI 3020) | 7,625 |
+| U3 | TI TLV75533PDBVR (0 stock) | TI TLV75733PDBVR (same pinout) | 30,405 |
+| R8 | Vishay CRCW060356K2FKEA | Vishay CRCW060333K2FKEA | 111,279 |
+| D70 | Nexperia PESD2CAN,215 | Nexperia PESD2CANFD60LT-QR (same SOT-23 pins) | 4,644 |
+| K1 | IXYS CPC1017NTR (obsolete) | Omron G3VM-101UR(TR05), new VSON-4 footprint | not recorded |
+| U9 | (new) | TI TPS2552DBVR (AUX 5 V current limit) | 9,648 |
+| TH1 | Murata NCP18XH103F03RB | Murata NCU18XH103F60RB | not recorded |
+
+The other resistor and capacitor changes in the change list are passives with the MPNs it names; they are in
+`better-md80_hand_bom.csv`.
 
 Parts changed on 5 Dec 2026 because the earlier choice had no authorized stock (DigiKey / Mouser stock on that day):
 
@@ -56,13 +71,12 @@ Parts changed on 5 Dec 2026 because the earlier choice had no authorized stock (
 | U4 | DRV8353SRTAR | TI DRV8353FSRTAR (same pins and registers) | 1,533 / 3,662 |
 | U6 | TCAN1044AVDR | TI TCAN1044AEVDRQ1 | 1,805 / 2,731 |
 | U7 | AS5047P-ATSM | Infineon AS5147P-HTSM-TSSOP14 (same pins and registers) | 488 at DigiKey |
-| U2 | TPS62163DSGR | TI TPS62163DSGT (same part, 250 reel) | 5,967 at DigiKey |
-| R8 | (new) | Vishay CRCW060356K2FKEA (the Panasonic ERJ-3EKF5622V had none) | 28,989 at DigiKey |
 | J1, J2, J3, J4 | 43045-0600, 53048-0610 / -0810 | Same parts under Molex's 10-digit numbers 0430450600, 0530480610, 0530480810 | 5,311 / 19,614 / 33,067 |
+
+(U2 and R8 from that list were replaced again on 11 Dec, above.)
 
 | Ref | Part | Note |
 |---|---|---|
-| C40 | Cal-Chip GMC21X7R106K25NT (10 uF 25 V X7R) | Was 22 uF X5R (obsolete). No 22 uF 25 V 0805 was in stock at an authorized distributor; Murata GRM21BC81E226ME44L (X6S) fits when it returns. |
 | C43 | Yageo CC0603KRX7R0BB473 (47 nF 100 V X7R) | |
 
 ## Hand assembly
@@ -75,6 +89,7 @@ Parts changed on 5 Dec 2026 because the earlier choice had no authorized stock (
 3. Through-hole last: J1 / J2 Micro-Fit, J3 / J4 PicoBlade. The GND and VBUS pins sit on 2 oz planes; preheat the board
    and use a large tip.
 4. Inspect the QFN and LQFP pins under a microscope, then check every rail for shorts with a meter before power.
-5. Conformal coating is required. The 60 V nets are at 0.2 mm spacing, which IPC-2221B allows only on coated boards
-   (`hardware/better-md80.kicad_dru`). Mask the connectors, the encoder (U7), J6 and the phase pads.
+5. Conformal coating is required over the power stage and gate drive. The 60 V nets there are at 0.2 mm spacing,
+   which IPC-2221B allows only on coated boards (`hardware/better-md80.kicad_dru`). The 16 V buck, the TVS D1 and J1
+   keep 0.6 mm on the outer layers and need no coating. Mask the connectors, the encoder (U7), J6 and the phase pads.
 6. First power: low voltage on a current-limited supply. Gate drive starts at IDRIVE 150/300 mA (`docs/firmware.md`).

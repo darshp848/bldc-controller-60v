@@ -2,29 +2,45 @@
 
 A drop-in replacement for the MAB Robotics MD80 v3.0 BLDC controller that runs from a
 **48 V nominal bus (60 V maximum)** while keeping the MD80's board outline, mounting,
-connectors, encoder position and its **20 A continuous / 80 A peak** phase current.
+connectors and encoder position. The MD80's 20 A continuous / 80 A peak phase current is the benchmark; the
+board's own peak rating is derated (see below).
+
+The values for this design are derived in the design record, `docs/design/` (11 Dec 2026): requirements in
+`00_requirements.md`, one hand-calculation note per circuit block (`01_power_stage.pdf` to
+`08_interfaces.pdf`), and the resulting board changes in `09_change_list.md`. The parts below are those of the
+change list. Until a row there is marked applied, the board files may still carry the old part.
 
 ## Target specification
 
 | Parameter | MD80 v3.0 | MD80 v3.0 60 V (MAB) | This design |
 |---|---|---|---|
 | Nominal input | 24-42 V | 48 V | 48 V (12S-13S Li-ion) |
-| Operating range | 10-48 V | 12-60 V | 12-60 V |
-| Transient withstand | not published | not published | 100 V parts, TVS (5.0SMDJ60A) clamps at 96.8 V @ 51.6 A; the 96.4 V hot-plug peak leaves ~4 % margin, so use inrush limiting / pre-charge at 60 V |
-| Continuous phase current (no cooling) | 20 A | 12 A | 20 A (see thermal notes) |
-| Peak phase current (2 s) | 80 A | 40 A | 80 A |
+| Operating range | 10-48 V | 12-60 V | 12-60 V (00_requirements R1) |
+| Transient withstand | not published | not published | 100 V parts. TVS 5.0SMDJ60A clamps at 96.8 V at 51.7 A (25 C), 104.3 V at 100 C. A hot plug onto 60 V reaches 98-133 V (block 03), so **pre-charge is required**: bus peak at most 64 V and at most 2 V/us at each board, e.g. a 0-60 V ramp of at least 200 us or at least 1.0 Ohm in series per board. Until then, no hot plug above 41 V |
+| Continuous phase current (no cooling) | 20 A | 12 A | 20 A rms needs the separate heat sink, at most 4.22 K/W from the power stage at 60 V (block 01). In free air the board holds 3.1 A rms (48 V, 40 C ambient, FET thermistor under 100 C) |
+| Peak phase current (2 s) | 80 A | 40 A | derated: 41-50 A locked rotor with via-in-pad arrays under the FETs (block 01), held by a firmware junction-temperature limit at about 40 A or less (docs/firmware.md) |
 | Max input current (connector) | 10 A RMS | 10 A RMS | 10 A RMS (same connector) |
 | Outline / holes / connectors | 55 mm, 7 holes | same | identical, checked to 0.000 mm against MAB's STEP |
 | Encoder | 14-bit on-axis | same | AS5147P (AEC-Q100 AS5047P), 14-bit, same TSSOP-14 height |
 | Bus | CAN-FD 1/2/5/8 Mbit/s | same | CAN-FD up to 8 Mbit/s, switchable 120 Ohm termination |
-| Aux ports | AUX1 SPI, AUX2 RS-422 + 2 GPIO, 5 V 150 mA | same | same pinout and connectors |
+| Aux ports | AUX1 SPI, AUX2 RS-422 + 2 GPIO, 5 V 150 mA | same | same pinout and connectors; AUX 5 V current-limited at 232-306 mA, enough for an AksIM-2's 175 mA (block 08) |
 
 Sources: MAB documentation pages for [MD80](https://mabrobotics.github.io/MD80-x-CANdle-Documentation/MD/MD80.html)
 and [MD80 60V](https://mabrobotics.github.io/MD80-x-CANdle-Documentation/MD/MD80HV.html), and MAB's
 `MD80_V3.0_simplified.step` from their public 3D-model folder.
 
 MAB's own 60 V variant already exists, but it halves the current rating. Keeping 80 A peak
-at 60 V in the same 55 mm board is the actual engineering goal of this design.
+at 60 V in the same 55 mm board was the original goal of this design. Block 01 shows the board cannot do it:
+
+- At 80 A locked rotor and 60 V the hottest FET passes 150 C in 0.14 s from 40 C. Running at 80 A amplitude it
+  lasts 0.54 s at 60 V and 0.62 s at 48 V.
+- The 2 s limit is 33-40 A as built and 41-50 A with via-in-pad arrays.
+- Holding 80 A for 2 s would need the board side under each FET at 3.05 K/W or less at 2 s, against 9.08 K/W
+  as built and 6.42 K/W with the vias. No via arrangement in a 1.6 mm board closes that.
+
+The owner's decision (11 Dec 2026): the target motors have poor cooling too and will not run the MD80 peak,
+so the peak is derated and a separate heat sink is designed later (open item O3). Matching 80 A for 2 s would
+take lower loss per FET, parallel FETs, or a package cooled from the top into the housing.
 
 ## What limits the original to 48 V
 
@@ -45,38 +61,49 @@ photos and the STEP model rather than read from a schematic:
 | Function | Part used here | Rating | Why |
 |---|---|---|---|
 | Gate driver + CSA | TI **DRV8353FSRTAR** (WQFN-40 6x6) | VDRAIN 100 V (102 V abs), VM 9-75 V | 100 V class, SPI-programmable IDRIVE, 3 low-side CSAs (gain 5/10/20/40), VDS and VGS monitoring. The FS is the functional-safety DRV8353S: same 40-pin map and IDRIVE codes (TI SLVSFV1); the S had no stock |
-| MOSFETs (x6) | Infineon **ISC022N10NM6ATMA1** (SuperSO8 5x6) | 100 V, 2.24 mOhm max @ 10 V | Lowest R_DS(on) 100 V part in the MD80's 5x6 footprint; this is what keeps 80 A peak |
-| Shunts (x2, phases A and C) | 0.5 mOhm 2512 (Bourns **CSS2H-2512R-L500FE**) with Kelvin taps on the inner pad edges, top side between the FETs | 6 W: 0.2 W at 20 A; 80 A at full low-side duty is 3.2 W; tempco +/-100 ppm/K including terminals (+/-50 ppm/K alloy) | 10 mV/A; with CSA gain 20 gives +/-140 A range, 80 mA/LSB at 12 bit. Replaces the Vishay WSK2512, which no authorized distributor stocked. The commutation-loop and Kelvin-lane inductances in docs/simulation.md were extracted for the WSK2512 copper and have not been re-run for this footprint |
-| DC-link | 24x **TDK C3216X7S2A225K160AB** 2.2 uF 100 V X7S 1206 | 100 V | Same 1206 rows as MD80 (12 top + 12 bottom), 53 uF nominal, ~20 uF at 48 V bias |
-| Input TVS | Littelfuse **5.0SMDJ60A** (SMC) | VRWM 60 V, VC 96.8 V at 51.6 A | Holds a 60 V hot-plug through a 2 m cable below 100 V (the SMBJ60A reached 106 V in simulation) |
-| 60 V -> 12 V | TI **LM5017MRE/NOPB** (SO PowerPAD-8) | 7.5-100 V in, 600 mA COT | Feeds gate drive (DRV8353 VM) and the 5 V buck. Replaces the LM5164 (no stock), same package; RON to VIN, VCC cap on pin 6, type 3 ripple injection (R8 / C8 / C9). Values are calculated from the datasheet, not simulated |
-| 12 V -> 5 V | TI **TPS62163DSGT** | 3-17 V in, 1 A, fixed 5 V | CAN transceiver, AUX 5 V (150 mA), LDO input |
-| 5 V -> 3.3 V | TI **TLV75533PDBVR** | 500 mA LDO | MCU, encoder, RS-422; ferrite-filtered +3V3A for analog/VREF |
-| MCU | ST **STM32G491CCT6** (LQFP-48) | 170 MHz M4F | TIM1 complementary PWM, 3 ADCs, 2 FDCAN, CORDIC/FMAC for FOC. Replaces the STM32G474CEU6 (QFN-48, no stock) |
-| CAN-FD | TI **TCAN1044AEVDRQ1** + Nexperia PESD2CAN | 8 Mbit/s, VIO 3.3 V, +/-58 V bus fault | Bus-fault rating matters now that the power pins carry 60 V next to CAN |
-| Termination | IXYS **CPC1017N** PhotoMOS + 120 Ohm | 60 V | Software-switched termination like the MD80 |
+| MOSFETs (x6) | Infineon **ISC022N10NM6ATMA1** (SuperSO8 5x6) | 100 V, 2.24 mOhm max @ 10 V | Lowest R_DS(on) 100 V part in the MD80's 5x6 footprint. 100 V holds at IDRIVE 150/300 mA: the vendor model's low-side turn-off peak is 87 V at 60 V / 80 A; the slow-recovery bracket on phase B reaches 98 V and needs a measurement (block 01). Each drain tab gets 16 filled and capped vias (block 01) |
+| Gate resistors R20-R25 | 2.2 Ohm 1 % 0402, Vishay **CRCW04022R20FKED** | | Damp the gate loops: Q 2.5-3.4 at 0 Ohm; 2.2 Ohm brings every extracted loop under Q = 1 (blocks 01, 02) |
+| Shunts (x2, phases A and C) | 0.5 mOhm 2512 (Bourns **CSS2H-2512R-L500FE**) with Kelvin taps on the inner pad edges, top side between the FETs | 6 W: 0.2 W at 20 A; 80 A at full low-side duty is 3.2 W; tempco +/-100 ppm/K including terminals (+/-50 ppm/K alloy) | 10 mV/A; with CSA gain 20, +/-140 A nominal and +/-125 A worst-case range, 81 mA/LSB at 12 bit (block 04). Replaces the Vishay WSK2512, which no authorized distributor stocked. A second check of the board (11 Dec 2026) re-extracted the commutation-loop inductance on the current copper; the docs/simulation.md figures are within +9 % of it |
+| DC-link | 24x **TDK C3216X7S2A225K160AE** 2.2 uF 100 V X7S 1206 (soft termination), also C5 | 100 V | Same 1206 rows as MD80 (12 top + 12 bottom). Bank 55.5 uF at 0 V, 20.3 uF at 48 V, 15.6 uF at 60 V (block 03). The AE part has the AB part's DC-bias data, 1.08x its ESR and 1.9 mm maximum height; the AB part had no stock (block 03) |
+| Input TVS | Littelfuse **5.0SMDJ60A** (SMC) | VRWM 60 V, VBR 66.7 V min, VC 96.8 V at 51.7 A | Takes surges and ripple peaks; it does not hold a 60 V hot plug under 100 V (98-133 V, block 03), hence the pre-charge requirement |
+| VBUS sense | R1 100 kOhm, R2 3.65 kOhm (Panasonic **ERJ-2RKF3651X**), C4 10 nF | ratio 28.40 | Keeps PA3 at or under 4.0 V up to 110.1 V worst case, above D1's 104.3 V hot clamp. The old 5.1 kOhm put 4.70 V on the pin at 96.8 V (block 03) |
+| 60 V -> 16 V | TI **LM5017MRE/NOPB** (SO PowerPAD-8), L1 Eaton **SDCHA1V8040-101-R** (100 uH, Isat 1.45 A, 8.0 x 8.0 x 4.0 mm) | 7.5-100 V in, 600 mA COT | Feeds gate drive (DRV8353 VM) and the 5 V buck. Output 15.16-16.64 V above a 21.8 V bus; below that it follows the bus, 9.05 V worst case at 12 V. 723-1576 kHz. RON 130 kOhm, R6/R7 576 k / 49.9 k (0.1 %), ripple injection R8 33.2 kOhm / C8 / C9 (block 05). Replaces the LM5164 (no stock), same package. Calculated from the datasheet, not simulated |
+| 16 V -> 5 V | TI **TPS62932DRLR** (SOT-583-8), L2 Wurth 74438336033 (3.3 uH) | 3.8-30 V in, 2 A, 1.0-1.35 MHz | 4.98 V (4.80-5.17 V). Starts at 7.6 V on +16V, soft start 1.45 ms (block 06). Replaces the TPS62163, whose 17 V maximum input was too close to the new rail. CAN transceiver, AUX 5 V, LDO input |
+| AUX 5 V limiter | TI **TPS2552DBVR**, R_ILIM 100 kOhm | 232-306 mA | New net +5V_AUX to J3.1 and J4.1. Without it a shorted AUX cable pulls +5V down and resets the node; the limit carries an AksIM-2's 175 mA (block 08) |
+| 5 V -> 3.3 V | TI **TLV75733PDBVR** | LDO, current limit 1.2 A min | Same pinout as the TLV75533, which had no stock (block 06). MCU, encoder, RS-422; ferrite-filtered +3V3A for analog/VREF, with a 1.0 Ohm + 4.7 uF damper (resonance Q 9.2 to damped, block 06) |
+| MCU | ST **STM32G491CCT6** (LQFP-48) | 170 MHz M4F, 105 C junction | TIM1 complementary PWM, 3 ADCs, 2 FDCAN, CORDIC/FMAC for FOC. Replaces the STM32G474CEU6 (QFN-48, no stock). The 130 C CCT3 had no stock; firmware stops the bridge at 100 C die temperature (block 07) |
+| CAN-FD | TI **TCAN1044AEVDRQ1** + Nexperia **PESD2CANFD60LT-QR** | 8 Mbit/s, VIO 3.3 V, +/-58 V bus fault; diode 60 V working, 6 pF max | The old PESD2CAN starts conducting at 26.2 V and would be destroyed by a short to the bus; it was also 30 pF per line. Same SOT-23 footprint and pins (block 08) |
+| Termination | Omron **G3VM-101UR(TR05)** PhotoMOS (VSON-4) + R71 107 Ohm | 100 V, RON 14 Ohm max | Software-switched termination like the MD80; 105.9-128.7 Ohm total. Replaces the obsolete CPC1017N, which blocked only 60 V; needs a new footprint (block 08) |
+| FET thermistor TH1 | Murata **NCU18XH103F60RB** | 10 kOhm, B25/50 3380 K | Same curve as the NCP18XH103F03RB, which is Not For New Designs (block 08) |
 | Encoder | ams **AS5147P-HTSM** (TSSOP-14) | 14 bit | AEC-Q100 version of the AS5047P (same pins and registers); same package height as the MD80 encoder, so the 1 mm magnet gap is unchanged |
-| RS-422 | **MAX3490EESA+** | 3.3 V full duplex | AUX2 for RLS AksIM-2 / Orbis |
+| RS-422 | **MAX3490EESA+** | 3.3 V full duplex | AUX2 for RLS AksIM-2 / Orbis; 680 Ohm fail-safe bias pair (block 08) |
 
-### Why the gate driver runs from 12 V instead of the bus
+### Why the gate driver has its own 16 V rail
 
-DRV835x allows VM (gate-drive supply) to be separate from VDRAIN. Feeding VM from the 12 V
-rail means the charge pump and low-side regulator dissipate `I_gate x 12 V` instead of
-`I_gate x 60 V`. With six ~70 nC gates at 40 kHz plus ~9 mA quiescent, that is roughly
-0.3 W instead of ~1.5 W inside a 6x6 QFN at 60 V. The cost is one 100 V buck (LM5017),
-which is needed anyway for the logic rails.
+DRV835x allows VM (gate-drive supply) to be separate from VDRAIN. VM cannot sit on the bus: it is rated 80 V
+absolute, below the 96.8 V TVS clamp (block 02). The rail is set by the gate voltage the driver guarantees:
+
+- The DRV8353 gives its best guaranteed drive, VGSH at least 9.0 V and VGSL at least 9.5 V, only at
+  VM >= 15 V (block 02).
+- The old 11.58 V rail left the high side at 7.19 V minimum, with R_DS(on) 1.44 times its 10 V value.
+- The owner chose a 16 V nominal rail (11 Dec 2026). Block 05 shows 15.16-16.64 V over the tolerance
+  stack, so every part on +16V is rated 25 V or more. That retired the TPS62163.
+
+The driver dissipates 1.65 W at VM 15.5 V and VDRAIN 60 V, a 114 C junction on a 100 C board (block 02).
+The cost is one 100 V buck (LM5017), which is needed anyway for the logic rails.
 
 ## Power tree
 
 ```
 VBUS 12-60 V --+-- 6x ISC022N10NM6 half-bridges -- motor
-               +-- DRV8353 VDRAIN (HS drain sense + charge-pump reference)
-               +-- 5.0SMDJ60A, 24x 2.2 uF/100 V, 100k/5.1k VBUS sense
-               +-- LM5017 (560-750 kHz, UVLO 10.9 V on) --> +12V
+               +-- DRV8353 VDRAIN via R82 1 Ohm / C76 47 nF (HS drain sense + charge-pump reference)
+               +-- 5.0SMDJ60A, 24x 2.2 uF/100 V, 100k/3.65k VBUS sense
+               +-- LM5017 (723-1576 kHz, UVLO 10.87 V on, 8.87 V off) --> +16V (15.16-16.64 V above a 21.8 V bus)
                         +-- DRV8353 VM (gate drive)
-                        +-- TPS62163 --> +5V --+-- TCAN1044 VCC, AUX1/AUX2 5 V out
-                                               +-- TLV75533 --> +3V3 --+-- MCU, AS5147P, MAX3490, CAN VIO
-                                                                        +-- ferrite --> +3V3A (VDDA, VREF+, DRV VREF, NTC bias)
+                        +-- TPS62932 (1.0-1.35 MHz, starts at 7.6 V) --> +5V --+-- TCAN1044 VCC
+                                               +-- TPS2552 (232-306 mA) --> +5V_AUX: AUX1/AUX2 5 V out
+                                               +-- TLV75733 --> +3V3 --+-- MCU, AS5147P, MAX3490, CAN VIO
+                                                                        +-- ferrite + 1 Ohm/4.7 uF damper --> +3V3A (VDDA, VREF+, DRV VREF, NTC bias)
 ```
 
 ## Schematic organisation
@@ -84,9 +111,9 @@ VBUS 12-60 V --+-- 6x ISC022N10NM6 half-bridges -- motor
 `hardware/better-md80.kicad_sch` is a hierarchical root with six sheets:
 
 1. `power_input` - Micro-Fit connectors, TVS, DC-link rows, VBUS sense
-2. `regulators` - LM5017, TPS62163, TLV75533, analog filter
-3. `power_stage` - bridge, gate resistors (0 Ohm placeholders), Kelvin shunts, DNP RC snubbers, MOSFET NTC, phase pads
-4. `gate_driver` - DRV8353FS and its charge-pump/regulator capacitors, CSA output filters
+2. `regulators` - LM5017, TPS62932 (was TPS62163), TLV75733 (was TLV75533), analog filter
+3. `power_stage` - bridge, gate resistors (2.2 Ohm; 0 Ohm before the change list), Kelvin shunts, DNP RC snubbers, MOSFET NTC, phase pads
+4. `gate_driver` - DRV8353FS and its charge-pump/regulator capacitors, VDRAIN filter, CSA output filters (47 Ohm at U4, 470 pF at the MCU)
 5. `mcu` - STM32G491, 8 MHz HSE, Tag-Connect SWD, status LEDs
 6. `comms_sensors` - CAN-FD, switchable termination, AS5147P, AUX1/AUX2, motor thermistor
 
@@ -99,16 +126,23 @@ in KiCad and stop using the generator. Pick one; mixing them loses edits.
 
 `docs/bom.csv` is exported from the schematic (grouped, with MPN and notes, DNP marked).
 Every fitted part has an MPN except the board features (holes, wire pads, Tag-Connect). Every line was re-checked
-on 5 Dec 2026 against DigiKey (API) and Mouser / Arrow (findchips); each is in stock at one of the three. Re-read
+on 5 Dec 2026 against DigiKey (API) and Mouser / Arrow (findchips); each was in stock at one of the three. On
+11 Dec 2026 the block notes re-read DigiKey: the TDK bus capacitor (AB), the TLV75533 and the PESD2CAN had no
+stock, the CPC1017N was obsolete, and TH1 and the old C10 were Not For New Designs. Their replacements are in
+the table above and in `docs/design/09_change_list.md`; `bom.csv` carries them once the schematic does. Re-read
 stock on the order day. Small passives are X7R or C0G; see `hardware/fab/README.md` for sourcing notes.
 
 - Shunts RS1/RS3: Bourns CSS2H-2512R-L500FE (0.5 mOhm, 6 W), on Bourns' recommended pad layout (1.80 x 3.40 mm pads,
   3.40 mm gap) with the Kelvin taps on the pads' inner edges. The Vishay WSK2512 the earlier layout used had no
   authorized-distributor stock. The 3D model is a generic 2512 stand-in.
-- C40 (VM bulk) is 10 uF 25 V X7R 0805: no 22 uF 25 V 0805 was in stock at an authorized distributor.
-- L1 is a Wurth 74438356220 (22 uH, Isat 2.45 A at 30 % drop, 1.1 A at 10 %, 4.1 x 4.1 x 2.1 mm), above the
-  LM5017's 1.30 A max current limit. With RON 178k the LM5017 runs at 560-750 kHz (the datasheet's K constant
-  and its tON table disagree); ripple is 0.78 A p-p at 60 V in, so the 0.25 A load peaks at 0.64 A, under the
-  0.70 A minimum current limit. Hot Isat (85-100 C) is not in the datasheet.
+- C40 (VM bulk) is 10 uF 25 V X7R 0805. At the new 16.64 V rail top it keeps 1.3 uF effective against the
+  DRV8353's 10 uF; it is to be re-sized in the block 05 revision (change list section 1).
+- L1 is an Eaton SDCHA1V8040-101-R (100 uH +/-20 %, Isat 1.45 A, 300 mOhm, 8.0 x 8.0 x 4.0 mm, semi-shielded)
+  in place of the 22 uH Wurth 74438356220, whose worst-case peak at 60 V (0.959 A) was over the LM5017's 0.70 A
+  minimum current limit. With 100 uH the worst-case peak is 0.299 A and the 60 V start-up works in every corner
+  of block 05's model. Nothing of 82-150 uH with enough Isat fits 6 x 6 mm; the 82 uH part fails the
+  forced-off-time rule at its -20 % tolerance. Its saturation margin is thin: in current limit during a TVS
+  clamp the peak is 1.56 A against 1.45 A. The footprint is KiCad's L_Bourns-SRN8040_8x8.15mm, assumed until
+  Eaton's land pattern is read (block 05). C10 becomes a 10 uF 35 V X7R 1206 (Samsung CL31B106KLHNNNE, 1.8 mm).
 - Y1 is an ECS ECS-80-10-33-CGN-TR3 (ECX-32, 8 MHz, CL 10 pF, ESR 400 ohm max, C0 5 pF max) with 12 pF load caps;
   gm_crit 0.91 mA/V against the STM32G491 HSE Gm(crit)max of 1.5 mA/V (DS13122).

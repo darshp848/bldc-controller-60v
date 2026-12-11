@@ -1,0 +1,466 @@
+% written by docs/design/calc/b03_dc_link.py; do not edit
+\newcommand{\dlCpartTwelve}{2.028}
+\newcommand{\dlCpartRatioTwelve}{92}
+\newcommand{\dlCmurTwelve}{94}
+\newcommand{\dlCbankTwelve}{51.2}
+\newcommand{\dlCbankLoTwelve}{44.7}
+\newcommand{\dlCbankHiTwelve}{59.8}
+\newcommand{\dlCpartFortyEight}{0.803}
+\newcommand{\dlCpartRatioFortyEight}{37}
+\newcommand{\dlCmurFortyEight}{50}
+\newcommand{\dlCbankFortyEight}{20.3}
+\newcommand{\dlCbankLoFortyEight}{17.8}
+\newcommand{\dlCbankHiFortyEight}{23.8}
+\newcommand{\dlCpartSixty}{0.616}
+\newcommand{\dlCpartRatioSixty}{28}
+\newcommand{\dlCmurSixty}{40}
+\newcommand{\dlCbankSixty}{15.6}
+\newcommand{\dlCbankLoSixty}{13.6}
+\newcommand{\dlCbankHiSixty}{18.2}
+\newcommand{\dlCbankZero}{55.5}
+\newcommand{\dlCrowFortyEight}{19.3}
+\newcommand{\dlCrowSixty}{14.8}
+\newcommand{\dlKtMin}{0.968}
+\newcommand{\dlKtMax}{1.065}
+\newcommand{\dlKtTwentyFive}{1.007}
+\newcommand{\dlKlo}{0.872}
+\newcommand{\dlKhi}{1.171}
+\newcommand{\dlSimCheckFE}{0.4}
+\newcommand{\dlSimCheckSixty}{0.7}
+\newcommand{\dlMurDropFE}{50}
+\newcommand{\dlMurDropSixty}{60}
+\newcommand{\dlCsevSixty}{13.5}
+\newcommand{\dlKA}{0.1378}
+\newcommand{\dlKB}{0.5513}
+\newcommand{\dlMmax}{1.097}
+\newcommand{\dlMstar}{0.613}
+\newcommand{\dlGstar}{0.650}
+\newcommand{\dlGzero}{0.550}
+\newcommand{\dlSelfTestMaxErr}{0.2}
+\newcommand{\dlEsrFsw}{23.1}
+\newcommand{\dlEsrHundred}{14.4}
+\newcommand{\dlEsrFortyK}{27.1}
+\newcommand{\dlKHundred}{5.49}
+\newcommand{\dlRth}{380}
+\newcommand{\dlRthSpread}{0.1}
+\newcommand{\dlIripHundred}{1.89}
+\newcommand{\dlIripLimFsw}{1.51}
+\newcommand{\dlEsrEff}{17.2}
+\newcommand{\dlLfFrac}{0.00}
+\newcommand{\dlKresLong}{1.53}
+\newcommand{\dlKresShort}{3.51}
+\newcommand{\dlKresLongLeast}{1.95}
+\newcommand{\dlKresShortLeast}{5.34}
+\newcommand{\dlKresMedian}{1.07}
+\newcommand{\dlIcPOne}{14.1}
+\newcommand{\dlIcConPOne}{13.5}
+\newcommand{\dlIcKrPOne}{13.0}
+\newcommand{\dlIcLrPOne}{14.1}
+\newcommand{\dlIcPTwoA}{40.0}
+\newcommand{\dlIcConPTwoA}{31.1}
+\newcommand{\dlIcKrPTwoA}{36.8}
+\newcommand{\dlIcLrPTwoA}{40.0}
+\newcommand{\dlIcPTwoR}{56.6}
+\newcommand{\dlIcConPTwoR}{44.0}
+\newcommand{\dlIcKrPTwoR}{52.0}
+\newcommand{\dlIcLrPTwoR}{56.6}
+\newcommand{\dlCth}{21.7}
+\newcommand{\dlTauTh}{8.3}
+\newcommand{\dlFtwoS}{0.22}
+\newcommand{\dlDutyA}{12.5}
+\newcommand{\dlDutyR}{6.2}
+\newcommand{\dlIpPOneEq}{0.56}
+\newcommand{\dlDtPOneEq}{3}
+\newcommand{\dlDtBPOneEq}{3}
+\newcommand{\dlDtEffPOneEq}{2}
+\newcommand{\dlVPOneEq}{\ok}
+\newcommand{\dlDtUPOneEq}{3}
+\newcommand{\dlIpPOneLong}{0.86}
+\newcommand{\dlDtPOneLong}{7}
+\newcommand{\dlDtBPOneLong}{7}
+\newcommand{\dlDtEffPOneLong}{5}
+\newcommand{\dlVPOneLong}{\ok}
+\newcommand{\dlDtUPOneLong}{7}
+\newcommand{\dlIpPOneShort}{1.98}
+\newcommand{\dlDtPOneShort}{34}
+\newcommand{\dlDtBPOneShort}{34}
+\newcommand{\dlDtEffPOneShort}{26}
+\newcommand{\dlVPOneShort}{\bad}
+\newcommand{\dlDtUPOneShort}{38}
+\newcommand{\dlIpPTwoAEq}{1.30}
+\newcommand{\dlDtPTwoAEq}{15}
+\newcommand{\dlDtBPTwoAEq}{5}
+\newcommand{\dlDtEffPTwoAEq}{11}
+\newcommand{\dlVPTwoAEq}{\ok}
+\newcommand{\dlDtUPTwoAEq}{24}
+\newcommand{\dlIpPTwoALong}{1.99}
+\newcommand{\dlDtPTwoALong}{35}
+\newcommand{\dlDtBPTwoALong}{12}
+\newcommand{\dlDtEffPTwoALong}{26}
+\newcommand{\dlVPTwoALong}{\ok}
+\newcommand{\dlDtUPTwoALong}{57}
+\newcommand{\dlIpPTwoAShort}{4.55}
+\newcommand{\dlDtPTwoAShort}{182}
+\newcommand{\dlDtBPTwoAShort}{62}
+\newcommand{\dlDtEffPTwoAShort}{135}
+\newcommand{\dlVPTwoAShort}{\bad}
+\newcommand{\dlDtUPTwoAShort}{300}
+\newcommand{\dlIpPTwoREq}{1.83}
+\newcommand{\dlDtPTwoREq}{29}
+\newcommand{\dlDtBPTwoREq}{8}
+\newcommand{\dlDtEffPTwoREq}{22}
+\newcommand{\dlVPTwoREq}{\ok}
+\newcommand{\dlDtUPTwoREq}{49}
+\newcommand{\dlIpPTwoRLong}{2.81}
+\newcommand{\dlDtPTwoRLong}{69}
+\newcommand{\dlDtBPTwoRLong}{19}
+\newcommand{\dlDtEffPTwoRLong}{52}
+\newcommand{\dlVPTwoRLong}{\ok}
+\newcommand{\dlDtUPTwoRLong}{115}
+\newcommand{\dlIpPTwoRShort}{6.44}
+\newcommand{\dlDtPTwoRShort}{363}
+\newcommand{\dlDtBPTwoRShort}{101}
+\newcommand{\dlDtEffPTwoRShort}{270}
+\newcommand{\dlVPTwoRShort}{\bad}
+\newcommand{\dlDtUPTwoRShort}{601}
+\newcommand{\dlRipRows}{P1, 20 A rms & 13.5 & 0.56 & 3 & \ok & 0.86 & 7 & \ok & 1.98 & 34 & \bad \\
+P2, 80 A amplitude & 31.1 & 1.30 & 15 (5) & \ok & 1.99 & 35 (12) & \ok & 4.55 & 182 (62) & \bad \\
+P2, 80 A rms & 44.0 & 1.83 & 29 (8) & \ok & 2.81 & 69 (19) & \ok & 6.44 & 363 (101) & \bad \\}
+\newcommand{\dlIcHalfLr}{0.5}
+\newcommand{\dlAltAeEsrRatio}{1.08}
+\newcommand{\dlAltThreeFortyEight}{1.110}
+\newcommand{\dlAltThreeGainFortyEight}{38}
+\newcommand{\dlAltThreeSixty}{0.868}
+\newcommand{\dlAltThreeGainSixty}{41}
+\newcommand{\dlAltThreeEsrRatio}{0.54}
+\newcommand{\dlAltThreeRip}{29}
+\newcommand{\dlAltThreeMode}{16}
+\newcommand{\dlAltThreeHeat}{54}
+\newcommand{\dlStockAB}{0}
+\newcommand{\dlStockAE}{14,863}
+\newcommand{\dlStockThree}{0}
+\newcommand{\dlStockThreeCga}{237}
+\newcommand{\dlStockRtwo}{384,578}
+\newcommand{\dlVbFEPOne}{4.0}
+\newcommand{\dlVbSixtyPOne}{5.2}
+\newcommand{\dlVqSixtyPOne}{10.4}
+\newcommand{\dlVsSixtyPOne}{10.0}
+\newcommand{\dlVbFEPTwoA}{11.3}
+\newcommand{\dlVbSixtyPTwoA}{14.7}
+\newcommand{\dlVqSixtyPTwoA}{29.4}
+\newcommand{\dlVsSixtyPTwoA}{28.3}
+\newcommand{\dlVbFEPTwoR}{15.9}
+\newcommand{\dlVbSixtyPTwoR}{20.8}
+\newcommand{\dlVqSixtyPTwoR}{41.5}
+\newcommand{\dlVsSixtyPTwoR}{40.0}
+\newcommand{\dlRatioSimBound}{1.93}
+\newcommand{\dlRatioSimQuarter}{0.96}
+\newcommand{\dlVsUnity}{1.03}
+\newcommand{\dlVsReactive}{0.96}
+\newcommand{\dlVpaLong}{0.462}
+\newcommand{\dlVpaShort}{0.760}
+\newcommand{\dlVstLongPOne}{13.1}
+\newcommand{\dlVstShortPOne}{21.5}
+\newcommand{\dlVpkFEPOne}{54.5}
+\newcommand{\dlVpkLongPOne}{68.5}
+\newcommand{\dlVpkShortPOne}{74.0}
+\newcommand{\dlVstLongPTwoA}{36.9}
+\newcommand{\dlVstShortPTwoA}{60.8}
+\newcommand{\dlVpkFEPTwoA}{66.5}
+\newcommand{\dlVpkLongPTwoA}{84.1}
+\newcommand{\dlVpkShortPTwoA}{99.7}
+\newcommand{\dlVstLongPTwoR}{52.2}
+\newcommand{\dlVstShortPTwoR}{86.0}
+\newcommand{\dlVpkFEPTwoR}{74.1}
+\newcommand{\dlVpkLongPTwoR}{94.1}
+\newcommand{\dlVpkShortPTwoR}{116.1}
+\newcommand{\dlVrRows}{P1, 20 A rms & 10.4 & 10.0 & 13.1 & 54.5 \ok & 68.5 \marg & 74.0 \\
+P2, 80 A amplitude & 29.4 & 28.3 & 36.9 & 66.5 \ok & 84.1 \bad & 99.7 \\
+P2, 80 A rms & 41.5 & 40.0 & 52.2 & 74.1 \bad & 94.1 \bad & 116.1 \\}
+\newcommand{\dlIonFortyEight}{81}
+\newcommand{\dlIonFiftyFour}{48}
+\newcommand{\dlIonSixty}{22}
+\newcommand{\dlIonLong}{22}
+\newcommand{\dlIonShort}{14}
+\newcommand{\dlDocBoundCheck}{1.73}
+\newcommand{\dlFzLoShortFE}{91}
+\newcommand{\dlZzLoShortFE}{86}
+\newcommand{\dlFzLoShortSixtyLo}{111}
+\newcommand{\dlZzLoShortSixtyLo}{105}
+\newcommand{\dlFzLoLongFE}{35}
+\newcommand{\dlZzLoLongFE}{222}
+\newcommand{\dlFzLoLongSixtyLo}{43}
+\newcommand{\dlZzLoLongSixtyLo}{271}
+\newcommand{\dlFzHiShortFE}{57}
+\newcommand{\dlZzHiShortFE}{138}
+\newcommand{\dlFzHiShortSixtyLo}{69}
+\newcommand{\dlZzHiShortSixtyLo}{169}
+\newcommand{\dlFzHiLongFE}{22}
+\newcommand{\dlZzHiLongFE}{358}
+\newcommand{\dlFzHiLongSixtyLo}{27}
+\newcommand{\dlZzHiLongSixtyLo}{437}
+\newcommand{\dlMotModeRows}{AK70-10 KV100 & 113 & 3.42 & 4.06 & 41 \\
+AK10-9 V2 KV60 & 181 & 2.70 & 3.21 & 32 \\
+AK70-9 V3 KV60 & 408 & 1.80 & 2.14 & 21 \\
+AK60-6 V3 KV80 & 676 & 1.40 & 1.66 & 17 \\}
+\newcommand{\dlStQnomMin}{3.2}
+\newcommand{\dlStQnomMax}{6.0}
+\newcommand{\dlStQworstMin}{8.5}
+\newcommand{\dlStQworstMax}{17.2}
+\newcommand{\dlStQchainMax}{21.8}
+\newcommand{\dlStFworstMin}{17.4}
+\newcommand{\dlStFworstMax}{66.7}
+\newcommand{\dlTvsRd}{0.447}
+\newcommand{\dlTvsRdMin}{0.582}
+\newcommand{\dlTvsMargin}{3.2}
+\newcommand{\dlTvsTcross}{57}
+\newcommand{\dlTvsTcrossVbr}{67}
+\newcommand{\dlTvsScaleHundred}{1.0773}
+\newcommand{\dlTvsVcTTwentyFive}{96.8}
+\newcommand{\dlTvsVbrTTwentyFive}{73.7}
+\newcommand{\dlTvsVbrMinTTwentyFive}{66.7}
+\newcommand{\dlTvsIsafeTTwentyFive}{59}
+\newcommand{\dlTvsVcTForty}{98.3}
+\newcommand{\dlTvsVbrTForty}{74.8}
+\newcommand{\dlTvsVbrMinTForty}{67.7}
+\newcommand{\dlTvsIsafeTForty}{55}
+\newcommand{\dlTvsVcTEightyFive}{102.8}
+\newcommand{\dlTvsVbrTEightyFive}{78.3}
+\newcommand{\dlTvsVbrMinTEightyFive}{70.8}
+\newcommand{\dlTvsIsafeTEightyFive}{46}
+\newcommand{\dlTvsVcTHundred}{104.3}
+\newcommand{\dlTvsVbrTHundred}{79.4}
+\newcommand{\dlTvsVbrMinTHundred}{71.9}
+\newcommand{\dlTvsIsafeTHundred}{43}
+\newcommand{\dlTvsEref}{6.4}
+\newcommand{\dlTvsTau}{1443}
+\newcommand{\dlTvsDerHundred}{70}
+\newcommand{\dlFigTwoA}{114.0}
+\newcommand{\dlFigTwoB}{40.9}
+\newcommand{\dlFigTwoC}{13.9}
+\newcommand{\dlFigTwoD}{4.8}
+\newcommand{\dlFigTwoE}{1.7}
+\newcommand{\dlRepVmax}{96.9}
+\newcommand{\dlRepImax}{51.6}
+\newcommand{\dlRepNone}{108.9}
+\newcommand{\dlRepClosed}{108.9}
+\newcommand{\dlRepZeta}{0.065}
+\newcommand{\dlRepZo}{316}
+\newcommand{\dlHpRows}{0.5 m & 25 & 128.6 & 129.2 & 124.2 & 49.91 & 40 \\
+0.5 m & 40 & 129.3 & 129.9 & 121.4 & 48.38 & 41 \\
+0.5 m & 85 & 131.2 & 132.0 & 113.3 & 44.05 & 42 \\
+0.5 m & 100 & 131.9 & 132.7 & 110.7 & 42.68 & 43 \\
+2.0 m & 25 & 126.7 & 125.7 & 116.5 & 92.62 & 23 \\
+2.0 m & 40 & 127.8 & 126.8 & 114.6 & 90.75 & 23 \\
+2.0 m & 85 & 130.8 & 130.0 & 109.0 & 85.41 & 24 \\
+2.0 m & 100 & 131.8 & 131.0 & 107.2 & 83.71 & 24 \\}
+\newcommand{\dlHpWorst}{132.7}
+\newcommand{\dlHpWorstTwentyFive}{126.7}
+\newcommand{\dlHpWorstHundred}{131.8}
+\newcommand{\dlHpWorstForty}{127.8}
+\newcommand{\dlHpEmax}{101.7}
+\newcommand{\dlHpImax}{124}
+\newcommand{\dlHpDvdt}{43}
+\newcommand{\dlHpEratio}{63}
+\newcommand{\dlHpTcross}{25}
+\newcommand{\dlLimRows}{FET VDS (Infineon ISC022N10NM6, Rev 2.1 p.1) & 100 & 125.7 & 131.8 & \bad \\
+LM5017 VIN, UVLO, RON to RTN (TI SNVS783K 6.1) & 100 & 125.7 & 131.8 & \bad \\
+DRV8353F VDRAIN, SHx (TI SLVSFV1B 7.1) & 102 & 125.7 & 131.8 & \bad \\
+bus capacitors, rated voltage (TDK, Murata) & 100 & 125.7 & 131.8 & \bad \\}
+\newcommand{\dlPcRows}{1 & 60.00 & 130.9 & 24.21 & \bad \\
+3 & 20.00 & 130.7 & 24.10 & \bad \\
+10 & 6.00 & 127.6 & 22.82 & \bad \\
+30 & 2.00 & 102.0 & 12.38 & \bad \\
+60 & 1.00 & 78.6 & 3.60 & \bad \\
+100 & 0.60 & 64.4 & 1.70 & \bad \\
+200 & 0.30 & 62.0 & 0.55 & \ok \\
+300 & 0.20 & 61.2 & 0.35 & \ok \\
+1000 & 0.06 & 60.3 & 0.10 & \ok \\}
+\newcommand{\dlPrRows}{0.25 & 82.8 & 6.23 & \bad \\
+0.50 & 61.4 & 2.45 & \bad \\
+1.00 & 59.9 & 1.09 & \ok \\
+2.00 & 59.9 & 0.56 & \ok \\
+5.00 & 59.7 & 0.24 & \ok \\}
+\newcommand{\dlPrMin}{1.0}
+\newcommand{\dlPrPower}{3600}
+\newcommand{\dlPrEnergy}{57}
+\newcommand{\dlQsixtyNom}{2.10}
+\newcommand{\dlEsixtyNom}{48.6}
+\newcommand{\dlWlNom}{77.4}
+\newcommand{\dlEabsNom}{7.8}
+\newcommand{\dlWratioNom}{9.9}
+\newcommand{\dlQsixtyLo}{1.83}
+\newcommand{\dlEsixtyLo}{42.4}
+\newcommand{\dlWlLo}{67.5}
+\newcommand{\dlEabsLo}{6.8}
+\newcommand{\dlWratioLo}{9.9}
+\newcommand{\dlHpRhiHundred}{102.0}
+\newcommand{\dlRsRows}{41 & 126.7 & 131.8 & 109 \\
+100 & 111.3 & 115.7 & 75 \\
+160 & 98.0 & 102.0 & 47 \\}
+\newcommand{\dlWlLinCheck}{36}
+\newcommand{\dlWlLin}{36}
+\newcommand{\dlChargeEquiv}{35.0}
+\newcommand{\dlHpVsafe}{41}
+\newcommand{\dlHpFETwentyFive}{108.1}
+\newcommand{\dlHpFEITwentyFive}{77}
+\newcommand{\dlHpFEHundred}{112.5}
+\newcommand{\dlHpFEIHundred}{69}
+\newcommand{\dlPcTrMin}{200}
+\newcommand{\dlPcSlope}{0.3}
+\newcommand{\dlPreLim}{64}
+\newcommand{\dlDrvSlew}{2}
+\newcommand{\dlPcRmin}{0.6}
+\newcommand{\dlEheadOn}{5.33}
+\newcommand{\dlEheadHundred}{29.8}
+\newcommand{\dlQheadOn}{84}
+\newcommand{\dlCavg}{12.6}
+\newcommand{\dlWindRows}{AK70-10 KV100 & 56 & 0.03 / 93 & 0.27 / 208 & 0.54 / 289 & 1.08 \\
+AK10-9 V2 KV60 & 90 & 0.05 / 108 & 0.43 / 260 & 0.87 / 362 & 1.74 \\
+AK70-9 V3 KV60 & 204 & 0.12 / 147 & 0.98 / 384 & 1.96 / 540 & 3.92 \\
+AK60-6 V3 KV80 & 338 & 0.20 / 183 & 1.62 / 492 & 3.24 / 693 & 6.49 \\}
+\newcommand{\dlWexE}{0.54}
+\newcommand{\dlWexV}{289}
+\newcommand{\dlWexLph}{56.5}
+\newcommand{\dlWexReq}{1.08}
+\newcommand{\dlHzRows}{20 A rms & AK70-10 & open & 81 & 86 & 14 & 0.02 & 1 / 26 & \ok \\
+20 A rms & AK70-10 & battery, 2 m & 74 & 74 & 0 & 0.00 & 0 / 26 & \ok \\
+20 A rms & AK60-6 & open & 85 & 91 & 25 & 0.19 & 2 / 11 & \ok \\
+20 A rms & AK60-6 & battery, 2 m & 75 & 76 & 0 & 0.00 & 0 / 11 & \ok \\
+80 A amplitude & AK70-10 & open & 104 & 111 & 65 & 0.26 & 7 / 18 & \bad \\
+80 A amplitude & AK70-10 & battery, 2 m & 89 & 93 & 28 & 0.01 & 3 / 18 & \ok \\
+80 A amplitude & AK60-6 & open & 108 & 116 & 76 & 1.60 & 9 / 8 & \bad \\
+80 A amplitude & AK60-6 & battery, 2 m & 90 & 94 & 30 & 0.01 & 3 / 8 & \ok \\
+80 A rms & AK70-10 & open & 118 & 126 & 97 & 0.53 & 12 / 16 & \bad \\
+80 A rms & AK70-10 & battery, 2 m & 98 & 103 & 48 & 0.03 & 5 / 16 & \bad \\
+80 A rms & AK60-6 & open & 123 & 132 & 109 & 3.22 & 14 / 7 & \bad \\
+80 A rms & AK60-6 & battery, 2 m & 99 & 104 & 50 & 0.03 & 5 / 7 & \bad \\}
+\newcommand{\dlHzIsafeBatt}{101.1}
+\newcommand{\dlHzIsafeOpen}{43}
+\newcommand{\dlRegRows}{1 & 39 & 84 & yes & 79.9 & 80 & $>$10 ms \\
+5 & 8 & 17 & no & 81.8 & 409 & $>$10 ms \\
+20 & 2 & 4 & no & 89.0 & 1780 & 3.9 ms \\}
+\newcommand{\dlRegOnFive}{17}
+\newcommand{\dlEwRatioMin}{6}
+\newcommand{\dlEwRatioMax}{608}
+\newcommand{\dlIscMin}{15}
+\newcommand{\dlIscMax}{48}
+\newcommand{\dlTrestA}{14}
+\newcommand{\dlTrestR}{30}
+\newcommand{\dlTvsPdI}{0.09}
+\newcommand{\dlVDesign}{104.3}
+\newcommand{\dlRtwoMaxAllowed}{3.86}
+\newcommand{\dlKdivOld}{20.61}
+\newcommand{\dlVfsOld}{68.0}
+\newcommand{\dlVabsOld}{82.4}
+\newcommand{\dlVabsWOld}{80.0}
+\newcommand{\dlPinVcOld}{4.70}
+\newcommand{\dlPinHotOld}{5.22}
+\newcommand{\dlLsbOld}{16.6}
+\newcommand{\dlRthOld}{4.85}
+\newcommand{\dlFcOld}{3.28}
+\newcommand{\dlTauOld}{48.5}
+\newcommand{\dlErrOld}{3.09}
+\newcommand{\dlErrTolOld}{1.92}
+\newcommand{\dlErrSixtyOld}{1.85}
+\newcommand{\dlKickOld}{1.65}
+\newcommand{\dlKickLsbOld}{2.0}
+\newcommand{\dlRepErrOld}{4.00}
+\newcommand{\dlRepErrBusOld}{0.08}
+\newcommand{\dlLagOld}{89}
+\newcommand{\dlKdivNew}{28.40}
+\newcommand{\dlVfsNew}{93.7}
+\newcommand{\dlVabsNew}{113.6}
+\newcommand{\dlVabsWNew}{110.1}
+\newcommand{\dlPinVcNew}{3.41}
+\newcommand{\dlPinHotNew}{3.79}
+\newcommand{\dlLsbNew}{22.9}
+\newcommand{\dlRthNew}{3.52}
+\newcommand{\dlFcNew}{4.52}
+\newcommand{\dlTauNew}{35.2}
+\newcommand{\dlErrNew}{3.13}
+\newcommand{\dlErrTolNew}{1.95}
+\newcommand{\dlErrSixtyNew}{1.88}
+\newcommand{\dlKickNew}{1.65}
+\newcommand{\dlKickLsbNew}{2.0}
+\newcommand{\dlRepErrNew}{2.91}
+\newcommand{\dlRepErrBusNew}{0.08}
+\newcommand{\dlLagNew}{75}
+\newcommand{\dlKdivRev}{24.26}
+\newcommand{\dlVfsRev}{80.0}
+\newcommand{\dlVabsRev}{97.0}
+\newcommand{\dlVabsWRev}{94.1}
+\newcommand{\dlPinVcRev}{3.99}
+\newcommand{\dlPinHotRev}{4.43}
+\newcommand{\dlLsbRev}{19.5}
+\newcommand{\dlRthRev}{4.12}
+\newcommand{\dlFcRev}{3.86}
+\newcommand{\dlTauRev}{41.2}
+\newcommand{\dlErrRev}{3.11}
+\newcommand{\dlErrTolRev}{1.94}
+\newcommand{\dlErrSixtyRev}{1.87}
+\newcommand{\dlKickRev}{1.65}
+\newcommand{\dlKickLsbRev}{2.0}
+\newcommand{\dlRepErrRev}{3.40}
+\newcommand{\dlRepErrBusRev}{0.08}
+\newcommand{\dlLagRev}{81}
+\newcommand{\dlOvLo}{61.9}
+\newcommand{\dlOvHi}{64.6}
+\newcommand{\dlErrCal}{1.16}
+\newcommand{\dlOvLoCal}{60.7}
+\newcommand{\dlOvHiCal}{65.9}
+\newcommand{\dlRone}{100}
+\newcommand{\dlRtwo}{5.1}
+\newcommand{\dlRtwoNew}{3.65}
+\newcommand{\dlCfour}{10}
+\newcommand{\dlDtR}{60}
+\newcommand{\dlVroneSixty}{57.9}
+\newcommand{\dlVroneClamp}{100.6}
+\newcommand{\dlProneSixty}{35}
+\newcommand{\dlCrcwUmax}{75}
+\newcommand{\dlCrcwOvl}{150}
+\newcommand{\dlCrcwPseventy}{100}
+\newcommand{\dlCperA}{20.3}
+\newcommand{\dlCtwentyA}{407}
+\newcommand{\dlSlopeMax}{0.049}
+\newcommand{\dlVproofTdk}{250}
+\newcommand{\dlDelta}{1.6}
+\newcommand{\dlDistCFive}{2.4}
+\newcommand{\dlDistCSix}{3.9}
+\newcommand{\dlDistCFortyTwo}{7.5}
+\newcommand{\dlWorkRatio}{60}
+\newcommand{\dlHotRatio}{133}
+\newcommand{\dlVmax}{60}
+\newcommand{\dlVnom}{48}
+\newcommand{\dlVmin}{12}
+\newcommand{\dlIin}{10}
+\newcommand{\dlFpwm}{50}
+\newcommand{\dlNbank}{24}
+\newcommand{\dlTvsVbrMin}{66.7}
+\newcommand{\dlTvsVbrMax}{73.7}
+\newcommand{\dlTvsVc}{96.8}
+\newcommand{\dlTvsIpp}{51.7}
+\newcommand{\dlTvsAlpha}{0.103}
+\newcommand{\dlTvsPd}{6.5}
+\newcommand{\dlTvsIr}{5}
+\newcommand{\dlTvsVr}{60}
+\newcommand{\dlTvsPppm}{5}
+\newcommand{\dlRiseLim}{20}
+\newcommand{\dlTshut}{100}
+\newcommand{\dlTamb}{40}
+\newcommand{\dlLatPeriods}{2}
+\newcommand{\dlCadc}{5}
+\newcommand{\dlPinAbs}{4.0}
+\newcommand{\dlVref}{3.3}
+\newcommand{\dlRlead}{41}
+\newcommand{\dlRtwoeight}{22}
+\newcommand{\dlStHpTwo}{96.4}
+\newcommand{\dlStHpTwoI}{50.3}
+\newcommand{\dlStHpNone}{108.2}
+\newcommand{\dlStHpSmbj}{106.2}
+\newcommand{\dlStRgFive}{88.3}
+\newcommand{\dlStRgTwenty}{146.8}
+\newcommand{\dlStRgTwentyExt}{70.9}
+\newcommand{\dlStRgTwentySmdj}{80.7}
+\newcommand{\dlTcold}{-55}
+\newcommand{\dlMstarpct}{0.61}

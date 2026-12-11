@@ -1,0 +1,737 @@
+\input{preamble.tex}
+\input{../calc/out/07_numbers.tex}
+\title{better-md80, block 07: the microcontroller (U5, STM32G491CCT6)}
+\author{Design record, December 2026}
+\date{}
+\begin{document}
+\maketitle
+
+This note checks everything around U5, the STM32G491CCT6 in LQFP-48 that runs the current loop: its supply pins and
+decoupling, the ADC reference, the 8 MHz crystal and the PLL, reset and boot, the current drawn from the weak
+PC13--PC15 pins, the ADC channels and how they are sampled, the USB-C dead-battery pull-downs that two PWM pins switch
+on, the temperature grade, and the SWD connector.
+
+Every number in this note is printed by \texttt{docs/design/calc/b07\_mcu.py}. Board values are read from
+\texttt{tools/design.py} (cited as BOARD with its line). Copper distances were measured from the board file,
+\texttt{hardware/\allowbreak better-md80.kicad\_pcb}, at main @ 85cb311 with KiCad 10 \texttt{pcbnew}, as the shortest
+track path from pad centre to pad centre.
+
+The main datasheet is ST DS13122 Rev 4 (STM32G491xC/xE), written DS below. The others are:
+\begin{itemize}
+\item ST AN5093 Rev 2, Getting started with STM32G4 hardware development (AN5093).
+\item ST AN2867 Rev 25, oscillator design guide for STM32 (AN2867).
+\item ST RM0440 Rev 9, STM32G4 reference manual (RM0440).
+\item ECS ECX-32 SMD crystal datasheet, Rev.2021.
+\item Kingbright APTD1608LZGCK (DSAN8410 V.10B) and APTD1608LSURCK (DSAO7433 V.6A).
+\item TI DRV8353F (SLVSFV1B) and TI TLV755P (SBVS320D).
+\item Tag-Connect TC2030-CTX.
+\end{itemize}
+
+\section{The circuit}
+
+\begin{center}
+\includegraphics[width=0.62\textwidth]{fig/07_mcu_u5.png}
+
+\includegraphics[width=0.9\textwidth]{fig/07_mcu_parts_a.png}
+
+\includegraphics[width=0.9\textwidth]{fig/07_mcu_parts_b.png}
+
+\includegraphics[width=0.85\textwidth]{fig/07_mcu_debug_leds.png}
+\end{center}
+
+The analogue supply \texttt{+3V3A} is made from \texttt{+3V3} by the ferrite FB1 with C16 and C17. Block 06 covers that
+filter, the TLV755 LDO U3 and the load budget. This note only uses its output voltage and the capacitors that sit on
+U5's pins.
+
+\begin{longtable}{p{1.5cm}p{2.0cm}p{5.6cm}p{5.8cm}}
+\toprule
+Ref & Value & Part (BOARD line) & Job \\
+\midrule
+\endhead
+U5 & STM32G491 CCT6 & ST, LQFP-48 (\mcLnUFive; pins \mcLnPins) & 160 MHz Cortex-M4F: PWM (TIM1), current loop, CAN-FD, encoders \\
+C60, C61, C62 & 100 nF & Murata GRM155R71C104KA88J (\mcLnCSixZero--\mcLnCSixTwo) & VDD decoupling, pins 36, 24, 48 (C62 also serves VBAT, pin 1) \\
+C63 & 100 nF & same (\mcLnCSixThree) & noted ``VBAT'' in design.py, but placed between pins 24 and 36 \\
+C64 & 4.7 \textmu F & Cal-Chip GMC10X7R475K10NT, 0603 (\mcLnCSixFour) & VDD bulk \\
+C65 & 1 \textmu F & Cal-Chip GMC04X7R105K10NT (\mcLnCSixFive) & VDDA bulk \\
+C66 & 100 nF & Murata GRM155R71C104KA88J (\mcLnCSixSix) & VREF+ decoupling \\
+C16, C17 & 1 \textmu F, 100 nF & block 06 (\mcLnCOneSix, \mcLnCOneSeven) & the \texttt{+3V3A} filter output; also on VDDA/VREF+ \\
+C67 & 100 nF & Murata GRM155R71C104KA88J (\mcLnCSixSeven) & NRST filter \\
+R60 & 10 k\ensuremath{\Omega} & Vishay CRCW040210K0FKED (\mcLnRSixZero) & BOOT0 (PB8) pull-down: boot from flash \\
+Y1 & 8 MHz & ECS ECS-80-10-33-CGN-TR3 (\mcLnYOne) & HSE crystal, ECX-32, CL 10 pF, $-40$ to 85\,$^\circ$C \\
+C68, C69 & 12 pF & Murata GRM1555C1H120JA01D, C0G $\pm$5\,\% (\mcLnCSixEight, \mcLnCSixNine) & crystal load capacitors \\
+J6 & TC2030-NL & footprint only (\mcLnJSix) & SWD: VCC, SWDIO, NRST, SWCLK, GND \\
+R61, D60 & 1 k\ensuremath{\Omega}, green & ERJ-2RKF1001X, Kingbright APTD1608LZGCK (\mcLnRSixOne, \mcLnDSixZero) & status LED, PC13 sinks \\
+R62, D61 & 1 k\ensuremath{\Omega}, red & ERJ-2RKF1001X, Kingbright APTD1608LSURCK (\mcLnRSixTwo, \mcLnDSixOne) & fault LED, PC14 sinks \\
+\bottomrule
+\end{longtable}
+
+\section{Result}
+
+\begin{longtable}{p{5.1cm}p{3.4cm}p{4.3cm}p{1.7cm}}
+\toprule
+Check & Value & Limit & Verdict \\
+\midrule
+\endhead
+VDD/VBAT 100 nF count & \mcNHundredN{} $\times$ 100 nF + \mcBulk\,\textmu F & $n\times$100 nF + 4.7 \textmu F (DS Fig.\ 16), $n$ = \mcNVddPins{} + VBAT & \ok \\
+VDDA + VREF+ capacitance & \mcCddaBulk\,\textmu F + \mcCddaHf\,nF & \mcNeedDdaBulk\,\textmu F + \mcNeedDdaHf\,nF (DS Fig.\ 16) & \ok \\
+Track U5.24 to C61 & \mcRtPinTwoFourCSixOne\,mm, \mcLtPinTwoFourCSixOne\,nH & ST: ``as close as possible''; this note: $\le$ \mcLenLim\,mm & \marg \\
+Track U5.36 to C60 & \mcRtPinThreeSixCSixZero\,mm + 2 vias & as above & \marg \\
+Track U5.21 (VDDA) to C17 & \mcRtPinTwoOneCOneSeven\,mm, \mcLtPinTwoOneCOneSeven\,nH & as above & \marg \\
+Track U5.20 (VREF+) to C66 & \mcRtPinTwoZeroCSixSix\,mm & as above & \marg \\
+Track U5.48 to C62 & \mcRtPinFourEightCSixTwo\,mm & as above (at the limit; no change asked) & \marg \\
+C67 (NRST) placement & \mcDirPinSevenCSixSeven\,mm from pin 7, \mcRtPinSevenCSixSeven\,mm of track & ``as close as possible to the device'' (DS Fig.\ 27 note 3) & \bad \\
+ADC reference VREF+ = \texttt{+3V3A} & $\pm$\mcRefErrFull\,\% & ratiometric channels: none; VBUS: block 03 & \ok \\
+Crystal load capacitance CL & \mcClMin--\mcClMax\,pF & 10 pF (ECX-32 part number) & \ok \\
+Crystal $g_{m,crit}$ & \mcGmcrit\,mA/V & $<$ 1.5 mA/V (DS Table 40) & \ok \\
+AN2867 gain margin & \mcGainMargin & $\ge$ 5 & \ok \\
+Crystal drive level & \mcDlRail\,\textmu W if OSC\_IN swings rail to rail & 100 \textmu W (ECX-32); met if OSC\_IN $\le$ \mcVppLim\,V p-p & \marg \\
+PLL: input, VCO, SYSCLK, FDCAN & \mcPllIn, \mcVco, \mcSysclk, \mcFdcan\,MHz & 2.66--16, 96--344, $\le$170, integer tq at 1--8 Mbit/s & \ok \\
+NRST release after power-up & \mcTriseMin--\mcTriseMax\,ms & none (reset held while low) & \ok \\
+BOOT0 level & \mcBootV\,mV & $<$ \mcBootVil\,V & \ok \\
+PC13+PC14+PC15 current & \mcSumMax\,mA worst, \mcSumTyp\,mA typ & 3 mA (DS Table 12 note 2) if read as a total & \marg \\
+Green LED current & \mcIGrnMin--\mcIGrnMax\,mA & visible; Vf up to 3.1 V on a 3.25 V rail & \ok \\
+PC15 high level into DRV ENABLE & $\ge$ \mcVohPc\,V at \mcIPcFifteen\,\textmu A & VIH 1.5 V (DRV8353F) & \ok \\
+ADC channels on the pins used & SOA ADC2\_IN1, SOC ADC1\_IN3 & dual simultaneous needs SOA, SOC on different ADCs & \ok \\
+Source impedance, VBUS / temps & kick \mcKickLsbVbus, \mcKickLsbTf\,LSB & $\le$ a few LSB & \ok \\
+Current-sample timing at 90\,\% duty & margin \mcTmarg\,ns & $\ge$ 0 & \marg \\
+UCPD dead-battery pull-downs & on PB4, PB6 when PA9, PA10 high & firmware sets UCPD1\_DBDIS before PWM & \bad{} until firmware does it \\
+Temperature grade (suffix 6) & local limit \mcTlocSix\,$^\circ$C at U5 & board rise at U5 $\le$ \mcRiseSix\,K over a \mcTamb\,$^\circ$C ambient (O2) & \marg \\
+SWD pinout & matches TC2030-CTX & Tag-Connect & \ok \\
+\bottomrule
+\end{longtable}
+
+``Marginal'' here means no datasheet limit is broken but the margin is small, or it depends on a value that only a
+bench measurement or another block can give.
+
+\section{Inputs}
+
+\begin{longtable}{p{4.3cm}p{4.4cm}p{1.6cm}p{4.6cm}}
+\toprule
+Quantity & Value & Tag & Source \\
+\midrule
+\endhead
+\texttt{+3V3} = \texttt{+3V3A} nominal & 3.3 V & \brd & U3 TLV75533 (\mcLnUThree) \\
+LDO accuracy & $\pm$\mcAccEightyfive\,\% ($T_J\le85\,^\circ$C), $\pm$\mcAccFull\,\% full & \ds & TI SBVS320D sec.\ 5.5, p.\ 5 \\
+VDD range used here & \mcVddMin--\mcVddMax\,V & \calc & $3.3\times(1\pm0.015)$ \\
+Decoupling scheme & $n\times$100 nF + 4.7 \textmu F; VDDA 10 nF + 1 \textmu F; VREF+ 100 nF + 1 \textmu F & \ds & DS Fig.\ 16, p.\ 70 \\
+VBAT with no battery & tie to VDD, 100 nF & \ds & AN5093 sec.\ 2.1.3, p.\ 8 \\
+Placement & ``as close as possible to, or below, the pins'' & \ds & DS p.\ 70; AN5093 sec.\ 7.4, pp.\ 28--29 \\
+Stack-up F.Cu to In1 (GND) & 0.2 mm FR4, $\varepsilon_r$ 4.5 & \brd & board file stack-up \\
+0402 MLCC mounted ESL & \mcEsl\,nH & \asm & typical for 0402; no ESL in the parts' pages \\
+HSE $G_m$ (max critical crystal $g_m$) & 1.5 mA/V & \ds & DS Table 40, p.\ 102 \\
+HSE $g_m$ (min) & 7.5 mA/V & \ds & AN2867 Table 6, p.\ 29 (G0, G4) \\
+I/O pin capacitance $C_{IO}$ & 5 pF typ; $\pm$1 pF \asm & \ds & DS Table 53, p.\ 113 \\
+ECX-32 at 8 MHz & ESR $\le$ 400 \ensuremath{\Omega}, $C_0\le$ 5 pF, DL $\le$ 100 \textmu W & \ds & ECX-32 p.\ 1 \\
+ECS-80-10-33-CGN-TR3 & CL 10 pF, $\pm$10 ppm, $\pm$30 ppm, $-40$ to 85\,$^\circ$C & \ds & ECX-32 part-number guide, p.\ 1 \\
+HSE copper & HSE\_IN \mcLenIn\,mm, HSE\_OUT \mcLenOut\,mm, 1 via each & \brd & board file \\
+Via + pad stray & 0.4 pF + 0.3 pF & \asm & typical \\
+PLL limits & in 2.66--16, VCO 96--344, P/Q/R $\le$ 170 MHz & \ds & DS Table 45, p.\ 108 \\
+NRST & $R_{PU}$ 25/40/55 k\ensuremath{\Omega}, VIL 0.3 VDD, VIH 0.7 VDD & \ds & DS Table 57, p.\ 118 \\
+Internal reset pulse & $\ge$ 20 \textmu s & \ds & RM0440 sec.\ 7.1, p.\ 270 \\
+PC13--PC15 & switch passes 3 mA; $\le$ 2 MHz, 30 pF; no sourcing & \ds & DS Table 12 note 2, p.\ 62; AN5093 p.\ 9 \\
+GPIO VOL & $\le$ 0.4 V at 8 mA; VOH $\ge$ VDD$-$0.45 V at 4 mA & \ds & DS Table 54, p.\ 115 \\
+Green LED $V_F$ at 2 mA & 2.2 / 2.65 / 3.1 V & \ds & Kingbright DSAN8410 p.\ 2 \\
+Red LED $V_F$ at 2 mA & 1.5 / 1.75 / 2.1 V & \ds & Kingbright DSAO7433 p.\ 2 \\
+DRV8353F ENABLE & VIH 1.5 V; $I_{IH}\le$ 70 \textmu A at 5 V & \ds & SLVSFV1B p.\ 9 \\
+ADC & $C_{ADC}$ 5 pF; $f_{ADC}\le$ 52 MHz (all ADCs) & \ds & DS Table 60, pp.\ 120--121 \\
+ADC $R_{AIN}$ vs sampling time & Table 61 & \ds & DS p.\ 123 \\
+ADC total unadjusted error & $\le$ \mcEt\,LSB & \ds & DS Table 62, p.\ 125 \\
+VREFINT & cal.\ at 3.0 V $\pm$10 mV; $\le$ 50 ppm/K; $\le$ 1200 ppm/V & \ds & DS Tables 6, 20, pp.\ 30, 76 \\
+CSA settling, gain 20 & 1 \textmu s to 1\,\% (typ) & \ds & SLVSFV1B p.\ 11 \\
+Dead times & 100 ns DRV + 150 ns MCU & \study & docs/firmware.md \\
+PWM frequency & \mcFpwm\,kHz & \study & requirements.json (\texttt{f\_pwm}) \\
+Ambient around the board & \mcTamb\,$^\circ$C & \asm & requirements O2 \\
+LQFP48 $\Theta_{JA}$ & \mcThja\,K/W & \ds & DS Table 100, p.\ 189 \\
+Supply current bound & \mcIddCore\,mA core (170 MHz, 105\,$^\circ$C max) + 278 \textmu A/MHz peripherals & \ds & DS Table 21 p.\ 78, Table 34 p.\ 98 \\
+\bottomrule
+\end{longtable}
+
+\section{Supply pins and decoupling}
+
+\subsection{Values}
+
+LQFP-48 has three VDD pins (24, 36, 48), VBAT (1), VDDA (21), VREF+ (20), VSSA (19) and three VSS pins (23, 35, 47)
+(DS Table 12). The board ties VBAT to \texttt{+3V3} and VREF+ to VDDA (\texttt{+3V3A}).
+
+DS Figure 16 asks for $n\times100$ nF plus one 4.7 \textmu F on the VDD pins, 10 nF + 1 \textmu F on VDDA, and
+100 nF + 1 \textmu F on VREF+. AN5093 (sec.\ 2.1.3) asks for VBAT tied to VDD with 100 nF.
+\begin{itemize}
+\item VDD and VBAT: four pins, four 100 nF (C60--C63) and C64 4.7 \textmu F. \ok.
+\item VDDA and VREF+ share one net here, so their capacitors add:
+\[
+C_{\text{bulk}} = C_{65}+C_{16} = \mcCddaBulk\unit{\mu F}\ \ge\ 1+1\unit{\mu F},\qquad
+C_{\text{hf}} = C_{66}+C_{17} = \mcCddaHf\unit{nF}\ \ge\ 10+100\unit{nF}.
+\]
+\ok\ by value. The 1 \textmu F parts are 10 V X7R 0402. At 3.3 V they keep only part of their capacitance. Cal-Chip
+publishes no DC-bias curve, and ST's figure gives nominal values, so this note does not derate them.
+\end{itemize}
+
+\subsection{Distance from pin to capacitor}
+
+Neither DS13122 nor AN5093 gives a distance. Both say the capacitors ``must be placed as close as possible to, or below,
+the appropriate pins on the underside of the PCB'' (DS p.\ 70; AN5093 sec.\ 7.4).
+
+\textbf{What the distance costs.} A track over the In1 ground plane adds a series inductance $L = L'\ell$. Here $L'$
+is the inductance per mm of a microstrip, and $\ell$ is the track length. From the Hammerstad microstrip
+formulas (width $w$, height $h$ over the plane):
+\[
+L' = \frac{\mu_0}{2\pi}\ln\!\left(\frac{8h}{w}+\frac{w}{4h}\right)
+= 0.2\unit{\frac{nH}{mm}}\times\ln\!\left(\frac{8\times0.2}{0.25}+\frac{0.25}{4\times0.2}\right)
+= \mcLptwofive\unit{nH/mm}.
+\]
+\begin{itemize}
+\item $h$ = 0.2 mm (F.Cu to In1). $w$ = 0.25 mm, the usual width of these tracks.
+\item 0.15 mm and 0.30 mm tracks give \mcLponefive\ and \mcLpthreezero\,nH/mm.
+\end{itemize}
+
+A 0402 capacitor sitting on its pads has a mounted inductance $L_{ESL}$ of about \mcEsl\,nH (ASSUMED). This note asks
+that the track add no more than twice that:
+\[
+L'\ell \le 2L_{ESL} = \mcLLim\unit{nH}\quad\Longrightarrow\quad \ell \le \frac{\mcLLim}{\mcLptwofive} = \mcLenLim\unit{mm}.
+\]
+That limit is this note's, not ST's.
+
+The board, measured in the board file (the review's numbers, reproduced independently):
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+Pin & Cap & direct (mm) & track (mm) & vias & $L'\ell$ (nH) & $f_{res}$ (MHz) & $|Z|_{160\,\mathrm{MHz}}$ (\ensuremath{\Omega}) \\
+\midrule
+24 VDD & C61 & \mcDirPinTwoFourCSixOne & \mcRtPinTwoFourCSixOne & \mcNvPinTwoFourCSixOne & \mcLtPinTwoFourCSixOne & \mcFoPinTwoFourCSixOne & \mcZhPinTwoFourCSixOne \\
+36 VDD & C60 & \mcDirPinThreeSixCSixZero & \mcRtPinThreeSixCSixZero & \mcNvPinThreeSixCSixZero & \mcLtPinThreeSixCSixZero & \mcFoPinThreeSixCSixZero & \mcZhPinThreeSixCSixZero \\
+36 VDD & C64 (4.7 \textmu F) & \mcDirPinThreeSixCSixFour & \mcRtPinThreeSixCSixFour & \mcNvPinThreeSixCSixFour & \mcLtPinThreeSixCSixFour & \mcFoPinThreeSixCSixFour & \mcZhPinThreeSixCSixFour \\
+48 VDD & C62 & \mcDirPinFourEightCSixTwo & \mcRtPinFourEightCSixTwo & \mcNvPinFourEightCSixTwo & \mcLtPinFourEightCSixTwo & \mcFoPinFourEightCSixTwo & \mcZhPinFourEightCSixTwo \\
+1 VBAT & C62 & \mcDirPinOneCSixTwo & \mcRtPinOneCSixTwo & \mcNvPinOneCSixTwo & \mcLtPinOneCSixTwo & \mcFoPinOneCSixTwo & \mcZhPinOneCSixTwo \\
+21 VDDA & C17 & \mcDirPinTwoOneCOneSeven & \mcRtPinTwoOneCOneSeven & \mcNvPinTwoOneCOneSeven & \mcLtPinTwoOneCOneSeven & \mcFoPinTwoOneCOneSeven & \mcZhPinTwoOneCOneSeven \\
+21 VDDA & C65 (1 \textmu F) & \mcDirPinTwoOneCSixFive & \mcRtPinTwoOneCSixFive & \mcNvPinTwoOneCSixFive & \mcLtPinTwoOneCSixFive & \mcFoPinTwoOneCSixFive & \mcZhPinTwoOneCSixFive \\
+20 VREF+ & C66 & \mcDirPinTwoZeroCSixSix & \mcRtPinTwoZeroCSixSix & \mcNvPinTwoZeroCSixSix & \mcLtPinTwoZeroCSixSix & \mcFoPinTwoZeroCSixSix & \mcZhPinTwoZeroCSixSix \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item $f_{res} = 1/\bigl(2\pi\sqrt{(L_{ESL}+L'\ell)\,C}\bigr)$: the series resonance of the capacitor and its track. Above
+it, the path is an inductor.
+\item A 100 nF capacitor at the pin would resonate at \mcFoBare\,MHz and show \mcZhBare\,\ensuremath{\Omega}\ at 160 MHz.
+The tracks to C61, C60 and C17 roughly halve the resonance and multiply the 160 MHz impedance by about five
+(figure below).
+\item The vias are not counted in $L'\ell$. C60 also has 2 vias: it sits directly under pin 36 (\mcDirPinThreeSixCSixZero\,mm
+away), but its track first runs 2 mm away to a via.
+\item The VDDA and VREF+ capacitors (C17, C65, C66, C16) all sit in one row at the output of FB1, 4.5--6.5 mm from
+pins 20 and 21. No capacitor is at the analogue pins.
+\item The four GND pins are 1.6--2.5 mm from their nearest GND via (U5.19 \mcGndViaOneNine, U5.23 \mcGndViaTwoThree,
+U5.35 \mcGndViaThreeFive, U5.47 \mcGndViaFourSeven\,mm). That return path adds to every loop above.
+\end{itemize}
+
+\begin{center}
+\includegraphics[width=0.8\textwidth]{fig/07_decoupling_z.png}
+\end{center}
+
+\textbf{Verdict.} No ST number is broken, but C61, C60, C17 and C66 are each about twice this note's \mcLenLim\,mm
+limit, and the board has room to do better. \marg. The fix is a layout change (section ``Changes''):
+\begin{itemize}
+\item C60: route pin 36 straight to C60, with a via in or next to the pad.
+\item C61: move it beside pin 24.
+\item C66: move it to the corner of pins 19--21, so 100 nF sits across VDDA/VREF+ and VSSA.
+\end{itemize}
+Review finding (U5.24--C61 4.87 mm, U5.36--C60 5.17 mm, VDDA--C17 4.48 mm): \textbf{confirmed}. The distances match
+to 0.01 mm.
+
+\textbf{VBAT.} C63 is noted ``VBAT'' in design.py, but it sits between pins 24 and 36. Its track to pin 1 is 17 mm long. Pin 1
+is decoupled by C62, \mcRtPinOneCSixTwo\,mm of track away, which it shares with pin 48. VBAT draws almost no current
+when VDD is present, so this passes. Only the design.py note is misleading.
+
+\section{ADC reference: VREF+ tied to \texttt{+3V3A}}
+
+VREF+ (pin 20) is joined to VDDA (pin 21) by a short track next to the package. Both are fed from \texttt{+3V3A}, which is \texttt{+3V3}
+through FB1. DS Table 60 allows $2\unit{V}\le V_{REF+}\le V_{DDA}$, so this is allowed. Block 06 covers the ferrite
+filter. FB1 has a DC resistance of at most 100 m$\Omega$ (Murata BLM18PG221SN1D, DigiKey parametric data), so at an ASSUMED 5 mA load it drops \mcFbDrop\,mV.
+
+One ADC count is
+\[
+\text{LSB} = \frac{V_{REF+}}{2^{12}} = \frac{3.3}{4096} = \mcLsb\unit{mV}.
+\]
+
+The reference is only as accurate as the TLV755P: $\pm$\mcRefErrFull\,\% over its full junction range
+($\pm$\mcRefErrMv\,mV). What that does to each channel:
+\begin{itemize}
+\item \textbf{Thermistors} (TEMP\_FET, TEMP\_MOTOR): the 10 k\ensuremath{\Omega}\ pull-ups R33 and R79 go to the same
+\texttt{+3V3A}. The reading $V/V_{REF+}$ is a resistor ratio, so the reference error cancels.
+\item \textbf{Current-sense offset}: the DRV8353 VREF pin (U4.24) is also on \texttt{+3V3A}, and the amplifier output
+sits at VREF/2. The offset also cancels. The gain does not: the shunt voltage is absolute, so a 1.5\,\% high
+reference reads current 1.5\,\% low. Block 04 adds this to its gain error.
+\item \textbf{VBUS\_SENSE}: absolute. A $\pm$\mcRefErrFull\,\% reference error is $\pm$\mcVbusRefErr\,V at 60 V, on
+top of the divider tolerance (block 03).
+\end{itemize}
+
+\textbf{Firmware can remove most of it.} ST measures the internal reference VREFINT on every part at VREF+ = 3.0 V
+$\pm$10 mV and 30\,$^\circ$C, and stores the reading as VREFINT\_CAL (DS Table 6). Converting VREFINT (ADC1\_IN18) gives
+$V_{REF+} = 3.0\unit{V}\times\text{VREFINT\_CAL}/\text{VREFINT\_DATA}$. What remains is
+\[
+\underbrace{\mcCalErr}_{\pm10\,\text{mV}/3.0\,\text{V}} + \underbrace{\mcTcErr}_{50\,\text{ppm/K},\,30\to105^\circ\text{C}}
++ \underbrace{\mcVcErr}_{1200\,\text{ppm/V},\,3.0\to3.35\,\text{V}} = \mcCorrErr\,\%
+\]
+(DS Table 20 maxima, added linearly). The ADC's own total unadjusted error is $\le$ \mcEt\,LSB (\mcEtPct\,\% of full
+scale, DS Table 62). \ok.
+
+\section{Clock: HSE crystal Y1}
+
+\subsection{Load capacitance}
+
+AN2867 sec.\ 3.3 gives the load capacitance the crystal sees:
+\[
+C_L = \frac{C_{L1}C_{L2}}{C_{L1}+C_{L2}} + C_s .
+\]
+Here $C_{L1}$, $C_{L2}$ are C68 and C69, and $C_s$ is the stray capacitance. Each crystal terminal also sees a stray
+capacitance $C_p$ to ground: the MCU pin, the track, a via and the pads. With equal sides the exact series combination
+is $C_L=(C_{L1}+C_p)/2$, which is the AN2867 formula with $C_s = C_p/2$.
+
+The stray capacitance on each pin:
+\[
+C_p = C_{IO} + C'\ell + C_{via} + C_{pads} = 5 + \mcCtr + 0.4 + 0.3 = \mcCpNom\unit{pF}\quad(\mcCpMin\text{ to }\mcCpMax).
+\]
+\begin{itemize}
+\item $C_{IO}$ = 5 pF, typical (DS Table 53). Only a typical is given, so $\pm$1 pF is ASSUMED.
+\item $C'$ = \mcCpm\,pF/mm: microstrip capacitance, $\sqrt{\varepsilon_{eff}}/(c\,Z_0)$, for 0.15--0.2 mm over
+0.2 mm FR4. $\ell$ is the mean of \mcLenIn\ and \mcLenOut\,mm (BOARD).
+\end{itemize}
+
+The crystal then sees
+\[
+C_L = \frac{C_{68}+C_p}{2} = \frac{\mcCLoad+\mcCpNom}{2} = \mcClNom\unit{pF}\qquad(\mcClMin\text{ to }\mcClMax\text{ pF with C68 }\pm5\,\%).
+\]
+\begin{itemize}
+\item The equivalent AN2867 $C_s$ is \mcCsEq\,pF. design.py assumed about 4 pF.
+\item The nominal $C_L$ is \mcClDelta\,pF from the crystal's 10 pF, so Y1 runs slightly fast. The ECX-32 datasheet gives
+no motional capacitance, so the shift cannot be put in ppm here.
+\item Exactly 10 pF would need C68 = C69 = \mcCIdeal\,pF. 12 pF is the nearer E12 value.
+\item The frequency error is small next to the crystal's own $\pm$\mcPpmTol\,ppm tolerance, $\pm$\mcPpmStab\,ppm
+stability and $\pm$\mcPpmAge\,ppm first-year aging. Block 08 checks the total against CAN-FD bit timing.
+\item MCO cannot be used: PA8 is INHA and PG10 is NRST. To measure the HSE on the bench, run TIM4 from the PLL and output a 1 MHz square wave on TIM4\_CH1 (PB6, AUX\_GPIO1, AUX2 pin 3). Its error in ppm is the crystal's.
+\end{itemize}
+Review finding ``CL fine'': \textbf{confirmed}, with the caveat that $C_L$ sits 0--1.6 pF under 10 pF.
+
+\subsection{Gain margin}
+
+AN2867 sec.\ 3.4 gives the transconductance the loop needs to keep oscillating:
+\[
+g_{m,crit} = 4\,\text{ESR}\,(2\pi F)^2 (C_0+C_L)^2 = 4\times400\times(2\pi\times8\unit{MHz})^2\times(5+10\unit{pF})^2
+= \mcGmcrit\unit{mA/V}.
+\]
+\begin{itemize}
+\item ESR, $C_0$: the ECX-32 maxima at 8 MHz. $C_L$ = 10 pF, at least the board's \mcClMax\,pF.
+\item DS Table 40 gives the HSE ``maximum critical crystal transconductance'' $G_m$ = 1.5 mA/V. AN2867 asks
+$g_{m,crit} < G_{m,crit,max}$: \mcGmcrit\ $<$ 1.5. \ok, ratio \mcGmRatio.
+\item In AN2867's older form, the gain margin is $g_m/g_{m,crit}$ with $g_m$ = 7.5 mA/V (AN2867 Table 6, G4). That gives
+\mcGainMargin\ $\ge$ 5. \ok. The two are the same test, since $G_{m,crit,max}=g_m/5$ (AN2867 sec.\ 3.4).
+\item The largest crystal ESR that still passes is \mcEsrMax\,\ensuremath{\Omega}.
+\end{itemize}
+Review finding ``gain margin fine'': \textbf{confirmed}.
+
+\subsection{Drive level}
+
+The drive level is the power dissipated in the crystal. AN2867 sec.\ 3.5.1:
+\[
+DL = \frac{\text{ESR}}{2}\left(\pi F\,V_{pp}\,C_{tot}\right)^2,\qquad C_{tot} = C_{L1} + C_p = \mcCtot\unit{pF}\ \text{(maxima)}.
+\]
+\begin{itemize}
+\item $V_{pp}$: the peak-to-peak swing at OSC\_IN. DS13122 does not give it.
+\item If OSC\_IN swung rail to rail (3.35 V) with a 400 \ensuremath{\Omega}\ crystal: $DL$ = \mcDlRail\,\textmu W, against
+the ECX-32's \mcDlx\,\textmu W.
+\item The swing that just meets 100 \textmu W:
+\[
+V_{pp,max}=\frac{\sqrt{2\,DL_{max}/\text{ESR}}}{\pi F C_{tot}} = \mcVppLim\unit{V}\ (\text{ESR }400\,\Omega),\qquad
+\mcVppLimHundred\unit{V}\ (\text{ESR }100\,\Omega).
+\]
+\end{itemize}
+The swing is not known until it is measured. \marg. On the first board, measure $V_{pp}$ at C68 with a probe under 1 pF
+(AN2867 sec.\ 3.5.1). If it is above \mcVppLim\,V, fit $R_{Ext}$ in series with OSC\_OUT. The board has no footprint
+for $R_{Ext}$, so add a 0 \ensuremath{\Omega}\ 0402 between U5.6 and the Y1/C69 node (Changes). The review did not check drive
+level.
+
+\section{PLL and clocks}
+
+docs/firmware.md sets HSE 8 MHz, M = \mcPllM, N = \mcPllN, R = \mcPllR, Q = \mcPllQ:
+\[
+f_{PLL,in} = \frac{8}{M} = \mcPllIn\unit{MHz},\quad f_{VCO} = \mcPllIn\times N = \mcVco\unit{MHz},
+\]
+\[
+f_{SYS} = \frac{f_{VCO}}{R} = \mcSysclk\unit{MHz},\quad f_{FDCAN} = \frac{f_{VCO}}{Q} = \mcFdcan\unit{MHz}.
+\]
+All are inside DS Table 45: input 2.66--16 MHz, VCO 96--344 MHz, outputs $\le$ 170 MHz in Range 1 boost mode. Above
+150 MHz the regulator must run in Range 1 boost mode (R1MODE = 0, AN5093 sec.\ 2.1.5). \ok.
+
+\textbf{Why 160 and not 170 MHz.} CAN-FD needs a whole number of time quanta per bit.
+\begin{itemize}
+\item At 80 MHz the bit takes \mcTqOneM, \mcTqTwoM, \mcTqFiveM\ and \mcTqEightM\ quanta at 1, 2, 5 and 8 Mbit/s.
+\item At 170 MHz (VCO 340 MHz) the FDCAN clock is \mcFdcanAlt\,MHz. That gives \mcTqTwoAlt\ quanta at 2 Mbit/s and
+\mcTqEightAlt\ at 8 Mbit/s, which do not work.
+\end{itemize}
+docs/firmware.md is right.
+
+\textbf{Derived clocks.}
+\begin{itemize}
+\item TIM1, centre-aligned: $f_{PWM}=f_{SYS}/(2\,\text{ARR})$. ARR = \mcArr\ gives \mcFpwm\,kHz, with \mcTickNs\,ns
+per count.
+\item ADC clock: HCLK/4 = \mcFadc\,MHz, under the 52 MHz allowed with all ADCs running and VDDA $\ge$ 2.7 V
+(DS Table 60).
+\end{itemize}
+
+\section{Reset and boot}
+
+\textbf{NRST.} The pin has an internal pull-up $R_{PU}$ of 25--55 k\ensuremath{\Omega}\ (DS Table 57). DS Figure 27 shows
+0.1 \textmu F to ground, and C67 is that value.
+
+At power-up the internal reset lasts 250--400 \textmu s ($t_{RSTTEMPO}$, DS Table 19). The pin then stays low until C67
+charges through $R_{PU}$ to VIH = 0.7 VDD:
+\[
+t = R_{PU}C_{67}\ln\frac{1}{1-0.7} = \mcTriseTyp\unit{ms}\ \text{typ}\quad(\mcTriseMin\text{ to }\mcTriseMax\text{ ms}).
+\]
+This only delays start-up. DRV\_EN is held low by R42 meanwhile. \ok.
+
+\textbf{Internal reset pulse.} The MCU drives NRST low for at least 20 \textmu s on an internal reset (RM0440
+p.\ 270). To pull C67 below VIL = 0.3 VDD in that time, the pin's pull-down must be below
+\[
+R \le \frac{20\unit{\mu s}}{1.1\times100\unit{nF}\times\ln(1/0.3)} = \mcRpdMax\unit{\Omega}.
+\]
+DS13122 does not give the NRST pull-down strength. This only matters to something outside that watches NRST, such as
+the debug probe: the MCU resets itself either way. Setting option bit IRH\_EN = 1 (RM0440 FLASH\_OPTR bit 30) makes the
+MCU hold NRST low until the pin really is below VIL. Recommended.
+
+\textbf{Placement: \bad.} DS Figure 27 note 3 says ``the external capacitor on NRST must be placed as close as possible
+to the device''. C67 sits by J6 at the board edge: \mcDirPinSevenCSixSeven\,mm from pin 7, with
+\mcRtPinSevenCSixSeven\,mm of track and 4 vias, mostly on In2. That leaves a 23 mm track with only the 40 k\ensuremath{\Omega}\
+pull-up at the pin end. Move C67 next to pin 7. The track to J6 can stay as it is. This finding is new; the review did
+not report it.
+
+\textbf{BOOT0.} PB8-BOOT0 has R60 = 10 k\ensuremath{\Omega}\ to GND. RM0440 Table 5 (p.\ 91): with BOOT\_LOCK = 0, nBOOT1 = 1
+and nSWBOOT0 = 1 (BOOT0 from the pin), a low pin boots from main flash. These option bits are 1 as shipped.
+\begin{itemize}
+\item The pin level is $10\unit{k\Omega}\times100\unit{nA} = \mcBootV$\,mV (leakage ASSUMED 100 nA), far below
+VIL = \mcBootVil\,V. \ok.
+\item docs/firmware.md says ``set nSWBOOT0 in option bytes''. Set means 1, which is the shipped value and uses the pin.
+Clearing it would take BOOT0 from the nBOOT0 bit instead.
+\item There is no test point to pull BOOT0 high, so the ROM bootloader cannot be entered from outside. Programming
+uses SWD.
+\end{itemize}
+
+\section{GPIO currents}
+
+\subsection{LEDs on PC13 and PC14}
+
+PC13--PC15 take their supply through the backup-domain power switch. DS Table 12 note 2 (p.\ 62): ``the switch only
+sinks a limited amount of current (3 mA)''. The pins must run at 2 MHz or less into 30 pF, and ``must not be used as
+current sources (e.g.\ to drive an LED)''. Both LEDs are wired from \texttt{+3V3} through the LED and its resistor into
+the pin, so the pin sinks.
+
+The LED current is
+\[
+I = \frac{V_{DD}-V_F-V_{OL}}{R}.
+\]
+\begin{itemize}
+\item Largest current: $V_{DD}$ = \mcVddMax\,V, $V_F$ at its minimum, $V_{OL}=0$, $R$ = 990 \ensuremath{\Omega}\ (1\,\%).
+\item Smallest current: $V_{DD}$ = \mcVddMin\,V, $V_F$ at its maximum, and $R$ = 1010 \ensuremath{\Omega}\ plus the pin's
+\mcRon\,\ensuremath{\Omega}. The \mcRon\,\ensuremath{\Omega}\ comes from VOL $\le$ 0.4 V at 8 mA (DS Table 54).
+\item $V_F$ is the Kingbright value at 2 mA and 25\,$^\circ$C. At lower currents it is lower, so the minimum is
+pessimistic.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+LED & $V_F$ (V) min/typ/max & $I_{min}$ (mA) & $I_{typ}$ (mA) & $I_{max}$ (mA) \\
+\midrule
+D60 green (R61 1 k) & 2.2 / 2.65 / 3.1 & \mcIGrnMin & \mcIGrnTyp & \mcIGrnMax \\
+D61 red (R62 1 k) & 1.5 / 1.75 / 2.1 & \mcIRedMin & \mcIRedTyp & \mcIRedMax \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The green LED's $V_F$ can reach 3.1 V on a 3.25 V rail, so its current varies about eightfold between parts. Even at
+the minimum it gives roughly \mcIvGrnMin\,mcd (250 mcd minimum at 2 mA, scaled linearly). That is visible indoors.
+design.py's comment ``(3.3 $-$ $\sim$2 V)/1k = 1.3 mA'' holds for the red LED, not the green one.
+
+\subsection{PC15 driving DRV ENABLE}
+
+PC15 drives the DRV8353 ENABLE pin high and sources current into two loads:
+\begin{itemize}
+\item R42, 100 k\ensuremath{\Omega}\ to GND: \mcIRFortytwo\,\textmu A.
+\item The DRV8353's internal pull-down. $I_{IH}\le$ 70 \textmu A at 5 V (SLVSFV1B p.\ 9), scaled to 3.35 V:
+\mcIEn\,\textmu A.
+\end{itemize}
+That is \mcIPcFifteen\,\textmu A in all, through the power switch. VOH $\ge$ VDD $-$ 0.45 = \mcVohPc\,V, well above
+the ENABLE VIH of 1.5 V. ENABLE needs only slow edges, and its 8--40 \textmu s fault-reset pulse is far inside the
+2 MHz limit. \ok.
+
+\subsection{The 3 mA limit}
+
+\begin{itemize}
+\item \textbf{As ST describes it}, the 3 mA limit is the current the power switch can pass, which feeds the pins'
+output-high side. Sinking LED current goes to VSS and does not pass through the switch. Read this way, only PC15's
+\mcIPcFifteen\,\textmu A counts. \ok.
+\item \textbf{Read conservatively} as a total for the three pins:
+\[
+I_{13}+I_{14}+I_{15} = \mcIGrnMax + \mcIRedMax + \mcIPcFifteenMa = \mcSumMax\unit{mA}\ \text{worst}\quad(\mcSumTyp\unit{mA}\ \text{typ})
+\]
+against 3 mA. \marg.
+\end{itemize}
+
+Raising R62 to 1.5 k\ensuremath{\Omega}\ brings the worst case to \mcSumNewMax\,mA. The red LED then runs at
+\mcRedNewMin--\mcRedNewMax\,mA (\mcRedNewTyp\,mA typ), still bright. This costs one resistor value, so the note
+proposes it (Changes).
+
+\textbf{Firmware.} PC14 and PC15 double as the LSE oscillator pins. Firmware must not set LSEON or route RTC\_OUT or
+TAMP to PC13. The backup-domain registers survive a system reset (DS Table 12 note 3).
+
+\section{ADC channels and sampling}
+
+\subsection{Channels against the pin table}
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llllll}
+\toprule
+Signal & Pin & DS13122 functions & Used as & Kind & Source \\
+\midrule
+SOA & PA0 (8) & ADC12\_IN1 & ADC2\_IN1 & fast & CSA A, C48 470 pF \\
+SOB & PA1 (9) & ADC12\_IN2 & not used & fast & CSA B (no shunt) \\
+SOC & PA2 (10) & ADC1\_IN3 only & ADC1\_IN3 & fast & CSA C, C50 470 pF \\
+VBUS\_SENSE & PA3 (11) & ADC1\_IN4 only & ADC1\_IN4 & fast & R1/R2, C4 10 nF \\
+TEMP\_FET & PB0 (16) & ADC1\_IN15, ADC3\_IN12 & ADC1\_IN15 & slow & R33, TH1, C32 100 nF \\
+TEMP\_MOTOR & PB1 (17) & ADC1\_IN12, ADC3\_IN1 & ADC1\_IN12 & slow & R79, R80, C75 100 nF \\
+VREFINT & internal & ADC1\_IN18, ADC3\_IN18 & VREF+ check & -- & -- \\
+Die temperature & internal & ADC1\_IN16 & MCU $T_J$ & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item Fast channels are ADCx\_IN1 to IN5. All others are slow (DS Table 61 notes 3--4). The pin functions are from DS
+Table 12, pp.\ 53--55.
+\item SOC exists only on ADC1, so dual simultaneous sampling has to put SOA on ADC2 (IN1). That works. Review finding
+``ADC mapping allows dual simultaneous sampling of SOA/SOC'': \textbf{confirmed}.
+\item docs/firmware.md lists TEMP\_FET and TEMP\_MOTOR on ADC1. They also exist on ADC3 (IN12 and IN1), which is otherwise
+idle. Moving them there leaves ADC1 free for SOC and VBUS.
+\item TIM1\_TRGO2 can start the injected group: it is ADC injected trigger 8, JEXTSEL = 01000 (RM0440 p.\ 618). That is what the firmware notes assume.
+\end{itemize}
+
+\subsection{Source impedance against sampling time}
+
+The ADC samples by connecting its $C_{ADC}$ = 5 pF capacitor to the pin for the sampling time $t_s$ (DS Table 60). DS
+Table 61 gives the largest source resistance $R_{AIN}$ for each $t_s$, for a source with no capacitor at the pin.
+Every input here has a capacitor much larger than $C_{ADC}$, so a second effect sets the error: charge sharing. The
+sampling capacitor may hold any earlier voltage (worst case a full-scale step, $V_{REF+}$). On connection it pulls the
+pin by
+\[
+\Delta V_{kick} = V_{REF+}\frac{C_{ADC}}{C_{ADC}+C_{ext}}.
+\]
+Repeated at rate $f_s$, the source resistor $R_s$ has to carry the average charge current. That shifts the reading by
+\[
+\Delta V_{avg} = C_{ADC}\,V_{REF+}\,f_s\,R_s .
+\]
+
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Input & $R_s$ (k\ensuremath{\Omega}) & $C_{ext}$ & no-cap $t_s$ (Table 61) & kick (LSB) & $f_s$ & shift (LSB) \\
+\midrule
+VBUS\_SENSE & \mcRsVbus & 10 nF & \mcRainVbusNs\,ns & \mcKickLsbVbus & 50 kHz & \mcAvgLsbVbus \\
+TEMP\_FET & $\le$ \mcRsTf & 100 nF & \mcRainTfNs\,ns & \mcKickLsbTf & 1 kHz & \mcAvgLsbTf \\
+TEMP\_MOTOR & $\le$ \mcRsTm & 100 nF & \mcRainTmNs\,ns & \mcKickLsbTm & 1 kHz & \mcAvgLsbTm \\
+SOA, SOC & CSA output & 470 pF & -- & \mcKickLsbSo & 50 kHz & \mcAvgLsbSo \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item \textbf{VBUS\_SENSE.} $R_s = R_1\parallel R_2$. Without C4 it would need \mcRainVbusCyc\ cycles
+(\mcRainVbusUs\,\textmu s at 40 MHz). With C4 the error is the kick, \mcKickVbus\,mV, plus a \mcAvgVbus\,mV shift if
+sampled every PWM period. That shift is \mcAvgVbusBus\,V of bus, negligible against the 56/63 V thresholds. A short
+$t_s$ (12.5 cycles) is enough. If block 03 changes R2 to 4.3 k\ensuremath{\Omega}, $R_s$ becomes \mcRsVbusAlt\,k\ensuremath{\Omega}\ and
+nothing here changes. \ok.
+\item \textbf{Thermistors.} $R_s$ is the 10 k pull-up in parallel with the NTC, so at most 10 k\ensuremath{\Omega}. TEMP\_MOTOR adds
+R80's 1 k. The 100 nF capacitors make the kick 0.2 LSB. Use 47.5 or 92.5 cycles in a slow regular group. \ok.
+\item \textbf{SOA/SOC.} The kick into 470 pF is \mcKickSo\,mV if the sampling capacitor last held a very different
+voltage. Convert SOA and SOC as the only channels in each ADC's injected group: then each sample starts from the
+previous current sample, 20 \textmu s earlier, and the kick is small. If block 04 adds a 100 \ensuremath{\Omega}\ series
+resistor, the kick dies with $\tau$ = \mcTauSo\,ns and is under 0.5 LSB after \mcTrecSo\,ns. 12.5 cycles
+(\mcTsSoNs\,ns) covers that.
+\end{itemize}
+
+\subsection{Sampling plan at 50 kHz}
+
+Two shunts, on phases A and C, sit in the low-side legs. The current is only visible while both low-side FETs
+conduct. Centre-aligned PWM puts the low-side interval in the middle of the period, around the counter peak in
+PWM mode 1:
+\[
+t_{LS} = (1-D)\,T - t_{dead} = (1-0.9)\times20\unit{\mu s} - \mcTdt\unit{ns} = \mcTls\unit{\mu s}\quad\text{at the
+90\,\% duty limit of docs/firmware.md}.
+\]
+
+In that time the CSA has to settle, and then the ADC has to see the trigger and sample:
+\[
+t_{need} = t_{SET} + t_{LATRINJ} + t_s = \mcTset + \mcTlatUs + \mcTsSoUs = \mcTneed\unit{\mu s}.
+\]
+\begin{itemize}
+\item $t_{SET}$ = 1 \textmu s: DRV8353F settling to 1\,\% at gain 20 (typical, 0.5 V step, SLVSFV1B p.\ 11).
+\item $t_{LATRINJ}$ = \mcTlat\ cycles: the worst injected-trigger latency when it aborts a regular conversion,
+CKMODE = 11 (DS Table 60).
+\end{itemize}
+
+The margin is \mcTmarg\,ns, and the largest A/C duty that still samples settled current is \mcDlim\,\%. The ADCs are
+busy for \mcClsBudget\,\% of each period. \marg: $t_{SET}$ is a typical figure for a 0.5 V step into TI's test load,
+while the board has 470 pF on the output and an 80 A step is 0.8 V. Block 04 owns that settling time. Place the
+trigger (TIM1 OC4REF or OC6 to TRGO2) $t_{SET}$ after the low-side turn-on, not at the counter peak.
+
+\textbf{Firmware note.} docs/firmware.md says ``sample at the counter underflow (all low-side FETs on)''. That is true
+only with PWM mode 2 or inverted polarity. With PWM mode 1 (OCxREF high while CNT $<$ CCR), the high sides are on at the
+underflow and the low sides at the overflow.
+
+\begin{center}
+\includegraphics[width=0.9\textwidth]{fig/07_adc_timing.png}
+\end{center}
+
+\section{UCPD dead-battery pull-downs}
+
+DS Table 12 note 5 (p.\ 62): after reset, a 5.1 k\ensuremath{\Omega}\ pull-down (Rd) can be switched on at PB6 (UCPD1\_CC1)
+and PB4 (UCPD1\_CC2). A high level on PA9 (UCPD1\_DBCC1) switches on the one on PB6. A high level on PA10 (UCPD1\_DBCC2)
+switches on the one on PB4. Setting UCPD1\_DBDIS = 1 in PWR\_CR3 (bit 14, RM0440 p.\ 255) removes them, and RM0440
+recommends disabling it ``in all cases''. \textbf{Confirmed.}
+
+On this board:
+\begin{itemize}
+\item PA9 is INHB and PA10 is INHC, the TIM1 high-side PWM outputs.
+\item PB6 is AUX\_GPIO1 (to AUX2 pin 3 through R77).
+\item PB4 is SPI3\_MISO, shared by the on-board encoder and AUX1.
+\end{itemize}
+
+After reset, PA9 and PA10 are floating inputs held low by the DRV8353's 100 k\ensuremath{\Omega}\ input pull-downs, so the Rd
+stay off. Once PWM runs, both Rd switch on and off at 50 kHz:
+\begin{itemize}
+\item A 5.1 k\ensuremath{\Omega}\ load (\mcIRd\,mA at 3.3 V) appears on MISO whenever phase B's high side is on.
+\item The same load appears on the external AUX\_GPIO1 line whenever phase B's high side is on.
+\end{itemize}
+
+\textbf{Firmware requirement:} set PWR\_CR3.UCPD1\_DBDIS = 1 right after clock set-up, and before TIM1 MOE is set. In
+the ST HAL the call is \texttt{HAL\_PWREx\_DisableUCPDDeadBattery()}. Until the firmware does this, the item stays FAIL.
+
+\section{Temperature grade}
+
+The STM32G491CC\textbf{T6} is rated $-40$ to 85\,$^\circ$C ambient at full dissipation. What actually limits it is the
+junction: 105\,$^\circ$C (DS Table 17; Table 101 suffix 6). The suffix-3 part is $-40$ to 125\,$^\circ$C ambient,
+130\,$^\circ$C junction. Its order code is STM32G491CC\textbf{T3}: ST's scheme ends in the temperature digit, 6 or 3
+(DS Table 101).
+
+The self-heating bound uses the 170 MHz maximum at 105\,$^\circ$C with every peripheral on, which overstates the real
+load:
+\[
+P = V_{DD}\,(I_{core} + 278\unit{\mu A/MHz}\times160\unit{MHz}) = \mcVddMax\times\mcIdd\unit{mA} = \mcPmcu\unit{mW},
+\]
+\[
+\Delta T = \Theta_{JA}\,P = \mcThja\times\mcPmcu\unit{mW} = \mcDtSelf\unit{K}.
+\]
+$\Theta_{JA}$ is defined to still air on a JEDEC board. Using it against the board temperature next to U5 is
+conservative. So the copper and air next to U5 may reach:
+\begin{itemize}
+\item \mcTlocSix\,$^\circ$C with the T6 part, which is \mcRiseSix\,K above the \mcTamb\,$^\circ$C ambient of open item
+O2;
+\item \mcTlocThree\,$^\circ$C with the T3 part (\mcRiseThree\,K above ambient).
+\end{itemize}
+The crystal Y1 under U5 is rated to 85\,$^\circ$C, which allows only \mcRiseXtal\,K.
+
+The power stage is \mcDistFet\,mm away and is allowed to reach 100\,$^\circ$C at the thermistor. The heat path is open
+(O3), so this note cannot say how hot U5's corner of the board gets. \marg.
+
+\textbf{Stock} (DigiKey API, 11 Dec 2026):
+\begin{itemize}
+\item STM32G491CCT6: 404 in stock.
+\item STM32G491CCT3 and CCT3TR: 0 in stock, 52-week factory lead time.
+\item No 125\,$^\circ$C STM32G4 in 48 pins is stocked either (G431CBT3, G474CET3, G473CET3, G491CET3, G491CCU3: all 0).
+\end{itemize}
+The T3 part cannot be ordered now. Keep the T6, and:
+\begin{itemize}
+\item read the die temperature (ADC1\_IN16, TS\_CAL1/TS\_CAL2, DS Table 5) and stop the bridge at $T_J$ = 100\,$^\circ$C;
+\item on the first board, log the board temperature at U5 and Y1 during MAB's test (25\,$^\circ$C, up to the 100\,$^\circ$C
+FET shutdown);
+\item switch to STM32G491CCT3 when it is stocked. It has the same pins.
+\end{itemize}
+Review finding ``85\,$^\circ$C parts: STM32G491CCT6, ECX-32'': \textbf{confirmed}, and bounded above.
+
+\section{SWD (J6, Tag-Connect TC2030)}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+J6 pad & TC2030-CTX signal & Board net (U5 pin) \\
+\midrule
+1 & VCC & \texttt{+3V3} \\
+2 & SWDIO / TMS & SWDIO (PA13, pin 37) \\
+3 & nRESET & NRST (pin 7) \\
+4 & SWCLK / TCK & SWCLK (PA14, pin 38) \\
+5 & GND & GND \\
+6 & SWO / TDO & not connected (PB3 is SPI3\_SCK) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The pads match the TC2030-CTX table. After reset PA13 has an internal pull-up and PA14 a pull-down (DS Table 12 note 6),
+so no external resistors are needed (AN5093 sec.\ 6.4.2). NRST reaches J6 over the \mcRtPinSevenCSixSeven\,mm track,
+and the probe drives it open-drain. \ok.
+
+\section{Pin map against DS13122}
+
+Every U5 pin in design.py (line \mcLnPins) against DS Table 12, LQFP48 column. ``Used as'' is the function the board
+needs, as it appears in that pin's alternate- or additional-function list. The script checks that all 48 pins are
+assigned.
+
+\begin{center}
+\scriptsize\setlength{\tabcolsep}{2pt}
+\begin{tabular}{rllll|rllll}
+\toprule
+Pin & DS name & Net & Used as & p. & Pin & DS name & Net & Used as & p. \\
+\midrule
+\mcPinRows
+\bottomrule
+\end{tabular}
+\end{center}
+Review finding ``all 48 STM32G491 LQFP pins match'': \textbf{confirmed}.
+
+\section{Changes this note calls for}
+
+\begin{longtable}{p{1.4cm}p{4.3cm}p{4.6cm}p{4.6cm}}
+\toprule
+Ref & Change & Why (section) & Part, stock \\
+\midrule
+\endhead
+C67 & move next to U5 pin 7 (same part) & DS Fig.\ 27 note 3; now \mcDirPinSevenCSixSeven\,mm away (Reset) & GRM155R71C104KA88J, unchanged \\
+C60 & route from pin 36 straight down; via at the pad & track \mcRtPinThreeSixCSixZero\,mm, \mcLtPinThreeSixCSixZero\,nH; limit \mcLenLim\,mm (Supply) & unchanged \\
+C61 & move beside pin 24 & track \mcRtPinTwoFourCSixOne\,mm (Supply) & unchanged \\
+C66 & move to pins 19--21 (VSSA/VREF+/VDDA) & no capacitor at the analogue pins; nearest \mcRtPinTwoOneCOneSeven\,mm (Supply) & unchanged \\
+new R & 0 \ensuremath{\Omega}\ 0402 between U5.6 and Y1.3/C69 (future $R_{Ext}$) & drive level not provable; AN2867 sec.\ 3.5 (Clock) & Panasonic ERJ-2GE0R00X (R\_0R in design.py), 12\,529\,591 at DigiKey, 11 Dec 2026 \\
+R62 & 1 k\ensuremath{\Omega}\ $\to$ 1.5 k\ensuremath{\Omega}, 0402 1\,\% & PC13--15 total \mcSumMax\ $\to$ \mcSumNewMax\,mA vs 3 mA (GPIO) & Panasonic ERJ-2RKF1501X, 859\,874 at DigiKey, 11 Dec 2026 \\
+U5 & STM32G491CCT6 $\to$ STM32G491CCT3 when stocked & $T_J$ 105 $\to$ 130\,$^\circ$C (Temperature) & 0 at DigiKey, 52 weeks, 11 Dec 2026: not now \\
+firmware & UCPD1\_DBDIS = 1 before PWM & DS note 5; RM0440 p.\ 255 (UCPD) & -- \\
+firmware & ADC trigger $t_{SET}$ after low-side turn-on; PWM-mode-1 peak, not underflow & sampling plan & -- \\
+firmware & IRH\_EN = 1; die-temperature stop at 100\,$^\circ$C; no LSE / RTC on PC13--15 & Reset, Temperature, GPIO & -- \\
+docs & design.py note ``VBAT'' on C63; LED current comment & C62 serves VBAT; green is 0.65 mA typ & -- \\
+\bottomrule
+\end{longtable}
+
+\section{Not covered}
+
+\begin{itemize}
+\item The \texttt{+3V3}/\texttt{+3V3A} regulators, FB1 and the load budget (block 06). The current-sense amplifier's
+settling with 470 pF, its gain and offset (block 04). The VBUS divider and its overvoltage at the pin (block 03). CAN
+bit timing against the crystal's ppm budget (block 08).
+\item DC-bias derating of C64, C65 and C16: Cal-Chip publishes no curve.
+\item The crystal's frequency pulling in ppm: the ECX-32 datasheet gives no motional capacitance. The HSE swing at
+OSC\_IN, which sets the drive level, is a bench measurement.
+\item The MCU's real supply current: the bound above assumes every peripheral is on.
+\item The board temperature at U5 and Y1, which needs the heat path (O3).
+\item Flash wait states, clock-tree register settings and the full ADC register set: firmware, from RM0440.
+\item EMC and ESD of the debug and LED nets.
+\end{itemize}
+
+\end{document}

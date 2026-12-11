@@ -1,5 +1,8 @@
 # Simulation report
 
+The design record in `docs/design/` (11 Dec 2026) re-checked several results below by hand. Where it
+supersedes one, a dated note at the top of the section says so; the original text is kept as it was.
+
 ## Layout rev C (current board): switching loop and ringing
 
 Run 2-3 Dec 2026 on the routed rev C copper. Scripts: `sim/revc_extract.py` (KiCad python, dumps the
@@ -35,6 +38,10 @@ Checks before use:
   check on turn-off.
 
 ### Loop inductance (FastHenry, 100 MHz)
+
+> **Note, 11 Dec 2026.** A second check of the board re-extracted these loop inductances on the current
+> copper. The figures below are within +9 % of that re-extraction. Block 01 of the
+> design record uses them as they stand (2.0-3.0 nH).
 
 | Phase | Full board, 0.75 mm | Phase strip, 0.75 mm | Phase strip, 0.5 mm | Estimate | Rev B (hand model) |
 |---|---|---|---|---|---|
@@ -73,6 +80,15 @@ Sensitivity:
 
 ### What this means
 
+> **Note, 11 Dec 2026.** Blocks 01 and 02 adopt IDRIVE 150 / 300 mA from this section. Two points below are
+> superseded:
+> - The switching-loss cost was estimated with the old docs/thermal_layout.md method (40 kHz). Block 01
+>   computes it directly: at 50 kHz, 150/300 mA and 20 A rms, 1.4 W switching in the hottest FET at 48 V
+>   (1.7 W at 60 V), 15.5 W for all six FETs.
+> - Block 01 proposes keeping the snubbers DNP, with an MPN on C23/C27/C31: at 150/300 mA they do not lower
+>   the governing low-side turn-off peak (78 V with and without) and they add 1.19 W at 60 V. Block 02 still
+>   advises fitting them on the first boards. The change list keeps them DNP.
+
 - The rev C re-route did not make the switching loop worse. It is 2-3 nH, the same as the rev B estimate.
 - The rev B gate-drive setting (IDRIVEP 300 / IDRIVEN 600 mA) is not safe for 80 A peaks at 60 V.
   - Phase B's turn-on edge is fast enough (4.4 A/ns) that its high-side spike depends on how softly the
@@ -103,6 +119,12 @@ datasheet says the gate loop returns at SPx, but the pull-up current comes from 
 capacitor (C45) is tied to ground.
 
 ## DC-bus resonance and PWM frequency for the CubeMars motors (3 Dec 2026)
+
+> **Note, 11 Dec 2026.** Block 03 of the design record supersedes the bus-ripple hand check below. Î/(8 C fsw)
+> is a bound only at unity power factor. With reactive current the charge swing doubles, to Î/(4 C fsw), and
+> the switched model reaches 0.96 of that. The "about 1.0 V" for the bank alone at 40 kHz is 1.73 V at the
+> AK10-9's 10.6 A. Block 03 confirms the bank capacitance per part (0.80 / 0.62 uF at 48 / 60 V, within 1 %),
+> the motor / bank modes (3.42 / 2.70 / 1.80 / 1.40 kHz) and the wiring rule against a 0.3 m lead.
 
 Method from an earlier 48 V inverter DC-link resonance study (unpublished). Scripts: `sim/inverter_ripple.py` (ideal SVPWM
 inverter and motor), `sim/bus_ripple.py` (bus network, poles, ripple), `sim/fsw_select.py`
@@ -224,6 +246,12 @@ None of this has been measured.
 
 ## Layout rev B
 
+> **Note, 11 Dec 2026.** The hot-plug row below (96 V with the 5.0SMDJ60A) is superseded. It used a fixed
+> 20 uF bank. Block 03 of the design record repeats it with the TDK part's DC-bias-dependent capacitance
+> (55.5 uF at 0 V, 15.6 uF at 60 V): a hot plug onto 60 V reaches 98-133 V, depending on loop resistance, lead
+> length and TVS temperature (125.7-131.8 V on a 2 m lead with 41 mOhm loop). Every part on the bus is
+> exceeded. Pre-charge is now a requirement (docs/firmware.md, "Pre-charge").
+
 Changes driven by the rev A results below: D1 is now a 5.0SMDJ60A (SMC), the power stage
 uses two top-side shunts (phases A and C) standing between the high-side FETs, and phase
 B's low side returns straight into the GND plane.
@@ -305,6 +333,12 @@ use a 1206 or 2x 0805 if the snubbers stay.
 
 ## 3. DC-bus transients (LTspice)
 
+> **Note, 11 Dec 2026.** The hot-plug rows below are superseded by block 03 of the design record: with the
+> bank's real capacitance against DC bias, a 60 V hot plug reaches 98-133 V whatever the TVS (see the note
+> under "Layout rev B"). Block 03 reproduces this section's fixed-20 uF case (96.9 V against 96.4 V here).
+> The regen results agree in kind with block 03, which confirms the 470 uF rule: 20.3 uF per amp of braking
+> current, 407 uF at 20 A.
+
 Bus: 24x 2.2 uF 100 V X7S, about 20 uF left at 60 V bias.
 
 | Case | Peak bus voltage |
@@ -336,6 +370,12 @@ Findings that change the design or its operating rules:
 
 ## 4. Current loop (MATLAB)
 
+> **Note, 11 Dec 2026.** The sampling remark at the end of this section is superseded by blocks 04 and 07:
+> the board has two shunts, the all-low-side state sits at the counter peak in PWM mode 1, and the CSA at
+> gain 20 needs 1699 ns to settle, which caps the A/C duty at 90.6 % with a late trigger (83.0 % centred) at
+> 50 kHz. The +/-165 A here is the ADC full scale; the amplifier's linear range is +/-140 A nominal,
+> +/-125 A worst case (block 04).
+
 Discrete PI at 40 kHz, 1.5-sample delay, 0.5 mOhm shunt, CSA gain 20, 12-bit ADC
 (80.6 mA/LSB, +/-165 A), 50 mA rms analog noise, SVPWM voltage limit at 48 V. Motor
 R = 0.20 Ohm, L = 90 uH (assumed 8108-class actuator motor; replace with measured values).
@@ -362,6 +402,10 @@ modulation at 92 % duty; above that, reconstruct the third phase from the other 
 
 ## 6. Copper loss in the power path (by calculation)
 
+> **Note, 11 Dec 2026.** The "~9 W semiconductor loss" this section compares against is superseded: block 01
+> puts the six FETs at 15.5 W and the board at 17.0 W (20 A rms, 48 V, 50 kHz, Tj 150 C). Block 01 counts the
+> phase copper at 0.39 W at that point.
+
 Sheet resistance: 2 oz outer 0.25 mOhm/sq, 1 oz inner 0.49 mOhm/sq.
 
 | Path | Estimate | Loss at 20 A RMS | at 80 A peak |
@@ -372,6 +416,10 @@ Sheet resistance: 2 oz outer 0.25 mOhm/sq, 1 oz inner 0.49 mOhm/sq.
 Negligible next to the ~9 W semiconductor loss in docs/thermal_layout.md.
 
 ## Changes these results call for
+
+> **Note, 11 Dec 2026.** Row 2 is superseded by IDRIVEP 150 / IDRIVEN 300 mA (rev C section; blocks 01, 02).
+> Row 5 is confirmed by block 03 (20.3 uF per amp of braking current) and joined by the pre-charge
+> requirement. The current list of board changes is `docs/design/09_change_list.md`.
 
 | # | Change | Why |
 |---|---|---|
