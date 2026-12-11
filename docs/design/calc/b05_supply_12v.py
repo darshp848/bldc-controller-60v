@@ -103,14 +103,28 @@ LI_F = [1.000, 0.962, 0.941, 0.909, 0.898, 0.873, 0.847, 0.805, 0.774, 0.695]
 
 
 OLD = dict(name="WE 74438356220", L=L_NOM, tol=L_TOL, rdc=RDC, I=LI_I, F=LI_F, isat=ISAT10, irp=IRP)
-# ---- new L1, owner decision 11 Dec 2026 (larger inductor): Eaton SDCHA1V8040-101-R. Values from DigiKey's product
-# data (read 11 Dec 2026); Eaton's datasheet ELX1097 could not be fetched (eaton.com refused automated download).
-# DigiKey gives one DCR figure (300 mohm), used as the maximum. No L(I) curve: ASSUMED flat to 1.0 A, -20 % at Isat
-# (1.45 A, the usual Eaton definition, to be confirmed), falling beyond.
-NEW = dict(name="Eaton SDCHA1V8040-101-R", L=100e-6, tol=0.20, rdc=(0.30, 0.30), I=[0.0, 1.0, 1.30, 1.45, 1.6, 2.0],
-           F=[1.0, 1.0, 0.9, 0.8, 0.65, 0.40], isat=1.45, irp=1.2)
-ALT82 = dict(NEW, name="Eaton SDCHA1V8040-820-R", L=82e-6, rdc=(0.23, 0.23), isat=1.6, irp=1.4,
-             I=[0.0, 1.1, 1.45, 1.6, 1.8, 2.2], F=[1.0, 1.0, 0.9, 0.8, 0.65, 0.40])
+# ---- new L1, owner decision 11 Dec 2026 (larger inductor): Eaton SDCHA1V8040-101-R.
+# Eaton Technical Data ELX1097 (effective December 2022), downloaded 11 Dec 2026 from
+#   https://www.eaton.com/content/dam/eaton/products/electronic-components/resources/data-sheet/
+#   eaton-sdcha1v80-automotive-semi-shielded-power-inductor-data-sheet-elx1097-en.pdf
+#   sha256 3ae6a4d98f2cc2f06a80f694fc13f33e67dc0e084badc988b37b40c5467d6b56 (1 684 407 bytes, 11 pages)
+# p.2 table: OCL 100 uH +/-20 % (100 kHz, 1 Vrms, 0 A, 25 C, note 1); FLL min 56 uH at Isat (note 2);
+#   Irms 1.2 A (DC for ~40 C rise, note 3); Isat 1.45 A (peak for ~30 % max roll-off at 25 C, note 4);
+#   DCR 300 mohm +/-20 % at 25 C -> typ 0.300, max 0.360 ohm; note 6: "rated operating voltage (across inductor)
+#   20 V ref."; p.1: operating -55..+125 C (ambient plus self-rise); p.3: A = B = 8.0 +/-0.3, C (height) 3.7 +/-0.3
+#   (4.0 max) mm, land pattern L 8.5 (outer), G 2.8 (gap), H 6.6 (pad width) mm.
+# L(I)/L(0): traced from the raster curve on p.7 ("SDCHA1V8040-101-R", typical part; linear axes 0-1.6 A, 0-120 uH;
+#   axis grid located by pixel, curve read every 0.1-0.2 A; scratch script trace101.py). The curve ends at 1.6 A;
+#   the 2.0 A point (0.40) is ASSUMED, kept from the first issue (steeper than the curve's last slope).
+#   The same ratio is applied to the -20 % part: 80 uH x 0.70 = 56 uH at Isat, Eaton's FLL minimum.
+NEW = dict(name="Eaton SDCHA1V8040-101-R", L=100e-6, tol=0.20, rdc=(0.30, 0.36),
+           I=[0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.3, 1.4, 1.45, 1.5, 1.6, 2.0],
+           F=[1.0, 0.994, 0.968, 0.936, 0.889, 0.831, 0.771, 0.739, 0.709, 0.693, 0.677, 0.649, 0.40],
+           isat=1.45, irp=1.2, vrated=20.0)
+# SDCHA1V8040-820-R, same p.2 table (82 uH, Irms 1.4 A, Isat 1.6 A, DCR 230 mohm +/-20 %) and p.7 curve (0-1.8 A)
+ALT82 = dict(NEW, name="Eaton SDCHA1V8040-820-R", L=82e-6, rdc=(0.23, 0.276), isat=1.6, irp=1.4,
+             I=[0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.2],
+             F=[1.0, 1.0, 0.985, 0.960, 0.921, 0.872, 0.817, 0.757, 0.694, 0.633, 0.40])
 L68 = dict(NEW, name="68 uH (test)", L=68e-6)
 
 
@@ -123,6 +137,10 @@ put("Lnom", L_NOM * 1e6, "%.0f"); put("Lmin", L_NOM * (1 - L_TOL) * 1e6, "%.1f")
 put("Lnewnom", NEW["L"] * 1e6, "%.0f"); put("Lnewmin", NEW["L"] * 0.8 * 1e6, "%.0f")
 put("Rdcnew", NEW["rdc"][1] * 1e3, "%.0f"); put("Rdcnewhot", NEW["rdc"][1] * CU_HOT * 1e3, "%.0f")
 put("Isatnew", NEW["isat"], "%.2f"); put("Irpnew", NEW["irp"], "%.1f")
+put("Rdcnewtyp", NEW["rdc"][0] * 1e3, "%.0f"); put("Vratednew", NEW["vrated"], "%.0f")
+put("Lfacnewpsevn", lfac(0.7) * 100, "%.0f"); put("Lfacnewone", lfac(1.0) * 100, "%.0f")
+put("Lfacnewonethree", lfac(1.3) * 100, "%.0f"); put("Lfacnewsat", lfac(NEW["isat"]) * 100, "%.0f")
+put("Lfllnew", NEW["L"] * (1 - NEW["tol"]) * lfac(NEW["isat"]) * 1e6, "%.0f")
 put("Rdctyp", RDC[0] * 1e3, "%.0f"); put("Rdcmax", RDC[1] * 1e3, "%.0f"); put("Rdchot", RDC[1] * CU_HOT * 1e3, "%.0f")
 put("CuHot", CU_HOT, "%.2f")
 put("Lfaconethree", lfac(1.3, OLD) * 100, "%.0f"); put("Lfacpsevn", lfac(0.7, OLD) * 100, "%.0f")
@@ -574,6 +592,11 @@ print("  82 uH: dI60 %.3f A, Ipk %.3f A, Ifall %.3f A (limit 0.70), I at start o
 irms = math.sqrt(REC.iload60 ** 2 + REC.di60 ** 2 / 12)
 put("Irms", irms, "%.3f"); put("PL", irms ** 2 * NEW["rdc"][1] * CU_HOT * 1e3, "%.0f")
 put("Vlsixty", VBUS_MAX - REC.vlo, "%.1f"); put("Vltvs", V_TVS - REC.vlo, "%.1f")
+# ELX1097 p.2 note 6: rated operating voltage across the inductor 20 V (reference). The highest bus at which the
+# on-time voltage VIN - VOUT stays within it, at the low output setpoint:
+put("Vlratio", (VBUS_MAX - REC.vlo) / NEW["vrated"], "%.1f")
+put("Vbusatrated", REC.vlo + NEW["vrated"], "%.1f")
+put("Vltwelve", VBUS_MIN - REC.v12w, "%.1f")
 
 # =====================================================================================================================
 section("input capacitors")

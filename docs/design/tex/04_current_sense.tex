@@ -66,15 +66,16 @@ Shunt power, P2, 2 s, bound, amp / rms & \csPtwoAmpmax\ / \csPtwoRmsmax\ W & \cs
 Shunt power, P3 locked rotor, 2 s, bound, amp & \csPthreeAmpmax\ W & \csPpulseOne\ W & \ok \\
 Shunt power, P3 locked rotor, 2 s, bound, rms & \csPthreeRmsmax\ W, \csEthreeRms\ J & \csPpulseOne\ W, \csEpulseOne\ J & \marg \\
 Kelvin land pattern against Bourns p.2 & pads and gap match; taps \cstapy\ mm off the pad centre line & tap inside the \cstermhalf\ mm half-width of the terminal & \ok \\
-CSA range at $G=20$, worst case & \csrngwTwenty\ A & \csInAmp\ A (amp) / \csInRms\ A (rms) & \ok\ / \bad \\
-CSA range at $G=10$, worst case & \csrngwTen\ A & \csInRms\ A & \ok \\
-Shunt voltage at the \csInRms\ A trip & \csvdiffpk\ mV & $\pm$\csvdiffmax\ mV ($V_{DIFF}$) & \ok \\
-Measurement error at the 80 A peak, as built, $G=20$ & \csbRawTwentyEi\ A & 20 \% trip margin, \csTripMargin\ A & \ok \\
-Error at 20 A, as built / after zero-cal & \csbRawTwentyTw\ / \csbZcTwentyTw\ A & none set in 00 (new open item O11) & open \\
-Duty cap on A, C at 50 kHz, $G=20$, sample at the PWM centre & \csdcTwenty\ \% & \csdfw\ \% (docs/firmware.md) & \bad \\
-Same, sample moved to the end of the window & \csdsTwenty\ \% & \csdfw\ \% & \marg \\
-Duty cap at $G=10$, centre / moved & \csdcTen\ / \csdsTen\ \% & \csdfw\ \% & \bad\ / \ok \\
-Usable modulation, best case above & \csdsTen\ \% & \csmusable\ (R4, ASSUMED) & \bad \\
+Firmware trip for the derated peak (\csIcmd\ A command), section~\ref{sec:trip} & \csItrip\ A (was \csItripOld) & lowest true trip \csItripLo\ A above \csItruemax\ A in normal running & \ok \\
+CSA range at $G=\csGfw$, worst case & \csrngwFw\ A & $1.2\times$ the highest true trip current, \csfwRngNeedTwenty\ A & \ok \\
+CSA range at $G=40$, worst case & \csrngwForty\ A & \csfwRngNeedForty\ A & \bad\ (gain not used) \\
+CSA range at $G=20$ against the benchmark, amp / rms & \csrngwTwenty\ A & \csInAmp\ / \csInRms\ A & \ok\ / \bad\ (benchmark only) \\
+Shunt voltage at the \csInRms\ A benchmark current & \csvdiffpk\ mV & $\pm$\csvdiffmax\ mV ($V_{DIFF}$) & \ok \\
+Error at 20 A, zero-cal / zero- and gain-cal & \csachZcCont\ / \csachCalCont\ A & O11 requirement: \csreqZcCont\ / \csreqCalCont\ A & \ok \\
+Error at the \csIcmd\ A peak, zero-cal / zero- and gain-cal & \csachZcCmd\ / \csachCalCmd\ A & O11: \csreqZcCmd\ / \csreqCalCmd\ A & \ok \\
+Duty cap on A, C at 50 kHz, $G=\csGfw$, sample at the PWM centre & \cscapFwC\ \% & & not used \\
+Same, late trigger (adopted) & \cscapFw\ \% & sets the usable modulation (O12) & \ok \\
+Usable modulation & \cscapFw\ \% of the SVPWM limit & \csmusable\ (R4, ASSUMED) & \bad: R4 lowered (O12) \\
 Load on each SOx output & \csCf\ pF (\csCratio$\times$), no series R & 60 pF, the only load TI characterises & \bad \\
 SOx current to slew \csCf\ pF at \csSR\ V/$\mu$s & \csIload\ mA & \csIso\ mA ($I_{SO}$, rec.\ max) & \marg \\
 ADC kick recovery with the proposed \csRf\ $\Omega$ & \cstneed\ ns & \csts\ ns sample time & \ok \\
@@ -82,19 +83,24 @@ Proposed \csRf\ $\Omega$ against $R_{AIN}$ max & \csRf\ $\Omega$ & \csRainMax\ $
 Dual simultaneous sampling of SOA and SOC & ADC2\_IN1 + ADC1\_IN3 & both on fast channels, different ADCs & \ok \\
 Magnetic pick-up at the sample instant, A / C & \csIsampA\ / \csIsampC\ mA & \csoffCalTwenty\ A residual offset & \ok \\
 Bias-current error from unequal sense traces & \csIbiaserr\ mA & \csoffCalTwenty\ A & \ok \\
-Firmware trip, amp reading: true current at trip & \csfwLoAmp--\csfwHiAmp\ A & above the 80 A peak & \ok \\
-VDS trip at the recommended \csrecAmp\ V (10 V gate), amp & \csrecLoAmp--\csrecHiAmp\ A & above the \csInAmp\ A firmware trip & \ok \\
+Firmware trip: true current at which it may fire & \csItripLo--\csItripHi\ A & above \csItruemax\ A; inside the range & \ok \\
+VDS trip (VDS\_LVL from block 02) & block 02 & above the firmware trip & see block 02 \\
 VSENSE over-current, lowest setting & \csSenMin\ A & a trip near the ratings & \bad \\
 \bottomrule
 \end{longtable}
 }
 
-The FAIL lines have three causes. The gain of 20 that docs/firmware.md uses cannot reach the 136~A the rms reading
-needs at worst case (section~\ref{sec:gain}). The amplifier needs more time to settle than the 90~\% duty cap leaves,
-and no duty cap that the amplifier allows reaches the 0.95 modulation that requirement R4 assumes
-(section~\ref{sec:settle}). And the 470~pF sits directly on the amplifier outputs with no resistor
-(section~\ref{sec:filter}). The VSENSE line is a fact about the part, not a fault of the board: its lowest threshold is
-500~A on a 0.5~m$\Omega$ shunt.
+\textbf{Derated peak (owner decision, 11 Dec 2026).} MAB's 80~A for 2~s is now a benchmark. The board's peak is block
+01's 2~s locked-rotor limit with the thermal-via arrays, \csIcmdLo--\csIcmd~A from 40~$^\circ$C depending on bus and
+duty. These are DC leg currents, so they are instantaneous (amplitude) values, which is what the current sense and the
+trips compare. Firmware never commands more than \csIcmd~A, and its junction-temperature estimate holds the current lower
+when the case needs it. This note sets the firmware trip, the CSA gain, the duty cap (O12) and the accuracy requirement
+(O11) from that. The shunt-power and amp/rms rows above still check the 80~A benchmark.
+
+The FAIL lines left: $G=40$ cannot hold the trip in its worst-case range, so it is not used
+(section~\ref{sec:trip}). No duty cap the amplifier allows reaches R4's 0.95 modulation (section~\ref{sec:settle}, O12).
+The 470~pF on the amplifier outputs is fixed by R43--R45 (section~\ref{sec:filter}; change list \S3). The VSENSE line is
+a fact about the part, not a fault of the board: its lowest threshold is 500~A on a 0.5~m$\Omega$ shunt.
 
 \section*{Inputs}
 
@@ -106,7 +112,13 @@ Quantity & Value & Tag & Source \\
 \endhead
 Continuous / peak phase current & \csIcont\ A rms / \csIpk\ A, \cstpk\ s & \pub & 00\_requirements R2 \\
 Locked-rotor leg current & \csIlrAmp\ / \csIlrRms\ A DC & \calc & 00\_requirements R2, P3 (amp / rms reading) \\
-Sense range needed (1.2 $\times$ peak) & \csInAmp\ / \csInRms\ A & \calc & requirements.json, \texttt{sense\_range\_needed\_if\_amp/rms} \\
+Sense range needed (1.2 $\times$ peak), benchmark & \csInAmp\ / \csInRms\ A & \calc & requirements.json, \texttt{sense\_range\_needed\_if\_amp/rms} \\
+Board peak: 2 s locked-rotor limit with via arrays & \csIcmdLo--\csIcmd\ A DC & \dec & 11 Dec 2026 (00\_requirements R2); values from block 01, \texttt{01\_numbers.tex} (\texttt{psIlimVias...}), read by the script \\
+Largest commanded current & \csIcmd\ A & \dec & the top of the range above; the firmware clamp \\
+Current-loop overshoot allowance & \csKos\ \% & \asm & PI loop tuned for $\le$ 10 \% overshoot on a step to the limit \\
+Largest current ripple, 60 V & \csIrippp\ A p-p & \calc & requirements.json, AK70-10, $V/(6L_{ph}f)$ \\
+Sample-noise allowance & \csInoise\ A & \asm & TI gives no CSA noise; about 12 LSB at $G=20$ \\
+Range margin over the highest true trip current & $\times$\csKrng & \asm & the same 20 \% the 1.2 $\times$ peak rule used \\
 PWM frequency & \csfpwm\ kHz & \study & 00\_requirements R4 \\
 Usable modulation & \csmusable & \asm & 00\_requirements R4 \\
 Largest locked-rotor duty difference & \csdutydiff & \calc & requirements.json, example motors at 80 A, 48 V \\
@@ -283,12 +295,12 @@ in firmware, but the swing it uses is gone.
 \small
 \begin{tabular}{lllllll}
 \toprule
-$G$ & range, nominal & range, worst & per LSB & ADC full scale & $G_{max}V_{OFF}$ & against the need \\
+$G$ & range, nominal & range, worst & per LSB & ADC full scale & $G_{max}V_{OFF}$ & need: trip / benchmark \\
 \midrule
-5 & $\pm$\csrngFive\ A & $\pm$\csrngwFive\ A & \csresFive\ mA & $\pm$\csfsFive\ A & \csVoffoutFive\ mV & both \ok \\
-10 & $\pm$\csrngTen\ A & $\pm$\csrngwTen\ A & \csresTen\ mA & $\pm$\csfsTen\ A & \csVoffoutTen\ mV & both \ok \\
-20 & $\pm$\csrngTwenty\ A & $\pm$\csrngwTwenty\ A & \csresTwenty\ mA & $\pm$\csfsTwenty\ A & \csVoffoutTwenty\ mV & amp \ok, rms \bad \\
-40 & $\pm$\csrngForty\ A & $\pm$\csrngwForty\ A & \csresForty\ mA & $\pm$\csfsForty\ A & \csVoffoutForty\ mV & both \bad \\
+5 & $\pm$\csrngFive\ A & $\pm$\csrngwFive\ A & \csresFive\ mA & $\pm$\csfsFive\ A & \csVoffoutFive\ mV & \csfwOkFive\ / amp, rms \ok \\
+10 & $\pm$\csrngTen\ A & $\pm$\csrngwTen\ A & \csresTen\ mA & $\pm$\csfsTen\ A & \csVoffoutTen\ mV & \csfwOkTen\ / amp, rms \ok \\
+20 & $\pm$\csrngTwenty\ A & $\pm$\csrngwTwenty\ A & \csresTwenty\ mA & $\pm$\csfsTwenty\ A & \csVoffoutTwenty\ mV & \csfwOkTwenty\ / amp \ok, rms \bad \\
+40 & $\pm$\csrngForty\ A & $\pm$\csrngwForty\ A & \csresForty\ mA & $\pm$\csfsForty\ A & \csVoffoutForty\ mV & \csfwOkForty\ / both \bad \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -296,8 +308,11 @@ $G$ & range, nominal & range, worst & per LSB & ADC full scale & $G_{max}V_{OFF}
 \begin{itemize}
 \item Resolution: $I_{LSB} = V_{REF+}/(2^{12}\,G\,R_s)$, with $V_{REF+}$ = +3V3A, the same net as the driver's VREF
 (BOARD l.199, l.241). One LSB is \csLSB~mV.
-\item The highest gain that still covers the need at worst case is $G = \csGamp$ for the amplitude reading
-(\csInAmp~A) and $G = \csGrms$ for the rms reading (\csInRms~A).
+\item ``Trip'': the worst-case range against $1.2\times$ the highest true current at which the firmware trip may not
+yet have fired (section~\ref{sec:trip}), \csfwRngNeedTwenty~A. ``Benchmark'': the old need, 1.2 $\times$ MAB's 80~A
+under each reading.
+\item Against the benchmark only, the highest gain that covers it is $G = \csGamp$ for the amplitude reading
+(\csInAmp~A) and $G = \csGrms$ for the rms reading (\csInRms~A). The derated peak replaces that need.
 \item docs/firmware.md's figures for $G=20$ (\csmVperA~mV/A, $\pm$140~A, about 80~mA per LSB) are right as nominal
 values. The review's ``gain 20 gives $\pm$140 A'' is confirmed at nominal, but the worst case is \csrngwTwenty~A,
 which is short of the rms reading.
@@ -307,11 +322,12 @@ mode is half of that plus any ground offset between the shunt's GND end and U4's
 \item VREF: +3V3A is at least $3.3\times(1-0.015) = \csVrefmin$~V, inside the 3--5.5~V the driver asks for.
 \end{itemize}
 
-\textbf{Gain to use.} Until O1 is decided, use $G=10$. It covers both readings. After zero calibration its error in amps
-is almost the same as at $G=20$, because the offset is input-referred (section~\ref{sec:err}). It settles in half the
-time, which raises the duty cap (section~\ref{sec:settle}). It costs resolution: \csresTen~mA per LSB against
-\csresTwenty. If O1 is settled as amplitude, $G=20$ is also acceptable. The gain is a register field
-(CSA\_GAIN), so this needs no hardware change.
+\textbf{Gain to use: $G=\csGfw$} (section~\ref{sec:trip}). It is the highest gain, so the finest resolution
+(\csresFw~mA per LSB), whose worst-case range (\csrngwFw~A) still holds the firmware trip with the 20~\% margin:
+\csrngMarg~$\times$ the highest true trip current. $G=40$ would halve the LSB but clips at \csrngwForty~A worst case,
+under the \csfwRngNeedForty~A needed. The first version of this note asked for $G=10$ while MAB's 80~A might be an rms
+figure (O1). With the peak derated, O1 no longer sets the gain. CSA\_GAIN is a register field, so this needs no hardware
+change.
 
 \section{Offset, drift, gain error and the error budget}
 \label{sec:err}
@@ -364,7 +380,42 @@ $G=10$, at 80 A & \csbRawTenEi\ A (\cspRawTenEi\ \%) & \csbZcTenEi\ A (\cspZcTen
 \item $i_B = -(i_A + i_C)$ adds the errors of both measured phases: up to twice the figures above.
 \item The residual after full calibration is a lower bound: TI does not give the amplifier's gain drift separately
 from its $\pm$3~\% band, and the drift is typical only.
-\item 00\_requirements sets no accuracy requirement for the current measurement. That is new open item O11.
+\end{itemize}
+
+\subsection*{Accuracy requirement (O11, closed)}
+\label{sec:o11}
+
+00\_requirements set no accuracy for the current measurement, and MAB publishes none for the MD80. The owner's
+decision (11 Dec 2026, ``finish it''): \textbf{the requirement is what this board achieves at $G=\csGfw$}, rounded up,
+so that a bench test can pass or fail it. The error is $|I_{meas} - I_{true}| \le A + B\,|I_{true}|$, with $A$ the
+zero-cal offset term and $B$ the gain term of the budget above:
+\[
+A = \lceil I_{off,cal} \rceil_{0.1\,\mathrm{A}} = \lceil\csoffFw\rceil = \csreqA\unit{A},\qquad
+B_{cal} = \lceil\varepsilon_{g,cal}\rceil_{0.5\,\%} = \lceil\csegCal\rceil = \csreqBcal\ \%,
+\]
+\[
+B_{zc} = \lceil\varepsilon_{g}\rceil_{0.5\,\%} = \lceil\csegRaw\rceil = \csreqBzc\ \%.
+\]
+
+\begin{center}
+\small
+\begin{tabular}{L{3.6cm}L{3.2cm}L{1.9cm}L{2.2cm}L{3.4cm}}
+\toprule
+State & Requirement & at 20 A (P1) & at \csIcmd\ A (peak) & achieved (20 / \csIcmd\ A) \\
+\midrule
+zero- and gain-calibrated (production) & $\pm$(\csreqA\ A + \csreqBcal\ \%) & \csreqCalCont\ A & \csreqCalCmd\ A & \csachCalCont\ / \csachCalCmd\ A \\
+zero-calibrated only (no bench gain cal) & $\pm$(\csreqA\ A + \csreqBzc\ \%) & \csreqZcCont\ A & \csreqZcCmd\ A & \csachZcCont\ / \csachZcCmd\ A \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item It holds for $i_A$ and $i_C$ from $-40$ to the die temperature of the budget (\csdTdrift~K above calibration).
+$i_B = -(i_A+i_C)$ may carry twice the error.
+\item Bench check (first board): the bench gain calibration itself, then a second DC current, for example 20~A and
+\csIcmd~A, through phase A and through phase C, at 25~$^\circ$C and with the board hot.
+\item The firmware trip (section~\ref{sec:trip}) uses the zero-cal-only figures, so it stays right on a board whose gain
+has not been calibrated.
 \end{itemize}
 
 \subsection*{The calibration firmware must do}
@@ -404,8 +455,9 @@ t_{SET}(\Delta V) = t_{SET,0.5V}(G) + \frac{\max(0,\ \Delta V - 0.5\unit{V})}{SR
 propagation delay. The ADC trigger comes from the same timer and is not delayed. $t_{edge}$ = \cstedge~ns: the switch
 node's transition (ASSUMED).
 \item $t_{SET}$: TI's settling time to 1~\% for a 0.5~V step. A larger step adds its extra slewing at $SR$.
-$\Delta V = I\,G\,R_s$, with $I$ the firmware trip current of the reading each gain serves (\csInRms~A for $G\le 10$,
-\csInAmp~A for $G=20$, the full range for $G=40$).
+$\Delta V = I\,G\,R_s$, with $I$ the firmware trip, \csItrip~A (the full nominal range where that is smaller). Above the
+trip the bridge stops, so no larger step has to be read settled. The first version used the 80~A benchmark's 96~A
+trip at $G=20$, which gave \csdsOld~\% late.
 \item $t_{RC} = \ln(100)\,R(C+C_{ADC}) = \cstRC$~ns: the proposed output filter settling to 1~\%
 (section~\ref{sec:filter}).
 \end{itemize}
@@ -429,8 +481,8 @@ with $t_{lat}$ = \cstlat~ns (2.5 ADC cycles, DS13122 Table 60) and $t_s$ = \csts
 $G$ & $\Delta V$ & $t_{SET}$ & $t_{pre}$ & $d_{max}$, centre & $d_{max}$, late & \\
 \midrule
 5 & \csdvFive\ V & \cstsetFive\ ns & \cstpreFive\ ns & \csdcFive\ \% & \csdsFive\ \% & \\
-10 & \csdvTen\ V & \cstsetTen\ ns & \cstpreTen\ ns & \csdcTen\ \% & \csdsTen\ \% & recommended \\
-20 & \csdvTwenty\ V & \cstsetTwenty\ ns & \cstpreTwenty\ ns & \csdcTwenty\ \% & \csdsTwenty\ \% & firmware.md \\
+10 & \csdvTen\ V & \cstsetTen\ ns & \cstpreTen\ ns & \csdcTen\ \% & \csdsTen\ \% & \\
+20 & \csdvTwenty\ V & \cstsetTwenty\ ns & \cstpreTwenty\ ns & \csdcTwenty\ \% & \csdsTwenty\ \% & chosen \\
 40 & \csdvForty\ V & \cstsetForty\ ns & \cstpreForty\ ns & \csdcForty\ \% & \csdsForty\ \% & \\
 \bottomrule
 \end{tabular}
@@ -441,17 +493,19 @@ $G$ & $\Delta V$ & $t_{SET}$ & $t_{pre}$ & $d_{max}$, centre & $d_{max}$, late &
 \end{center}
 
 \begin{itemize}
-\item docs/firmware.md caps the A and C duty at 90~\%, a \cswinfw~$\mu$s low-side window. With $G=20$ and the sample at
-the centre, the settled output needs the duty at or below \csdcTwenty~\%. That FAILS. Moving the trigger late gives
-\csdsTwenty~\%, just enough. At $G=10$: \csdcTen~\% centred, \csdsTen~\% late.
-\item The same centre-sample cap at 40 / 60~kHz is \csdcTwentyfForty\ / \csdcTwentyfSixty~\% at $G=20$ and
-\csdcTenfForty\ / \csdcTenfSixty~\% at $G=10$. The 92~\% and 88~\% that firmware.md gives for 40 and 60~kHz are also
-too high at $G=20$.
-\item \textbf{Usable modulation.} Phase B may go to 100~\%, so the zero sequence can be shifted down until the lowest
-phase sits at 0. When A or C is the highest phase, the spread between the highest and lowest duty is at most
-$d_{max}$. At the SVPWM linear limit that spread reaches 1. So the usable fraction of the SVPWM limit is $d_{max}$.
-Even the best case here (\csdsTen~\%) is below the \csmusable\ that R4 assumes, so R4's figure should be lowered to
-the duty cap firmware adopts.
+\item \textbf{Adopted at $G=\csGfw$: the late trigger, A and C duty capped at \cscapFw~\%} (a \cswinFw~ns low-side
+window). The trigger sits \cstrigFw~ns after the timer edge that opens the low-side window. With the sample at the centre
+the cap would be \cscapFwC~\%. At $G=10$: \csdcTen~\% centred, \csdsTen~\% late.
+\item The late cap at 40 / 60~kHz is \cscapFwfForty\ / \cscapFwfSixty~\% at $G=\csGfw$; the centre-sample cap is
+\csdcTwentyfForty\ / \csdcTwentyfSixty~\%.
+\item \textbf{Usable modulation (O12).} Phase B may go to 100~\%, so the zero sequence can be shifted down until the
+lowest phase sits at 0. When A or C is the highest phase, the spread between the highest and lowest duty is at most
+$d_{max}$. At the SVPWM linear limit that spread reaches 1. So the usable fraction of the SVPWM limit is $d_{max}$:
+\textbf{\cscapFw~\%}, not the \csmusable\ that R4 assumes. R4's 95~\% is not reachable with two low-side shunts at any
+gain that holds the trip ($G\le20$; \csdsFive~\% at $G=5$ is the most any gain gives). Since the gain stays at 20, the
+cap changes only through the smaller step: \csdsOld~\% at the old 96~A trip, \cscapFw~\% at \csItrip~A. The phase
+voltage this allows is $V_{ph} = V_{bus}/\sqrt3\times\cscapFw\ \%$: \csVphCapTwelve, \csVphCapFortyEight\ and
+\csVphCapSixty~V at a 12, 48 and 60~V bus (R4 gave 6.6, 26.3 and 32.9~V).
 \item The sampling point: firmware.md says ``counter underflow (all low-side FETs on)''. In the STM32 timer's
 PWM mode 1 the output is active while the counter is below the compare value. So at underflow the high sides are on,
 and the all-low-side state is centred on the counter peak. Underflow is right only in PWM mode 2. Firmware must place
@@ -590,53 +644,59 @@ In2/In3 run, to bring its area to phase A's.
 \section{Over-current trips}
 \label{sec:trip}
 
-\textbf{Firmware (CSA path).} Every PWM period, compare $|i_A|$, $|i_C|$ and $|i_B| = |i_A + i_C|$ with $I_{trip}$
-= 1.2 $\times$ the peak: \csfwTripAmp~A (amp reading, $G=20$ or 10) or \csfwTripRms~A (rms reading, $G=10$). After
-zero-cal, with the uncalibrated gain error, a measured $I_{trip}$ corresponds to a true current of
-\[
-\frac{I_{trip} - I_{off}}{1+\varepsilon_g}\ \text{to}\ \frac{I_{trip} + I_{off}}{1-\varepsilon_g}:
-\quad \csfwLoAmp\text{--}\csfwHiAmp\unit{A}\ (\text{amp}),\quad \csfwLoRms\text{--}\csfwHiRms\unit{A}\ (\text{rms})
-\]
-Both stay above their peak (\csIlrAmp\ / \csIlrRms~A), so ordinary peaks do not trip. The check lags by up to one PWM period
-(\csTpwm~$\mu$s).
+\textbf{Firmware (CSA path).} Every PWM period, compare $|i_A|$, $|i_C|$ and $|i_B| = |i_A + i_C|$ with $I_{trip}$.
+The first version set $I_{trip} = 1.2\times80$~A $=\csItripOld$~A from the benchmark. The board's peak is now derated
+(owner decision, 11 Dec 2026), so the trip is derived from the largest current firmware will ever command,
+$I_{cmd,max} = \csIcmd$~A: the top of block 01's 2~s limits with the via arrays (\csIcmdLo--\csIcmd~A). Firmware clamps
+every current command to it, and the junction-temperature estimate only lowers it.
 
-\textbf{Hardware (VDS monitor, block 02).} The driver trips when a FET's drain-source voltage exceeds $V_{VDS\_OCP}$
-for the deglitch time:
-\[
-I_{trip,low} = \frac{V_{VDS,min}}{R_{DS,max}\,k(150^\circ\text{C})},\qquad
-I_{trip,high} = \frac{V_{VDS,max}}{R_{DS,typ}(25^\circ\text{C})}
-\]
+\textbf{The rule.} The trip must not fire in normal running, at the highest reading the largest command can produce:
 \begin{itemize}
-\item $k$: the $R_{DS(on)}$ factor from Diagram 9. A hot FET at its 150~$^\circ$C limit has the highest resistance and
-trips at the lowest current. A cool one trips at the highest.
-\item Choose the lowest VDS\_LVL whose lowest trip still sits above the firmware trip. The firmware then acts on
-ordinary overloads, and the driver is the backstop for faults the shunts cannot see.
+\item the current loop may overshoot a step to the limit by $k_{os} = \csKos$~\% (\asm);
+\item the sample may sit off the ripple's mean by up to half the ripple: the late trigger (section~\ref{sec:settle})
+samples near the end of the low-side window, not at its centre. The largest ripple of the example motors is
+\csIrippp~A p-p (AK70-10 at 60~V), so $\tfrac12\Delta I = \csIriphalf$~A;
+\item sample noise, $I_n = \csInoise$~A (\asm; TI gives no CSA noise);
+\item the measurement error with zero-cal only, $I_{off} = \csoffFw$~A and $\varepsilon_g = \csegRaw$~\%
+(section~\ref{sec:err}), so a board whose gain has not been bench-calibrated still never trips falsely.
 \end{itemize}
+\[
+I_{true,max} = I_{cmd,max}(1+k_{os}) + \tfrac12\Delta I_{pp} + I_n = \csIcmd\times(1+\csKos\ \%) + \csIriphalf + \csInoise
+= \csItruemax\unit{A}
+\]
+\[
+I_{trip} = \bigl\lceil I_{true,max}(1+\varepsilon_g) + I_{off} \bigr\rceil
+= \lceil \csItruemax\times(1+\csegRaw\ \%) + \csoffFw \rceil = \lceil\csfwMeasTwenty\rceil = \textbf{\csItrip\ A}
+\]
+(the offset and so the reading depend slightly on the gain: \csfwMeasFive, \csfwMeasTen, \csfwMeasTwenty\ and
+\csfwMeasForty~A at $G$ = 5, 10, 20, 40; all round up to \csItrip~A). A measured \csItrip~A then corresponds to a true
+current of
+\[
+\frac{I_{trip} - I_{off}}{1+\varepsilon_g}\ \text{to}\ \frac{I_{trip} + I_{off}}{1-\varepsilon_g}
+= \csItripLo\text{--}\csItripHi\unit{A}.
+\]
+The low end is \cstripLoOverTrue~A above $I_{true,max}$, so ordinary running does not trip. The high end is the largest
+current the firmware can miss before it acts; the check also lags by up to one PWM period (\csTpwm~$\mu$s). Block 02
+sets VDS\_LVL above that, including the rise during the lag.
 
-\begin{center}
-\small
-\begin{tabular}{lllll}
-\toprule
-Reading & gate drive & VDS\_LVL & trips between (hot -- 25 $^\circ$C) & at $-$40 $^\circ$C up to \\
-\midrule
-amp (\csfwTripAmp\ A fw) & 10 V & \csrecAmp\ V & \csrecLoAmp\ -- \csrecHiAmp\ A & \csrecColdAmp\ A \\
-amp & 8 V (high side) & \csrecEAmp\ V & \csrecLoEAmp\ -- \csrecHiEAmp\ A & \csrecColdEAmp\ A \\
-rms (\csfwTripRms\ A fw) & 10 V & \csrecRms\ V & \csrecLoRms\ -- \csrecHiRms\ A & \csrecColdRms\ A \\
-rms & 8 V (high side) & \csrecERms\ V & \csrecLoERms\ -- \csrecHiERms\ A & \csrecColdERms\ A \\
-\bottomrule
-\end{tabular}
-\end{center}
+\textbf{Gain against the trip.} The amplifier must stay linear up to the highest true trip current, with 20~\% margin
+(\asm), so that a reading near the trip is not clipped:
+\[
+I_{lin,min}(G) \ge 1.2\,\frac{I_{trip}+I_{off}}{1-\varepsilon_g} = \csfwRngNeedTwenty\unit{A}.
+\]
+$G = 5, 10, 20$ pass (\csrngwFive, \csrngwTen, \csrngwTwenty~A); $G=40$ fails (\csrngwForty~A). The highest gain that
+passes is \textbf{$G=\csGfw$}: \csresFw~mA per LSB, \csrngMarg~$\times$ range over the highest true trip current. The
+gain is unchanged, so the only change to the duty cap is the smaller settling step (section~\ref{sec:settle}).
 
-\begin{itemize}
-\item VDS\_LVL is one field for all six FETs. If the high-side gate drive stays near 8~V (block 02's finding on the
-12~V rail), use the 8~V row.
-\item docs/firmware.md's 0.45~V is not a register value. The nearest are 0.4~V (0111b) and 0.5~V (1000b) (SLVSFV1B
-p.13). The review is confirmed. At 0.4~V and a 10~V gate the lowest trip is \csItrLoFour~A, barely above 80~A. At an
-8~V gate it is \csItrLoEFour~A, which trips inside the 80~A peak.
-\item The high-side monitor reads VDRAIN, which sits 40--90~mV below VBUS behind R82 (block 02). That moves its trips
-up, and block 02 proposes a change to R82.
-\item Whether the FETs survive the highest trip current until the deglitch time ends is block 01/02's check.
-\end{itemize}
+\textbf{Low bus.} Below the bus at which VM leaves its range, block 02 scales the current limit down; the trip scales
+with it by the same rule (block 02).
+
+\textbf{Hardware (VDS monitor).} VDS\_LVL and OCP\_DEG are block 02's, derived from this trip: block 02 picks the lowest
+code that never trips at the highest true trip current plus the rise during the one-period lag, with a hot FET at the
+lowest guaranteed gate voltage, including the low-bus case. The 0.4--0.8~V table and the 0.5~V / 0.7~V recommendation
+of this note's first version, which used a 10~V or 8~V gate and the 80~A benchmark, are superseded. docs/firmware.md's
+old 0.45~V is not a register code (the codes are 0.4~V, 0111b, and 0.5~V, 1000b, SLVSFV1B p.13); the review is
+confirmed.
 
 \textbf{VSENSE over-current.} The driver also compares the SPx voltage with $V_{SEN\_OCP}$, which is 0.25--1~V. On
 0.5~m$\Omega$ that is \csSenMin--\csSenMax~A, so it gives no protection at this board's ratings. Leave it at 0.25~V as a
@@ -656,10 +716,10 @@ Two low-side shunts cannot see high-side or phase-B-to-ground faults & confirmed
 470 pF on CSA outputs, no series R; TI characterises 60 pF & confirmed & 60 pF is the test condition for $V_{SLEW}$ and UGB, p.12; no stated limit. Add \csRf~$\Omega$ \\
 SNA (In3 over VBUS) and SPA (In2 under GND) split across planes & layout confirmed, error small & phase A loop \csAxy~mm$^2$, \csIsampA~mA at the sample; phase C's loop is the larger (\csCxy~mm$^2$) \\
 ADC mapping allows dual simultaneous SOA/SOC & confirmed & only as ADC1 = SOC (IN3), ADC2 = SOA (IN1) \\
-CSA range: gain 20 gives $\pm$140 A & nominal confirmed & worst case \csrngwTwenty~A $<$ \csInRms~A (rms reading) \\
+CSA range: gain 20 gives $\pm$140 A & nominal confirmed & worst case \csrngwTwenty~A: short of the \csInRms~A rms benchmark, \csrngMarg~$\times$ the derated trip's \csItripHi~A \\
 Shunt: CSS2H power and land pattern fine & mostly confirmed & land pattern yes; power fine for the amplitude reading, marginal for rms at P3 \\
 SO lines routing fine & confirmed & \cslSO~mm each, F.Cu, no vias; C48--C50 nearer U4 than U5 \\
-firmware.md VDS\_LVL 0.45 V not a register value & confirmed & 0.4 or 0.5 V; recommend \csrecAmp\ V (amp) / \csrecRms\ V (rms), 10 V gate \\
+firmware.md VDS\_LVL 0.45 V not a register value & confirmed & 0.4 or 0.5 V; the code is now block 02's, set from the \csItrip~A trip \\
 \bottomrule
 \end{longtable}
 }
@@ -673,18 +733,18 @@ equations: $t_{need} = \tau\ln(\Delta V/0.5\,\text{LSB})$ and $R \le R_{AIN,max}
 DigiKey stock 203\,872 on 11 Dec 2026, active. This needs a new net (e.g.\ SOA\_DRV) on each line.
 \item \textbf{docs/firmware.md:}
  \begin{itemize}
- \item CSA\_GAIN = 10 V/V until O1 is decided (20 only if O1 = amplitude).
- \item A/C duty cap \csdcTen~\% with the sample at the centre, or \csdsTen~\% with the trigger moved late ($G=10$).
- At $G=20$: \csdcTwenty\ / \csdsTwenty~\%.
- \item Trigger at the centre of the all-low-side state: the counter peak in PWM mode 1, not the underflow.
+ \item CSA\_GAIN = \csGfw~V/V (section~\ref{sec:trip}).
+ \item Current command clamped to \csIcmd~A; firmware trip \csItrip~A on $|i_A|$, $|i_C|$, $|i_A+i_C|$, every PWM
+ period (was \csItripOld~A).
+ \item Late trigger \cstrigFw~ns after the low-side window opens; A/C duty cap \cscapFw~\% (was 90.6~\%).
+ \item Trigger in the all-low-side state: around the counter peak in PWM mode 1, not the underflow.
  \item ADC1 takes SOC (IN3), ADC2 takes SOA (IN1); sampling time at least 12.5 cycles.
- \item VDS\_LVL \csrecAmp~V (amp) or \csrecRms~V (rms) with a 10~V gate; \csrecEAmp\ / \csrecERms~V if the high side
- stays at 8~V. Not 0.45~V.
- \item Firmware trip \csfwTripAmp~A (amp) or \csfwTripRms~A (rms) on $|i_A|$, $|i_C|$, $|i_A+i_C|$.
- \item The calibration list in section~\ref{sec:err}.
+ \item VDS\_LVL and OCP\_DEG from block 02. Not 0.45~V.
+ \item The calibration list in section~\ref{sec:err}; accuracy requirement in section~\ref{sec:o11}.
  \end{itemize}
-\item \textbf{00\_requirements R4:} usable modulation \csmusable\ is not reachable with two low-side shunts at
-\csfpwm~kHz. Lower it to the duty cap above. New open item O12.
+\item \textbf{00\_requirements R4 and O12:} usable modulation \csmusable\ is not reachable with two low-side shunts at
+\csfpwm~kHz. Set it to the adopted cap, \cscapFw~\%, and close O12. \textbf{O11:} closed by the requirement in
+section~\ref{sec:o11}.
 \item \textbf{Layout:} route SPC/SNC stacked on adjacent layers like phase A to cut its loop from \csCxy~mm$^2$ to
 about \csAxy~mm$^2$. Low priority.
 \item \textbf{design.py:} the C48 note says ``at MCU pin''; the layout places it near U4. Correct it with change 1.
@@ -693,7 +753,10 @@ about \csAxy~mm$^2$. Low priority.
 \section*{Not covered}
 
 \begin{itemize}
-\item CSA noise: TI gives none, so the resolution figures are quantisation only.
+\item CSA noise: TI gives none, so the resolution figures are quantisation only, and the trip carries an assumed
+\csInoise~A allowance.
+\item The current-loop overshoot (\csKos~\% assumed) is a tuning target; measure it on the first board with a step to
+\csIcmd~A, and raise the trip by the same rule if it is larger.
 \item The amplifier's recovery from the input spike at each switching edge, and the real settling on the board.
 \item Ground offset between the shunts' GND ends and U4's GND pins (input common mode, $\pm$0.15~V).
 \item Temperature of the resistive element during the 2~s pulse; Bourns gives no thermal impedance and no basis
@@ -704,7 +767,9 @@ temperature for the pulse curve.
 \item Whether the extra error from the \cstapy~mm tap offset matters before gain calibration.
 \end{itemize}
 
-\textbf{Dependencies.} Block 01: FET $R_{DS(on)}$ and the 150~$^\circ$C junction at the peak. Block 02: edge time
+\textbf{Dependencies.} Block 01: FET $R_{DS(on)}$, the 150~$^\circ$C junction at the peak, and the 2~s limits with
+via arrays that set the largest command (read from \texttt{01\_numbers.tex}). Block 02: VDS\_LVL and OCP\_DEG from this
+trip, the low-bus trip, edge time
 (\cstedge~ns assumed), dead times, high-side gate voltage (10 or 8~V), VDRAIN offset, VDS deglitch. Block 06: +3V3A
 from the TLV755P at $\pm$1.5~\% (DigiKey stock of TLV75533PDBVR was 0 per the review). Block 07: ADC clock
 (\csfadc~MHz assumed) and channel assignment.

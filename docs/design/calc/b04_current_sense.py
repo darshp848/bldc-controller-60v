@@ -21,6 +21,18 @@ FIGD = os.path.join(HERE, "..", "tex", "fig")
 REQ = json.load(open(os.path.join(OUTD, "requirements.json"), encoding="utf-8"))
 RI, RD = REQ["inputs"], REQ["derived"]
 
+
+def macros(path):
+    """Values of another block's \\newcommand macros (its calc/out/NN_numbers.tex), as strings."""
+    import re
+    txt = open(path, encoding="utf-8").read()
+    return dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^{}]*)\}", txt))
+
+
+# Block 01's 2 s locked-rotor limits with the via arrays (the derated peak, DECISION 11 Dec 2026)
+PS = macros(os.path.join(OUTD, "01_numbers.tex"))
+ILIM_VIAS = {k: float(PS["psIlimVias" + k]) for k in ("HalfFortyEight", "HalfSixty", "NineFortyEight", "NineSixty")}
+
 M = {}
 
 
@@ -251,6 +263,68 @@ put("RSNA", R_SNA * 1e3, "%.0f", "mOhm SNA trace")
 put("Vbiaserr", IBIAS * abs(R_SPA - R_SNA) * 1e6, "%.1f", "uV bias-current error")
 put("Ibiaserr", IBIAS * abs(R_SPA - R_SNA) / R0 * 1e3, "%.0f", "mA bias-current error")
 
+# =============================================================== firmware over-current trip for the derated peak
+section("firmware trip, derated peak")
+I_CMD = max(ILIM_VIAS.values())   # A DC: the largest current firmware ever commands (DECISION 11 Dec 2026, block 01)
+I_CMD_LO = min(ILIM_VIAS.values())
+K_OS = 0.10                       # current-loop overshoot on a step to the limit (ASSUMED: PI tuned to <= 10 %)
+I_RIP_PP = max(m["ripple_pp_bound_60V_A"] for m in RD["motors"].values())   # A p-p, AK70-10 at 60 V (CALC, 00 R7)
+I_NOISE = 1.0                     # A, sample noise allowance (ASSUMED; TI gives no CSA noise), 12 LSB at G=20
+K_RNG = 1.2                       # worst-case CSA range >= 1.2 x the highest true trip current (ASSUMED, 20 %)
+put("Icmd", I_CMD, "%.0f", "A largest commanded current (block 01, vias, d 0.5, 48 V)")
+put("IcmdLo", I_CMD_LO, "%.0f", "A smallest of block 01's four cases (vias, d 0.9, 60 V)")
+put("Kos", K_OS * 100, "%.0f", "% loop overshoot allowance")
+put("Irippp", I_RIP_PP, "%.2f", "A p-p largest ripple, 60 V")
+put("Iriphalf", I_RIP_PP / 2, "%.2f", "A half ripple")
+put("Inoise", I_NOISE, "%.1f", "A noise allowance")
+put("Krng", K_RNG, "%.1f", "range margin factor")
+I_TRUE_MAX = I_CMD * (1 + K_OS) + I_RIP_PP / 2 + I_NOISE
+put("Itruemax", I_TRUE_MAX, "%.2f", "A highest true current at a sample in normal operation")
+TRIP = {}
+for g in GAINS:
+    off = budget(g, 0)[4]                               # zero-cal offset, A
+    i_meas = I_TRUE_MAX * (1 + GAIN_RAW) + off         # highest reading in normal operation (gain not bench-calibrated)
+    i_trip = math.ceil(i_meas)
+    hi = (i_trip + off) / (1 - GAIN_RAW)                # highest true current at which the trip may still not fire
+    lo = (i_trip - off) / (1 + GAIN_RAW)
+    ok = RANGE[g][1] >= K_RNG * hi
+    TRIP[g] = (i_meas, i_trip, lo, hi, ok)
+    put("fwMeas" + GN[g], i_meas, "%.1f", "A highest reading in normal operation, G=%d" % g)
+    put("fwTrip" + GN[g], i_trip, "%.0f", "A trip, G=%d" % g)
+    put("fwHi" + GN[g], hi, "%.1f", "A highest true current before the trip, G=%d" % g)
+    put("fwRngNeed" + GN[g], K_RNG * hi, "%.0f", "A worst-case range needed, G=%d" % g)
+    put("fwOk" + GN[g], "\\ok" if ok else "\\bad", "%s", "")
+G_FW = max(g for g in GAINS if TRIP[g][4])
+I_TRIP = TRIP[G_FW][1]
+OFF_FW = budget(G_FW, 0)[4]
+put("Gfw", G_FW, "%d", "chosen CSA gain: best resolution with the trip inside the range")
+put("Itrip", I_TRIP, "%.0f", "A firmware trip (measured |i|)")
+put("ItripLo", TRIP[G_FW][2], "%.1f", "A lowest true current that can trip")
+put("ItripHi", TRIP[G_FW][3], "%.1f", "A highest true current that may not trip yet")
+put("ItripOld", I_NEED_AMP, "%.0f", "A old trip, 1.2 x 80 A")
+put("offFw", OFF_FW, "%.2f", "A zero-cal offset at the chosen gain")
+put("rngwFw", RANGE[G_FW][1], "%.0f", "A worst-case range at the chosen gain")
+put("rngMarg", RANGE[G_FW][1] / TRIP[G_FW][3], "%.2f", "x range over the highest true trip current")
+put("resFw", LSB / (G_FW * R0) * 1e3, "%.0f", "mA per LSB at the chosen gain")
+put("tripMargCmd", I_TRIP - I_CMD, "%.0f", "A between the largest command and the trip")
+put("tripLoOverTrue", TRIP[G_FW][2] - I_TRUE_MAX, "%.2f", "A lowest trip above the highest normal true current")
+put("egRawFrac", GAIN_RAW, "%.4f", "gain error as a fraction (for block 02)")
+put("offFwPrec", OFF_FW, "%.3f", "A (for block 02)")
+
+# =============================================================== O11: accuracy requirement (DECISION 11 Dec 2026)
+section("O11 accuracy requirement")
+A_REQ = math.ceil(OFF_FW * 10) / 10                   # A, offset term, rounded up to 0.1 A
+B_CAL = math.ceil(GAIN_CAL * 200) / 200               # gain term after bench gain cal, up to 0.5 %
+B_ZC = math.ceil(GAIN_RAW * 200) / 200                # gain term with zero-cal only
+put("reqA", A_REQ, "%.1f", "A offset term of the requirement")
+put("reqBcal", B_CAL * 100, "%.1f", "% gain term, zero- and gain-calibrated")
+put("reqBzc", B_ZC * 100, "%.1f", "% gain term, zero-cal only")
+for i, nm in ((I_CONT, "Cont"), (I_CMD, "Cmd")):
+    put("reqCal" + nm, A_REQ + B_CAL * i, "%.1f", "A allowed, calibrated, at %g A" % i)
+    put("reqZc" + nm, A_REQ + B_ZC * i, "%.1f", "A allowed, zero-cal only, at %g A" % i)
+    put("achCal" + nm, OFF_FW + GAIN_CAL * i, "%.2f", "A achieved, calibrated, at %g A" % i)
+    put("achZc" + nm, OFF_FW + GAIN_RAW * i, "%.2f", "A achieved, zero-cal only, at %g A" % i)
+
 # =============================================================== settling and duty cap
 section("settling")
 T_DMCU = 150e-9             # MCU dead time, docs/firmware.md (STUDY/firmware note)
@@ -282,8 +356,8 @@ def t_pre(g, i):
 
 DUTY = {}
 for g in GAINS:
-    i_trip = I_NEED_RMS if g <= G_RMS else I_NEED_AMP
-    tp, tset, dv = t_pre(g, min(i_trip, RANGE[g][0]))
+    # step = the largest current the sample must read settled: the firmware trip (above it the bridge stops)
+    tp, tset, dv = t_pre(g, min(I_TRIP, RANGE[g][0]))
     d_c = 1 - 2 * tp / T_PWM
     d_s = 1 - (tp + T_LAT + T_S - TPD) / T_PWM
     DUTY[g] = (d_c, d_s, tp)
@@ -298,6 +372,18 @@ for f, nm in ((40e3, "Forty"), (60e3, "Sixty")):
         put("dc" + GN[g] + "f" + nm, 100 * (1 - 2 * tp * f), "%.1f", "%% centre-sample cap at %g kHz, G=%d" % (f / 1e3, g))
 put("dfw", 90, "%.0f", "% firmware.md cap at 50 kHz")
 put("winfw", (1 - 0.90) * T_PWM * 1e6, "%.1f", "us low-side window at 90 %")
+# O12: the cap firmware adopts at the chosen gain (late trigger), against the 90.6 % of the 80 A basis
+T_PRE_OLD = t_pre(20, I_NEED_AMP)[0]
+put("dsOld", 100 * (1 - (T_PRE_OLD + T_LAT + T_S - TPD) / T_PWM), "%.1f", "% late cap, G=20, old 96 A step")
+put("capFw", 100 * DUTY[G_FW][1], "%.1f", "% A/C duty cap adopted, late trigger, chosen gain")
+put("capFwC", 100 * DUTY[G_FW][0], "%.1f", "% same with the sample at the centre")
+put("tpreFw", DUTY[G_FW][2] * 1e9, "%.0f", "ns t_pre at the chosen gain")
+put("winFw", (1 - DUTY[G_FW][1]) * T_PWM * 1e9, "%.0f", "ns low-side window at the cap")
+put("trigFw", (DUTY[G_FW][2]) * 1e9, "%.0f", "ns from the low-side window start (timer edge) to the trigger")
+for vb, nm in ((12, "Twelve"), (48, "FortyEight"), (60, "Sixty")):
+    put("VphCap" + nm, vb / math.sqrt(3) * DUTY[G_FW][1], "%.1f", "V phase amplitude at the cap, %d V bus" % vb)
+for f, nm in ((40e3, "Forty"), (60e3, "Sixty")):
+    put("capFwf" + nm, 100 * (1 - (DUTY[G_FW][2] + T_LAT + T_S - TPD) * f), "%.1f", "%% late cap at %g kHz" % (f / 1e3))
 
 # =============================================================== output filter and ADC S&H
 section("filter")
@@ -475,7 +561,8 @@ fig, ax = plt.subplots(figsize=(7.8, 3.0))
 x = np.arange(len(GAINS))
 ax.bar(x - 0.18, [100 * DUTY[g][0] for g in GAINS], 0.36, color="#1f5fa8", label="sample at the PWM centre")
 ax.bar(x + 0.18, [100 * DUTY[g][1] for g in GAINS], 0.36, color="#8fb3dd", label="sample moved to the end of the window")
-ax.axhline(90, color="#b03030", lw=1, ls="--", label="docs/firmware.md cap, 90 %")
+ax.axhline(100 * DUTY[G_FW][1], color="#b03030", lw=1, ls="--",
+           label="adopted cap, G = %d, late trigger, %.1f %%" % (G_FW, 100 * DUTY[G_FW][1]))
 ax.axhline(100 * M_USE, color="0.3", lw=1, ls=":", label="R4 usable modulation, 95 %")
 for k, g in enumerate(GAINS):
     ax.text(k - 0.18, 100 * DUTY[g][0] + 0.3, "%.1f" % (100 * DUTY[g][0]), ha="center", fontsize=7)
@@ -485,7 +572,8 @@ ax.set_xticklabels(["G = %d" % g for g in GAINS])
 ax.set_ylim(70, 100)
 ax.set_ylabel("highest A / C duty (%)")
 ax.legend(fontsize=7, loc="upper left", bbox_to_anchor=(1.01, 1.0))
-ax.set_title("Duty cap on phases A and C at 50 kHz from CSA settling to 1 %", fontsize=8)
+ax.set_title("Duty cap on phases A and C at 50 kHz from CSA settling to 1 %%, step at the %.0f A trip" % I_TRIP,
+             fontsize=8)
 fig.tight_layout()
 fig.savefig(os.path.join(FIGD, "04_duty.png"), dpi=200, facecolor="white")
 plt.close(fig)

@@ -321,34 +321,36 @@ def north(B):
 
     # ---- AUX_nCS on F.Cu to R75 (F), R75 -> J3.3
     B.trk("AUX_nCS", [U5p(46), (156.25, 89.4), (155.75, 88.9), (155.75, 82.25), (155.25, 81.75), ("R75", "1")], w)
-    B.trk("AUX_nCS_C", [("R75", "2"), (151.92, 81.1), (151.37, 80.55), (150.65, 79.83), ("J3", "3")], 0.2)
+    B.trk("AUX_nCS_C", [("R75", "2"), (152.04, 81.22), (151.37, 80.55), (150.65, 79.83), ("J3", "3")], 0.2)
 
     # ---- encoder SPI: In3 north and west to transfer vias (a 45-degree staircase east of L1's pad 2), then B.Cu
     # south into U7 pins 1-4 (east column, rot 180). Below the staircase the four B.Cu lanes close up to a 0.3 mm
     # pitch in one 45-degree step (x <= 151.75, west of the left ring's vias at y 93.25-94.75), run straight
     # south, and step back east into U7.
-    for net, pin, ytop, xt in (("ENC_nCS", 39, 84.0, 152.85), ("SPI3_SCK", 40, 85.2, 152.4),
-                               ("SPI3_MISO", 41, 85.8, 151.91), ("SPI3_MOSI", 42, 86.4, 151.46)):
+    # The staircase sits 0.25 mm further east than in the first issue so the MOSI via clears L1's pad 2 on Eaton's
+    # land pattern (pad edge x 151.30; via edge 151.485, hole edge 151.61). Every via-to-lane gap is unchanged.
+    for net, pin, ytop, xt in (("ENC_nCS", 39, 84.0, 153.10), ("SPI3_SCK", 40, 85.2, 152.65),
+                               ("SPI3_MISO", 41, 85.8, 152.16), ("SPI3_MOSI", 42, 86.4, 151.71)):
         B.trk(net, [VIA[pin], (VIA[pin][0], ytop), (xt, ytop)], w, "In3.Cu")
         B.via(net, xt, ytop, **VS)
-    B.trk("ENC_nCS", [(152.85, 84.0), (152.85, 87.45), (151.75, 88.55), (151.75, 95.3), (152.5, 96.05),
-                      (152.5, 97.9), ("U7", "1")], w, "B.Cu")
-    B.trk("SPI3_SCK", [(152.4, 85.2), (152.4, 87.0), (151.45, 87.95), (151.45, 95.45), (151.86, 95.86),
+    B.trk("ENC_nCS", [(153.10, 84.0), (153.10, 86.95), (151.75, 88.3), (151.75, 95.3), (152.5, 96.05),
+                      (152.5, 97.9), ("U7", "1")], w, "B.Cu")         # turns before the GND via at (153.5, 87.35)
+    B.trk("SPI3_SCK", [(152.65, 85.2), (152.65, 86.75), (151.45, 87.95), (151.45, 95.45), (151.86, 95.86),
                        (151.86, 98.7), ("U7", "2")], w, "B.Cu")
-    B.trk("SPI3_MISO", [(151.91, 85.8), (151.91, 86.8), (151.15, 87.56), (151.15, 95.6), (151.56, 96.01),
+    B.trk("SPI3_MISO", [(152.16, 85.8), (152.16, 86.8), (151.15, 87.81), (151.15, 95.6), (151.56, 96.01),
                         (151.56, 99.35), ("U7", "3")], w, "B.Cu")
-    B.trk("SPI3_MOSI", [(151.46, 86.4), (151.46, 86.55), (150.85, 87.16), (150.85, 95.75), (151.26, 96.16),
+    B.trk("SPI3_MOSI", [(151.71, 86.4), (150.85, 87.26), (150.85, 95.75), (151.26, 96.16),
                         (151.26, 100.0), ("U7", "4")], w, "B.Cu")
     # SPI3 branch to the J3 series resistors (R72 SCK, R74 MOSI, R73 MISO, east to west): In2 north from the
     # transfer vias (nested: SCK east, MISO, MOSI west), vias at the east edge of L1 (SCK) and in L1's pad gap
     # (MISO, MOSI, 0.6 mm or more from the SW pad), B.Cu into each resistor's MCU-side pad
-    B.trk("SPI3_SCK", [(152.4, 85.2), (152.4, 82.8)], w, "In2.Cu")
+    B.trk("SPI3_SCK", [(152.65, 85.2), (152.65, 83.05), (152.4, 82.8)], w, "In2.Cu")
     B.via("SPI3_SCK", 152.4, 82.8, **VS)
     B.trk("SPI3_SCK", [(152.4, 82.8), (150.15, 82.8), (149.75, 82.4), ("R72", "1")], w, "B.Cu")
-    B.trk("SPI3_MISO", [(151.91, 85.8), (151.91, 83.0), (147.6, 83.0), (147.2, 82.6)], w, "In2.Cu")
+    B.trk("SPI3_MISO", [(152.16, 85.8), (152.16, 83.0), (147.6, 83.0), (147.2, 82.6)], w, "In2.Cu")
     B.via("SPI3_MISO", 147.2, 82.6, **VS)
     B.trk("SPI3_MISO", [(147.2, 82.6), ("R73", "1")], w, "B.Cu")
-    B.trk("SPI3_MOSI", [(151.46, 86.4), (151.1, 86.04), (151.1, 83.6), (147.85, 83.6)], w, "In2.Cu")
+    B.trk("SPI3_MOSI", [(151.71, 86.4), (151.1, 85.79), (151.1, 83.6), (147.85, 83.6)], w, "In2.Cu")
     B.via("SPI3_MOSI", 147.85, 83.6, **VS)
     B.trk("SPI3_MOSI", [(147.85, 83.6), (148.7, 82.75), ("R74", "1")], w, "B.Cu")
     for ref, conn in (("R72", "4"), ("R74", "5"), ("R73", "6")):

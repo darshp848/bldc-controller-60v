@@ -5,7 +5,7 @@
       "Application": "Pcbnew",
       "Version": "10.0.8"
     },
-    "CreationDate": "2026-12-11T10:11:32-06:00"
+    "CreationDate": "2026-12-11T11:05:49-06:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
@@ -18,7 +18,7 @@
       "Y": 54.8087
     },
     "LayerNumber": 6,
-    "BoardThickness": 1.585,
+    "BoardThickness": 1.6,
     "Finish": "ENIG"
   },
   "DesignRules": [
@@ -136,7 +136,7 @@
     },
     {
       "Type": "Copper",
-      "Thickness": 0.035,
+      "Thickness": 0.07,
       "Name": "In1.Cu"
     },
     {
@@ -148,19 +148,19 @@
     },
     {
       "Type": "Copper",
-      "Thickness": 0.035,
+      "Thickness": 0.07,
       "Name": "In2.Cu"
     },
     {
       "Type": "Dielectric",
-      "Thickness": 0.45,
+      "Thickness": 0.36,
       "Material": "FR4",
       "Name": "In2.Cu/In3.Cu",
       "Notes": "Type: dielectric layer 3 (from In2.Cu to In3.Cu)"
     },
     {
       "Type": "Copper",
-      "Thickness": 0.035,
+      "Thickness": 0.07,
       "Name": "In3.Cu"
     },
     {

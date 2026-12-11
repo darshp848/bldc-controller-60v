@@ -5422,6 +5422,135 @@
 			)
 		)
 	)
+	(footprint "better_md80:L_Eaton_SDCHA1V8040"
+		(layer "F.Cu")
+		(uuid "55ec9e98-3787-4d4e-b0f8-94670bc48e33")
+		(at 146.5 88.75)
+		(descr "Eaton SDCHA1V8040 semi-shielded inductor, 8.0 x 8.0 x 4.0 mm max, Eaton recommended PCB layout (ELX1097 p.3: L 8.5, G 2.8, H 6.6 mm); 3D model: a stock 8 x 8 x 4 mm drum inductor body")
+		(property "Reference" "L1"
+			(at 0 -5.2 0)
+			(layer "F.SilkS")
+			(uuid "b3c01647-40ae-477d-a7ca-1067054119db")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "L_Eaton_SDCHA1V8040"
+			(at 0 5.2 0)
+			(layer "F.Fab")
+			(uuid "59fde4bf-e0b5-4e68-aabc-6273a378b485")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "22e5425f-88e2-4265-b092-e0775d795e6d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "64b6d4c3-7bb4-43c6-b390-7a079d36da24")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(attr smd)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -4.26 -4.26)
+			(end 4.26 -4.26)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "4c08b2c4-f450-4323-82be-0673adc41929")
+		)
+		(fp_line
+			(start -4.26 4.26)
+			(end 4.26 4.26)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "d8bc1c1b-913b-4d9c-b704-d57ccbae0460")
+		)
+		(fp_rect
+			(start -4.5 -4.4)
+			(end 4.5 4.4)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "6bf3a596-2c44-425f-ad3b-d37c421d0ab5")
+		)
+		(fp_rect
+			(start -4 -4)
+			(end 4 4)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "c6f9c356-2d8a-49e9-9bb0-a899b78aac8b")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "0c904eaf-410c-40eb-b2c4-ea9d0a00d637")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(pad "1" smd rect
+			(at -2.825 0)
+			(size 2.85 6.6)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "4fa0f25b-6493-44c1-b82a-abea7d89016a")
+		)
+		(pad "2" smd rect
+			(at 2.825 0)
+			(size 2.85 6.6)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "dc7b017b-a5a6-4981-a7d4-dc6c6f30dcf2")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Sunlord_SWPA8040S.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "5c69cf88-0a04-4208-a3ba-36abe69b0d6e")
@@ -6218,242 +6347,6 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-	)
-	(footprint "Inductor_SMD:L_Bourns-SRN8040_8x8.15mm"
-		(layer "F.Cu")
-		(uuid "712fa3d6-6bdc-442f-a772-8ef91ef642eb")
-		(at 146.5 88.75)
-		(descr "Bourns SRN8040 series SMD inductor 8x8.15mm, https://www.bourns.com/docs/Product-Datasheets/SRN8040.pdf")
-		(tags "Bourns SRN8040 SMD inductor")
-		(property "Reference" "L1"
-			(at 0.09 -5.23 0)
-			(layer "F.SilkS")
-			(uuid "a8a6aa75-dd40-4879-a7f5-b6b69b097bd1")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Value" "L_Bourns-SRN8040_8x8.15mm"
-			(at 0.17 5.23 0)
-			(layer "F.Fab")
-			(uuid "353fd3c5-a368-4110-86e6-96a018a96e9a")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(unlocked yes)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "51c24099-9361-46e2-aba9-35c9a1052e4a")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 0)
-			(unlocked yes)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "ecd74e2d-c141-4955-a534-7e7e9c9523d4")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-			)
-		)
-		(attr smd)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -1.25 4.2)
-			(end 1.25 4.2)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "91772c5a-0f69-436e-8e5c-cd57172b7096")
-		)
-		(fp_line
-			(start 1.25 -4.2)
-			(end -1.25 -4.2)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "804a5a13-a01c-4e7f-83b8-40b56c7e0964")
-		)
-		(fp_line
-			(start -4.35 -4.35)
-			(end -4.35 4.35)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "4a040999-f93e-45bc-9a76-20c6a0b786b5")
-		)
-		(fp_line
-			(start -4.35 -4.35)
-			(end 4.35 -4.35)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "1960bc91-055a-4360-b042-aba92210041a")
-		)
-		(fp_line
-			(start -4.35 4.35)
-			(end 4.35 4.35)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "4002b8f6-6c1f-43dd-adff-04e7a469f05d")
-		)
-		(fp_line
-			(start 4.35 -4.35)
-			(end 4.35 4.35)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "57d2dff8-80fc-4007-8849-517be1a8f0af")
-		)
-		(fp_line
-			(start -4 -1.96)
-			(end -4 1.96)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "654f6948-2502-4d33-83c6-1dfe7134f76d")
-		)
-		(fp_line
-			(start -1.8 -4.075)
-			(end 1.8 -4.075)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "ca551891-44c6-429c-8908-a6cba1ff3534")
-		)
-		(fp_line
-			(start 1.8 4.075)
-			(end -1.8 4.075)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "3f71c0b8-e08d-433a-a446-bbe468f8c6bc")
-		)
-		(fp_line
-			(start 4 -1.96)
-			(end 4 1.96)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "41a43fd9-6a50-4449-89ce-ae8d930283a5")
-		)
-		(fp_arc
-			(start -3.99824 -1.964613)
-			(mid -3.085179 -3.213611)
-			(end -1.8 -4.075)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "2b55b17e-62e8-4a09-b761-5de661e6d438")
-		)
-		(fp_arc
-			(start -1.804314 4.072598)
-			(mid -3.088411 3.209878)
-			(end -4 1.96)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "b5489c72-a3d1-444c-8a65-0ec50c708897")
-		)
-		(fp_arc
-			(start 1.799817 -4.074587)
-			(mid 3.086639 -3.211582)
-			(end 4 -1.96)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "c2aeceef-4db4-4387-97ee-e4e6aa3a0321")
-		)
-		(fp_arc
-			(start 3.99824 1.964613)
-			(mid 3.085179 3.213611)
-			(end 1.8 4.075)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "40723ce4-8d8b-4da3-a4b5-4fa5a49615d3")
-		)
-		(fp_text user "${REFERENCE}"
-			(at 0.127 0 0)
-			(layer "F.Fab")
-			(uuid "18146a02-393e-4662-b761-3caeea325bfb")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(pad "1" smd rect
-			(at -2.8 0)
-			(size 2.6 8.2)
-			(layers "F.Cu" "F.Mask" "F.Paste")
-			(uuid "bcf7eff2-b629-4700-bcdb-ceaf5b613e80")
-		)
-		(pad "2" smd rect
-			(at 2.8 0)
-			(size 2.6 8.2)
-			(layers "F.Cu" "F.Mask" "F.Paste")
-			(uuid "d90d686f-ea7b-44ed-97fc-1827d7f404f5")
-		)
-		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Bourns-SRN8040_8x8.15mm.step"
 			(offset
 				(xyz 0 0 0)
 			)

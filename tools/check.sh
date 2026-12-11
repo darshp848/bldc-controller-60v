@@ -2,7 +2,10 @@
 # Rebuild the board from tools/make_pcb.py, refill zones in kicad-cli (custom rules apply) and summarise DRC.
 #   bash tools/check.sh [out_dir]      writes <out_dir>/drc.json and prints counts and the first violations
 set -u
-K="${KICAD_BIN:-C:/Users/darsh/AppData/Local/Programs/KiCad/10.0/bin}"
+# KiCad: $KICAD_BIN, else the per-user install under %LOCALAPPDATA% (no user name in the repo)
+LAD="${LOCALAPPDATA:-$HOME/AppData/Local}"
+command -v cygpath >/dev/null 2>&1 && LAD="$(cygpath -m "$LAD")"
+K="${KICAD_BIN:-$LAD/Programs/KiCad/10.0/bin}"
 R="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${1:-$R/hardware/review}"
 mkdir -p "$OUT"

@@ -551,6 +551,89 @@ for i in range(half):
 OUT["mcPinRows"] = "\n".join(tab)
 print("pin table: 48 rows; all U5 pins present in design.py")
 
+# --------------------------------------------------------------------------- O14: current-loop CPU budget
+print("\n== current-loop CPU budget (O14)")
+CS = dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^{}]*)\}",
+                     open(os.path.join(OUTD, "04_numbers.tex"), encoding="utf-8").read()))
+F_LOOP_MD80 = RI["f_torque_loop"]["value"]       # 40 kHz, PUBLISHED (MAB)
+F_BW = RI["torque_bw_max"]["value"]               # 2.5 kHz, PUBLISHED (MAB)
+# Cortex-M4F cycle costs (Arm Cortex-M4 TRM, instruction and FPU timing tables; ASSUMED here, not re-read):
+C_F1, C_FMA, C_DIV, C_MEM, C_BR = 1, 3, 14, 2, 3  # VADD/VMUL/VCVT/VCMP/VMRS/VABS; VMLA; VDIV/VSQRT; LDR/STR; branch
+C_PER = 4                                         # peripheral register access over the bus bridge (ASSUMED)
+C_CORDIC = 79                                     # sin+cos, float in/out, ST AN5325 Rev 9 Table 2 (speed-optimised)
+# step: (name, 1-cycle FPU ops, VMLA, VDIV/VSQRT, memory, peripheral, branches, other cycles, note)
+STEPS = [
+    ("isr", 0, 0, 0, 0, 0, 0, 12 + 10 + 2 * 17, "entry 12 + exit 10 + lazy FP stacking of 17 words each way"),
+    ("adc", 8, 0, 0, 4, 3, 0, 0, "read ADC1/ADC2 JDR1, clear flag; 2 VCVT, offset and gain per phase, ib"),
+    ("oc", 9, 0, 0, 1, 0, 3, 0, "3 x (VABS, VCMP, VMRS) against the trip"),
+    ("vbus", 2, 1, 1, 2, 1, 0, 0, "read, scale, low-pass (VMLA), 1/Vbus"),
+    ("angle", 6, 1, 0, 2, 0, 1, 10, "encoder word from the DMA buffer, parity 10, scale, theta + omega dt, x pole pairs, wrap"),
+    ("cordic", 0, 0, 0, 0, 0, 0, C_CORDIC, "sin and cos, AN5325 Table 2, float conversion included"),
+    ("clarke", 1, 1, 0, 0, 0, 0, 0, "i_beta = (i_a + 2 i_b) / sqrt 3"),
+    ("park", 2, 2, 0, 0, 0, 0, 0, "i_d, i_q"),
+    ("pi", 14, 2, 0, 8, 0, 4, 0, "two PI loops: error, P, integrator (VMLA), clamp, sum; gains and states"),
+    ("ff", 2, 3, 0, 3, 0, 0, 0, "decoupling feed-forward omega L i, omega psi"),
+    ("vlim", 5, 1, 2, 1, 0, 1, 0, "|v|^2 against v_max^2; worst case: VSQRT and VDIV to scale"),
+    ("ipark", 2, 2, 0, 0, 0, 0, 0, "v_alpha, v_beta"),
+    ("svpwm", 24, 2, 0, 2, 3, 6, 0, "inverse Clarke, min/max (VCMP/VMRS), offset, scale, A/C cap, 3 VCVT, CCR1-3"),
+    ("trig", 3, 0, 0, 1, 1, 0, 0, "late ADC trigger (CCR4) from the A/C duty"),
+    ("tj", 8, 10, 0, 10, 0, 1, 0, "junction-temperature estimate: I^2 R(T) losses, 4-node RC update, limit"),
+    ("misc", 0, 0, 0, 0, 0, 0, 60, "state machine, fault flags, a log sample (ASSUMED)"),
+]
+cyc = []
+for s in STEPS:
+    c = s[1] * C_F1 + s[2] * C_FMA + s[3] * C_DIV + s[4] * C_MEM + s[5] * C_PER + s[6] * C_BR + s[7]
+    cyc.append((s[0], c, s[8]))
+    put("Cy" + s[0].capitalize(), c, "%d", s[8])
+C_SUM = sum(c for _, c, _ in cyc)
+K_C = 2.0                                          # compiler, register spills, stalls, call overhead (ASSUMED)
+C_LOOP = K_C * C_SUM
+T_LOOP = C_LOOP / sys_
+put("CySum", C_SUM, "%d", "cycles, counted")
+put("Kc", K_C, "%.0f", "x overhead factor")
+put("CyLoop", C_LOOP, "%.0f", "cycles budgeted")
+put("Tloop", T_LOOP * 1e6, "%.1f", "us per iteration at SYSCLK")
+put("CyPeriod", sys_ / FPWM, "%.0f", "cycles per PWM period")
+put("LoadFifty", 100 * T_LOOP * FPWM, "%.0f", "% CPU at 50 kHz")
+put("LoadForty", 100 * T_LOOP * F_LOOP_MD80, "%.0f", "% CPU at 40 kHz")
+# deadline: the sample ends after the late trigger plus conversion; CCR preload loads at the next underflow (T/2
+# after the counter peak) when RCR = 0 (update at both peak and underflow). The late trigger sits t_pre after the
+# low-side window opens, and the window is centred on the counter peak.
+T_PRE = float(CS["cstpreFw"]) * 1e-9
+CAP = float(CS["cscapFw"]) / 100
+T_WIN = (1 - CAP) / FPWM
+T_CONV = (float(CS["cstlat"]) + float(CS["csts"])) * 1e-9
+T_SAMPLE_END = -T_WIN / 2 + T_PRE + T_CONV         # after the counter peak
+T_DEAD_LINE = 0.5 / FPWM - T_SAMPLE_END
+put("TwinCap", T_WIN * 1e9, "%.0f", "ns low-side window at the cap")
+put("TsampEnd", T_SAMPLE_END * 1e9, "%.0f", "ns after the counter peak, conversion done")
+put("Tdeadline", T_DEAD_LINE * 1e6, "%.2f", "us from end of conversion to the next underflow")
+put("CyDeadline", T_DEAD_LINE * sys_, "%.0f", "cycles in the deadline")
+put("UseDeadline", 100 * T_LOOP / T_DEAD_LINE, "%.0f", "% of the deadline")
+put("CyMaxCount", T_DEAD_LINE * sys_ / K_C, "%.0f", "counted cycles that would fill the deadline")
+# loop delay and phase at the top torque bandwidth
+for f, nm in ((FPWM, "Fifty"), (F_LOOP_MD80, "Forty")):
+    ts = 1 / f
+    put("DelayHalf" + nm, 1.0 * ts * 1e6, "%.0f", "us delay: half-period update + PWM hold")
+    put("PhaseHalf" + nm, 360 * F_BW * 1.0 * ts, "%.1f", "deg at the top bandwidth")
+    put("DelayFull" + nm, 1.5 * ts * 1e6, "%.1f", "us delay: next-period update + PWM hold")
+    put("PhaseFull" + nm, 360 * F_BW * 1.5 * ts, "%.1f", "deg")
+put("FloopMD", F_LOOP_MD80 / 1e3, "%.0f", "kHz MD80"); put("Fbw", F_BW / 1e3, "%.1f", "kHz MD80 top torque bandwidth")
+put("Ccordic", C_CORDIC, "%d", "AN5325")
+put("CsinfF", 416, "%d", "AN5325 Table 2: math.h sinf + cosf, speed-optimised")
+put("CyRatioFw", C_LOOP / (sys_ / FPWM) * 100, "%.0f", "% of a full period")
+ROWS_O14 = []
+for (n, c, note), s in zip(cyc, STEPS):
+    ops = []
+    for k, lab in ((1, "1-cycle FPU"), (2, "VMLA"), (3, "VDIV/VSQRT"), (4, "load/store"), (5, "peripheral"),
+                   (6, "branch")):
+        if s[k]:
+            ops.append("%d %s" % (s[k], lab))
+    if s[7]:
+        ops.append("%d other" % s[7])
+    ROWS_O14.append("%s & %s & %d \\\\" % (note.replace("^2", "$^2$").replace("_", "\\_"), ", ".join(ops), c))
+OUT["mcOfourteenRows"] = "\n".join(ROWS_O14)
+
 with open(os.path.join(OUTD, "07_numbers.tex"), "w", encoding="utf-8") as f:
     f.write("% written by docs/design/calc/b07_mcu.py; do not edit\n")
     for k, v in OUT.items():

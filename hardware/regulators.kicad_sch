@@ -7522,7 +7522,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Bourns-SRN8040_8x8.15mm"
+		(property "Footprint" "better_md80:L_Eaton_SDCHA1V8040"
 			(at 237.49 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -7566,7 +7566,7 @@
 				)
 			)
 		)
-		(property "Note" "Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A, 300 mOhm, 8.0 x 8.0 x 4.0 mm, semi-shielded. Footprint is the Bourns SRN8040 land pattern, ASSUMED until Eaton's ELX1097 is read"
+		(property "Note" "Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A (30 % roll-off), Irms 1.2 A, DCR 300 mOhm +/-20 %, 8.0 x 8.0 x 4.0 mm max, semi-shielded (Eaton ELX1097 p.2-3). Footprint: Eaton's recommended PCB layout, ELX1097 p.3"
 			(at 237.49 43.18 0)
 			(hide yes)
 			(show_name no)

@@ -34,7 +34,9 @@ def place(B):
     mv = B.move
     # ---- 16 V buck, top side
     mv("U1", 139.75, 83.5, 270, "F")     # pins 1-4 north (1 RTN at the east end), 5-8 south (8 SW at the east end)
-    mv("L1", 146.95, 85.05, 0, "F")      # pad 1 (SW) west, beside U1 pin 8; pad 2 (+16V) east
+    # pad 1 (SW) west, beside U1 pin 8; pad 2 (+16V) east. Eaton's land pattern (2.85 x 6.6 mm pads, 2.8 mm gap):
+    # x 147.05 holds pad 1 0.6 mm (D5) off U1's exposed pad; pad 2 then needs the SPI3 transfer vias 0.25 mm east
+    mv("L1", 147.05, 85.05, 0, "F")
     mv("C2", 141.02, 78.9, 0, "F")       # 100 nF across the tips of pins 2 (VIN) and 1 (RTN)
     mv("C5", 141.75, 76.9, 0, "F")       # 2.2 uF behind C2: VBUS pad over pin 2's side, GND pad over pin 1's
     mv("R5", 137.5, 78.15, 270, "F")     # RON: VBUS pad north beside the input via, RON pad south at pin 4
@@ -75,7 +77,7 @@ def place(B):
     mv("R73", 147.65, 81.45, 90, "B")
     mv("R74", 148.7, 81.45, 90, "B")
     mv("R72", 149.75, 81.45, 90, "B")
-    mv("R75", 152.4, 81.75, 180, "F")    # AUX_nCS pad east, AUX_nCS_C pad west toward J3.3
+    mv("R75", 152.55, 81.75, 180, "F")   # AUX_nCS pad east, AUX_nCS_C pad west toward J3.3; clear of L1's courtyard
     # ---- AUX 5 V limiter in the east wedge north of U8 (outside MECH1's screw-head ring)
     mv("U9", 169.8, 87.0, 90, "F")
     mv("C79", 169.33, 90.0, 0, "F")      # +5V pad west under pin 1, GND pad east
@@ -173,7 +175,7 @@ def buck16(B):
         B.trk("+16V", [v, (148.6, v[1])], 0.5)
     B.trk("+16V", [V16[0], ("C10", "1")], 0.5, "B.Cu")
     B.trk("+16V", [V16[0], V16[1]], 0.5, "B.Cu")
-    B.trk("+16V", [("C77", "1"), (148.275, 89.2)], 0.6)
+    B.trk("+16V", [("C77", "1"), (148.275, 89.2), (149.0, 88.475), (149.0, 88.0)], 0.6)   # into L1.2 (y <= 88.35)
     B.via("GND", 147.9, 88.5, **VS)                       # C10.2 / C15.2 return, in L1's gap
     B.trk("GND", [("C10", "2"), (147.9, 88.5)], 0.3, "B.Cu")
     B.trk("GND", [("C15", "2"), (147.9, 88.5)], 0.3, "B.Cu")
@@ -193,8 +195,8 @@ def buck5(B):
     B.trk("GND", [("C18", "2"), (145.2, 85.6)], 0.4, b)          # onto C12.2
     B.trk("+16V", [V16[1], (147.6, 85.9), (147.2, 85.9)], 0.5, b)  # onto C12.1
     B.trk("+16V", [(147.1, 85.6), (147.1, 84.1), (146.6, 83.6), ("C18", "1")], 0.4, b)
-    B.via("GND", 146.4, 85.0, **VS)                             # pin 4 / C18.2 / C12.2
-    B.trk("GND", [("C18", "2"), (146.0, 84.58), (146.4, 84.98)], 0.3, b)
+    B.via("GND", 146.5, 85.08, **VS)                            # pin 4 / C18.2 / C12.2; 0.6 mm off L1.1 (SW12)
+    B.trk("GND", [("C18", "2"), (146.0, 84.58), (146.5, 85.08)], 0.3, b)
     # SW node: pin 5 -> L2.1, pin 5 -> C19.2; BST: pin 6 east under the body -> C19.1
     B.trk("SW5", [("U2", "5"), ("L2", "1")], 0.3, b)
     B.trk("SW5", [("U2", "5"), (142.42, 84.95), ("C19", "2")], 0.25, b)

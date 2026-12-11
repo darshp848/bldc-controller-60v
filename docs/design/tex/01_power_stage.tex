@@ -129,7 +129,10 @@ Gate voltage cases & 10, 8, 7.5\,V & \asm & block 02 sets which one the driver g
 FET positions, drain-tab area & Fig.\,above; \psRzero\,mm equivalent radius (20.07\,mm$^2$) & \brd & better-md80.kicad\_pcb \\
 Vias in the drain tabs & 0 on all six & \brd & better-md80.kicad\_pcb, pad 5 of Q1--Q6 \\
 Drain-net vias just outside each tab & 3 to 8, 0.28--0.8\,mm from the tab edge & \brd & better-md80.kicad\_pcb \\
-Stack-up & F.Cu, In4, B.Cu 70\,$\mu$m; In1--In3 35\,$\mu$m; dielectrics 0.2, 0.2, 0.45, 0.2, 0.2\,mm & \brd & better-md80.kicad\_pcb (O5) \\
+Stack-up & 70\,$\mu$m (2\,oz) on all six layers; dielectrics 0.2, 0.2, 0.36, 0.2, 0.2\,mm (1.60\,mm) & \dec{}
+11 Dec 2026 (O5, section~\ref{sec:cu}) & tools/stackup.py; better-md80.kicad\_pcb; hardware/fab/README.md \\
+JLCPCB copper offer, multilayer & outer 1 or 2\,oz; inner 0.5, 1 or 2\,oz, one weight for all inner layers & \pub &
+jlcpcb.com/capabilities/pcb-capabilities, ``Inner Layer Finished Copper'' (read 11 Dec 2026) \\
 TH1 & B.Cu at (144.9, 120.8); \psThDistQtwo\,mm from Q2, \psThDistQfour\,mm from Q4 & \brd & better-md80.kicad\_pcb \\
 Board outline area & 2383\,mm$^2$ & \brd & better-md80.kicad\_pcb \\
 Loop inductance & 2.0 (B) -- 3.0 (A)\,nH & \study & docs/simulation.md, rev C table \\
@@ -606,8 +609,16 @@ reading.
 \section{Phase and bus copper}
 \label{sec:cu}
 
-\textbf{Copper weights (O5).} The board file has 70\,$\mu$m on F.Cu, In4 and B.Cu and 35\,$\mu$m on In1--In3. The
-phase nets are poured on F.Cu and In4 (both 70\,$\mu$m); LSA and LSC on F.Cu, In2 and In3; GND on every layer.
+\textbf{Copper weights (O5, closed 11 Dec 2026).} The first issue of this note found the files in conflict: the board
+file had 70\,$\mu$m on F.Cu, In4 and B.Cu and 35\,$\mu$m on In1--In3, the fab README 2\,oz. JLCPCB (the board's fab)
+offers 1 or 2\,oz outer and 0.5, 1 or 2\,oz inner copper on multilayer boards, and sets one weight for all inner layers
+(\pub, jlcpcb.com/capabilities/pcb-capabilities, read 11 Dec 2026). A board with In4 at 2\,oz and In1--In3 at 1\,oz
+cannot be ordered there. In4 carries the VBUS plane and phase copper at 2\,oz, so \textbf{every layer is 2\,oz
+(70\,$\mu$m)} (\dec). The middle prepreg goes from 0.45 to 0.36\,mm so the board stays 1.60\,mm; F.Cu to In1 stays
+0.2\,mm (the ringing study's value). The thermal model above uses this stack-up: the extra inner copper raises the 2\,s
+limits by about 1\,A (as built \psIlimBuiltNineSixty--\psIlimBuiltHalfFortyEight\,A, with vias
+\psIlimViasNineSixty--\psIlimViasHalfFortyEight\,A; the first issue had 33--40 and 41--50\,A). The phase nets are
+poured on F.Cu and In4; LSA and LSC on F.Cu, In2 and In3; GND on every layer.
 
 \textbf{IPC.} IPC-2152 is not reproduced here. The closed form of IPC-2221B, $I = k\,\Delta T^{0.44} A^{0.725}$
 ($A$ in mil$^2$, $k$ = 0.048 for external conductors), is used for every layer: IPC-2152's tests found internal
@@ -638,10 +649,13 @@ Neck & $w$ & Cu & IPC long & \multicolumn{3}{c}{short neck, $L = w$ [K]} \\
 \bottomrule
 \end{tabular}
 \end{center}
-The phase necks are fine on the short-neck model at every point. The LSA/LSC and GND necks are fine at 20\,A but
-reach \psNeckLsEighty--\psNeckLsHundredThirteen\,K at the peaks if they sit on a 35\,$\mu$m layer. The second check's ``necks pass IPC for 20\,A'' holds
-only on the short-neck model; on the IPC chart for one layer it does not. Measuring the neck lengths, or making In1--In3
-70\,$\mu$m (O5), settles it.
+With every layer at 70\,$\mu$m all the necks are fine on the short-neck model at every point: at most
+\psNeckLsEighty--\psNeckLsHundredThirteen\,K at the 80\,A and 113\,A peaks. On the first issue's 35\,$\mu$m inner layers
+the LSA/LSC and GND necks reached \psNeckLsEightyOld--\psNeckLsHundredThirteenOld\,K; 2\,oz inner copper removes that.
+The second check's ``necks pass IPC for 20\,A'' still holds only on the short-neck model: on the IPC long-trace chart
+the 2.0\,mm LSA neck rises \psIpcDtLsa\,K at 20\,A on one 70\,$\mu$m layer (\psIpcDtLsaOld\,K on 35\,$\mu$m). The necks
+are a few millimetres long between wide pours, so the short-neck figure is the one that applies; measuring the neck
+lengths would confirm it.
 
 \section{Snubbers}
 \label{sec:snub}

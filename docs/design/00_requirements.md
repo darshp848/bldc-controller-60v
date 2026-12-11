@@ -88,7 +88,7 @@ for it**, and says which one it used. This is open item O1.
 - About 0.14 s at locked rotor from 40 °C.
 - About 0.5 s running at 80 A amplitude.
 
-The 2 s limit is about 33–40 A as built, and 41–50 A with thermal-via arrays under the FETs. The owner's answer:
+The 2 s limit is about 34–41 A as built, and 42–51 A with thermal-via arrays under the FETs. The owner's answer:
 the target motors have poor cooling too and will not run the peak either, so the board is derated and a separate
 heat sink is designed later.
 
@@ -149,7 +149,7 @@ cannot prove the board meets it.
 | PWM frequency | 50 kHz | STUDY: docs/simulation.md, "DC-bus resonance and PWM frequency" (bus ripple and current ripple for the CubeMars examples) |
 | Torque loop rate | 40 kHz | PUBLISHED |
 | Torque bandwidth | 50 Hz to 2.5 kHz, adjustable | PUBLISHED |
-| Usable modulation | 95 % of the SVPWM linear limit | ASSUMED: 5 % kept back for dead time and the current-sampling window |
+| Usable modulation | 90.8 % of the SVPWM linear limit on phases A and C | STUDY: block 04 duty cap with two low-side shunts at G = 20 (O12 closed 11 Dec 2026; was 95 % ASSUMED) |
 
 The largest phase-voltage amplitude available is V_ph = V_bus / √3 × 0.95:
 
@@ -208,7 +208,7 @@ MD80.
 | Working voltage between bus nets and logic | 60 V (100 V transient while the TVS clamps) | R1 |
 | Clearance, 51–100 V, IPC-2221B Table 6-1 | internal B1 0.1 mm; external uncoated B2 0.6 mm; external coated B4 0.13 mm | IPC-2221B, quoted |
 | Fabrication | JLCPCB 6-layer, 1.6 mm, 2 oz outer | docs/architecture.md, hardware/fab/README.md |
-| Inner copper weight | Board file stack-up: In1–In3 at 35 µm (1 oz), In4 at 70 µm. Fab README: 2 oz. | **open item O5** |
+| Inner copper weight | 70 µm (2 oz) on all six layers, 1.60 mm board | DECISION 11 Dec 2026 (O5 closed): JLCPCB sets one weight for all inner layers; block 01 |
 
 Which areas get conformal coating decides whether external 60 V gaps need 0.6 mm or 0.13 mm. docs/thermal_layout.md
 names the power stage and gate drive. The 12 V buck and TVS area is not named. That is open item O6, and it bears
@@ -230,19 +230,19 @@ directly on the clearance fix.
 | # | Question | What depends on it | Current working value |
 |---|---|---|---|
 | O1 | Is MAB's "80 A" an rms or an amplitude (DC) figure? | Now only the benchmark comparison: the peak is derated (11 Dec decision) | both checked; the worse one governs |
-| O2 | Highest ambient around the board | every 85 °C-grade part, thermal margins | 40 °C, ASSUMED |
+| O2 | Highest ambient around the board | every 85 °C-grade part, thermal margins | closed: 40 °C, DECISION 11 Dec 2026 (change list D10) |
 | O3 | The separate heat sink: pad, housing, K/W | the derated peak and continuous ratings | DECISION 11 Dec: designed later; the board is rated in free air until then |
 | O4 | Which motors the board must drive | ripple, loop gains, regenerated energy | the four CubeMars examples |
-| O5 | Inner copper weight: 1 oz or 2 oz | copper current capacity, stack-up, cost | conflicting in the files |
-| O6 | Which areas are conformally coated | external clearance for 60 V nets (0.13 or 0.6 mm) | power stage and gate drive only, per docs |
-| O7 | Is a 60 V pre-charge / inrush limiter part of the system? | TVS margin, DRV8353 VDRAIN slew limit | required by blocks 02 and 03 (≥ 2.0 Ω per board or a ≥ 200 µs ramp); owner to confirm |
+| O5 | Inner copper weight: 1 oz or 2 oz | copper current capacity, stack-up, cost | closed: 2 oz (70 µm) on all six layers; JLCPCB sets one inner weight; stack-up 1.60 mm, DECISION 11 Dec 2026 (01) |
+| O6 | Which areas are conformally coated | external clearance for 60 V nets (0.13 or 0.6 mm) | closed: power stage and gate drive only; 0.6 mm elsewhere, DECISION 11 Dec 2026 (D5, D10) |
+| O7 | Is a 60 V pre-charge / inrush limiter part of the system? | TVS margin, DRV8353 VDRAIN slew limit | closed: the PDS provides it (≤ 64 V, ≤ 2 V/µs per board; ≥ 2.0 Ω or a ≥ 200 µs ramp), DECISION 11 Dec 2026 (D7) |
 | O8 | Does the DRV8353's 2 V/µs VDRAIN slew rating apply to switching ringing? (ask TI) | the VDRAIN filter R82/C76 | read as hot-plug only, ASSUMED (02) |
 | O9 | SHx − VDRAIN at low-side turn-off, 60 V / 80 A | driver abs-max margin | measure on the first board; limit 10 V for 200 ns (02) |
-| O10 | At 60 V, derate phase current with bus voltage, or add bus capacitance? | TVS conduction from bus ripple at high-speed, reactive-current corners | open; 3.3 µF option in block 03 (03) |
-| O11 | Current-measurement accuracy requirement | calibration, shunt and CSA choice | none set (04) |
-| O12 | Usable modulation: R4's 95 % vs the 90.6 % A/C duty cap of two low-side shunts | top speed at a given bus | 90.6 % (04) |
-| O13 | Firmware undervoltage trip | bridge shutdown at low bus | 10.5 V, not derived; the driver's own UVLO acts first on a worst-case board (change list §10) |
-| O14 | Current-loop rate: MD80's 40 kHz vs one loop per 50 kHz PWM period | CPU budget, control bandwidth | not budgeted in block 07 |
+| O10 | At 60 V, derate phase current with bus voltage, or add bus capacitance? | TVS conduction from bus ripple at high-speed, reactive-current corners | closed: firmware caps the current amplitude at the TVS-threshold amplitude above a 55 V bus (22 A at 60 V in the worst lead network); more capacitance needs 29.4 µF vs 21.9 µF fitted, the 3.3 µF swap gives only 31 A (03) |
+| O11 | Current-measurement accuracy requirement | calibration, shunt and CSA choice | closed: ±(1.7 A + 2.0 % of reading) after zero- and gain-cal, ±(1.7 A + 6.5 %) after zero-cal only, DECISION 11 Dec 2026 (04) |
+| O12 | Usable modulation: R4 (was 95 %) vs the A/C duty cap of two low-side shunts | top speed at a given bus | closed: 90.8 %, R4 updated (04) |
+| O13 | Firmware undervoltage trip | bridge shutdown at low bus | closed: trip 11.2 V, restart 11.7 V, 1 ms debounce, with a one-point VBUS calibration; a worst-case board is covered by D8 (02) |
+| O14 | Current-loop rate: MD80's 40 kHz vs one loop per 50 kHz PWM period | CPU budget, control bandwidth | closed: one loop per PWM period, 50 kHz; 7.0 µs budgeted (35 % CPU), to be measured on hardware (07) |
 
 ## 4. Files
 

@@ -119,10 +119,11 @@ sheet("regulators", "Auxiliary supplies: 60V->16V->5V->3.3V", [
     C("C7", "10n 50V", "BST12", "SW12", "0402", "Murata GRM155R71H103KA88D", note="LM5017 datasheet: 0.01 uF"),
     C("C3", "1u 25V", "VCC12", "GND", "0603", MLCC_1U_25V,
       note="LM5017 VCC (7.6 V, 8.55 V max): 1 uF; GND via at pad 2 (block 05 sec. 4.9)"),
-    Part("L1", "Device:L", "100u", {"1": "SW12", "2": "+16V"}, "Inductor_SMD:L_Bourns-SRN8040_8x8.15mm",
+    Part("L1", "Device:L", "100u", {"1": "SW12", "2": "+16V"}, "better_md80:L_Eaton_SDCHA1V8040",
          "Eaton SDCHA1V8040-101-R",
-         note="Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A, 300 mOhm, 8.0 x 8.0 x 4.0 mm, "
-              "semi-shielded. Footprint is the Bourns SRN8040 land pattern, ASSUMED until Eaton's ELX1097 is read"),
+         note="Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A (30 % roll-off), Irms 1.2 A, "
+              "DCR 300 mOhm +/-20 %, 8.0 x 8.0 x 4.0 mm max, semi-shielded (Eaton ELX1097 p.2-3). "
+              "Footprint: Eaton's recommended PCB layout, ELX1097 p.3"),
     R("R6", "576k", "+16V", "FB12", "0603", "Yageo RT0603BRD07576KL",
       note="Block 05 sec. 4.7: 0.1 %; Vout 15.16-16.64 V, 15.96 V typical"),
     R("R7", "49.9k", "FB12", "GND", mpn="Vishay TNPW040249K9BEED", note="Block 05 sec. 4.7: 0.1 %"),

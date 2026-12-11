@@ -26,3 +26,13 @@
 (rule "HV at fine-pitch fan-out"
 	(condition "A.NetClass == 'HV_60V' && (((A.Type == 'Track' || A.Type == 'Via') && A.enclosedByArea('FINEPITCH_U4')) || A.memberOfFootprint('Q*'))")
 	(constraint clearance (min 0.15mm)))
+# D5 at the input connectors (11 Dec 2026): J1 / J2 (Micro-Fit, VBUS / GND / CAN) sit in the uncoated input area.
+# On the outer layers, 60 V copper keeps 0.6 mm (IPC-2221B B2) from every other-net pad of J1 / J2, and J1 / J2's
+# own 60 V pads keep 0.6 mm from every other-net item. Selected by footprint, not by area: extending BUCK_HV over J2
+# pulled the whole VBUS_FA / VBUS_B pours back to 0.6 mm (about 19 new violations across the bridge). KiCad tests
+# each pair both ways round, so the two halves of the condition cover pad-to-copper in both directions. Last in the
+# file so no earlier clearance rule overrides it at the connectors.
+(rule "60 V uncoated: J1 / J2 pins (D5)"
+	(layer outer)
+	(condition "A.NetClass == 'HV_60V' && A.Net != B.Net && (A.memberOfFootprint('J1') || A.memberOfFootprint('J2') || B.memberOfFootprint('J1') || B.memberOfFootprint('J2'))")
+	(constraint clearance (min 0.6mm)))

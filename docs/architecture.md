@@ -16,9 +16,9 @@ change list. Until a row there is marked applied, the board files may still carr
 |---|---|---|---|
 | Nominal input | 24-42 V | 48 V | 48 V (12S-13S Li-ion) |
 | Operating range | 10-48 V | 12-60 V | 12-60 V (00_requirements R1) |
-| Transient withstand | not published | not published | 100 V parts. TVS 5.0SMDJ60A clamps at 96.8 V at 51.7 A (25 C), 104.3 V at 100 C. A hot plug onto 60 V reaches 98-133 V (block 03), so **pre-charge is required**: bus peak at most 64 V and at most 2 V/us at each board, e.g. a 0-60 V ramp of at least 200 us or at least 1.0 Ohm in series per board. Until then, no hot plug above 41 V |
+| Transient withstand | not published | not published | 100 V parts. TVS 5.0SMDJ60A clamps at 96.8 V at 51.7 A (25 C), 104.3 V at 100 C. A hot plug onto 60 V reaches 98-133 V (block 03), so **pre-charge is required**: bus peak at most 64 V and at most 2 V/us at each board, e.g. a 0-60 V ramp of at least 200 us or at least 2.0 Ohm in series per board. The power distribution system provides it (owner decision, 11 Dec 2026); without it, no hot plug above 41 V |
 | Continuous phase current (no cooling) | 20 A | 12 A | 20 A rms needs the separate heat sink, at most 4.22 K/W from the power stage at 60 V (block 01). In free air the board holds 3.1 A rms (48 V, 40 C ambient, FET thermistor under 100 C) |
-| Peak phase current (2 s) | 80 A | 40 A | derated: 41-50 A locked rotor with via-in-pad arrays under the FETs (block 01), held by a firmware junction-temperature limit at about 40 A or less (docs/firmware.md) |
+| Peak phase current (2 s) | 80 A | 40 A | derated: 42-51 A locked rotor with via-in-pad arrays under the FETs (block 01), held by a firmware junction-temperature limit at about 40 A or less (docs/firmware.md) |
 | Max input current (connector) | 10 A RMS | 10 A RMS | 10 A RMS (same connector) |
 | Outline / holes / connectors | 55 mm, 7 holes | same | identical, checked to 0.000 mm against MAB's STEP |
 | Encoder | 14-bit on-axis | same | AS5147P (AEC-Q100 AS5047P), 14-bit, same TSSOP-14 height |
@@ -34,7 +34,7 @@ at 60 V in the same 55 mm board was the original goal of this design. Block 01 s
 
 - At 80 A locked rotor and 60 V the hottest FET passes 150 C in 0.14 s from 40 C. Running at 80 A amplitude it
   lasts 0.54 s at 60 V and 0.62 s at 48 V.
-- The 2 s limit is 33-40 A as built and 41-50 A with via-in-pad arrays.
+- The 2 s limit is 34-41 A as built and 42-51 A with via-in-pad arrays.
 - Holding 80 A for 2 s would need the board side under each FET at 3.05 K/W or less at 2 s, against 9.08 K/W
   as built and 6.42 K/W with the vias. No via arrangement in a 1.6 mm board closes that.
 
@@ -67,7 +67,7 @@ photos and the STEP model rather than read from a schematic:
 | DC-link | 24x **TDK C3216X7S2A225K160AE** 2.2 uF 100 V X7S 1206 (soft termination), also C5 | 100 V | Same 1206 rows as MD80 (12 top + 12 bottom). Bank 55.5 uF at 0 V, 20.3 uF at 48 V, 15.6 uF at 60 V (block 03). The AE part has the AB part's DC-bias data, 1.08x its ESR and 1.9 mm maximum height; the AB part had no stock (block 03) |
 | Input TVS | Littelfuse **5.0SMDJ60A** (SMC) | VRWM 60 V, VBR 66.7 V min, VC 96.8 V at 51.7 A | Takes surges and ripple peaks; it does not hold a 60 V hot plug under 100 V (98-133 V, block 03), hence the pre-charge requirement |
 | VBUS sense | R1 100 kOhm, R2 3.65 kOhm (Panasonic **ERJ-2RKF3651X**), C4 10 nF | ratio 28.40 | Keeps PA3 at or under 4.0 V up to 110.1 V worst case, above D1's 104.3 V hot clamp. The old 5.1 kOhm put 4.70 V on the pin at 96.8 V (block 03) |
-| 60 V -> 16 V | TI **LM5017MRE/NOPB** (SO PowerPAD-8), L1 Eaton **SDCHA1V8040-101-R** (100 uH, Isat 1.45 A, 8.0 x 8.0 x 4.0 mm) | 7.5-100 V in, 600 mA COT | Feeds gate drive (DRV8353 VM) and the 5 V buck. Output 15.16-16.64 V above a 21.8 V bus; below that it follows the bus, 9.05 V worst case at 12 V. 723-1576 kHz. RON 130 kOhm, R6/R7 576 k / 49.9 k (0.1 %), ripple injection R8 33.2 kOhm / C8 / C9 (block 05). Replaces the LM5164 (no stock), same package. Calculated from the datasheet, not simulated |
+| 60 V -> 16 V | TI **LM5017MRE/NOPB** (SO PowerPAD-8), L1 Eaton **SDCHA1V8040-101-R** (100 uH, 8.0 x 8.0 x 4.0 mm; fails its 20 V rated voltage, replacement open) | 7.5-100 V in, 600 mA COT | Feeds gate drive (DRV8353 VM) and the 5 V buck. Output 15.16-16.64 V above a 21.8 V bus; below that it follows the bus, 9.05 V worst case at 12 V. 723-1576 kHz. RON 130 kOhm, R6/R7 576 k / 49.9 k (0.1 %), ripple injection R8 33.2 kOhm / C8 / C9 (block 05). Replaces the LM5164 (no stock), same package. Calculated from the datasheet, not simulated |
 | 16 V -> 5 V | TI **TPS62932DRLR** (SOT-583-8), L2 Wurth 74438336033 (3.3 uH) | 3.8-30 V in, 2 A, 1.0-1.35 MHz | 4.98 V (4.80-5.17 V). Starts at 7.6 V on +16V, soft start 1.45 ms (block 06). Replaces the TPS62163, whose 17 V maximum input was too close to the new rail. CAN transceiver, AUX 5 V, LDO input |
 | AUX 5 V limiter | TI **TPS2552DBVR**, R_ILIM 100 kOhm | 232-306 mA | New net +5V_AUX to J3.1 and J4.1. Without it a shorted AUX cable pulls +5V down and resets the node; the limit carries an AksIM-2's 175 mA (block 08) |
 | 5 V -> 3.3 V | TI **TLV75733PDBVR** | LDO, current limit 1.2 A min | Same pinout as the TLV75533, which had no stock (block 06). MCU, encoder, RS-422; ferrite-filtered +3V3A for analog/VREF, with a 1.0 Ohm + 4.7 uF damper (resonance Q 9.2 to damped, block 06) |
@@ -141,8 +141,9 @@ stock on the order day. Small passives are X7R or C0G; see `hardware/fab/README.
   in place of the 22 uH Wurth 74438356220, whose worst-case peak at 60 V (0.959 A) was over the LM5017's 0.70 A
   minimum current limit. With 100 uH the worst-case peak is 0.299 A and the 60 V start-up works in every corner
   of block 05's model. Nothing of 82-150 uH with enough Isat fits 6 x 6 mm; the 82 uH part fails the
-  forced-off-time rule at its -20 % tolerance. Its saturation margin is thin: in current limit during a TVS
-  clamp the peak is 1.56 A against 1.45 A. The footprint is KiCad's L_Bourns-SRN8040_8x8.15mm, assumed until
-  Eaton's land pattern is read (block 05). C10 becomes a 10 uF 35 V X7R 1206 (Samsung CL31B106KLHNNNE, 1.8 mm).
+  forced-off-time rule at its -20 % tolerance. **Eaton's datasheet (ELX1097, read 11 Dec 2026) fails it:** 20 V
+  rated voltage against 44.8 V across L1 at a 60 V bus, and Isat 1.45 A (at -30 %) against a 1.46 A current-limit
+  peak. The replacement (best candidate Panasonic ETQ-P4M101KVC, 80 V peak, 3.5 A, 10.7 x 10.0 mm) is an open
+  owner decision (change list section 4). The footprint follows Eaton's land pattern for now. C10 becomes a 10 uF 35 V X7R 1206 (Samsung CL31B106KLHNNNE, 1.8 mm).
 - Y1 is an ECS ECS-80-10-33-CGN-TR3 (ECX-32, 8 MHz, CL 10 pF, ESR 400 ohm max, C0 5 pF max) with 12 pF load caps;
   gm_crit 0.91 mA/V against the STM32G491 HSE Gm(crit)max of 1.5 mA/V (DS13122).

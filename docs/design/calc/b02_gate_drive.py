@@ -146,9 +146,12 @@ T_BOARD_U4 = 100.0         # board temperature at U4, C (at most the FET shutdow
 VM_CEIL = 20.0             # V, highest VM for the 25 V parts left on the rail (C41, C9, C11, C12), 80 % of rating
 
 # --- block 05 final design (owner decisions of 11 Dec 2026): +16V rail, R6 576k / R7 49.9k 0.1 %, TPS62932 (30 V)
-VM_RANGE = (15.16, 16.64)  # V, worst case, bus >= 21.7 V
-VM_BUS12 = (9.05, 10.58)   # V at the 12 V bus: worst, typical (LM5017 in dropout)
-BUS_REG = 21.7             # V, bus above which VM is in range
+# read from block 05's calc/out/05_numbers.tex so the two notes cannot drift apart
+_B5 = dict(__import__("re").findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^{}]*)\}",
+                                     open(os.path.join(OUT, "05_numbers.tex"), encoding="utf-8").read()))
+VM_RANGE = (float(_B5["bkVloR"]), float(_B5["bkVhiR"]))            # V, worst case, bus >= BUS_REG
+VM_BUS12 = (float(_B5["bkVtwelvewR"]), float(_B5["bkVtwelvetR"]))  # V at the 12 V bus: worst, typical (dropout)
+BUS_REG = float(_B5["bkVinokR"])                                    # V, worst-case bus above which VM is in range
 
 # --- C40, the VM bulk capacitor. Murata SimSurfing (ds.murata.com/simserve), retrieved 2026-12-11:
 #   GRM21BZ71E106KE15 (0805 10 uF 25 V X7R, the Murata equivalent of today's C40): C-DC bias, 25 C, AC 1 Vrms
@@ -168,6 +171,13 @@ C_MCU, T_SU_MI, VIH_FRAC = 5e-12, 4e-9, 0.7
 
 def interp(v, xs, ys):
     return float(np.interp(v, xs, ys))
+
+
+def macros(path):
+    """Values of another block's \\newcommand macros (its calc/out/NN_numbers.tex), as strings."""
+    import re
+    txt = open(path, encoding="utf-8").read()
+    return dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^{}]*)\}", txt))
 
 
 def k_vgs(vgs):
@@ -468,6 +478,103 @@ put("VlegNowAmp", (I_PK_AMP + I_RIP) * R_HOT_NOW, "%.2f")
 put("ItripColdFw", 0.45 / (RDS_MAX10), "%.0f")
 put("ItripHotFw", 0.45 / (RDS_MAX10 * 1.5), "%.0f")
 
+# ---- 7b  VDS_LVL and OCP_DEG for the derated peak (DECISION 11 Dec 2026), from block 04's firmware trip
+sec("7b VDS_LVL for the derated peak")
+CS = macros(os.path.join(OUT, "04_numbers.tex"))
+I_TRIP = float(CS["csItrip"])                # A, firmware trip (measured), block 04
+I_TRIP_HI = float(CS["csItripHi"])           # A, highest true current the firmware trip may miss, block 04
+EG_RAW = float(CS["csegRawFrac"])            # gain error, zero-cal only, block 04
+OFF_FW = float(CS["csoffFwPrec"])            # A, zero-cal offset at the chosen gain, block 04
+K_OS = float(CS["csKos"]) / 100              # loop overshoot allowance (ASSUMED in block 04)
+I_NOISE = float(CS["csInoise"])              # A (ASSUMED in block 04)
+I_CMD = float(CS["csIcmd"])                  # A, largest command (DECISION, block 01 via block 04)
+L_LL_MIN = min(m["L_LL"] for m in RI["motors"]["value"].values())   # H, smallest example winding (AK70-10)
+T_PWM = 1 / F_PWM
+put("ItripFw", I_TRIP, "%.0f"); put("ItripFwHi", I_TRIP_HI, "%.1f"); put("Icmd", I_CMD, "%.0f")
+put("LllMin", L_LL_MIN * 1e6, "%.0f")
+# one PWM period of the full bus across the smallest line-line winding: the rise the firmware's one-period lag allows
+DI_LAG = V_BUS_MAX * T_PWM / L_LL_MIN
+put("DiLag", DI_LAG, "%.1f")
+I_VDS = I_TRIP_HI + I_RIP + DI_LAG           # instantaneous: highest missed sample + half ripple + lag rise
+put("Ivds", I_VDS, "%.1f")
+V_NEED_N = I_VDS * R_HOT_HS + E_RIP_NEW
+put("VneedN", V_NEED_N, "%.3f"); put("VneedNls", I_VDS * R_HOT_LS, "%.3f")
+CODE_N = next(c for c in VDS_CODES if c[1] > V_NEED_N)
+put("CodeN", CODE_N[0], "%.1f"); put("CodeNmin", CODE_N[1], "%.2f"); put("CodeNmax", CODE_N[2], "%.2f")
+put("MargN", 100 * (CODE_N[1] / V_NEED_N - 1), "%.0f")
+# sensitivity: the largest command for which this code still holds (block 04's rule run backwards, no rounding)
+_i_vds = (CODE_N[1] - E_RIP_NEW) / R_HOT_HS
+_i_hi = _i_vds - I_RIP - DI_LAG
+_i_trip = _i_hi * (1 - EG_RAW) - OFF_FW
+_i_true = (_i_trip - OFF_FW) / (1 + EG_RAW)
+put("IcmdMaxN", (_i_true - I_RIP - I_NOISE) / (1 + K_OS), "%.1f")
+CODE_BELOW = VDS_CODES[VDS_CODES.index(CODE_N) - 1]
+put("CodeBelow", CODE_BELOW[0], "%.1f"); put("CodeBelowMin", CODE_BELOW[1], "%.2f")
+put("ItripMinHotN", CODE_N[1] / R_HOT_HS, "%.0f")            # lowest current it can trip at (hot HS, VGSH min)
+put("ItripMinHotNls", CODE_N[1] / R_HOT_LS, "%.0f")
+I_TRIPMAX_N = (CODE_N[2] + E_DC_NEW) / R_COLD
+put("ItripMaxN", I_TRIPMAX_N, "%.0f")
+put("ItripTypN", CODE_N[0] / (RDS_TYP10 * k_vgs(tri(VM_RANGE[0])[0][1])), "%.0f")   # typ code, 25 C, VGSH typ
+DIDT60 = V_BUS_MAX / L_FAULT
+for d, nm in zip(OCP_DEGS, ["One", "Two", "Four", "Eight"]):
+    put("IpkN" + nm, I_TRIPMAX_N + DIDT60 * (d + QG12 / I_SOFT), "%.0f")
+
+# VBUS measurement error (index 0: uncalibrated, 1: one-point calibrated at 25 C with VREFINT tracking)
+DL = macros(os.path.join(OUT, "03_numbers.tex"))
+K_DIV = float(DL["dlKdivNew"])               # VBUS / V(PA3), block 03 (R1 100k / R2 3.65k)
+E_DIV = (float(DL["dlErrNew"]) / 100, float(DL["dlErrCal"]) / 100)   # divider ratio error, block 03
+E_VREF = (0.015, 7.5e-3 / 1.212)             # +3V3A (TLV755P SBVS320D 5.5) / VREFINT spread (DS13122 Table 20)
+E_ADC_G = (8.1 / 4096, 0.0)                  # ADC gain error, 8.1 LSB max (DS13122 Table 63); removed by the 1-point cal
+N_ADC_OFF = (6.0, 0.5)                       # ADC offset 6 LSB max (DS13122 Table 63); after cal: half an LSB
+LSB_BUS = K_DIV * 3.3 / 4096
+D_VB = tuple(E_DIV[i] + E_VREF[i] + E_ADC_G[i] for i in (0, 1))
+E_VB_OFF = tuple(N_ADC_OFF[i] * LSB_BUS for i in (0, 1))
+put("Kdiv", K_DIV, "%.2f"); put("LsbBus", LSB_BUS * 1e3, "%.1f")
+put("EdivU", 100 * E_DIV[0], "%.2f"); put("EdivC", 100 * E_DIV[1], "%.2f")
+put("EvrefU", 100 * E_VREF[0], "%.1f"); put("EvrefC", 100 * E_VREF[1], "%.2f"); put("EadcG", 100 * E_ADC_G[0], "%.2f")
+put("DvbU", 100 * D_VB[0], "%.2f"); put("DvbC", 100 * D_VB[1], "%.2f")
+put("EvbOffU", E_VB_OFF[0], "%.3f"); put("EvbOffC", E_VB_OFF[1], "%.3f")
+
+# low bus: VM 9.05 V worst at a 12 V bus (block 05), current limit scaled by DerateBusW (section 1)
+# VBUS reading below which firmware uses the low-bus limit and code: at or above the highest reading of a true
+# BUS_REG bus (uncalibrated), so every bus below the knee is covered
+VLB_SW = math.ceil(BUS_REG * (1 + D_VB[0]) + E_VB_OFF[0])
+D_LB = math.sqrt(kLo / kW)
+put("VlbSw", VLB_SW, "%.0f")
+VGSH_LB = tri(VM_BUS12[0])[0][0]
+R_HOT_LB = R_HOT10 * k_vgs(VGSH_LB)
+put("VgshLb", VGSH_LB, "%.2f"); put("kLb", k_vgs(VGSH_LB), "%.2f"); put("RhotLb", R_HOT_LB * 1e3, "%.2f")
+I_CMD_LB = I_CMD * D_LB
+put("IcmdLbT", I_CMD * math.sqrt(kLoTyp / kT), "%.0f")
+I_TRUE_LB = I_CMD_LB * (1 + K_OS) + I_RIP + I_NOISE
+I_TRIP_LB = math.ceil(I_TRUE_LB * (1 + EG_RAW) + OFF_FW)
+I_TRIP_LB_HI = (I_TRIP_LB + OFF_FW) / (1 - EG_RAW)
+put("IcmdLb", I_CMD_LB, "%.1f"); put("ItrueLb", I_TRUE_LB, "%.1f"); put("ItripLb", I_TRIP_LB, "%.0f")
+put("ItripLbHi", I_TRIP_LB_HI, "%.1f")
+F_PWM_LB = interp(VM_BUS12[0], VM_ROWS, I_ROW) / (3 * max(qg(hW[2]), qg(lW[2])))   # = gdFpwmBusW
+VLB_HYS = 1.0                # V, hysteresis of the low-bus switch: leave it above VLB_SW + 1 V (ASSUMED)
+put("VlbHys", VLB_HYS, "%.0f"); put("VlbLeave", VLB_SW + VLB_HYS, "%.0f")
+VB_LB_TRUE = (VLB_SW + VLB_HYS + E_VB_OFF[0]) / (1 - D_VB[0])   # highest true bus with the low-bus code in use
+DI_LAG_LB = VB_LB_TRUE / F_PWM_LB / L_LL_MIN
+put("VbLbTrue", VB_LB_TRUE, "%.1f"); put("DiLagLb", DI_LAG_LB, "%.1f")
+I_VDS_LB = I_TRIP_LB_HI + I_RIP + DI_LAG_LB
+V_NEED_LB = I_VDS_LB * R_HOT_LB + E_RIP_NEW
+put("IvdsLb", I_VDS_LB, "%.1f"); put("VneedLb", V_NEED_LB, "%.3f")
+put("VneedLbAtN", I_VDS_LB * R_HOT_LB + E_RIP_NEW, "%.3f")
+CODE_LB = next(c for c in VDS_CODES if c[1] > V_NEED_LB)
+put("CodeLb", CODE_LB[0], "%.1f"); put("CodeLbMin", CODE_LB[1], "%.2f"); put("CodeLbMax", CODE_LB[2], "%.2f")
+put("MargLb", 100 * (CODE_LB[1] / V_NEED_LB - 1), "%.0f")
+put("NcodeFailsLb", "\\bad" if CODE_N[1] <= V_NEED_LB else "\\ok")
+put("ItripNAtLb", CODE_N[1] / R_HOT_LB, "%.0f")
+put("ItripMinHotLb", CODE_LB[1] / R_HOT_LB, "%.0f")
+I_TRIPMAX_LB = (CODE_LB[2] + E_DC_NEW) / R_COLD
+put("ItripMaxLb", I_TRIPMAX_LB, "%.0f")
+put("DidtLb", VB_LB_TRUE / L_FAULT / 1e6, "%.0f")
+for d, nm in zip(OCP_DEGS, ["One", "Two", "Four", "Eight"]):
+    put("IpkLb" + nm, I_TRIPMAX_LB + VB_LB_TRUE / L_FAULT * (d + QG12 / I_SOFT), "%.0f")
+# the low-bus code used at 60 V by mistake (fault peak), to show why it must not stay set above the knee
+put("IpkLbAtSixty", I_TRIPMAX_LB + DIDT60 * (OCP_DEGS[0] + QG12 / I_SOFT), "%.0f")
+
 # =====================================================================================================================
 sec("8  logic pins and SPI")
 C_LINE = C_MCU + C_SDO + L_MISO_MM * C_PER_MM + N_MISO_VIA * C_VIA
@@ -494,6 +601,99 @@ put("IsinkNew", V3V3_MAX / R41_NEW * 1e3, "%.2f"); put("TrNew", K_VIH * R41_NEW 
 put("FspiNew", 5.0, "%.0f"); put("SpiMargin", fmax(R41_NEW) / 5e6, "%.1f")
 put("IsinkFault", V3V3_MAX / R40 * 1e3, "%.2f")
 put("IenSrc", (3.3 / R42 + 3.3 / 100e3) * 1e6, "%.0f")
+
+# =====================================================================================================================
+sec("9  firmware undervoltage trip (O13)")
+BK = macros(os.path.join(OUT, "05_numbers.tex"))
+# block 05's dropout model (its section "Dropout", eq. V = D VIN - I [D RDS1 + (1-D) RDS2 + RL]), with its inputs:
+# LM5017 SNVS783K Table 6.6 tON test points -> K = tON VIN / RON (min, typ, max), linear in VIN between points
+TON_TAB = [(10, 250e3, 1880e-9, 3200e-9, 4425e-9), (32, 100e3, 270e-9, 350e-9, 460e-9),
+           (48, 100e3, 188e-9, 250e-9, 336e-9), (75, 250e3, 250e-9, 370e-9, 500e-9)]
+KV = np.array([r[0] for r in TON_TAB], float)
+KTAB = np.array([[r[c] * r[0] / r[1] for r in TON_TAB] for c in (2, 3, 4)])
+TOFF5017 = (200e-9, 144e-9)             # worst (TI's eq. 10 value) / typ (Table 6.6), as block 05
+RDS1_5017, RDS2_5017 = (1.8, 0.8), (1.0, 0.45)   # ohm worst (max) / typ, Table 6.5
+RL1 = (float(BK["bkRdcnewhot"]) * 1e-3, float(BK["bkRdcnewtyp"]) * 1e-3)  # ohm, L1 DCR max at 100 C / typ, block 05
+RON5017 = 130e3                          # R5, DECISION 11 Dec 2026 (block 05)
+I_VM_B5 = float(BK["bkIvmmax"]) * 1e-3   # A, VM load bound (block 05)
+P5IN_B5 = float(BK["bkPfivein"])         # W, 5 V buck input power (block 05)
+R_FB_B5 = 600e3                          # ohm, feedback divider, as block 05's load function
+put("IvmBfive", I_VM_B5 * 1e3, "%.0f"); put("PfiveBfive", P5IN_B5, "%.2f")
+put("RlW", RL1[0] * 1e3, "%.0f"); put("RlT", RL1[1] * 1e3, "%.0f"); put("RonFs", RON5017 / 1e3, "%.0f")
+put("VlbSwExact", BUS_REG * (1 + D_VB[0]) + E_VB_OFF[0], "%.2f")
+
+
+def vm_bus(vb, worst=True):
+    """VM in dropout at bus vb (block 05's model); capped at the lowest regulated VM above the knee."""
+    c = 0 if worst else 1
+    ton = float(np.interp(vb, KV, KTAB[0 if worst else 1])) * RON5017 / vb
+    d = ton / (ton + TOFF5017[c])
+    v = d * vb
+    for _ in range(40):
+        v = d * vb - (I_VM_B5 + P5IN_B5 / v + v / R_FB_B5) * (d * RDS1_5017[c] + (1 - d) * RDS2_5017[c] + RL1[c])
+    return v
+
+
+def bus_for_vm(vreq, worst=True):
+    lo, hi = 6.0, 30.0
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        if vm_bus(mid, worst) >= vreq:
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
+V12W, V12T = vm_bus(12.0, True), vm_bus(12.0, False)
+put("VmTwelveW", V12W, "%.2f"); put("VmTwelveT", V12T, "%.2f")
+put("VmTwelveWbk", float(BK["bkVtwelvewR"]), "%.2f"); put("VmTwelveTbk", float(BK["bkVtwelvetR"]), "%.2f")
+CHECK_05 = max(abs(V12W - float(BK["bkVtwelvewR"])), abs(V12T - float(BK["bkVtwelvetR"])))
+put("CheckFive", CHECK_05 * 1e3, "%.0f")
+if CHECK_05 > 0.02:
+    print("WARNING: dropout model differs from block 05's published 12 V values by %.3f V" % CHECK_05)
+put("SlopeW", (vm_bus(12.5, True) - vm_bus(11.5, True)), "%.2f")
+put("SlopeT", (vm_bus(12.5, False) - vm_bus(11.5, False)), "%.2f")
+UV_F = (8.0, 8.8)            # V, DRV VM UVLO falling, min / max (DRV p.12)
+UV_R = (8.2, 9.0)            # V, DRV VM UVLO rising, min / max (DRV p.12)
+VON5017 = (float(BK["bkVonmin"]), float(BK["bkVonmax"]))    # LM5017 UVLO turn-on, block 05
+VOFF5017 = (float(BK["bkVoffmin"]), float(BK["bkVoffmax"]))  # LM5017 UVLO turn-off, block 05
+put("UvlofMax", UV_F[1], "%.1f"); put("UvlofMin", UV_F[0], "%.1f"); put("UvlorMax", UV_R[1], "%.1f")
+put("VonFsMax", VON5017[1], "%.2f"); put("VoffFsMax", VOFF5017[1], "%.2f")
+for nm, v in (("FallMax", UV_F[1]), ("FallMin", UV_F[0]), ("RiseMax", UV_R[1])):
+    put("Bus" + nm + "W", bus_for_vm(v, True), "%.2f"); put("Bus" + nm + "T", bus_for_vm(v, False), "%.2f")
+VBUS_MIN = V_BUS_MIN
+I_IN_MAX = RI["I_in_max"]["value"]       # 10 A rms connector limit (PUBLISHED, 00 R1)
+R_SRC = 0.05                             # ohm, battery + 2 m lead source resistance (ASSUMED)
+V_HYS = math.ceil(I_IN_MAX * R_SRC * 10) / 10
+put("Iinmax", I_IN_MAX, "%.0f"); put("Rsrc", R_SRC * 1e3, "%.0f"); put("Vhys", V_HYS, "%.1f")
+UV = {}
+for i, nm in ((0, "U"), (1, "C")):
+    d, e = D_VB[i], E_VB_OFF[i]
+    v_on = math.floor((VBUS_MIN * (1 - d) - e) * 10) / 10     # a true 12 V bus always reads >= v_on
+    v_off = round(v_on - V_HYS, 1)
+    g_trip = (v_off - e) / (1 + d)                            # trip guaranteed at or below this true bus
+    g_hi = (v_off + e) / (1 - d)                              # may trip from this true bus
+    r_lo = (v_on - e) / (1 + d)                               # lowest true bus at which a restart may happen
+    UV[nm] = (v_on, v_off, g_trip, g_hi, r_lo)
+    put("Von" + nm, v_on, "%.1f"); put("Voff" + nm, v_off, "%.1f")
+    put("Twelve" + nm, VBUS_MIN * (1 - d) - e, "%.2f")
+    put("Gtrip" + nm, g_trip, "%.2f"); put("Ghi" + nm, g_hi, "%.2f"); put("Rlo" + nm, r_lo, "%.2f")
+    put("VmG" + nm + "W", vm_bus(g_trip, True), "%.2f"); put("VmG" + nm + "T", vm_bus(g_trip, False), "%.2f")
+    put("VmR" + nm + "W", vm_bus(r_lo, True), "%.2f"); put("VmR" + nm + "T", vm_bus(r_lo, False), "%.2f")
+    put("OkFs" + nm, "\\ok" if g_trip > VOFF5017[1] else "\\bad")
+    put("OkT" + nm, "\\ok" if vm_bus(g_trip, False) > UV_F[1] else "\\bad")
+    put("OkW" + nm, "\\ok" if vm_bus(g_trip, True) > UV_F[1] else ("\\marg" if vm_bus(g_trip, True) > UV_F[0] else "\\bad"))
+    put("OkRT" + nm, "\\ok" if vm_bus(r_lo, False) > UV_R[1] and r_lo > VON5017[1] else "\\bad")
+    put("OkRW" + nm, "\\ok" if vm_bus(r_lo, True) > UV_R[1] and r_lo > VON5017[1] else "\\bad")
+V_UV_OLD = 10.5              # V, the old docs/firmware.md trip (never derived)
+g_old = (V_UV_OLD - E_VB_OFF[0]) / (1 + D_VB[0])
+put("UvOld", V_UV_OLD, "%.1f"); put("GtripOld", g_old, "%.2f")
+put("VmGOldW", vm_bus(g_old, True), "%.2f"); put("VmGOldT", vm_bus(g_old, False), "%.2f")
+T_UV_FILT = 1e-3            # s, debounce of the UV compare (ASSUMED), > 20 PWM periods of bus ripple
+put("Tuv", T_UV_FILT * 1e3, "%.0f")
+# the low-bus switch reading and the true bus range it covers
+put("VlbSwTrue", VB_LB_TRUE, "%.1f")
 
 # =====================================================================================================================
 # figures

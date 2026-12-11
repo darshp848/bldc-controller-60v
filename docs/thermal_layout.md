@@ -123,21 +123,17 @@ Short-neck model, current held at both ends by the pours (block 01 §11, neck le
 width):
 
 - The phase necks (3.0-4.0 mm on 70 um copper) rise 0.6 K at 20 A, 9.5 K at 80 A and 18.9 K at 113 A.
-- The LSA, LSC and GND necks (2.0-3.0 mm) are fine at 20 A (2.4 K). On a 35 um layer they reach 37.9 K at
-  80 A and 75.7 K at 113 A.
+- The LSA, LSC and GND necks (2.0-3.0 mm) are fine at 20 A (2.4 K). With In1-In3 at 70 um (O5 closed, 2 oz on all six layers) the low-side necks rise 9-19 K at the derated peaks;
+  on the old 35 um inner layers they reached 37.9 K at 80 A and 75.7 K at 113 A.
 - On the IPC-2221B long-trace chart, one layer at a time, the necks do not pass 20 A. That chart is the wrong
-  model for short necks between pours, but measuring the neck lengths, or making In1-In3 70 um (O5), settles
+  model for short necks between pours; 70 um inner copper (O5 closed) and measured neck lengths settle
   it.
 
 ## Stack-up
 
-6 layers, 1.6 mm. The inner copper weight is open item O5, and the files disagree:
-
-- The board file has 70 um (2 oz) on F.Cu, In4 and B.Cu, and 35 um (1 oz) on In1-In3 (block 01).
-- `hardware/fab/README.md` orders 2 oz inner; JLC sets one weight for all inner layers.
-- This file used to say 1 oz inner with 2 oz on In4 preferred.
-
-The owner decides. Block 01's thermal model uses the board file's weights.
+6 layers, 1.60 mm, 70 um (2 oz) copper on all six layers (open item O5 closed 11 Dec 2026). JLCPCB sets one
+weight for all inner layers, so the old In4-only 2 oz stack-up was not buildable. The middle prepreg went from
+0.45 to 0.36 mm to keep 1.60 mm; block 01's thermal model uses this stack-up.
 
 The board went from 4 to 6 layers during routing: on 4 layers the 18 gate-drive and Kelvin nets from the
 DRV8353 could not cross the DC-link rows with In1 and In2 reserved for GND and VBUS.

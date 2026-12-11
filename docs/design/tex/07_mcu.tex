@@ -21,6 +21,8 @@ The main datasheet is ST DS13122 Rev 4 (STM32G491xC/xE), written DS below. The o
 \item ST AN5093 Rev 2, Getting started with STM32G4 hardware development (AN5093).
 \item ST AN2867 Rev 25, oscillator design guide for STM32 (AN2867).
 \item ST RM0440 Rev 9, STM32G4 reference manual (RM0440).
+\item ST AN5325 Rev 9 (October 2026), How to use the CORDIC to perform mathematical functions on STM32 MCUs (AN5325),
+read from st.com on 11 Dec 2026.
 \item ECS ECX-32 SMD crystal datasheet, Rev.2021.
 \item Kingbright APTD1608LZGCK (DSAN8410 V.10B) and APTD1608LSURCK (DSAO7433 V.6A).
 \item TI DRV8353F (SLVSFV1B) and TI TLV755P (SBVS320D).
@@ -97,6 +99,7 @@ Current-sample timing at 90\,\% duty & margin \mcTmarg\,ns & $\ge$ 0 & \marg \\
 UCPD dead-battery pull-downs & on PB4, PB6 when PA9, PA10 high & firmware sets UCPD1\_DBDIS before PWM & \bad{} until firmware does it \\
 Temperature grade (suffix 6) & local limit \mcTlocSix\,$^\circ$C at U5 & board rise at U5 $\le$ \mcRiseSix\,K over a \mcTamb\,$^\circ$C ambient (O2) & \marg \\
 SWD pinout & matches TC2030-CTX & Tag-Connect & \ok \\
+Current loop every PWM period (O14): one iteration, budgeted & \mcTloop\,\textmu s (\mcCyLoop\ cycles), \mcLoadFifty\,\% CPU & \mcTdeadline\,\textmu s to the next CCR load (\mcUseDeadline\,\% used) & \marg{} until measured \\
 \bottomrule
 \end{longtable}
 
@@ -143,6 +146,12 @@ PWM frequency & \mcFpwm\,kHz & \study & requirements.json (\texttt{f\_pwm}) \\
 Ambient around the board & \mcTamb\,$^\circ$C & \asm & requirements O2 \\
 LQFP48 $\Theta_{JA}$ & \mcThja\,K/W & \ds & DS Table 100, p.\ 189 \\
 Supply current bound & \mcIddCore\,mA core (170 MHz, 105\,$^\circ$C max) + 278 \textmu A/MHz peripherals & \ds & DS Table 21 p.\ 78, Table 34 p.\ 98 \\
+MD80 torque-loop rate; top torque bandwidth & \mcFloopMD\,kHz; \mcFbw\,kHz & \pub & MAB MD80 documentation (00\_requirements R4) \\
+CORDIC sine + cosine, float in and out & \mcCcordic\ cycles (math.h \texttt{sinf}+\texttt{cosf}: \mcCsinfF) & \ds & AN5325 Rev 9, Table 2, p.\ 9: NUCLEO-G474RE, 170 MHz from flash with ART, IAR high/speed \\
+Cortex-M4F costs: 1-cycle FPU op, VMLA, VDIV/VSQRT, load/store, branch, exception entry/exit, FP stacking & 1, 3, 14, 2, 3, 12/10, 17 words & \asm & Arm Cortex-M4 TRM timing tables, not re-read for this note \\
+Peripheral register access & 4 cycles & \asm & bus-bridge wait, not specified per register \\
+Compiler and stall overhead on the counted cycles & $\times$\mcKc & \asm & to be replaced by the measurement \\
+Late trigger, A/C duty cap & block 04 (\texttt{04\_numbers.tex}) & \calc & block 04, settling section \\
 \bottomrule
 \end{longtable}
 
@@ -698,6 +707,91 @@ Pin & DS name & Net & Used as & p. & Pin & DS name & Net & Used as & p. \\
 \end{center}
 Review finding ``all 48 STM32G491 LQFP pins match'': \textbf{confirmed}.
 
+\section{Current-loop rate and CPU budget (O14)}
+\label{sec:loop}
+
+MAB runs the MD80's torque loop at \mcFloopMD\,kHz (\pub). This board's PWM is \mcFpwm\,kHz. A current loop is only
+useful in step with the PWM, so the choices are every period (\mcFpwm\,kHz) or every second period (25 kHz); 40 kHz
+is not one of them. The question is whether one FOC iteration fits in a 20\,\textmu s period at \mcSysclk\,MHz.
+
+\textbf{What one iteration does.} It runs from the ADC end-of-conversion interrupt of the injected pair (SOA on ADC2,
+SOC on ADC1, block 04), in single-precision float on the FPU, with the CORDIC for sine and cosine. The cycle count is
+built line by line from the operations each step needs:
+\[
+C_{step} = n_{F}\cdot1 + n_{MLA}\cdot3 + n_{DIV}\cdot14 + n_{mem}\cdot2 + n_{per}\cdot4 + n_{br}\cdot3 + C_{other}.
+\]
+The per-operation costs are the Cortex-M4F timings (\asm: from Arm's TRM, not re-read here). The only published figure
+used is the CORDIC's: \mcCcordic\ cycles for sine and cosine with float conversion both ways (AN5325 Table 2,
+170 MHz from flash with the ART cache; \texttt{sinf}+\texttt{cosf} from math.h take \mcCsinfF).
+
+\begin{center}
+\footnotesize
+\begin{longtable}{p{7.6cm}p{5.6cm}r}
+\toprule
+Step & Operations & Cycles \\
+\midrule
+\endhead
+\mcOfourteenRows
+\midrule
+Counted & & \mcCySum \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\[
+C_{loop} = k_c\,C_{counted} = \mcKc\times\mcCySum = \mcCyLoop\ \text{cycles},\qquad
+t_{loop} = \frac{\mcCyLoop}{\mcSysclk\unit{MHz}} = \mcTloop\unit{\mu s}.
+\]
+$k_c = \mcKc$ (\asm) covers what a hand count misses: register spills, pipeline stalls, function calls, and running
+from flash. Keep the interrupt handler and its data in SRAM (CCM SRAM if the linker places it there) so that flash wait
+states at \mcSysclk\,MHz do not add to it.
+
+\textbf{CPU load.} $t_{loop}\,f$ = \mcLoadFifty\,\% at \mcFpwm\,kHz (\mcCyPeriod\ cycles per period); \mcLoadForty\,\%
+at 40 kHz. The velocity (5 kHz) and position (1 kHz) loops, CAN-FD and the encoder reads run in what is left.
+
+\textbf{Deadline.} The new duties should load at the next timer update after the sample, not one period later. With
+TIM1 centre-aligned and RCR = 0 the compare preload loads at every update, so at the underflow half a period after the
+counter peak. The sample is late in the low-side window, which is centred on the peak (block 04): the window at the
+\mcTwinCap\,ns cap opens $T_{win}/2$ before the peak, the trigger comes $t_{pre}$ later, and the conversion takes
+$t_{lat}+t_s$:
+\[
+t_{end} = -\frac{T_{win}}{2} + t_{pre} + t_{lat} + t_s = \mcTsampEnd\unit{ns},\qquad
+t_{deadline} = \frac{T_{PWM}}{2} - t_{end} = \mcTdeadline\unit{\mu s}\ (\mcCyDeadline\ \text{cycles}).
+\]
+The budgeted iteration uses \mcUseDeadline\,\% of it. A counted total above \mcCyMaxCount\ cycles (at $k_c$ =
+\mcKc) would miss it.
+
+\textbf{Why the deadline matters.} The delay from sample to applied voltage is about half a period of computation plus
+half a period of PWM hold, $1\,T_{PWM}$; missing the half-period update makes it $1.5\,T_{PWM}$. At the MD80's top torque
+bandwidth (\mcFbw\,kHz) the phase lag $360^\circ f_{bw}\tau$ is:
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Loop rate & update at the next underflow & update one period later \\
+\midrule
+\mcFpwm\,kHz & \mcDelayHalfFifty\,\textmu s, \mcPhaseHalfFifty$^\circ$ & \mcDelayFullFifty\,\textmu s, \mcPhaseFullFifty$^\circ$ \\
+40 kHz (MD80, for comparison) & \mcDelayHalfForty\,\textmu s, \mcPhaseHalfForty$^\circ$ & \mcDelayFullForty\,\textmu s, \mcPhaseFullForty$^\circ$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Decision (O14).} Run the current loop \textbf{every PWM period, \mcFpwm\,kHz}, with the compare registers loaded at
+the underflow after each sample. It is above the MD80's \mcFloopMD\,kHz and gives less delay at the same bandwidth. If
+the measured iteration exceeds the \mcTdeadline\,\textmu s deadline but stays well inside the period, keep \mcFpwm\,kHz and
+accept the $1.5\,T_{PWM}$ delay. Only if it exceeds about 80\,\% of the period, run the loop every second period
+(25 kHz, RCR = 3). \marg: the budget rests on an assumed overhead factor, so it must be measured.
+
+\textbf{To measure on the first board.}
+\begin{itemize}
+\item Set a spare GPIO high at the entry of the current-loop interrupt and low at its exit. PB7 (AUX GPIO B, on the
+AUX2 connector) can be probed without touching the board; do not use PC13--PC15 (2 MHz, LEDs and DRV\_EN). Scope it
+with INLA and the TIM1 TRGO2 trigger: the pulse width is $t_{loop}$, and its end must come before the underflow.
+\item Read the DWT cycle counter (DWT\_CYCCNT) at entry and exit and keep the maximum over a run with CAN traffic at
+8 Mbit/s and the encoder running; that maximum, not the average, is what the deadline needs.
+\item Pass: the maximum under \mcTdeadline\,\textmu s; CPU load at \mcFpwm\,kHz noted for the outer loops.
+\end{itemize}
+
 \section{Changes this note calls for}
 
 \begin{longtable}{p{1.4cm}p{4.3cm}p{4.6cm}p{4.6cm}}
@@ -715,6 +809,7 @@ U5 & STM32G491CCT6 $\to$ STM32G491CCT3 when stocked & $T_J$ 105 $\to$ 130\,$^\ci
 firmware & UCPD1\_DBDIS = 1 before PWM & DS note 5; RM0440 p.\ 255 (UCPD) & -- \\
 firmware & ADC trigger $t_{SET}$ after low-side turn-on; PWM-mode-1 peak, not underflow & sampling plan & -- \\
 firmware & IRH\_EN = 1; die-temperature stop at 100\,$^\circ$C; no LSE / RTC on PC13--15 & Reset, Temperature, GPIO & -- \\
+firmware & current loop every PWM period (\mcFpwm\,kHz), CCR load at the next underflow (RCR = 0); handler in SRAM; measure with a GPIO toggle and DWT\_CYCCNT & O14 (Current-loop rate) & -- \\
 docs & design.py note ``VBAT'' on C63; LED current comment & C62 serves VBAT; green is 0.65 mA typ & -- \\
 \bottomrule
 \end{longtable}

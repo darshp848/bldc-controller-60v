@@ -103,9 +103,10 @@ ALT_AE_ESR50 = 0.0256979
 ALT33_DCB = [(0, 3.3), (4, 3.3779), (6.3, 3.28078), (10, 3.08129), (16, 2.70422), (25, 2.12070), (35, 1.57445),
              (50, 1.03857), (75, 0.612873), (100, 0.42726)]
 ALT33_ESR50 = 0.0129303
-# DigiKey API, 11 Dec 2026 (stock on hand, all package types)
+# DigiKey API, 11 Dec 2026 (stock on hand, all package types). The two 3.3 uF parts were read again later the same
+# day for O10: C3216X7S2A335K160AB 0 (445-15454-1/2/6-ND, all 0), CGA5L3X7S2A335K160AB 227 (cut tape 445-15583-1-ND)
 STOCK = {"C3216X7S2A225K160AB": 0, "C3216X7S2A225K160AE": 14863, "C3216X7S2A335K160AB": 0,
-         "CGA5L3X7S2A335K160AB": 237, "ERJ-2RKF3651X": 384578}
+         "CGA5L3X7S2A335K160AB": 227, "ERJ-2RKF3651X": 384578}
 # thermal mass of one 1206 part (ASSUMED: BaTiO3-Ni body, density 5.9 g/cm3, specific heat 0.45 J/(g K))
 CAP_VOL_CM3 = 0.32 * 0.16 * 0.16
 CAP_RHO, CAP_CP = 5.9, 0.45
@@ -538,6 +539,59 @@ ion = (TVS_VBR_MIN - V_MAX) * 2 / (vpa["long"] * C48 / C60)
 mac("IonLong", ion, "%.0f", "phase amplitude at which ripple peak reaches 66.7 V at 60 V, 1-2 m, A")
 ion_s = (TVS_VBR_MIN - V_MAX) * 2 / (vpa["short"] * C48 / C60)
 mac("IonShort", ion_s, "%.0f", "  same, 0.3 m lead, A")
+
+# ---- O10 against the derated peak (00_requirements R2, DECISION 11 Dec 2026): the board's 2 s rating is block 01's
+# locked-rotor limit with the via arrays, read from calc/out/01_numbers.tex (block 01 runs first in build.sh).
+# Locked rotor puts the phase amplitude on one leg as DC, so the limit is a phase AMPLITUDE. Read as rms (O1), the
+# amplitude would be sqrt(2) larger; both readings are compared.
+_n01 = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", open(os.path.join(OUT, "01_numbers.tex"),
+                                                                    encoding="utf-8").read()))
+DER = {V_NOM: (float(_n01["psIlimViasNineFortyEight"]), float(_n01["psIlimViasHalfFortyEight"])),
+       V_MAX: (float(_n01["psIlimViasNineSixty"]), float(_n01["psIlimViasHalfSixty"]))}
+
+
+def ion_at(vb, cb_fn=c_bank):
+    """Phase amplitude at which the 1-2 m ripple peak reaches VBR min at bus vb (STUDY scaling by C48/C(vb))."""
+    return (TVS_VBR_MIN - vb) * 2 / (vpa["long"] * C48 / cb_fn(vb))
+
+
+def der_at(vb, k):
+    """Derated 2 s limit at bus vb (k 0: duty 0.9, the lower; 1: duty 0.5), linear between 48 and 60 V."""
+    return float(np.interp(vb, [V_NOM, V_MAX], [DER[V_NOM][k], DER[V_MAX][k]]))
+
+
+mac("DerSixtyLo", DER[V_MAX][0], "%.0f", "derated 2 s limit at 60 V, duty 0.9 (block 01), A")
+mac("DerSixtyHi", DER[V_MAX][1], "%.0f", "  duty 0.5, A")
+mac("DerFortyEightLo", DER[V_NOM][0], "%.0f"); mac("DerFortyEightHi", DER[V_NOM][1], "%.0f")
+mac("DerSixtyRmsLo", DER[V_MAX][0] * math.sqrt(2), "%.0f", "  the 60 V limit read as rms, as an amplitude, A")
+mac("DerOverIon", DER[V_MAX][0] / ion_at(V_MAX), "%.1f", "lowest derated limit / Ion at 60 V")
+# bus voltage above which the TVS threshold, not the 2 s limit, bounds the amplitude (lower derated limit)
+vs_ = np.linspace(V_NOM, V_MAX, 1201)
+v_cross = float(vs_[np.argmax([ion_at(v) < der_at(v, 0) for v in vs_])])
+mac("Vcross", v_cross, "%.1f", "bus above which Ion < derated limit (duty 0.9), V")
+v_cross_hi = float(vs_[np.argmax([ion_at(v) < der_at(v, 1) for v in vs_])])
+mac("VcrossHi", v_cross_hi, "%.1f", "  same against the duty-0.5 limit, V")
+
+
+# the 3.3 uF option: same count, its DC-bias curve (TDK Product Center data above)
+def c_bank33(v):
+    return (N_BANK + N_TDK_EXTRA) * float(np.interp(v, d33v, d33c)) * 1e-6 + N_100N * c_mur(v)
+
+
+mac("IonSixtyThree", ion_at(V_MAX, c_bank33), "%.0f", "3.3 uF bank: Ion at 60 V, A")
+mac("IonFiftyFourThree", ion_at(54.0, c_bank33), "%.0f", "3.3 uF bank: Ion at 54 V, A")
+mac("CbankSixtyThree", c_bank33(V_MAX) * 1e6, "%.1f", "3.3 uF bank at 60 V, uF")
+c_need = DER[V_MAX][0] / ion_at(V_MAX) * C60
+mac("CbankNeed", c_need * 1e6, "%.1f", "bank at 60 V for Ion = lowest derated limit, uF")
+mac("CbankNeedRatio", c_need / C60, "%.2f")
+v_cross3 = float(vs_[np.argmax([ion_at(v, c_bank33) < der_at(v, 0) for v in vs_])])
+mac("VcrossThree", v_cross3, "%.1f", "3.3 uF bank: bus above which Ion < derated limit (duty 0.9), V")
+mac("NbankParts", N_BANK + N_TDK_EXTRA, "%d")
+mac("HeightThree", 1.9, "%.1f", "C3216X7S2A335K160AB max height, mm (T 1.6 +0.3/-0.1, TDK)")
+print("  O10: derated 2 s limit at 60 V %.0f-%.0f A amplitude (rms reading %.0f A); Ion60 %.1f A (2.2 uF), %.1f A "
+      "(3.3 uF); bank %.1f -> %.1f uF at 60 V, %.1f uF needed; TVS governs above %.1f V (2.2 uF), %.1f V (3.3 uF)"
+      % (DER[V_MAX][0], DER[V_MAX][1], DER[V_MAX][0] * math.sqrt(2), ion_at(V_MAX), ion_at(V_MAX, c_bank33),
+         C60 * 1e6, c_bank33(V_MAX) * 1e6, c_need * 1e6, v_cross, v_cross3))
 # check of the docs/simulation.md hand-bound claim (about 1.0 V at 40 kHz, AK10-9 at 10.6 A)
 mac("DocBoundCheck", MOTORS["AK10-9 V2 KV60"]["I_rated"] / (8 * N_BANK * 0.80e-6 * 40e3), "%.2f",
     "I/(8Cf), AK10-9 10.6 A, 19.2 uF, 40 kHz, V p-p")

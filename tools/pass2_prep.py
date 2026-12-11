@@ -10,8 +10,10 @@ import sys
 
 import pcbnew
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from localpaths import KICAD_FOOTPRINTS as STOCK  # noqa: E402
+
 GENERAL = {"GND top", "GND bottom", "GND In2 fill", "GND In3 fill", "GND In4 fill", "VBUS plane"}
-STOCK = "C:/Users/darsh/AppData/Local/Programs/KiCad/10.0/share/kicad/footprints/"
 
 
 def main():

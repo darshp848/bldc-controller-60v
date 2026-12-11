@@ -87,7 +87,7 @@ C40 effective at $\gdVMHi\unit{V}$ (today, 0805 25 V) & $\gdCfortyOld\unit{\mu F
 C40, three GRM31CD71H106KE11L, worst case & $\gdCfortyThreeWorst\unit{\mu F}$ & $\ge10\unit{\mu F}$ & \ok \\
 Same with two parts & $\gdCfortyTwoWorst\unit{\mu F}$ ($\gdCfortyTwoTyp$ typ) & $\ge10\unit{\mu F}$ & \marg \\
 Gate drive at the 12 V bus (VM $\gdVMBusW\unit{V}$ worst) & $V_{GSH}\ge\gdVgshMinBusW\unit{V}$, Rds $\times\gdkHsBusW$ & & derate \\
-VM UVLO margin at the 12 V bus, worst & $\gdUvloRiseMarg\unit{V}$ (rising), $\gdUvloFallMarg\unit{V}$ (falling) & 9.0 / 8.8 V max & \marg \\
+VM UVLO margin at the 12 V bus, worst & $\gdUvloRiseMarg\unit{V}$ (rising), $\gdUvloFallMarg\unit{V}$ (falling) & 9.0 / 8.8 V max & \marg\ (accepted, D8) \\
 \multicolumn{4}{@{}l}{\emph{Charge pump and VGLS (section \ref{s:cp})}} \\
 VCP / VGLS load on +16V, $Q_g$ max & $\gdIvcpHi$ / $\gdIvglsHi\unit{mA}$ & $\gdIcapHi\unit{mA}$ & \ok \\
 VCP / VGLS load, VM $\gdVMBusW\unit{V}$ (12 V bus), 50 kHz & $\gdIvcpBusW$ / $\gdIvglsBusW\unit{mA}$ & $\gdIcapBusW\unit{mA}$ & \marg \\
@@ -113,10 +113,15 @@ Same with 2.2 $\Omega$ & $\gdQttMax$ & $\le 1$ & \ok \\
 Off-gate kick, 2.2 $\Omega$, IDRIVEP 150 mA & $\gdDvgTT\unit{V}$ & $\gdVthHot\unit{V}$ (V$_{th}$ min, 150 \textdegree C) & \ok \\
 \multicolumn{4}{@{}l}{\emph{Over-current monitor (section \ref{s:ocp})}} \\
 Firmware VDS\_LVL 0.45 V & not a code & 0.4 or 0.5 V & \bad \\
-No false trip at 80 A, 85cb311 rail (VM 11.6 V, hot) & $\gdVlegNowAmp\unit{V}$ & 0.45 V (0.5 V code min) & \bad \\
-No false trip at 80 A, +16V, 0.5 V code & $\gdVneedAmp\unit{V}$ & $\gdCodeMinAmp\unit{V}$ & \marg\ (\gdMargAmp\ \%) \\
-No false trip at 113 A, +16V, 0.7 V code & $\gdVneedRms\unit{V}$ & $\gdCodeMinRms\unit{V}$ & \marg\ (\gdMargRms\ \%) \\
-Fault peak, OCP\_DEG 1 \textmu s, 80 A / 113 A reading & $\gdIpkAmpOne$ / $\gdIpkRmsOne\unit{A}$ & $\gdIdpulse\unit{A}$ & \ok\ / \marg \\
+No false trip at the derated peak, +16V: VDS\_LVL $\gdCodeN\unit{V}$ & $\gdVneedN\unit{V}$ at $\gdIvds\unit{A}$ & $\gdCodeNmin\unit{V}$ & \marg\ (\gdMargN\ \%) \\
+Same, low bus (VM $\gdVMBusW\unit{V}$): VDS\_LVL $\gdCodeLb\unit{V}$ & $\gdVneedLb\unit{V}$ at $\gdIvdsLb\unit{A}$ & $\gdCodeLbMin\unit{V}$ & \marg\ (\gdMargLb\ \%) \\
+Fault peak, OCP\_DEG 1 \textmu s: $\gdCodeN\unit{V}$ at 60 V / $\gdCodeLb\unit{V}$ at $\le\gdVbLbTrue\unit{V}$ & $\gdIpkNOne$ / $\gdIpkLbOne\unit{A}$ & $\gdIdpulse\unit{A}$ & \ok\ / \marg \\
+Benchmark only: no false trip at 80 A / 113 A, +16V & $\gdVneedAmp$ / $\gdVneedRms\unit{V}$ & $\gdCodeMinAmp$ / $\gdCodeMinRms\unit{V}$ & superseded \\
+\multicolumn{4}{@{}l}{\emph{Firmware undervoltage trip, O13 (section \ref{s:uv})}} \\
+UV trip / restart (VBUS reading, calibrated) & $\gdVoffC$ / $\gdVonC\unit{V}$ & a true 12 V bus reads $\ge\gdTwelveC\unit{V}$ & \ok \\
+VM when the trip is certain (bus $\gdGtripC\unit{V}$), typ / worst & $\gdVmGCT$ / $\gdVmGCW\unit{V}$ & DRV UVLO falling $\le\gdUvlofMax\unit{V}$ & \ok\ / \marg\ (D8) \\
+LM5017 still on when the trip is certain & $\gdGtripC\unit{V}$ & $\ge\gdVoffFsMax\unit{V}$ & \ok \\
+Same without calibration ($\gdVoffU\unit{V}$ trip) & bus $\gdGtripU\unit{V}$, VM $\gdVmGUT$ / $\gdVmGUW\unit{V}$ & as above & \bad \\
 \multicolumn{4}{@{}l}{\emph{Logic pins (section \ref{s:logic})}} \\
 SPI clock allowed by R41 $=10\unit{k\Omega}$ & $\gdFmaxNow\unit{MHz}$ & 10 MHz (firmware.md) & \bad \\
 Same with R41 $=1.0\unit{k\Omega}$ & $\gdFmaxNew\unit{MHz}$ & 5 MHz (proposed) & \ok \\
@@ -184,6 +189,22 @@ R82's VBUS pad & a VBUS-plane via by U4, 13 mm from the HS drains & \brd & board
 +16V at U4 (bus $\ge\gdBusReg\unit{V}$) & $\gdVMLo$--$\gdVMHi\unit{V}$ worst case & \dec & block 05 final design, owner decisions 11 Dec 2026 (R6 576 k, R7 49.9 k, 0.1 \%) \\
 VM at the 12 V bus (LM5017 in dropout) & $\gdVMBusW\unit{V}$ worst, $\gdVMBusT\unit{V}$ typ & \dec & block 05 final design \\
 C40 candidates, C at 16.64 V & see section \ref{s:vm} & \ds & Murata SimSurfing, C--DC bias and C--temperature curves, 11 Dec 2026 \\
+VM, bus knee, VM at 12 V & read from \texttt{05\_numbers.tex} by the script & \calc & block 05 (bkVloR, bkVhiR, bkVinokR, bkVtwelvewR/tR) \\
+Board peak, largest command & $\gdIcmd\unit{A}$ DC & \dec & 11 Dec 2026 (00\_requirements R2); block 01 via block 04 \\
+Firmware trip; highest true current it may miss & $\gdItripFw\unit{A}$; $\gdItripFwHi\unit{A}$ & \calc & block 04, section ``Over-current trips'' (\texttt{04\_numbers.tex}) \\
+Trip rule terms: overshoot, noise, zero-cal error & 10 \%, 1 A, as block 04 & \asm\ / \calc & block 04 \\
+Smallest example winding, line to line & $\gdLllMin\unit{\mu H}$ & \ds & 00\_requirements R7 (AK70-10) \\
+VM UVLO, falling / rising & 8.0--8.8 V / 8.2--9.0 V & \ds & DRV p.12 \\
+LM5017 dropout model & $K$ from $t_{ON}$ test points; $t_{OFF}$ 200 / 144 ns; $R_{DS}$ 1.8 / 1.0 $\Omega$ max; L1 $\gdRlW$ / $\gdRlT\unit{m\Omega}$; $R_{ON}$ $\gdRonFs\unit{k\Omega}$ & \ds\ / \dec & block 05 section ``Dropout'' (SNVS783K Tables 6.5, 6.6, eq.~10; Eaton ELX1097) \\
+Rail load in dropout & $\gdIvmBfive\unit{mA}$ + $\gdPfiveBfive\unit{W}/V$ + $V/600\unit{k\Omega}$ & \calc & block 05 \\
+LM5017 UVLO on / off, highest & $\gdVonFsMax$ / $\gdVoffFsMax\unit{V}$ & \calc & block 05 section ``UVLO'' \\
+VBUS divider ratio, error & $\times\gdKdiv$; $\pm\gdEdivU$ \% ($\pm\gdEdivC$ \% after a one-point cal) & \calc & block 03 \\
++3V3A (ADC reference); VREFINT spread & $\pm\gdEvrefU$ \%; $\pm\gdEvrefC$ \% & \ds & TLV755P SBVS320D \S5.5; DS13122 Table 20 \\
+ADC offset, gain error (fast channel) & 6 LSB, 8.1 LSB & \ds & DS13122 Table 63 \\
+Connector current & $\gdIinmax\unit{A}$ & \pub & 00\_requirements R1 \\
+Source resistance, battery and lead & $\gdRsrc\unit{m\Omega}$ & \asm & sets the UV hysteresis \\
+UV debounce & $\gdTuv\unit{ms}$ & \asm & longer than 20 PWM periods of bus ripple \\
+Low-bus switch hysteresis & $\gdVlbHys\unit{V}$ & \asm & \\
 VGSH, VGSL between VM rows & linear & \asm & the doubler gives $V_{GSH}\approx V_M-1.5$ V below regulation (DRV p.27) \\
 Rds(on) max at other $V_{GS}$ & typ curve $\times$ 2.24/1.8 & \asm & ratio is $\gdratioMaxTypTen$ at 10 V, $\gdratioMaxTypEight$ at 8 V \\
 Rds(on) min at $-40$ \textdegree C & 0.9 $\times$ typ & \asm & no minimum published \\
@@ -355,13 +376,21 @@ goes as $I^2R$. Keeping the high-side loss equal to the +16V case needs
 = \sqrt{\frac{\gdkHsLo}{\gdkHsBusW}} = \gdDerateBusW\ \text{(worst)},\qquad
 \sqrt{\frac{\gdkHsTypLo}{\gdkHsTypBusT}} = \gdDerateBusT\ \text{(typical)},
 \]
-or $\gdDerateABusW\unit{A}$ (worst) to $\gdDerateABusT\unit{A}$ (typical) in place of 80 A.
+or $\gdIcmdLb\unit{A}$ (worst) to $\gdIcmdLbT\unit{A}$ (typical) in place of the $\gdIcmd\unit{A}$ derated peak
+($\gdDerateABusW$ / $\gdDerateABusT\unit{A}$ against the 80 A benchmark).
 \begin{itemize}
 \item The MCU reads VBUS, not VM. The firmware should scale its current limit by up to $\gdDerateBusW$ below the
 $\gdBusReg\unit{V}$ bus at which VM leaves its range.
 \item Below that bus voltage it should also drop $f_{PWM}$ to $\le\gdFpwmBusW\unit{kHz}$, or accept the lower gate
 voltage (section \ref{s:cp}).
-\item The VDS monitor trips at a lower current there for the same reason (section \ref{s:ocp}).
+\item The VDS monitor trips at a lower current there for the same reason, so VDS\_LVL changes too (section
+\ref{s:ocp}).
+\item Firmware switches to these low-bus settings when VBUS reads below $\gdVlbSw\unit{V}$: the highest reading of a
+true $\gdBusReg\unit{V}$ bus is $\gdBusReg(1+\gdDvbU\,\%)+\gdEvbOffU = \gdVlbSwExact\unit{V}$ (VBUS error, section
+\ref{s:uv}), rounded up. It leaves them above $\gdVlbLeave\unit{V}$ ($\gdVlbHys\unit{V}$ hysteresis, \asm), that is at
+a true bus of at most $\gdVbLbTrue\unit{V}$.
+\item A worst-case board may not start, or may drop out, at a worst-case 12 V bus (margins above). The owner accepted
+this risk on 11 Dec 2026 (change list D8); the 12 V bus minimum stays.
 \end{itemize}
 
 \subsection{Charge pump and VGLS: current budget, dissipation, C43--C45}\label{s:cp}
@@ -742,7 +771,74 @@ this is measured. At 300 mA the kick reaches $\gdDvgTTThree\unit{V}$.
 
 \subsection{VDS over-current monitor}\label{s:ocp}\label{s:ocpx}
 
-The monitor trips when $V_{DS}>V_{VDS\_LVL}$ for longer than OCP\_DEG (DRV p.42).
+The monitor trips when $V_{DS}>V_{VDS\_LVL}$ for longer than OCP\_DEG (DRV p.42). It is the backstop: the firmware
+trip on the shunt currents (block 04) must act first on any overload the shunts can see, and the monitor alone covers
+the faults they cannot (high-side currents, phase B's low side, ground faults).
+
+\subsubsection*{For the derated peak (governing, 11 Dec 2026)}
+
+The board's peak is now block 01's 2 s limit with the via arrays; firmware never commands more than
+$\gdIcmd\unit{A}$. Block 04 derives the firmware trip from that: $\gdItripFw\unit{A}$ measured, which a true current of up
+to $\gdItripFwHi\unit{A}$ may not yet have reached because of the measurement error.
+
+\textbf{Rule: the lowest code that never trips while the firmware has not.} The highest instantaneous current a FET
+carries before the firmware acts is
+\[
+I_{VDS} = I_{trip,hi} + \tfrac12\Delta I_{pp} + \frac{V_{bus}\,T_{PWM}}{L_{LL,min}},
+\]
+\begin{itemize}
+\item $I_{trip,hi}$: the highest true current the firmware trip may miss (block 04);
+\item $\tfrac12\Delta I_{pp} = \gdIrip\unit{A}$: the sample can sit at the ripple's mean while the FET sees its peak;
+\item the last term: the firmware checks once per PWM period, and in one period the current can rise by at most the
+full bus across the smallest example winding (AK70-10, $\gdLllMin\unit{\mu H}$ line to line): $60\times20\unit{\mu
+s}/\gdLllMin\unit{\mu H} = \gdDiLag\unit{A}$.
+\end{itemize}
+The FET is hot ($T_J$ = 150 \textdegree C), at Rds(on) max and the lowest gate voltage the driver guarantees.
+\[
+V_{need} = I_{VDS}\,R_{hot} + e_{VDRAIN},\qquad \text{code: the lowest with } V_{VDS,min} > V_{need}.
+\]
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{4.6cm}p{5.3cm}p{5.6cm}@{}}
+\toprule
+& bus $\ge\gdBusReg\unit{V}$ (VM $\ge\gdVMLo\unit{V}$) & low bus (VM $\gdVMBusW\unit{V}$ at 12 V) \\ \midrule
+Largest command & $\gdIcmd\unit{A}$ & $\gdDerateBusW\times\gdIcmd = \gdIcmdLb\unit{A}$ \\
+Firmware trip / highest true current it may miss & $\gdItripFw$ / $\gdItripFwHi\unit{A}$ & $\gdItripLb$ / $\gdItripLbHi\unit{A}$ (block 04's rule) \\
+Rise in one PWM period & $\gdDiLag\unit{A}$ (60 V, 50 kHz) & $\gdDiLagLb\unit{A}$ ($\gdVbLbTrue\unit{V}$, $\gdFpwmBusW\unit{kHz}$) \\
+$I_{VDS}$ & $\gdIvds\unit{A}$ & $\gdIvdsLb\unit{A}$ \\
+Lowest guaranteed $V_{GSH}$; $R_{hot}$ & $\gdVgshMinLo\unit{V}$; $\gdRhotHs\unit{m\Omega}$ & $\gdVgshLb\unit{V}$; $\gdRhotLb\unit{m\Omega}$ \\
+$V_{need}$ & $\gdVneedN\unit{V}$ & $\gdVneedLb\unit{V}$ \\
+VDS\_LVL (min / max) & \textbf{$\gdCodeN\unit{V}$} ($\gdCodeNmin$ / $\gdCodeNmax$), margin $\gdMargN$ \% & \textbf{$\gdCodeLb\unit{V}$} ($\gdCodeLbMin$ / $\gdCodeLbMax$), margin $\gdMargLb$ \% \\
+Catches, hot minimum / cold maximum & $\gdItripMinHotN$ / $\gdItripMaxN\unit{A}$ & $\gdItripMinHotLb$ / $\gdItripMaxLb\unit{A}$ \\
+Fault peak, OCP\_DEG 1 / 2 / 4 / 8 \textmu s & $\gdIpkNOne$ / $\gdIpkNTwo$ / $\gdIpkNFour$ / $\gdIpkNEight\unit{A}$ & $\gdIpkLbOne$ / $\gdIpkLbTwo$ / $\gdIpkLbFour$ / $\gdIpkLbEight\unit{A}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item \textbf{VDS\_LVL = $\gdCodeN\unit{V}$ (1000b) whenever VBUS reads above $\gdVlbLeave\unit{V}$}, unchanged from
+the amplitude-reading choice. The code below, $\gdCodeBelow\unit{V}$, has a minimum of $\gdCodeBelowMin\unit{V}$, under
+$V_{need}$. The margin is thin ($\gdMargN$ \%) because four worst cases stack: 150 \textdegree C, Rds(on) max, minimum
+$V_{GSH}$, and a full-bus rise through the whole lag. The low side, at $V_{GSL}\ge\gdVgslMinLo\unit{V}$, needs only
+$\gdVneedNls\unit{V}$. Run backwards, the rule keeps this code for a largest command up to $\gdIcmdMaxN\unit{A}$; if
+block 01's limit rises above that, VDS\_LVL becomes the next code up.
+\item \textbf{VDS\_LVL = $\gdCodeLb\unit{V}$ while in the low-bus mode} (below $\gdVlbSw\unit{V}$). At VM
+$\gdVMBusW\unit{V}$ the high-side gate is only $\gdVgshLb\unit{V}$ and Rds(on) is $\times\gdkLb$: the $\gdCodeN\unit{V}$
+code would trip from $\gdItripNAtLb\unit{A}$ (hot), under the $\gdIvdsLb\unit{A}$ it must ride through
+(\gdNcodeFailsLb). Firmware
+writes VDS\_LVL over SPI when it enters and leaves the low-bus mode, together with the current limit and $f_{PWM}$.
+\item The $\gdCodeLb\unit{V}$ code must not stay set at a high bus: at 60 V its fault peak would be
+$\gdIpkLbAtSixty\unit{A}$, over the FET's $\gdIdpulse\unit{A}$ pulse rating.
+\item \textbf{OCP\_DEG = 1 \textmu s} (00b). It is the shortest setting, and it still covers the turn-on transient (VDS
+falls within the Miller time, $\le\gdTrMax\unit{ns}$, and rings for under 100 ns). The fault peak is then
+$\gdIpkNOne\unit{A}$ at 60 V and $\gdIpkLbOne\unit{A}$ in the low-bus mode, against 920 A. 2 \textmu s would also pass at
+60 V ($\gdIpkNTwo\unit{A}$) but leaves under 2 \% at the low-bus code; 4 \textmu s, the default, fails.
+\item What the backstop catches: any FET current above $\gdItripMinHotN\unit{A}$ (hot) and certainly above
+$\gdItripMaxN\unit{A}$ (cold, $-40$ \textdegree C) at a normal bus.
+\end{itemize}
+
+\subsubsection*{Against the 80 A benchmark (first version, superseded)}
 
 \textbf{Requirement 1: no false trip.} At the highest legitimate current the hot FET must stay under the trip level's
 minimum. The resistance is $R_{DS(on),max}$ at $T_J=150$ \textdegree C, at the gate voltage the driver guarantees at
@@ -781,11 +877,12 @@ Fault peak, OCP\_DEG 1 / 2 / 4 / 8 \textmu s & $\gdIpkAmpOne$ / $\gdIpkAmpTwo$ /
 
 Settings:
 \begin{itemize}
-\item \textbf{OCP\_DEG = 1 \textmu s} (00b) in both cases. The register default (4 \textmu s) lets a 0.5 \textmu H
+\item OCP\_DEG = 1 \textmu s (00b) in both cases. The register default (4 \textmu s) lets a 0.5 \textmu H
 short pass 920 A.
 \item The deglitch still covers the turn-on transient: VDS falls in the Miller time ($\le\gdTrMax\unit{ns}$), and the
 ringing lasts under 100 ns.
-\item \textbf{VDS\_LVL = 0.5 V} (1000b) if 80 A is an amplitude, \textbf{0.7 V} (1010b) if it is rms (O1).
+\item VDS\_LVL = 0.5 V (1000b) if 80 A is an amplitude, 0.7 V (1010b) if it is rms (O1). Superseded by the derated
+peak above; kept as the benchmark record.
 \item Both margins are thin ($\gdMargAmp$ and $\gdMargRms$ \%) because they stack three worst cases: $T_J$ 150
 \textdegree C, Rds(on) max, and minimum $V_{GSH}$. \marg
 \item The rms case leaves the fault peak at $\gdIpkRmsOne\unit{A}$, close to 920 A.
@@ -813,6 +910,98 @@ Raising VM and replacing R82/C76 fix both.
 The low-side monitor on phase B reads SHB against SPB, which is tied to GND at U4. It therefore includes the
 ground-plane drop between Q4's source and U4, a few mV. On A and C, SPx is the Kelvin tap at the shunt's FET side.
 The SEN\_OCP shunt monitor (0.25 V minimum on 0.5 m$\Omega$, about 500 A) is block 04's.
+
+\subsection{Firmware undervoltage trip (O13)}\label{s:uv}
+
+docs/firmware.md stopped the bridge below a 10.5 V bus. No note derived it (change list \S10, item 7). The point of a
+firmware trip is a \emph{controlled} stop: bring the current to zero and turn the bridge off before the driver's own VM
+UVLO acts. The UVLO turns all six FETs off at once, at whatever current is flowing, and the winding energy then
+returns to the bus through the body diodes (block 03).
+
+\textbf{VM against the bus.} The MCU reads VBUS, not VM, so the trip is set on VBUS through block 05's dropout model.
+Below the knee the LM5017 runs at its largest duty (block 05, section ``Dropout''):
+\[
+D = \frac{t_{ON}}{t_{ON}+t_{OFF,min}},\qquad t_{ON} = \frac{K\,R_{ON}}{V_{bus}},
+\]
+\[
+V_M = D\,V_{bus} - I(V_M)\,[D\,R_{DS1} + (1-D)\,R_{DS2} + R_L],\qquad I(V) = I_{VM} + \frac{P_{5V,in}}{V} + \frac{V}{600\unit{k\Omega}}.
+\]
+Worst case: $K$ min, $t_{OFF,min}$ = 200 ns, $R_{DS}$ max, L1 at $\gdRlW\unit{m\Omega}$; typical: $K$ typ, 144 ns,
+$R_{DS}$ typ, $\gdRlT\unit{m\Omega}$. The script repeats the model and checks it against block 05's published 12 V values:
+$\gdVmTwelveW$ / $\gdVmTwelveT\unit{V}$ here against $\gdVmTwelveWbk$ / $\gdVmTwelveTbk\unit{V}$ there
+($\gdCheckFive\unit{mV}$ apart). Near 12 V, VM falls $\gdSlopeW\unit{V}$ (worst) and $\gdSlopeT\unit{V}$ (typical)
+per volt of bus.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Bus at which VM reaches & worst-case board & typical board \\ \midrule
+$\gdUvlorMax\unit{V}$: highest rising UVLO (and the recommended VM minimum) & $\gdBusRiseMaxW\unit{V}$ & $\gdBusRiseMaxT\unit{V}$ \\
+$\gdUvlofMax\unit{V}$: highest falling UVLO & $\gdBusFallMaxW\unit{V}$ & $\gdBusFallMaxT\unit{V}$ \\
+$\gdUvlofMin\unit{V}$: lowest falling UVLO & $\gdBusFallMinW\unit{V}$ & $\gdBusFallMinT\unit{V}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{VBUS error.} The reading is $V_{read} = V_{bus}(1\pm\delta) \pm e$, with
+\begin{itemize}
+\item uncalibrated: $\delta$ = divider $\gdEdivU$ \% (block 03) + +3V3A $\gdEvrefU$ \% + ADC gain $\gdEadcG$ \% =
+$\gdDvbU$ \%; $e$ = 6 LSB $\times\gdLsbBus\unit{mV} = \gdEvbOffU\unit{V}$;
+\item after a one-point calibration of the VBUS channel at 25 \textdegree C, with VREFINT tracking +3V3A: $\delta$ =
+divider TCR $\gdEdivC$ \% (block 03) + VREFINT spread $\gdEvrefC$ \% = $\gdDvbC$ \%; $e$ = half an LSB, $\gdEvbOffC\unit{V}$.
+\end{itemize}
+
+\textbf{The thresholds.} Three conditions:
+\begin{enumerate}
+\item No trip, and a restart allowed, anywhere in the 12--60 V operating range: a true 12 V bus reads at least
+$12(1-\delta)-e$, so the restart level is $V_{on} = \lfloor 12(1-\delta)-e\rfloor_{0.1\,\mathrm V}$.
+\item Hysteresis at least the bus sag when the bridge resumes at the 10 A connector limit through
+$\gdRsrc\unit{m\Omega}$ (\asm): $V_{hys} = \gdVhys\unit{V}$, so the trip level is $V_{off} = V_{on}-V_{hys}$.
+\item The trip is certain once the true bus falls to $V_g = (V_{off}-e)/(1+\delta)$. There VM must still be above the
+driver's highest falling UVLO ($\gdUvlofMax\unit{V}$), and the bus above the LM5017's highest turn-off
+($\gdVoffFsMax\unit{V}$), so the firmware acts first.
+\end{enumerate}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{7.4cm}p{3.8cm}p{4.2cm}@{}}
+\toprule
+& uncalibrated & calibrated (recommended) \\ \midrule
+Lowest reading of a true 12 V bus & $\gdTwelveU\unit{V}$ & $\gdTwelveC\unit{V}$ \\
+Restart $V_{on}$ / trip $V_{off}$ (VBUS reading) & $\gdVonU$ / $\gdVoffU\unit{V}$ & \textbf{$\gdVonC$ / $\gdVoffC\unit{V}$} \\
+True bus: may trip from / certain at & $\gdGhiU$ / $\gdGtripU\unit{V}$ & $\gdGhiC$ / $\gdGtripC\unit{V}$ \\
+VM where the trip is certain, typ / worst & $\gdVmGUT$ / $\gdVmGUW\unit{V}$ & $\gdVmGCT$ / $\gdVmGCW\unit{V}$ \\
+Firmware first, typical board ($>\gdUvlofMax\unit{V}$) & \gdOkTU & \gdOkTC \\
+Firmware first, worst-case board & \gdOkWU & \gdOkWC \\
+LM5017 still on ($>\gdVoffFsMax\unit{V}$) & \gdOkFsU & \gdOkFsC \\
+Lowest true bus of a restart; VM there typ / worst & $\gdRloU\unit{V}$; $\gdVmRUT$ / $\gdVmRUW\unit{V}$ & $\gdRloC\unit{V}$; $\gdVmRCT$ / $\gdVmRCW\unit{V}$ \\
+Restart with VM $\ge\gdUvlorMax\unit{V}$ and LM5017 on ($\ge\gdVonFsMax\unit{V}$), typ / worst & \gdOkRTU\ / \gdOkRWU & \gdOkRTC\ / \gdOkRWC \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Result.}
+\begin{itemize}
+\item \textbf{Trip at VBUS $<\gdVoffC\unit{V}$, restart at VBUS $>\gdVonC\unit{V}$, with the VBUS channel calibrated}
+(the same one-point calibration block 03 asks for the over-voltage window). Compare over a $\gdTuv\unit{ms}$ debounce
+(\asm), so bus ripple cannot trip it.
+\item On a typical board the firmware stops the bridge with VM still at $\gdVmGCT\unit{V}$, well above the driver's
+UVLO, and the LM5017 is still running. \ok
+\item On a worst-case board (LM5017 at its worst dropout corner and the driver's UVLO at its 8.8 V maximum) VM can reach
+the driver's UVLO first, at a true bus between $\gdBusFallMaxW$ and $\gdGtripC\unit{V}$ (VM down to
+$\gdVmGCW\unit{V}$, still above the 8.0 V lowest UVLO). The driver then turns the gates off by itself, which is safe but
+not controlled; and such a board may not restart below about $\gdBusRiseMaxW\unit{V}$. This is the worst-case 12 V-bus
+risk the owner accepted (D8). No threshold inside the 12--60 V range can avoid it: the worst-case VM is already
+$\gdVMBusW\unit{V}$ at a 12 V bus.
+\item Uncalibrated, the trip has to sit at $\gdVoffU\unit{V}$, and it is certain only at a $\gdGtripU\unit{V}$ bus,
+under the LM5017's highest turn-off: \bad. Calibrate VBUS.
+\item The old $\gdUvOld\unit{V}$ (uncalibrated) is certain only at $\gdGtripOld\unit{V}$, where VM is $\gdVmGOldT\unit{V}$
+typical and $\gdVmGOldW\unit{V}$ worst: even a typical board's driver could drop out first.
+\item What the controlled stop does: set the current command to zero, let the current loop bring $|i|$ under about
+1 A (a few ms at most), then disable the bridge. If the motor's line-to-line back-EMF peak exceeds the bus, apply the
+zero vector (all low sides on) instead of all-off, as for over-voltage (block 03).
+\end{itemize}
 
 \subsection{Logic pins and SPI}\label{s:logic}
 
@@ -921,10 +1110,14 @@ C40 (+ two new refs) & 10 \textmu F 25 V X7R 0805, Cal-Chip GMC21X7R\-106K25NT &
 \item SPI1 at 5 MHz.
 \item TDRIVE 2000 ns (10b).
 \item OCP\_DEG 1 \textmu s (00b).
-\item VDS\_LVL 0.5 V (1000b) if O1 settles on amplitude, 0.7 V (1010b) if rms.
+\item VDS\_LVL $\gdCodeN\unit{V}$ (1000b) at a normal bus; $\gdCodeLb\unit{V}$ (1011b, one step per 0.1 V above 0.7 V = 1010b, DRV p.53) in the low-bus mode (VBUS reading
+below $\gdVlbSw\unit{V}$, back above $\gdVlbLeave\unit{V}$). Set for the derated peak (section \ref{s:ocp}).
+\item Undervoltage: trip at VBUS $<\gdVoffC\unit{V}$, restart above $\gdVonC\unit{V}$, VBUS calibrated, $\gdTuv\unit{ms}$
+debounce; controlled stop (section \ref{s:uv}). Closes O13.
 \item Keep IDRIVEP / IDRIVEN 150 / 300 mA; IDRIVEP $\le\gdIpAllowTT\unit{mA}$ with 2.2 $\Omega$ until measured.
 \item OCP\_MODE latched; clear with CLR\_FLT, or an ENABLE pulse of 5--40 \textmu s.
-\item Below a $\gdBusReg\unit{V}$ bus (VM out of range), scale the current limit by up to $\gdDerateBusW$ and drop $f_{PWM}$ to $\le\gdFpwmBusW\unit{kHz}$.
+\item Below a $\gdBusReg\unit{V}$ bus (VM out of range; VBUS reading $<\gdVlbSw\unit{V}$), scale the current limit by up
+to $\gdDerateBusW$ ($\gdIcmdLb\unit{A}$, firmware trip $\gdItripLb\unit{A}$) and drop $f_{PWM}$ to $\le\gdFpwmBusW\unit{kHz}$.
 \item Correct the VDRAIN comment: $\gdOffNowTyp$--$\gdOffNowMax\unit{V}$ today; $\gdEdcNew\unit{mV}$ after the change.
 \end{itemize}
 

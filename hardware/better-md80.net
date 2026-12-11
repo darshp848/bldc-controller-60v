@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "C:\\Users\\darsh\\Projects\\bldc-controller-60v\\hardware\\better-md80.kicad_sch")
-		(date "2026-12-11T08:36:34")
+		(source "hardware/better-md80.kicad_sch")
+		(date "2026-12-11T11:23:43")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -3543,15 +3543,15 @@
 		(comp
 			(ref "L1")
 			(value "100u")
-			(footprint "Inductor_SMD:L_Bourns-SRN8040_8x8.15mm")
+			(footprint "better_md80:L_Eaton_SDCHA1V8040")
 			(description "Inductor")
 			(fields
 				(field
 					(name "MPN") "Eaton SDCHA1V8040-101-R")
 				(field
-					(name "Note") "Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A, 300 mOhm, 8.0 x 8.0 x 4.0 mm, semi-shielded. Footprint is the Bourns SRN8040 land pattern, ASSUMED until Eaton's ELX1097 is read")
+					(name "Note") "Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A (30 % roll-off), Irms 1.2 A, DCR 300 mOhm +/-20 %, 8.0 x 8.0 x 4.0 mm max, semi-shielded (Eaton ELX1097 p.2-3). Footprint: Eaton's recommended PCB layout, ELX1097 p.3")
 				(field
-					(name "Footprint") "Inductor_SMD:L_Bourns-SRN8040_8x8.15mm")
+					(name "Footprint") "better_md80:L_Eaton_SDCHA1V8040")
 				(field
 					(name "Datasheet")
 				)
@@ -3569,7 +3569,7 @@
 			)
 			(property
 				(name "Note")
-				(value "Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A, 300 mOhm, 8.0 x 8.0 x 4.0 mm, semi-shielded. Footprint is the Bourns SRN8040 land pattern, ASSUMED until Eaton's ELX1097 is read")
+				(value "Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A (30 % roll-off), Irms 1.2 A, DCR 300 mOhm +/-20 %, 8.0 x 8.0 x 4.0 mm max, semi-shielded (Eaton ELX1097 p.2-3). Footprint: Eaton's recommended PCB layout, ELX1097 p.3")
 			)
 			(property
 				(name "Sheetname")

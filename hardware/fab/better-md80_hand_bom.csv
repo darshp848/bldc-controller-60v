@@ -34,7 +34,7 @@ Qty,Top,Bottom,Value,MPN,Footprint,DNP,Note
 1,J11,,Phase B,,MD80_Phase_Pad,,Motor lead solder pad
 1,J12,,Phase C,,MD80_Phase_Pad,,Motor lead solder pad
 1,,K1,G3VM-101UR,Omron G3VM-101UR(TR05),Omron_VSON-4_2.45x1.45mm,,"Block 08 termination: software termination switch, 100 V MOSFET relay, Ron <= 14 ohm (the CPC1017N is obsolete). Pins 1 anode, 2 cathode, 3 / 4 output"
-1,L1,,100u,Eaton SDCHA1V8040-101-R,L_Bourns-SRN8040_8x8.15mm,,"Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A, 300 mOhm, 8.0 x 8.0 x 4.0 mm, semi-shielded. Footprint is the Bourns SRN8040 land pattern, ASSUMED until Eaton's ELX1097 is read"
+1,L1,,100u,Eaton SDCHA1V8040-101-R,L_Eaton_SDCHA1V8040,,"Block 05 start-up and sec. 4.6: 100 uH +/-20 %, Isat 1.45 A (30 % roll-off), Irms 1.2 A, DCR 300 mOhm +/-20 %, 8.0 x 8.0 x 4.0 mm max, semi-shielded (Eaton ELX1097 p.2-3). Footprint: Eaton's recommended PCB layout, ELX1097 p.3"
 1,,L2,3.3u,Wurth 74438336033,L_Wuerth_MAPI-3020,,"Block 06 eq. 15-18: WE-MAPI 3020, 3.3 uH, 2.0 mm tall"
 1,,MECH1,MD80 v3 holes,,MD80_V3_Mechanical,,4x M2.5 holes + Micro-Fit peg holes at MD80 v3.0 coordinates
 6,Q1 Q2 Q3 Q4 Q5 Q6,,ISC022N10NM6,Infineon ISC022N10NM6ATMA1,TDSON-8-1,,"100 V, 2.2 mOhm, SuperSO8"

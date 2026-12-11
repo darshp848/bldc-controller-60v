@@ -35,10 +35,10 @@ Heights below are for the parts of `docs/design/09_change_list.md`.
 
 Top side, tallest parts:
 
-- **L1**, Eaton SDCHA1V8040-101-R, 8.0 x 8.0 x 4.0 mm (block 05). This is exactly the 4.0 mm limit, with no
-  margin. The 4.0 mm comes from DigiKey's product data: Eaton's own datasheet (ELX1097), which gives the
-  height tolerance and the land pattern, has not been read. Read it before ordering. If its maximum height is
-  over 4.0 mm, L1 does not fit the envelope. The old L1 (Wurth MAPI-4020) was 2.1 mm.
+- **L1**, Eaton SDCHA1V8040-101-R, 8.0 x 8.0 x 4.0 mm max (Eaton ELX1097, read 11 Dec 2026), exactly the
+  4.0 mm limit. The part fails electrically (20 V rated voltage; change list section 4) and is to be replaced.
+  The best candidate, Panasonic ETQ-P4M101KVC, is 10.7 x 10.0 x 4.0 mm max and needs the U1/L1 area
+  re-placed. The old L1 (Wurth MAPI-4020) was 2.1 mm.
 - **D1**, 5.0SMDJ60A (SMC), 2.3 mm.
 
 Bottom side, tallest parts:

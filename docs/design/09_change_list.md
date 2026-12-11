@@ -13,10 +13,15 @@ becomes **applied** with the commit. Nothing below is applied yet.
 |---|---|---|
 | D1 | Bus 12–60 V, MD80 ratings as published, no named motor | 00_requirements R1, R2, R7 |
 | D2 | Peak current is derated, and a separate heat sink is designed later | 00_requirements R2, R3; block 01 |
-| D3 | Gate-drive rail at 16 V, and the TPS62163 replaced by a 5 V buck rated for 28 V or more in | block 05 §4.7; block 06 (revision in progress) |
-| D4 | LM5017 inductor: a larger value that fits, not soft-start | block 05 (revision in progress) |
+| D3 | Gate-drive rail at 16 V, and the TPS62163 replaced by a 5 V buck rated for 28 V or more in | block 05 §4.7; block 06 |
+| D4 | LM5017 inductor: a larger value that fits, not soft-start | block 05 |
 | D5 | 60 V gaps in the buck/TVS area widened to 0.6 mm (IPC-2221B B2, uncoated). Coating stays on the power stage and gate drive only | 00_requirements R8, O6 |
 | D6 | Apply every confirmed change now | this list |
+| D7 | Pre-charge is provided by the power distribution system (PDS), not by this board. The PDS must hold each board's bus to ≤ 64 V peak and ≤ 2 V/µs at plug-in (≥ 2.0 Ω series or a ≥ 200 µs ramp) | 00_requirements O7; blocks 02, 03 |
+| D8 | 12 V bus: the worst-case start-up risk is accepted (VM 9.02 V worst vs the DRV8353's 9.0 V rising UVLO; 10.58 V typical). A board that fails to start only stays off; the bus minimum is not raised | block 02, block 05 §Dropout |
+| D9 | CAN ESD at about ±58 V against a 60 V short is accepted as is; the AUX 5 V limiter (232–306 mA) already covers the AksIM-2 (about 193 mA), above MAB's published 150 mA | block 08 |
+| D10 | Ambient 40 °C (O2) and coating on the power stage and gate drive only (O6) become the design values | 00_requirements O2, O6 |
+| D11 | Close the remaining open items (O5, O10–O14) with derivations, re-derive the current trip and VDS_LVL for the derated peak, read L1's datasheet | §4 (L1), §9, §11; 00_requirements open items |
 
 ## 1. Gate drive and power stage
 
@@ -28,7 +33,7 @@ becomes **applied** with the commit. Nothing below is applied yet.
 | R41 | 10 kΩ | 1.0 kΩ 0402 | Panasonic ERJ-2RKF1001X | 02 logic pins | The SDO open-drain rise limits SPI to 2.3 MHz. 1 k allows 5 MHz |
 | C46 (DVDD) | 1 µF 10 V 0402 | 1 µF 25 V 0603 | Yageo CC0603KRX7R8BB105 | 02 | DC-bias margin (optional in the note; applied) |
 | C40 + 2 new (VM) | one 10 µF 25 V 0805 | three 10 µF ±10 % 50 V X7T 1206 (1.8 mm max), +16V to GND, all within about 10 mm of U4 pin 3. New refs C77, C78 | Murata GRM31CD71H106KE11L | 02 VM capacitor | TI: "≥ 10 µF" local VM capacitance. Read as effective at 16.64 V over −40 to 125 °C: 4.26 µF worst per part, three give 12.8 µF. Today's part keeps 1.94 µF; two new parts give 8.5 µF worst (marginal) |
-| Q1–Q6 drain tabs | no vias | 16 vias, 0.3 mm drill, 1.0 mm pitch, epoxy filled and capped, per FET | n.a. | 01 thermal vias | 2 s limit 33–40 A → 41–50 A; through-board 13.5 K/W per FET |
+| Q1–Q6 drain tabs | no vias | 16 vias, 0.3 mm drill, 1.0 mm pitch, epoxy filled and capped, per FET | n.a. | 01 thermal vias | 2 s limit 34–41 A → 42–51 A; through-board 13.5 K/W per FET |
 | C23, C27, C31 | no MPN (DNP) | 2.2 nF 100 V C0G 0603, still DNP | TDK C1608C0G2A222J080AA | 01 snubbers | Orderable if fitted; R30–R32 stay DNP |
 
 ## 2. DC link and protection
@@ -58,13 +63,22 @@ C76 is no longer a bank part after the gate-drive change.
 | R8 | 56.2k | 33.2k 0603 | Vishay CRCW060333K2FKEA | 05 §4.6, eq. 7 |
 | C10 | 22 µF 25 V 1210, 2.5 mm, bottom side | 10 µF 35 V X7R 1206, 1.8 mm | Samsung CL31B106KLHNNNE | 05 §4.8; requirement R6 (2.3 mm below) |
 | new | none | 100 nF 100 V 0603 across U1 pin 2 (VIN) and pin 1 (RTN) | Murata GRM188R72A104KA35D | 05 §4.9 |
-| L1 | 22 µH WE-MAPI 4020, 4.1 × 4.1 mm | 100 µH ±20 %, Isat 1.45 A, 300 mΩ, 8.0 × 8.0 × 4.0 mm, semi-shielded NiZn. **New 8 × 8 mm footprint**: KiCad L_Bourns-SRN8040_8x8.15mm, ASSUMED until Eaton's land pattern (ELX1097) is read. U1 area to be re-placed | Eaton SDCHA1V8040-101-R | 05 start-up and §4.6 |
+| L1 | 22 µH WE-MAPI 4020, 4.1 × 4.1 mm | 100 µH ±20 %, Isat 1.45 A (−30 %), 360 mΩ max, 8.0 × 8.0 × 4.0 mm, semi-shielded. Footprint `better_md80:L_Eaton_SDCHA1V8040` from Eaton's land pattern (ELX1097 p.3) | Eaton SDCHA1V8040-101-R | 05 start-up and §4.6. **FAILS, open: see below** |
 
 L1 details (block 05):
 - **Footprint.** Nothing at 82–150 µH with enough Isat fits 6 × 6 mm. The DigiKey parametric search returned 88 parts, the smallest 8 × 8 mm.
-- **Why not 82 µH.** It fails the forced-off-time rule at its −20 % tolerance: the current falls 0.717 A, against the 0.70 A limit.
-- **Risk kept.** Saturation only during a TVS clamp event coinciding with current limit (1.56 A against 1.45 A Isat).
-- **Fallback.** Panasonic ETQ-P4M101KVC: 3.5 A, 10.7 × 10 mm.
+- **Why not 82 µH.** It fails the forced-off-time rule at its −20 % tolerance: the current falls 0.763 A, against the 0.70 A limit.
+- **Eaton's datasheet fails it (read 11 Dec 2026, ELX1097 p.2–3):** rated voltage 20 V across the inductor, against
+  44.8 V in normal running at a 60 V bus (it is exceeded above a 35.2 V bus) and 81.6 V during a TVS clamp. The
+  current-limit peak at 60 V is 1.46 A against Isat 1.45 A (−1 %). Eaton also asks for no copper under the part.
+- **Replacement search (DigiKey API, 11 Dec 2026):** shielded or semi-shielded SMD, Isat ≥ 1.6 A, height ≤ 4.0 mm:
+  14 parts at 100 µH, 0 at 120 and 150 µH; none smaller than 10.7 × 10.0 mm. Best: **Panasonic ETQ-P4M101KVC**
+  (AGL0000C63): 80 V peak operating voltage, Isat 3.5 A (−30 %), 266 mΩ max, 10.7 × 10.0 × 4.0 mm, AEC-Q200,
+  170 °C. It meets 44.8 V and the 64.6 V over-voltage trip (49.4 V across L1); only a TVS clamp event (81.6 V)
+  exceeds 80 V, by 1.6 V. Its KiCad footprint (L_Panasonic_PCC-M1040ML) is 12.7 mm long against about 9 mm free,
+  so the U1/L1/J3/C77 area must be re-placed, with a copper keep-out under the part. **Owner decision pending.**
+  Vishay IHLP-4040DZ (75 V), Pulse PA4342 (60 V DC) fail on voltage; TE 36561040M101T states none; Eaton
+  HCM1A1104 is 4.5 mm tall.
 
 No VCC diode. At a 16 V rail it would put VCC over its 13 V absolute maximum (05).
 
@@ -122,29 +136,41 @@ No VCC diode. At a 16 V rail it would put VCC over its 13 V absolute maximum (05
 | Decoupling | C61 beside U5 pin 24; C60 routed straight from pin 36 with a via at the pad; C66 to pins 19–21; C67 next to U5 pin 7; 100 nF within 2 mm of U7 pin 11 and U6 pin 5 | 07, 08 |
 | Vias in bus-cap pads | C116, C119, C120: set the board's via fill and cap to on, matching the fab order | 03; review |
 | Sense lanes | Route SPC/SNC stacked like phase A; route CANH/CANL together | 04, 08 (low priority) |
+| J1/J2 pins | Rule "60 V uncoated: J1 / J2 pins (D5)": outer-layer 60 V copper ≥ 0.6 mm from J1/J2 other-net pads, and J1/J2 60 V pads ≥ 0.6 mm from other nets; scoped by footprint, not area, so the VBUS pours pull back only around the pins. Smallest real gap before the rule: 1.0 mm | 00 R8; D5 |
 
 ## 9. Firmware and system (no board change; recorded in docs/firmware.md)
 
 - **Pre-charge / inrush limiting at 60 V** (O7): blocks 02 and 03 both require it. Peak ≤ 64 V and ≤ 2 V/µs at each
   board: a ramp of at least 200 µs, or at least 2.0 Ω in series per board (see §10, item 1). Without it, a 2 m hot
-  plug at 60 V reaches 98–133 V depending on loop resistance. **For the owner to confirm as a system requirement.**
-- **Low bus:** below a 21.8 V bus, scale the current limit by down to 0.62 (worst, VM 9.05 V at a 12 V bus; 0.94
-  typical) and drop the PWM frequency to ≤ 39 kHz (02, 05).
+  plug at 60 V reaches 98–133 V depending on loop resistance. **Provided by the PDS (D7).**
+- **Low bus:** low-bus mode below a 23 V VBUS reading (back above 24 V): current limit × 0.62 (worst, VM 9.02 V at
+  a 12 V bus; 0.94 typical), firmware trip 42 A, PWM ≤ 38 kHz, VDS_LVL 0.8 V (02, 05).
+- **Undervoltage (O13):** trip at an 11.2 V VBUS reading, restart above 11.7 V, 1 ms debounce, with the one-point
+  VBUS calibration (02).
+- **Bus capacitance at 60 V (O10):** above a 55 V bus, firmware caps the current amplitude at the TVS-threshold
+  amplitude from block 03 (22 A at 60 V in the worst lead network and operating point), so the bus ripple stays
+  under D1's 66.7 V breakdown (03).
+- **Current loop (O14):** one iteration per PWM period, 50 kHz; 7.0 µs budgeted (35 % CPU); measure with a GPIO
+  toggle and DWT_CYCCNT on hardware (07).
 - **Over-voltage reaction:** all three low sides on, never all-off. Regen soft limit ≥ 61.9 V; over-voltage trip
   ≤ 64.6 V (03).
 - **Current sampling:**
   - Sample at the centre of the all-low-side state, which is the counter peak in PWM mode 1, not the underflow
     (04, 07).
   - ADC1 = SOC (IN3), ADC2 = SOA (IN1); sample time ≥ 12.5 cycles (04).
-  - Duty cap on A and C: 90.6 % with a late trigger at G = 20 (04).
-- **CSA gain 20.** Block 04 asked for 10 only if O1 (rms reading) held. The derated peak (D2) sits inside the 125 A
-  worst-case range at 20.
-- **VDS_LVL:** 0.5 V on the amplitude reading, 0.7 V on the rms reading. OCP_DEG 1 µs; TDRIVE 2000 ns; SPI1 at
-  5 MHz (02).
-- **Peak current:** the board's 2 s rating is block 01's limit with the via arrays, 41–50 A from 40 °C, depending on
+  - Duty cap on A and C: 90.8 % with a late trigger 1668 ns after the low-side window opens, at G = 20 (04; O12).
+- **CSA gain 20** confirmed for the derated peak: range ≥ 1.2 × 71.2 A = 85 A is met at gains 5, 10 and 20; 40 gives
+  only 60 A. 81 mA per LSB (04).
+- **Firmware over-current trip 65 A** (was 96 A): ceil((51 A × 1.10 loop overshoot + 1.77 A half ripple + 1 A noise)
+  × 1.0645 + 1.64 A zero-cal error); a true current of 59.5–71.2 A trips it (04).
+- **VDS_LVL 0.5 V** (needs 0.445 V: 83.6 A hot at VGSH 9.0 V; 1 % margin, holds for commands up to 52.4 A); 0.8 V in
+  low-bus mode. OCP_DEG 1 µs: fault peaks 721 A (60 V) and 853 A (low bus) against the FETs' 920 A pulse rating.
+  TDRIVE 2000 ns; SPI1 at 5 MHz (02).
+- **Current accuracy (O11, DECISION):** ±(1.7 A + 2.0 % of reading) after zero- and gain-cal; ±(1.7 A + 6.5 %) after
+  zero-cal only (04).
+- **Peak current:** the board's 2 s rating is block 01's limit with the via arrays, 42–51 A from 40 °C, depending on
   the case. Firmware enforces it with a junction-temperature estimate, not with the thermistor (01; 00_requirements
-  R2). The 96 A current trip and the VDS_LVL choice still come from the 80 A benchmark. They have to be re-derived
-  for the derated peak before firmware is written.
+  R2).
 - **MCU housekeeping:** UCPD1_DBDIS before PWM; IRH_EN = 1; no LSE/RTC output on PC13–15; stop the bridge at
   100 °C die temperature (07).
 - **CAN and SPI3:** CAN-FD TDC on with TDCO = 7; SPI3 at 5 MHz with DAEC on; thermistors sampled at ≤ 1 kHz,
@@ -160,8 +186,10 @@ No VCC diode. At a 16 V rail it would put VCC over its 13 V absolute maximum (05
 | 4 | A/C duty cap 91.8 % (07) vs 90.6 % (04) | **90.6 %** with the late trigger at G = 20 | 07 used the typical 1 µs CSA settling into TI's test load and says block 04 owns settling; 04 derived it for the board's 470 pF and the 0.8 V step. |
 | 5 | Open items O8/O9 numbered separately in 02, 03 and 04 | Renumbered: O8, O9 (02); **O10** (03, bus-capacitance vs derating at 60 V); **O11** (04, current accuracy requirement); **O12** (04, usable modulation below R4's 95 %) | Added to 00_requirements' open-item table with O13 and O14 below. |
 | 6 | TVS current 51.7 A (01, 03) vs 51.6 A (05, 08) | **51.7 A** | Littelfuse table value for 5.0SMDJ60A (5000 W / 96.8 V = 51.65 A). 05 and 08 corrected. |
-| 7 | Firmware undervoltage trip 10.5 V: not derived in any block | open, **O13** | At a 10.5 V bus a worst-case board's VM is already below the DRV8353's 9.0 V UVLO, so the driver drops out first (gates off, safe). The trip needs a derivation from the VM-vs-bus curve in block 05. |
-| 8 | Current loop 40 kHz (MD80, 00_requirements) vs PWM 50 kHz (firmware.md) | open, **O14** | Running the loop once per PWM period gives 50 kHz, above the MD80 figure, but block 07 has not budgeted the CPU time for a 20 µs period. |
+| 7 | Firmware undervoltage trip 10.5 V: not derived in any block | **11.2 V trip / 11.7 V restart** (O13, closed in block 02) | Derived from block 05's VM-vs-bus curve; the old 10.5 V failed even on a typical board. |
+| 8 | Current loop 40 kHz (MD80, 00_requirements) vs PWM 50 kHz (firmware.md) | **50 kHz**, every PWM period (O14, closed in block 07) | 7.0 µs budgeted at 160 MHz, 35 % CPU. |
+
+Later values (11 Dec 2026, after the copper and L1 updates): low-bus VM 9.02 V, PWM ≤ 38 kHz; duty cap 90.8 %.
 
 ## 11. As applied to the board (11 Dec 2026)
 
@@ -173,11 +201,17 @@ Rows applied differently from the tables above, as found on the board after the 
   exposed-pad vias hold the nearer spots. The routed length went from 41 mm with 4 vias to 2.6 mm with none.
 - **0.6 mm uncoated gaps (D5):** applied by a rule area (BUCK_HV, both outer layers; TVS_HV, top only), with two
   exemptions inside a single part: U1's pins to its own exposed pad (0.45 mm, TI's land pattern) and C7's pads
-  (0.4 mm, BST12 to SW12, about 9 V). **J2's GND and VBUS pin rows are not covered:** extending the area over them pulls
-  the whole VBUS_FA / VBUS_B pours to 0.6 mm and gives about 19 new violations across the bridge. Owner decision.
+  (0.4 mm, BST12 to SW12, about 9 V). J1/J2 are covered by a separate footprint-scoped rule (§8); the area rule
+  could not cover them without pulling the whole VBUS_FA / VBUS_B pours back to 0.6 mm.
 - **U9's capacitors are C79 and C80** (C77 and C78 went to the VM capacitors).
 - **C40, C77, C78** sit 2.9, 6.2 and 6.5 mm from U4 pin 3 (nearest pad centre); C77 on top, C40 and C78 on the bottom.
 - **Q1–Q6:** 16 vias each, 0.3 mm drill / 0.6 mm pad, inside the drain tab; via fill and cap set to yes in the board
   setup. The 60 V vias keep 0.2 mm from In1, so In1 has a 4 × 4 mm void under each tab.
-- **ASSUMED footprints:** L1 on the Bourns SRN8040 land pattern until Eaton's is read; K1 on a new VSON-4 footprint
-  from Omron's recommended pads (no 3D model).
+- **Footprints:** L1 on Eaton's land pattern (x 147.05; SPI3 transfer vias +0.25 mm east, R75 +0.15 mm), but L1
+  itself fails (§4) and some tracks and vias still run under it; K1 on a new VSON-4 footprint from Omron's
+  recommended pads (no 3D model).
+- **Copper (O5):** 2 oz (70 µm) on all six layers, middle prepreg 0.45 → 0.36 mm, board 1.60 mm. Block 01's 2 s limits
+  became 34–41 A as built and 42–51 A with the via arrays. Neck check unchanged: VBUS 4.0, PHA 6.0, PHB 2.0 (Q3 pin 1
+  alone), PHC 3.0, LSA 3.0, LSC 4.0 mm.
+- **Build scripts:** personal install paths replaced by environment variables (`tools/localpaths.py`), and the
+  netlist's absolute source path rewritten to a repo-relative one (`tools/net_relsource.py`, run by build.sh).

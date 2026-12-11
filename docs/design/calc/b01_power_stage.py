@@ -164,8 +164,13 @@ TH1 = (144.9, 120.8)                   # B.Cu
 A_PAD5 = 20.07e-6                      # m^2, drain tab (pad 5) copper area, all six FETs
 PAD5_W, PAD5_H = 4.42e-3, 4.55e-3       # pad 5 bounding box
 A_BOARD = 2382.9e-6                    # m^2, board outline
-T_CU = {"F.Cu": 70e-6, "In1.Cu": 35e-6, "In2.Cu": 35e-6, "In3.Cu": 35e-6, "In4.Cu": 70e-6, "B.Cu": 70e-6}
-T_DIEL = [0.2e-3, 0.2e-3, 0.45e-3, 0.2e-3, 0.2e-3]
+# Stack-up (O5, DECISION 11 Dec 2026 under the fab's offer): 2 oz finished copper on all six layers. JLCPCB offers
+# 1 / 2 oz outer and 0.5 / 1 / 2 oz inner on multilayer boards, one inner weight for all inner layers
+# (jlcpcb.com/capabilities/pcb-capabilities, "Inner Layer Finished Copper"; 6-layer order options), so In4's 2 oz
+# sets In1-In3 to 2 oz. Was In1-In3 35 um (board file) against 2 oz in hardware/fab/README.md. Middle prepreg
+# 0.45 -> 0.36 mm keeps the board at 1.60 mm (tools/stackup.py).
+T_CU = {"F.Cu": 70e-6, "In1.Cu": 70e-6, "In2.Cu": 70e-6, "In3.Cu": 70e-6, "In4.Cu": 70e-6, "B.Cu": 70e-6}
+T_DIEL = [0.2e-3, 0.2e-3, 0.36e-3, 0.2e-3, 0.2e-3]
 R_SHUNT = 0.5e-3                       # RS1, RS3 (design.py line 182)
 TH1_VIA_DRILL, TH1_VIA_N = 0.4e-3, 4    # GND vias 1.25 mm from TH1
 TH1_VIA_DIST = 1.25e-3
@@ -763,7 +768,7 @@ for sheet, sn in (("built", "Built"), ("vias", "Vias")):
     put("FdNext" + sn, np.interp(T_PK, t_, K_[2, 0]), "%.2f", "K/W at 10 mm")
     put("FdTh" + sn, np.interp(T_PK, t_, Kth_[3]), "%.2f", "K/W, In1 at TH1 from Q4")
     put("FdSelfHalf" + sn, np.interp(0.5, t_, K_[2, 2]) - RTHJC, "%.2f")
-L_fi_ = sum(T_DIEL[:4]) + 3 * 35e-6
+L_fi_ = sum(T_DIEL[:4]) + T_CU["In1.Cu"] + T_CU["In2.Cu"] + T_CU["In3.Cu"]
 put("ViaRfi", L_fi_ / (K_CU * math.pi * ((0.15e-3) ** 2 - (0.13e-3) ** 2)), "%.0f", "K/W per via F.Cu to In4")
 for l in LAYERS:
     put("Phi" + l.replace(".Cu", "").replace("F", "Fc").replace("B", "Bc").replace("In", "In")
@@ -894,7 +899,7 @@ C_th = math.pi * r_isl ** 2 * (T_CU["B.Cu"] * CU_FILL * RHO_C_CU + T_DIEL[-1] * 
 TAU_TH1 = R_vth * C_th
 put("ThViaR", R_v1, "%.0f"); put("ThViaRgroup", R_vth, "%.0f"); put("ThC", C_th * 1e3, "%.1f", "mJ/K")
 put("ThTau", TAU_TH1, "%.2f", "s")
-put("ThFrTau", (sum(T_DIEL) + 4 * 35e-6) ** 2 / (K_FR4 / RHO_C_FR4), "%.0f", "s, L^2/a through bare FR4 (review figure)")
+put("ThFrTau", (sum(T_DIEL) + sum(T_CU["In%d.Cu" % k] for k in (1, 2, 3, 4))) ** 2 / (K_FR4 / RHO_C_FR4), "%.0f", "s, L^2/a through bare FR4 (review figure)")
 put("ThFrTauModal", 4 * (sum(T_DIEL)) ** 2 / (math.pi ** 2 * K_FR4 / RHO_C_FR4), "%.1f")
 
 
@@ -1132,9 +1137,11 @@ def ipc_dt(i, w_mm, t_m, k=0.048):
 for dT, dn in ((10, "Ten"), (20, "Twenty"), (30, "Thirty")):
     put("IpcWtwo" + dn, ipc_width(I_CONT, dT, 70e-6), "%.1f", "mm, 2 oz, 20 A")
     put("IpcWone" + dn, ipc_width(I_CONT, dT, 35e-6), "%.1f", "mm, 1 oz, 20 A")
-NECKS = [("VBUS, J1 to Q1/Q3/Q5", 3.0, 70e-6), ("PHA, Q1 to J10", 4.0, 70e-6), ("PHB, Q3 to J11 (re-measured)", 3.2, 70e-6),
-         ("PHC, Q5 to J12", 3.0, 70e-6), ("LSA, Q2 to RS1 (re-measured)", 2.0, 35e-6), ("LSC, Q6 to RS3", 3.0, 35e-6),
-         ("GND, Q4 to bulk capacitors", 2.0, 35e-6)]
+# neck widths: the second check's runs and this note's re-measurements (below); every layer is 70 um now (O5)
+NECKS = [("VBUS, J1 to Q1/Q3/Q5", 3.0, T_CU["F.Cu"]), ("PHA, Q1 to J10", 4.0, T_CU["F.Cu"]),
+         ("PHB, Q3 to J11 (re-measured)", 3.2, T_CU["F.Cu"]), ("PHC, Q5 to J12", 3.0, T_CU["F.Cu"]),
+         ("LSA, Q2 to RS1 (re-measured)", 2.0, T_CU["In2.Cu"]), ("LSC, Q6 to RS3", 3.0, T_CU["In2.Cu"]),
+         ("GND, Q4 to bulk capacitors", 2.0, T_CU["In1.Cu"])]
 rho_hot = RHO_CU20 * (1 + ALPHA_CU * (100 - 20))
 put("RhoHot", rho_hot * 1e8, "%.2f")
 rows = []
@@ -1205,11 +1212,17 @@ put("DutyAkSix", 0.5 + RD["motors"]["AK60-6 V3 KV80"]["duty_diff_lr_80A_48V"] / 
 put("TqgOn", QG[0] / IDRV_P * 1e9, "%.0f")
 put("SqrtCut", 100 * (1 - math.sqrt(80 / IF_QRR) / (80 / IF_QRR)), "%.0f")
 put("CsnRatioLo", C_SN / max(c_par), "%.1f"); put("CsnRatioHi", C_SN / min(c_par), "%.1f")
-ls_rows = [n for n in NECKS if n[2] == 35e-6]
-put("NeckLsEighty", rho_hot * (RD["I_pk_amp_if_amp"] / (ls_rows[0][1] * 1e-3 * 35e-6)) ** 2 * (ls_rows[0][1] * 1e-3) ** 2
+ls_rows = [n for n in NECKS if n[0].startswith(("LSA", "LSC", "GND"))]
+t_ls = ls_rows[0][2]
+put("NeckLsEighty", rho_hot * (RD["I_pk_amp_if_amp"] / (ls_rows[0][1] * 1e-3 * t_ls)) ** 2 * (ls_rows[0][1] * 1e-3) ** 2
     / (8 * K_CU), "%.0f")
-put("NeckLsHundredThirteen", rho_hot * (RD["I_pk_amp_if_rms"] / (ls_rows[0][1] * 1e-3 * 35e-6)) ** 2
+put("NeckLsHundredThirteen", rho_hot * (RD["I_pk_amp_if_rms"] / (ls_rows[0][1] * 1e-3 * t_ls)) ** 2
     * (ls_rows[0][1] * 1e-3) ** 2 / (8 * K_CU), "%.0f")
+# the same necks on the 35 um inner copper of the first issue, for the record (O5)
+put("NeckLsEightyOld", rho_hot * (RD["I_pk_amp_if_amp"] / (35e-6)) ** 2 / (8 * K_CU), "%.0f")
+put("NeckLsHundredThirteenOld", rho_hot * (RD["I_pk_amp_if_rms"] / (35e-6)) ** 2 / (8 * K_CU), "%.0f")
+put("IpcDtLsaOld", ipc_dt(I_CONT, ls_rows[0][1], 35e-6), "%.0f")
+put("IpcDtLsa", ipc_dt(I_CONT, ls_rows[0][1], t_ls), "%.0f")
 put("IlimGain", np.mean([ILIM[("vias", d, v)] - ILIM[("built", d, v)] for d in D_LR for v in (V_NOM, V_MAX)]), "%.0f")
 put("FdCells", len(np.concatenate([np.linspace(0, R0, 7), R0 + np.geomspace(0.1e-3, R_OUT_FD - R0, 70)])) - 1, "%d")
 put("FdRout", R_OUT_FD * 1e3, "%.0f")

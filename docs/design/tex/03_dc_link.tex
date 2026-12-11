@@ -73,6 +73,8 @@ Per-part rise, P2 rms, 1--2 m, 2 s burst & \dlDtBPTwoRLong\ K & \dlRiseLim\ K & 
 Ripple peak, P1, 48 V / 60 V, 1--2 m & \dlVpkFEPOne\ / \dlVpkLongPOne\ V & \dlTvsVbrMin\ V (TVS starts) & \ok\ / \marg \\
 Ripple peak, P2 amp, 48 V / 60 V, 1--2 m & \dlVpkFEPTwoA\ / \dlVpkLongPTwoA\ V & \dlTvsVbrMin\ V & \marg\ / \bad \\
 Ripple peak, P2 rms, 48 V, 1--2 m & \dlVpkFEPTwoR\ V & \dlTvsVbrMin\ V & \bad \\
+O10: derated 2 s peak at 60 V against $\hat I_{on}$ (2.2 / 3.3 \textmu F bank) & \dlDerSixtyLo\ A & \dlIonSixty\ /
+\dlIonSixtyThree\ A & \bad; firmware limit above \dlVcross\ V \\
 Lead / bank resonance Q, one board (STUDY) & \dlStQnomMin--\dlStQnomMax\ nominal & 1.5 & \bad \\
 \multicolumn{4}{@{}l}{\emph{TVS and hot plug (sections \ref{s:tvs}, \ref{s:hp})}} \\
 Stand-off against the highest bus & \dlTvsVr\ V & \dlVmax\ V & \ok \\
@@ -105,7 +107,9 @@ The verdicts that set the design: \textbf{(1)} with the TDK part's real voltage-
 \dlRtwoNew\ k$\Omega$. \textbf{(3)} Turning all six FETs off while the windings carry current dumps their energy into
 the bus; the firmware's over-voltage reaction must short the windings instead. \textbf{(4)} At 60 V, bus ripple, not
 the parts' ratings, limits phase current: the peak reaches the TVS at about \dlIonSixty\ A amplitude in the STUDY's
-worst 1--2 m network.
+worst 1--2 m network. The derated 2 s peak (\dlDerSixtyLo--\dlDerSixtyHi\ A at 60 V) is above that, and so is the
+\dlIonSixtyThree\ A a 3.3 \textmu F bank would give, so O10 needs a firmware amplitude limit above \dlVcross\ V
+(section \ref{s:vrip}).
 
 \section*{Inputs}
 
@@ -119,6 +123,8 @@ Bus range, nominal & \reqVbusMin--\reqVbusMax\ V, \reqVbusNom\ V & \dec & 00\_re
 Connector input current & \reqIin\ A rms & \pub & 00\_requirements R1 \\
 Phase current, P1 / P2 & \reqIcont\ A rms; \reqIpk\ A amp or rms & \pub & 00\_requirements R2, O1 \\
 P2 duration, rest & \reqtpk\ s; \dlTrestA\ s (amp) / \dlTrestR\ s (rms) & \calc & 00\_requirements R2 \\
+Derated 2 s peak (board rating) & \dlDerFortyEightLo--\dlDerFortyEightHi\ A at 48 V, \dlDerSixtyLo--\dlDerSixtyHi\ A at
+60 V, locked-rotor leg (amplitude) & \calc{} / \dec & block 01 (via arrays, from 40 $^\circ$C); 00\_requirements R2 \\
 PWM frequency & \reqfpwmkHz\ kHz & \study & 00\_requirements R4 \\
 Largest modulation index & $M_{max}$ = \dlMmax & \asm & 0.95 of $2/\sqrt3$, 00\_requirements R4 \\
 Example motors, $R_{LL}$, $L_{LL}$ & table R7 & \ds & cubemars.com via 00\_requirements R7 \\
@@ -307,8 +313,27 @@ that every PWM period pushes current through D1, which cannot dissipate more tha
 the peak reaches \dlTvsVbrMin\ V (1--2 m leads) is \dlIonFortyEight\ A at 48 V, \dlIonFiftyFour\ A at 54 V and
 \dlIonSixty\ A at 60 V. \textbf{At 60 V the bank does not support P2, and P1 is marginal}, in the STUDY's worst network
 and at the worst $M$ and $\varphi$. A motor reaches those corners only at high speed with mostly reactive current
-(field weakening). This is new open item O10: the owner decides whether the board derates phase current with bus
-voltage along these amplitudes, or gets more capacitance (section \ref{s:changes}).
+(field weakening). This was open item O10: derate phase current with bus voltage, or add capacitance.
+
+\textbf{O10 against the derated peak (11 Dec 2026).} The board's peak is now derated (\dec, 00\_requirements R2) to
+block~01's 2\,s limit with the via arrays: \dlDerSixtyLo--\dlDerSixtyHi\,A at 60\,V and \dlDerFortyEightLo--%
+\dlDerFortyEightHi\,A at 48\,V (\calc, block~01, from 40\,$^\circ$C, read from \texttt{01\_numbers.tex}). That limit
+is a locked-rotor leg current, which is the phase amplitude held as DC, so it compares directly with the amplitudes
+above. Read as rms (O1) it would be \dlDerSixtyRmsLo\,A amplitude, worse still.
+\[
+\frac{\hat I_{2\,\mathrm s}(60\,\mathrm V)}{\hat I_{on}(60\,\mathrm V)} = \frac{\dlDerSixtyLo}{\dlIonSixty} =
+\dlDerOverIon \;>\; 1 .
+\]
+\textbf{The derating does not keep the board under 66.7\,V at 60\,V.} With $\hat I_{on}(V) = 2(66.7 - V)/(\Delta
+V_{pp}/\hat I \cdot C_{48}/C(V))$ from the table's scaling, the TVS threshold is the lower bound above a
+\dlVcross\,V bus (\dlVcrossHi\,V against the duty-0.5 limit); below it the 2\,s thermal limit governs. The 3.3\,\textmu F
+option (section \ref{s:changes}) does not close the gap either: its bank is \dlCbankSixtyThree\,\textmu F at 60\,V
+against \dlCbankSixty\,\textmu F, so $\hat I_{on}(60)$ rises to \dlIonSixtyThree\,A, still under \dlDerSixtyLo\,A, and
+the crossover only moves to \dlVcrossThree\,V. Reaching \dlDerSixtyLo\,A at 60\,V needs about \dlCbankNeed\,\textmu F
+(\dlCbankNeedRatio$\times$ today), which 25 parts in 1206 do not give. \textbf{O10 resolution proposed:} firmware limits
+the phase amplitude to $\min(\hat I_{2\,\mathrm s}, \hat I_{on}(V_{bus}))$. That only bites above \dlVcross\,V, and
+falls to \dlIonSixty\,A at 60\,V. The bank stays 2.2\,\textmu F. The firmware limit is the owner's to confirm (it
+belongs with the other derating rules in docs/firmware.md).
 
 \section{Resonance with the lead}\label{s:res}
 
@@ -688,12 +713,16 @@ maximum height (bottom envelope 2.3 mm); stock \dlStockAE. Use it for C100--C123
 \ref{s:hp} and \ref{s:vrip}.
 \end{enumerate}
 
-\textbf{Option for O10 (not proposed yet).} C3216X7S2A335K160AB (3.3 \textmu F, same 1206 footprint, 1.9 mm max) keeps
-\dlAltThreeSixty\ \textmu F at 60 V (+\dlAltThreeGainSixty\ \%) at \dlAltThreeEsrRatio$\times$ the ESR. That lowers
-bank-only bus ripple by \dlAltThreeRip\ \% and ripple heating to \dlAltThreeHeat\ \%, but raises the hot-plug energy
-and moves every lead mode down by \dlAltThreeMode\ \%, so sim/fsw\_select.py would have to be re-run. DigiKey stock: \dlStockThree\ (commercial), \dlStockThreeCga\
-(automotive CGA5L3X7S2A335K160AB). The alternative is a firmware derating of phase current with bus voltage
-(\dlIonFortyEight\ A amplitude at 48 V, \dlIonFiftyFour\ A at 54 V, \dlIonSixty\ A at 60 V, section \ref{s:vrip}).
+\textbf{Option for O10, evaluated and not applied (11 Dec 2026).} C3216X7S2A335K160AB (3.3 \textmu F, same 1206
+footprint, \dlHeightThree\ mm max against the 2.3 mm bottom envelope, R6) keeps \dlAltThreeSixty\ \textmu F at 60 V
+(+\dlAltThreeGainSixty\ \%; \ds{} TDK Product Center DC-bias data, read 11 Dec 2026) at \dlAltThreeEsrRatio$\times$
+the ESR. That lowers bank-only bus ripple by \dlAltThreeRip\ \% and ripple heating to \dlAltThreeHeat\ \%, but raises
+the hot-plug energy and moves every lead mode down by \dlAltThreeMode\ \%, so sim/fsw\_select.py would have to be
+re-run. With it $\hat I_{on}(60)$ is \dlIonSixtyThree\ A, still under the derated \dlDerSixtyLo--\dlDerSixtyHi\ A
+(section \ref{s:vrip}), so it does not close O10. DigiKey stock (API, 11 Dec 2026): \dlStockThree\ (commercial),
+\dlStockThreeCga\ (automotive CGA5L3X7S2A335K160AB), against \dlNbankParts\ per board. The bank stays on the
+2.2 \textmu F AE part; O10 is closed by the firmware amplitude limit $\min(\hat I_{2\,\mathrm s}, \hat I_{on}(V_{bus}))$
+(\dlIonFortyEight\ A at 48 V, \dlIonFiftyFour\ A at 54 V, \dlIonSixty\ A at 60 V; it governs above \dlVcross\ V).
 
 \section*{Not covered}
 
