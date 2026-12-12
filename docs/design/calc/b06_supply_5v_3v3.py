@@ -128,10 +128,11 @@ I_TCAN_IO = 300e-6
 I_VREF_DRV = 2.5e-3
 R_NTC_PULL = 10e3
 VF_LED_MIN = 1.7
-R_LED = 1e3
+R_LED = (1e3, 1.5e3)                 # BOARD: R61 (green D60) 1 k, R62 (red D61) 1.5 k (tools/design.py)
 VF_K1 = 1.2
-R_K1 = 680.0
-R_PULL = 10e3
+R_K1 = 270.0                         # BOARD: R70 (block 08 lowered it from 680 ohm)
+R_PULL = (10e3, 1e3)                 # BOARD: R40 (nFAULT) 10 k, R41 (DRV SDO) 1.0 k; each draws only when pulled low
+R_BIAS = (680.0, 120.0, 680.0)       # BOARD: R83 +3V3 -> RS422_A, R76 A -> B, R84 B -> GND (idle fail-safe path)
 I_IO_DYN = 5e-3
 I_VDDA_MISC = 1e-3
 MARGIN = 0.20
@@ -192,9 +193,10 @@ def load(rail, key, label, amps, tag):
 
 load("3V3", "mcu", "MCU core 170 MHz", I_MCU_CORE, "DATASHEET")
 load("3V3", "mcuper", "MCU peripherals all on", K_MCU_PER * F_HCLK, "DATASHEET")
-load("3V3", "led", "LEDs D60 D61", 2 * (3.3 - VF_LED_MIN) / R_LED, "ASSUMED Vf")
+load("3V3", "led", "LEDs D60 D61", sum((3.3 - VF_LED_MIN) / r for r in R_LED), "ASSUMED Vf")
 load("3V3", "kone", "K1 LED via CAN_TERM_EN", (3.3 - VF_K1) / R_K1, "ASSUMED Vf")
-load("3V3", "pull", "R40 R41 pull-ups", 2 * 3.3 / R_PULL, "BOARD")
+load("3V3", "pull", "R40 R41 pull-ups", sum(3.3 / r for r in R_PULL), "BOARD")
+load("3V3", "bias", "RS-422 fail-safe bias R83 R76 R84", 3.3 / sum(R_BIAS), "BOARD")
 load("3V3", "io", "MCU I/O switching", I_IO_DYN, "ASSUMED")
 load("3V3", "canio", "TCAN1044AEV VIO", I_TCAN_IO, "DATASHEET")
 load("3V3", "enc", "AS5147P", I_AS5147, "DATASHEET")

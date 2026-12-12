@@ -18,11 +18,11 @@ becomes **applied** with the commit. All rows are applied, except where §11 say
 | D5 | 60 V gaps in the buck/TVS area widened to 0.6 mm (IPC-2221B B2, uncoated). Coating stays on the power stage and gate drive only | 00_requirements R8, O6 |
 | D6 | Apply every confirmed change now | this list |
 | D7 | Pre-charge is provided by the power distribution system (PDS), not by this board. The PDS must hold each board's bus to ≤ 64 V peak and ≤ 2 V/µs at plug-in (≥ 2.0 Ω series or a ≥ 200 µs ramp) | 00_requirements O7; blocks 02, 03 |
-| D8 | 12 V bus: the worst-case start-up risk is accepted (VM 9.06 V worst vs the DRV8353's 9.0 V rising UVLO; 10.59 V typical, with the Panasonic L1). A board that fails to start only stays off; the bus minimum is not raised | block 02, block 05 §Dropout |
+| D8 | 12 V bus: the worst-case start-up risk is accepted (VM 9.06 V worst vs the DRV8353's 9.0 V rising UVLO; 10.59 V typical, with the Panasonic L1). A board that fails to start only stays off; the bus minimum is not raised. **Corrected 12 Dec 2026 (§12):** with block 06's real +5V load (411 mA, not 370 mA) VM is 9.00 / 10.57 V; 8.94 V worst with the AksIM-2 on AUX; 8.69 V worst with a CAN fault and AUX at its limit, below the 8.8 V highest falling UVLO | block 02, block 05 §Dropout |
 | D9 | CAN ESD at about ±58 V against a 60 V short is accepted as is; the AUX 5 V limiter (232–306 mA) already covers the AksIM-2 (about 193 mA), above MAB's published 150 mA | block 08 |
 | D10 | Ambient 40 °C (O2) and coating on the power stage and gate drive only (O6) become the design values | 00_requirements O2, O6 |
 | D11 | Close the remaining open items (O5, O10–O14) with derivations, re-derive the current trip and VDS_LVL for the derated peak, read L1's datasheet | §4 (L1), §9, §11; 00_requirements open items |
-| D12 | L1 becomes the Panasonic ETQ-P4M101KVC. The TVS-clamp case (81.6 V across L1, 1.6 V over its 80 V rating) is accepted. To fit its footprint, U5 moves 2.75 mm east with its parts and the RS-422 group is re-placed (option 1) | block 05 §Replacement; §4; §11 |
+| D12 | L1 becomes the Panasonic ETQ-P4M101KVC. The TVS-clamp case (81.6 V across L1, 1.6 V over its 80 V rating) is accepted. **Corrected 12 Dec 2026 (§12):** with D1 at 100 °C, block 03's design maximum of 104.3 V, L1 sees 89.1 V, 9.1 V over; the FETs and U1 are already past their 100 V ratings at that clamp. To fit its footprint, U5 moves 2.75 mm east with its parts and the RS-422 group is re-placed (option 1) | block 05 §Replacement; §4; §11 |
 
 ## 1. Gate drive and power stage
 
@@ -79,7 +79,8 @@ L1 details (block 05):
   exceeds 80 V, by 1.6 V. Vishay IHLP-4040DZ (75 V), Pulse PA4342 (60 V DC) fail on voltage; TE 36561040M101T
   states none; Eaton HCM1A1104 is 4.5 mm tall.
 - **Chosen and applied (D12, 11 Dec 2026):** Panasonic ETQ-P4M101KVC. In current limit at 60 V its peak is 1.42 A
-  against 3.5 A Isat; VM at a 12 V bus is 9.06 / 10.59 V worst / typical (was 9.02 / 10.58 V). KiCad's stock
+  against 3.5 A Isat; VM at a 12 V bus is 9.06 / 10.59 V worst / typical (was 9.02 / 10.58 V) at the 370 mA +5V
+  load block 05 then used; 9.00 / 10.57 V at block 06's 411 mA (§12). KiCad's stock
   L_Panasonic_PCC-M1040ML has the 1.0 µH part's pads, so a new footprint was drawn from AGL0000C63 p.11: pads
   3.439 × 3.251 mm at ±4.313 mm, 12.6 mm long. The re-placement it needed is in §11.
 
@@ -119,8 +120,8 @@ No VCC diode. At a 16 V rail it would put VCC over its 13 V absolute maximum (05
 | D70 | PESD2CAN,215 (24 V, NFND) | PESD2CANFD60LT-QR, same SOT-23 footprint and pins | Nexperia | 08 CAN ESD: 60 V working, ≤ 6 pF |
 | K1 | CPC1017NTR (obsolete) | G3VM-101UR(TR05), **new VSON-4 footprint** | Omron | 08 termination: 100 V, Ron ≤ 14 Ω |
 | R70 | 680 Ω | 270 Ω 0402 | Panasonic ERJ-2RKF2700X | 08: LED current 5.4–8.8 mA |
-| R71 | 110 Ω 0603 | 107 Ω 0603 | Panasonic ERJ-3EKF1070V | 08: total termination 105.9–128.7 Ω |
-| R72, R74, R75, R77, R78 | 33 / 100 Ω | 270 Ω 0402 | Panasonic ERJ-2RKF2700X | 08 AUX: a short at the connector stays ≤ 20 mA per pin |
+| R71 | 110 Ω 0603 | 107 Ω 0805 (0603 ERJ-3EKF1070V until §12) | Panasonic ERJ-6ENF1070V | 08: total termination 105.9–128.7 Ω; 103 mW at 85 °C against 84 mW for the worst CAN traffic |
+| R72, R74, R75, R77, R78 | 33 / 100 Ω | 470 Ω 0402 (270 Ω until the Codex review, §12) | Panasonic ERJ-2RKF4700X | 08 AUX: a short at the connector stays ≤ 20 mA per pin, ≤ 3.5 mA into U7's input clamp, ≤ 58 mW in the resistor |
 | R73 | 33 Ω | 470 Ω 0402 | Panasonic ERJ-2RKF4700X | 08 AUX MISO |
 | new ×2 | none | 680 Ω 0402: RS422_A to +3V3, RS422_B to GND (fail-safe bias) | Panasonic ERJ-2RKF6800X | 08 RS-422: idle input 0.258 V |
 | new (AUX 5 V limiter) | none | TPS2552DBVR, EN to GND, R_ILIM 100 kΩ, 100 nF in, 1 µF out; new net +5V_AUX to J3.1 and J4.1 | TI TPS2552DBVR; ERJ-2RKF1003X | 08 AUX 5 V: limit 232–306 mA |
@@ -146,8 +147,8 @@ No VCC diode. At a 16 V rail it would put VCC over its 13 V absolute maximum (05
 - **Pre-charge / inrush limiting at 60 V** (O7): blocks 02 and 03 both require it. Peak ≤ 64 V and ≤ 2 V/µs at each
   board: a ramp of at least 200 µs, or at least 2.0 Ω in series per board (see §10, item 1). Without it, a 2 m hot
   plug at 60 V reaches 98–133 V depending on loop resistance. **Provided by the PDS (D7).**
-- **Low bus:** low-bus mode below a 23 V VBUS reading (back above 24 V): current limit × 0.63 (worst, VM 9.06 V at
-  a 12 V bus; 0.94 typical), firmware trip 42 A, PWM ≤ 39 kHz, VDS_LVL 0.8 V (02, 05).
+- **Low bus:** low-bus mode below a 23 V VBUS reading (back above 24 V): current limit × 0.62 (worst, VM 9.00 V at
+  a 12 V bus; 0.94 typical), firmware trip 42 A, PWM ≤ 38 kHz, VDS_LVL 0.8 V (02, 05; values of 12 Dec 2026, §12).
 - **Undervoltage (O13):** trip at an 11.2 V VBUS reading, restart above 11.7 V, 1 ms debounce, with the one-point
   VBUS calibration (02).
 - **Bus capacitance at 60 V (O10):** above a 55 V bus, firmware caps the current amplitude at the TVS-threshold
@@ -193,7 +194,8 @@ No VCC diode. At a 16 V rail it would put VCC over its 13 V absolute maximum (05
 | 8 | Current loop 40 kHz (MD80, 00_requirements) vs PWM 50 kHz (firmware.md) | **50 kHz**, every PWM period (O14, closed in block 07) | 7.0 µs budgeted at 160 MHz, 35 % CPU. |
 
 Later values (11 Dec 2026, after the copper update and the Panasonic L1): low-bus VM 9.06 V, factor 0.63,
-PWM ≤ 39 kHz, regulation down to a 21.7 V bus; duty cap 90.8 %.
+PWM ≤ 39 kHz, regulation down to a 21.7 V bus; duty cap 90.8 %. With block 06's +5V load (12 Dec 2026, §12):
+VM 9.00 V, factor 0.62, PWM ≤ 38 kHz, regulation down to a 21.8 V bus.
 
 ## 11. As applied to the board (11 Dec 2026)
 
@@ -208,7 +210,8 @@ Rows applied differently from the tables above, as found on the board after the 
   (0.4 mm, BST12 to SW12, about 9 V). J1/J2 are covered by a separate footprint-scoped rule (§8); the area rule
   could not cover them without pulling the whole VBUS_FA / VBUS_B pours back to 0.6 mm.
 - **U9's capacitors are C79 and C80** (C77 and C78 went to the VM capacitors).
-- **C40, C77, C78** sit 2.9, 7.0 and 6.5 mm from U4 pin 3 (nearest pad centre); C77 on top, C40 and C78 on the bottom.
+- **C40, C77, C78** sit 6.5, 7.1 and 2.9 mm from U4 pin 3 (nearest pad centre); C77 on top, C40 and C78 on the bottom.
+  (Until 12 Dec 2026 this line had C40 and C78 swapped.)
   C77 moved from 6.2 mm in the L1 re-layout, with its +16V via straight into C8.2.
 - **Q1–Q6:** 16 vias each, 0.3 mm drill / 0.6 mm pad, inside the drain tab; via fill and cap set to yes in the board
   setup. The 60 V vias keep 0.2 mm from In1, so In1 has a 4 × 4 mm void under each tab.
@@ -233,7 +236,61 @@ Rows applied differently from the tables above, as found on the board after the 
   bottom of the inductor, and keep higher-voltage patterns off the uppermost layer; they do not name inner or bottom
   layers.
 - **Copper (O5):** 2 oz (70 µm) on all six layers, middle prepreg 0.45 → 0.36 mm, board 1.60 mm. Block 01's 2 s limits
-  became 34–41 A as built and 42–51 A with the via arrays. Neck check unchanged: VBUS 4.0, PHA 6.0, PHB 2.0 (Q3 pin 1
-  alone), PHC 3.0, LSA 3.0, LSC 4.0 mm.
+  became 34–41 A as built and 42–51 A with the via arrays. Neck check unchanged. Widest test width that still joins
+  every sink / first width that cuts one (neck_check.py, widths 0.3–3.0, 4, 6 mm; layers not summed): VBUS 3.0 / 4.0,
+  PHA 4.0 / 6.0, PHB 3.0 / 4.0, PHC 3.0 / 4.0, LSA 2.0 / 3.0, LSC 3.0 / 4.0 mm. Block 01's finer runs: PHB 3.2 / 3.4,
+  LSA 2.0 / 2.1 mm. Q3 pin 1's own entry on F.Cu is narrower (1.5–1.6 mm), the other two pins carry the phase. (Until
+  12 Dec 2026 this line gave the cut-off widths as if they were the neck widths.)
 - **Build scripts:** personal install paths replaced by environment variables (`tools/localpaths.py`), and the
   netlist's absolute source path rewritten to a repo-relative one (`tools/net_relsource.py`, run by build.sh).
+
+## 12. Independent review (Codex, 12 Dec 2026)
+
+Three read-only reviews of commit c01db4a (schematic and parts; placement and routing; power stage and grounding)
+by OpenAI Codex. Each finding was checked against the board, the calc scripts and the datasheets before anything
+changed. Owner's go-ahead: 12 Dec 2026.
+
+**Board changes**
+
+| Ref | Was | Now | Why |
+|---|---|---|---|
+| R72, R74, R75, R77, R78 | 270 Ω ERJ-2RKF2700X | 470 Ω ERJ-2RKF4700X (R73's part) | Block 08 AUX. A +5V short at J3 while the MCU is in reset put 6.2 mA into U7's CLK / MOSI input clamp (AS5147P: input ≤ VDD + 0.3 V); now 3.5 mA, the same as R73 on MISO. With the pin driven low the resistor took 101 mW against an ERJ-2RK's 82 mW at 85 °C; now 58 mW. SCK edge 27 ns 10–90 %, inside the 100 ns half period at 5 MHz. |
+| R71 | 107 Ω 0603 ERJ-3EKF1070V | 107 Ω 0805 ERJ-6ENF1070V, same centre (133.4, 95.3) on B.Cu | Block 08 CAN termination. Worst back-to-back CAN FD traffic is 81 % dominant: 84 mW against the 0603's 82 mW at 85 °C; the 0805 takes 103 mW (0.125 W at 70 °C, Panasonic AOA0000C304). DigiKey 83,776 in stock. Pads clear J1's VBUS pad by 0.73 mm (0.6 mm rule) and C40 by 0.6 mm. |
+| C61 | horizontal, GND pad east (164.46, 100.25), 4.30 mm track to pin 23's via | vertical at (163.5, 99.77), GND pad north (163.5, 99.29), 2.58 mm straight to pin 23's via | Block 07 decoupling. The review asked for a via beside the GND pad; the nearest clear spot was 1.2 mm away and would not shorten the loop, which closes through pin 23's via north of the pins. Turning C61 removes the 1 mm eastward detour. |
+
+**Record corrections (no board change)**
+
+- **D12, L1 over-voltage:** checked only at D1's 25 °C clamp (96.8 V → 81.6 V on L1). At block 03's design maximum,
+  D1 at 100 °C (104.3 V), L1 sees 89.1 V, 9.1 V over its 80 V rating. Still an accepted exception: at that clamp the
+  FETs and U1 are already past 100 V (block 03, ``Clamp at IPP'').
+- **D8, low bus:** block 05 used its own 370 mA +5V load; block 06's table gives 411 mA (with R70, R41, R62 and the
+  RS-422 bias now at their board values; block 06 still used 680 Ω, 10 kΩ, 1 kΩ and no bias). Block 05 now reads block
+  06. VM at a 12 V bus: 9.00 / 10.57 V worst / typical (was 9.06 / 10.59 V); 8.94 V worst with the AksIM-2 on AUX;
+  8.69 V worst with a CAN fault and AUX at its limit, below the DRV8353's 8.8 V highest falling UVLO, so in that fault
+  the driver can drop out at a 12 V bus. Low-bus mode: factor 0.62, PWM ≤ 38 kHz, clamp 31.6 A, regulation down to a
+  21.8 V bus, VDS_LVL 0.8 V margin 1 %. The 82 µH Eaton alternative now stalls in block 05's worst start-up corner; the
+  fitted 100 µH starts in every corner (worst 1.22 ms). U3's JEDEC junction estimate is 125 °C at 40 °C ambient
+  (marginal, as before).
+- **Block 01 gate-drive heat:** counted 6 Qg 12 V f = 0.26 W. Now the DRV8353's draw from VM and VDRAIN (TI SLVSFV1B
+  eqs. 36–39): 1.01 W at 48 V, 1.14 W at 60 V. Board at P1: 17.8 / 19.6 W (was 17.0 / 18.7 W); required R_out at 60 V
+  3.99 K/W (was 4.23); free-air continuous 1.8 A rms (was 3.1).
+- **R71, CAN termination:** the record said frames are at most about half dominant; bit stuffing does not limit it to
+  that. Worst frames back to back (all-zero ID and data): classic 75 %, CAN FD 64 bytes 81 % without and 73 % with the
+  8 Mbit/s data phase. R71 then takes 84 mW against the ERJ-3EK's 82 mW at 85 °C (it takes up to 79 % dominant):
+  marginal, at every worst corner together. No 0603 107 Ω part of higher rating had DigiKey stock, so R71 became
+  the 0805 ERJ-6ENF1070V (owner, 12 Dec 2026; see the board changes above).
+- **Block 04:** the Kelvin tap overlaps the solder pad by 0.10 mm, not 0.40 mm (0.40 mm is how far it sticks into
+  the gap); it joins along its full 0.5 mm side, so the connection is sound. The sense-trace resistances now use
+  70 µm inner copper: SPA 25 mΩ, SNA 23 mΩ, bias-current error 1 mA (was 6 mA).
+- **sim/loop_revc.py** had the 35 µm inner stack-up; it now reads tools/stackup.py. The rev C loop inductances in
+  docs/simulation.md were not re-extracted.
+- **Docs:** §11's neck widths, C40/C78 distances; thermal_layout.md (L1 size, shunt side, board loss); mechanical.md
+  (C5 and C10 are top-side); firmware.md (low-bus values, AUX resistors, the 31.6 A clamp).
+
+**Checked and not changed**
+
+- RS-422 bias R83/R84 at ±12 V common mode: cannot occur; the encoder runs from this board's +5V_AUX and GND. The
+  worst short (B to +5V_AUX) is 40 mW.
+- Right angles: none of the 19 places is a bare 90° corner; 13 sit inside a pad or via, 3 are T or Y branches.
+- SPI3 branches over the In4 GND / +5V boundary near (152.4–153.5, 83.3–85.9): real, but the branches feed only the
+  AUX series resistors, so they carry at most about 7 mA (3.3 V / 470 Ω). Left as is.

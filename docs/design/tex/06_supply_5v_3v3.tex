@@ -17,7 +17,7 @@ measured.
 \textbf{Owner decisions of 11 Dec 2026 that this revision follows} (\dec):
 \begin{itemize}
 \item The rail feeding U2 is now +16V (net \texttt{+12V} in \texttt{design.py} today): \rlVinSetLo--\rlVinMax\ V worst
-case above a 21.7 V bus, falling to about \rlVinLo\ V worst case at a 12 V bus (block 05). Overshoot and ripple come
+case above a 21.8 V bus, falling to about \rlVinLo\ V worst case at a 12 V bus (block 05). Overshoot and ripple come
 on top.
 \item U2, the TPS62163 (17 V recommended maximum), is replaced by a 5 V buck rated for at least 28 V, sized for at
 least \rlIrate\ A. This note picks the part and works the full circuit (sections~\ref{sec:cand}--\ref{sec:bom}).
@@ -165,9 +165,10 @@ Rail & Load & mA & Basis \\
 \endhead
 +3V3 & STM32G491 core, 170 MHz, PLL & \rlLmcu & DS13122 Table 21 max at 85 $^\circ$C (all peripherals off) \\
 +3V3 & STM32G491 peripherals & \rlLmcuper & $278\unit{\mu A/MHz}\times 170\unit{MHz}$, Table 34 ``ALL peripherals'' (typical): every peripheral clocked \\
-+3V3 & LEDs D60, D61 & \rlLled & $2\times(3.3-1.7)/1\unit{k\Omega}$ \\
-+3V3 & K1 LED through R70 & \rlLkone & $(3.3-1.2)/680\unit{\Omega}$ \\
-+3V3 & R40, R41 pull-ups & \rlLpull & $2\times 3.3/10\unit{k\Omega}$ \\
++3V3 & LEDs D60, D61 & \rlLled & $(3.3-1.7)/1\unit{k\Omega} + (3.3-1.7)/1.5\unit{k\Omega}$ (R61, R62) \\
++3V3 & K1 LED through R70 & \rlLkone & $(3.3-1.2)/270\unit{\Omega}$ \\
++3V3 & R40, R41 pull-ups, pulled low & \rlLpull & $3.3/10\unit{k\Omega} + 3.3/1.0\unit{k\Omega}$ \\
++3V3 & RS-422 fail-safe bias & \rlLbias & $3.3/(680+120+680)\unit{\Omega}$ (R83, R76, R84) \\
 +3V3 & MCU I/O switching & \rlLio & assumed \\
 +3V3 & TCAN1044AEV VIO & \rlLcanio & $I_{IO}$ dominant max \\
 +3V3 & AS5147P & \rlLenc & $I_{DD}$ max \\

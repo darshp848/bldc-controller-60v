@@ -59,9 +59,9 @@ Qty,Top,Bottom,Value,MPN,Footprint,DNP,Note
 2,R61 R80,,1k,Panasonic ERJ-2RKF1001X,R_0402_1005Metric,,
 1,R62,,1.5k,Panasonic ERJ-2RKF1501X,R_0402_1005Metric,,Block 07 GPIO: PC13-PC15 total 3.11 -> 2.49 mA (limit 3 mA)
 2,,R63 R81,0,Panasonic ERJ-2GE0R00X,R_0402_1005Metric,,"3.3 V mode: VDD3V3 tied to VDD; Block 07 clock, AN2867 sec. 3.5: footprint for a drive-level resistor REXT in series with OSC_OUT"
-6,R75,R70 R72 R74 R77 R78,270,Panasonic ERJ-2RKF2700X,R_0402_1005Metric,,Block 08 AUX: a short at the connector stays <= 20 mA per pin; Block 08: K1 LED current 5.4-8.8 mA
-1,,R71,107,Panasonic ERJ-3EKF1070V,R_0603_1608Metric,,Block 08: 107 + K1 on-resistance gives 105.9-128.7 ohm total termination
-1,,R73,470,Panasonic ERJ-2RKF4700X,R_0402_1005Metric,,Block 08 AUX MISO
+1,,R70,270,Panasonic ERJ-2RKF2700X,R_0402_1005Metric,,Block 08: K1 LED current 5.4-8.8 mA
+1,,R71,107,Panasonic ERJ-6ENF1070V,R_0805_2012Metric,,Block 08: 107 + K1 on-resistance gives 105.9-128.7 ohm total termination; 0805 for the worst CAN traffic (84 mW against 103 mW at 85 C)
+6,R75,R72 R73 R74 R77 R78,470,Panasonic ERJ-2RKF4700X,R_0402_1005Metric,,Block 08 AUX MISO; Block 08 AUX: <= 58 mW in a +5V short; Block 08 AUX: a +5V short at the connector puts <= 3.5 mA into U7's input clamp and <= 58 mW in the resistor (82 mW at 85 C); Block 08 AUX: a short at the connector stays <= 11 mA per pin and <= 58 mW; Block 08 AUX: as R72; Block 08 AUX: as R77
 1,R76,,120,Panasonic ERJ-PA3F1200V,R_0603_1608Metric,,RX termination; 0.33 W part: a 3 V differential idle line is 75 mW
 1,,R82,1,Rohm ESR03EZPF1R00,R_0603_1608Metric,,Block 02 VDRAIN: tau 47 ns with C76
 2,R84,R83,680,Panasonic ERJ-2RKF6800X,R_0402_1005Metric,,Block 08 RS-422 fail-safe bias; Block 08 RS-422 fail-safe bias with R84: idle input 0.258 V

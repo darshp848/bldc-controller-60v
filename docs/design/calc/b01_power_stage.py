@@ -472,20 +472,32 @@ def p_lr(i, v, tj, d, role, vgs=10.0, c="typ"):
     return (1 - d) * i ** 2 * r, 0.0, F_PWM * 2 * T_DD * vsd(i) * i
 
 
-def gate_power():
-    return 6 * QG[0] * 12.0 * F_PWM     # ASSUMED: from the 12 V rail, block 02 refines
+# Gate drive: everything the DRV8353 draws from VM and VDRAIN, which covers the driver itself and the gate resistors.
+# TI DRV835xF SLVSFV1B p.66 eqs. 36-39: P = I_VCP (VM + VDRAIN) + I_VGLS VM + I_VM VM, with I_VCP = I_VGLS =
+# 3 Qg f (three high-side and three low-side gates, one charge each per period). VDRAIN = the bus. VM = 16 V, the
+# gate-drive rail (decision D3; block 05 sets it 15.0-16.9 V, block 02 takes its worst case). I_VM = 8.5 / 13 mA
+# typ / max (p.8). Qg 0-10 V typ / max. Block 02 evaluates the same equation at its worst corner (Qg at the 12 V
+# gate swing, VM 16.64 V, 60 V): gdPdrv. Until the Codex review (12 Dec 2026) this was 6 Qg 12 V f = 0.26 W.
+VM_GATE = 16.0
+I_VM_DRV = (8.5e-3, 13e-3)
 
 
-def nonfet_run(irms):
+def gate_power(v, c="typ"):
+    k = 0 if c == "typ" else 1
+    i_cp = 3 * QG[k] * F_PWM
+    return i_cp * (VM_GATE + v) + i_cp * VM_GATE + I_VM_DRV[k] * VM_GATE
+
+
+def nonfet_run(irms, v=None, c="typ"):
     sh = 2 * 0.5 * irms ** 2 * R_SHUNT
     cu = 3 * irms ** 2 * R_CU_PHASE * (1 + ALPHA_CU * 80)
-    return sh, cu, gate_power(), P_REG, P_CAPS
+    return sh, cu, gate_power(V_MAX if v is None else v, c), P_REG, P_CAPS
 
 
-def nonfet_lr(i, d):
+def nonfet_lr(i, d, v=None, c="typ"):
     sh = 2 * d * (i / 2) ** 2 * R_SHUNT          # loaded leg = phase B (no shunt), A and C return I/2
     cu = 1.5 * i ** 2 * R_CU_PHASE * (1 + ALPHA_CU * 80)
-    return sh, cu, gate_power(), P_REG, P_CAPS
+    return sh, cu, gate_power(V_MAX if v is None else v, c), P_REG, P_CAPS
 
 
 POINTS = []   # (key, label, kind, current, d)
@@ -506,7 +518,7 @@ def loss_row(pt, v, tj=TJ_LIM, vgs=10.0, c="typ"):
         fet_hot = cnd + sw + dd
         phase = 2 * fet_hot
         board_fets = 6 * fet_hot
-        nf = nonfet_run(cur)
+        nf = nonfet_run(cur, v, c)
     else:
         a = p_lr(cur, v, tj, d, "act", vgs, c)
         s = p_lr(cur, v, tj, d, "syn", vgs, c)
@@ -516,7 +528,7 @@ def loss_row(pt, v, tj=TJ_LIM, vgs=10.0, c="typ"):
         fet_hot = sum(a)
         phase = sum(a) + sum(s)
         board_fets = phase + 2 * (sum(a2) + sum(s2))
-        nf = nonfet_lr(cur, d)
+        nf = nonfet_lr(cur, d, v, c)
     return dict(fets=fets, hot=fet_hot, phase=phase, bfets=board_fets, nonfet=sum(nf), nf=nf,
                 board=board_fets + sum(nf))
 
@@ -547,6 +559,10 @@ for pt in POINTS:
         put(pt[0] + vn + "BoardB", LOSS[("B", pt[0], v)]["board"], "%.1f")
 r = LOSS[("A", "Pone", V_NOM)]
 put("PoneSh", r["nf"][0], "%.2f"); put("PoneCu", r["nf"][1], "%.2f"); put("Pgate", r["nf"][2], "%.2f")
+put("PgateSixty", gate_power(V_MAX), "%.2f"); put("PgateMaxSixty", gate_power(V_MAX, "max"), "%.2f")
+put("PgateOld", 6 * QG[0] * 12.0 * F_PWM, "%.2f"); put("VmGate", VM_GATE, "%.0f")
+put("IvmTyp", I_VM_DRV[0] * 1e3, "%.1f"); put("IvmMax", I_VM_DRV[1] * 1e3, "%.0f")
+put("Icp", 3 * QG[0] * F_PWM * 1e3, "%.2f")
 put("Preg", P_REG, "%.1f"); put("Pcaps", P_CAPS, "%.1f")
 put("PoneFortyEightCond", r["fets"]["hot"][0], "%.2f"); put("PoneFortyEightSw", r["fets"]["hot"][1], "%.2f")
 put("PoneFortyEightDead", r["fets"]["hot"][2], "%.2f")
@@ -974,8 +990,8 @@ def board_sim(irms, v, r_out, Ta, t_end=600.0, dt=0.25, stop_th=None, kind="run"
             pf = sum(p_run_fet(irms, v, T1 + 3.0))
             tj = T1 + pf * (RTHJC + R_SP)
             pf = sum(p_run_fet(irms, v, tj))
-            p_stage = 6 * pf + sum(nonfet_run(irms)[:2])
-            p_rest = sum(nonfet_run(irms)[2:])
+            p_stage = 6 * pf + sum(nonfet_run(irms, v)[:2])
+            p_rest = sum(nonfet_run(irms, v)[2:])
         else:
             pf = sum(p_lr(irms, v, T1 + 10, d, "act"))
             tj = T1 + pf * (RTHJC + R_SP)
@@ -1004,7 +1020,7 @@ def steady(irms, v, r_out, Ta):
         pf = sum(p_run_fet(irms, v, T1 + 5))
         tj = T1 + pf * (RTHJC + R_SP)
         pf = sum(p_run_fet(irms, v, tj))
-        ps = 6 * pf + sum(nonfet_run(irms)[:2]); pr = sum(nonfet_run(irms)[2:])
+        ps = 6 * pf + sum(nonfet_run(irms, v)[:2]); pr = sum(nonfet_run(irms, v)[2:])
         # solve linear 2-node with these powers
         A = np.array([[G12 + G1a + g_out, -G12], [-G12, G12 + G2a]])
         b = np.array([ps + (G1a + g_out) * Ta, pr + G2a * Ta])

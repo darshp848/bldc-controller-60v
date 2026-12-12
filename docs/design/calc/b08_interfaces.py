@@ -237,7 +237,58 @@ VOD_MAX = put("Vodmax", 3.3, "%.1f", "V VOD max, 45-70 ohm load (6.8)")
 put("Ikone", VOD_MAX / RT_N_MIN * 1e3, "%.0f", "mA through K1 in normal use")
 P_R71 = put("Prsevone", (VOD_MAX / RT_N_MIN) ** 2 * R71N * 1e3, "%.0f", "mW in R71 at 100 % dominant")
 put("Prsevonehalf", P_R71 / 2, "%.0f", "mW at 50 % dominant")
-put("Prsevonederate", 100 * (155 - 85) / (155 - 70), "%.0f", "mW ERJ-3EK rating at 85 C (linear 70->155 C)")
+P_R71_RATE = put("Prsevonederate", 100 * (155 - 85) / (155 - 70), "%.0f",
+                 "mW ERJ-3EK rating at 85 C (linear 70->155 C)")
+
+
+def can_dominant(fd, n_bytes, f_nom, f_data):
+    """Time-weighted dominant fraction of back-to-back worst frames (ISO 11898-1:2015): base ID 0, data all 0x00,
+    CRC taken as all 0 (the worst case for this bound). Bit stuffing inserts a recessive bit after five dominant
+    bits from SOF to the end of the data (classic: to the end of the CRC); CAN FD's CRC field has a fixed stuff bit
+    before it and after every 4 bits. Returns the dominant fraction (0 = dominant bit)."""
+    def stuff(bits):
+        out, run, last = [], 0, None
+        for b in bits:
+            out.append(b)
+            run = run + 1 if b == last else 1
+            last = b
+            if run == 5:
+                out.append(1 - b)
+                run, last = 1, 1 - b
+        return out
+    dlc = [1, 0, 0, 0] if n_bytes == 8 else [1, 1, 1, 1]
+    data = [0] * (8 * n_bytes)
+    if not fd:
+        nom = stuff([0] + [0] * 11 + [0, 0, 0] + dlc + data + [0] * 15)
+        fast = []
+    else:
+        nom = stuff([0] + [0] * 11 + [0, 0, 1, 0, 1 if f_data != f_nom else 0])   # SOF, ID, RRS, IDE, FDF, res, BRS
+        head = stuff([0] + dlc + data)                                           # ESI, DLC, data at the data rate
+        crc_len = 17 if n_bytes <= 16 else 21
+        fixed = [1] + [0] * 4                                                   # fixed stuff + stuff count (worst)
+        for i in range(crc_len):
+            if i % 4 == 0:
+                fixed.append(1)
+            fixed.append(0)
+        fast = head + fixed
+    tail = [1, 0, 1] + [1] * 7 + [1] * 3                                       # CRC delim, ACK, ACK delim, EOF, IFS
+    t_nom = (len(nom) + len(tail)) / f_nom
+    t_dom = (nom.count(0) + tail.count(0)) / f_nom + fast.count(0) / f_data
+    return t_dom / (t_nom + len(fast) / f_data)
+
+
+D_CLASSIC = put("Domclassic", 100 * can_dominant(False, 8, 1e6, 1e6), "%.0f", "% dominant, classic 8-byte zero frames")
+D_FD_NOBRS = put("Domfdslow", 100 * can_dominant(True, 64, 1e6, 1e6), "%.0f",
+                 "% dominant, CAN FD 64-byte zero frames, no bit-rate switch")
+D_FD_8M = put("Domfdfast", 100 * can_dominant(True, 64, 1e6, 8e6), "%.0f", "% dominant, CAN FD 64 bytes, 1 / 8 Mbit/s")
+D_WORST = max(D_CLASSIC, D_FD_NOBRS, D_FD_8M) / 100
+put("Prsevoneworst", P_R71 * D_WORST, "%.0f", "mW in R71, worst frames back to back, VOD max, R min")
+put("Domlimit", 100 * P_R71_RATE / P_R71, "%.0f", "% dominant the ERJ-3EK takes at 85 C")
+# R71 is now the 0805 ERJ-6ENF1070V (owner, 12 Dec 2026): 0.125 W at 70 C, linear to 0 at 155 C (Panasonic
+# AOA0000C304, the same thick-film derating curve as the ERJ-3EK; DigiKey parameters read 12 Dec 2026)
+P_R71_RATE_NEW = put("Prsevonederatenew", 125 * (155 - 85) / (155 - 70), "%.0f", "mW ERJ-6EN rating at 85 C")
+put("Prsevonemargin", P_R71_RATE_NEW / (P_R71 * D_WORST), "%.2f", "x margin, worst frames")
+put("Domlimitnew", min(100, 100 * P_R71_RATE_NEW / P_R71), "%.0f", "% dominant the ERJ-6EN takes at 85 C")
 
 # =========================================================================== RS-422 U8
 section("U8 MAX3490E (19-1474 Rev 1)")
@@ -402,10 +453,21 @@ put("Ifive", V5_HI / R_AUX_OLD * 1e3, "%.0f", "mA 33 ohm, output low shorted to 
 put("Igpiognd", V3_HI / R_GPIO_OLD * 1e3, "%.0f", "mA 100 ohm to GND")
 put("Igpiofive", V5_HI / R_GPIO_OLD * 1e3, "%.0f", "mA 100 ohm to +5V")
 R_MIN_PROT = put("Rprot", V5_HI / (I_IO_MAX * 1e-3), "%.0f", "ohm min series R for a +5V short")
-R_AUX_NEW = put("Rauxnew", 270, "%.0f", "ohm chosen")
-put("Ignew", V3_HI / R_AUX_NEW * 1e3, "%.1f", "mA 270 to GND")
-put("Ifivenew", V5_HI / R_AUX_NEW * 1e3, "%.1f", "mA 270 to +5V")
+R_AUX_FIRST = put("Rauxfirst", 270, "%.0f", "ohm first choice (second check), replaced after the Codex review")
+R_AUX_NEW = put("Rauxnew", 470, "%.0f", "ohm chosen (R72, R74, R75, R77, R78; same part as R73)")
+put("Ignew", V3_HI / R_AUX_NEW * 1e3, "%.1f", "mA 470 to GND")
+put("Ifivenew", V5_HI / R_AUX_NEW * 1e3, "%.1f", "mA 470 to +5V")
 put("Ifivehigh", (V5_HI - V3_HI) / R_AUX_NEW * 1e3, "%.1f", "mA into the pin, high and shorted to +5V")
+# a +5V short while the MCU is in reset: PB3 (JTDO) and PB5 are not driven, so U7's CLK / MOSI input clamp
+# (AS Table 3: VIN <= VDD + 0.3 V) takes the current, as U7's MISO does through R73 (Iinjnew below)
+P_ERJ2_85 = put("Perjtwoderate", 100 * (155 - 85) / (155 - 70), "%.0f",
+                "mW ERJ-2RK (0.1 W at 70 C, linear to 0 at 155 C) at 85 C")
+put("Iinjsckfirst", (V5_HI - (V3_LO + 0.3)) / (R_AUX_FIRST * (1 - TOL)) * 1e3, "%.1f",
+    "mA into U7 CLK/MOSI clamp, +5V short in reset, 270 ohm -1 %")
+put("Iinjsck", (V5_HI - (V3_LO + 0.3)) / (R_AUX_NEW * (1 - TOL)) * 1e3, "%.1f", "mA same, 470 ohm -1 %")
+put("Pauxfirst", V5_HI ** 2 / (R_AUX_FIRST * (1 - TOL)) * 1e3, "%.0f",
+    "mW in 270 ohm -1 %, output low shorted to +5V, Rout 0")
+put("Pauxnew", V5_HI ** 2 / (R_AUX_NEW * (1 - TOL)) * 1e3, "%.0f", "mW same, 470 ohm -1 %")
 # cable (ASSUMED): discrete PicoBlade wires, Z0 100 ohm to the return, 0.3 m, 5 ns/m, device input 10 pF
 Z_C = put("Zcab", 100, "%.0f", "ohm cable Z0 ASSUMED")
 L_C = put("Lcab", 0.3, "%.1f", "m cable ASSUMED")
@@ -421,11 +483,11 @@ V_FIRST = put("Vfirst", 2 * V3_NOM * Z_C / (Z_C + RS_OLD), "%.2f", "V first far-
 put("Vover", V_FIRST - V3_NOM, "%.2f", "V above 3.3 V")
 put("Vfarabs", V3_NOM + 0.3, "%.1f", "V abs max of a 3.3 V device input")
 RS_NEW = R_AUX_NEW + ROUT_TYP
-put("Gsrcnew", (RS_NEW - Z_C) / (RS_NEW + Z_C), "%.2f", "source reflection 270 ohm")
+put("Gsrcnew", (RS_NEW - Z_C) / (RS_NEW + Z_C), "%.2f", "source reflection 470 ohm")
 TAU_OLD = put("Tauauxold", RS_OLD * C_TOT * 1e-3, "%.1f", "ns RC 33 ohm")
-TAU_NEW = put("Tauauxnew", RS_NEW * C_TOT * 1e-3, "%.1f", "ns RC 270 ohm")
-put("Trauxnew", 2.2 * TAU_NEW, "%.0f", "ns 10-90 % with 270 ohm")
-put("Tdauxnew", 0.69 * TAU_NEW, "%.1f", "ns 50 % delay with 270 ohm")
+TAU_NEW = put("Tauauxnew", RS_NEW * C_TOT * 1e-3, "%.1f", "ns RC 470 ohm")
+put("Trauxnew", 2.2 * TAU_NEW, "%.0f", "ns 10-90 % with 470 ohm")
+put("Tdauxnew", 0.69 * TAU_NEW, "%.1f", "ns 50 % delay with 470 ohm")
 put("Twotd", 2 * TD_C, "%.1f", "ns round trip")
 # MISO
 R73N = put("Rsevthreenew", 470, "%.0f", "ohm R73 new")

@@ -109,8 +109,18 @@ class Board(kipcb.Pcb):
         return f
 
     # ---- copper helpers --------------------------------------------------------------------------------------
-    def via(self, net, x, y, d=0.6, drill=0.3, neck=None):
-        return super().via(net, x, y, d, drill, neck)
+    # Pads that carry vias of their own net on purpose. vibe-pcb's kipcb (12 Dec 2026) refuses a via on any pad not
+    # listed. These are the via-in-pad spots the committed board already had, each on the pad's own net, built with
+    # filled and capped vias (board setup): the FET drain / source tab arrays (block 01), U1's and U4's exposed pads,
+    # and in-pad vias of decoupling, snubber and small parts. A via on any other pad still fails.
+    VIA_IN_PAD = frozenset((
+        "Q1.5", "Q2.5", "Q3.3", "Q3.5", "Q4.5", "Q5.5", "Q6.5", "U1.9", "U4.41", "U5.36", "U6.8", "U8.4", "U8.7",
+        "C1.2", "C3.2", "C8.2", "C10.2", "C48.2", "C50.2", "C60.1", "C61.1", "C77.1", "C77.2", "C78.2", "C105.2",
+        "C109.1", "C110.1", "C111.1", "C116.2", "C119.2", "C120.2", "C121.2", "D1.2", "D60.2", "R3.1", "R13.1",
+        "R30.1", "R31.1", "R32.1", "TH1.1"))
+
+    def via(self, net, x, y, d=0.6, drill=0.3, neck=None, in_pad=None):
+        return super().via(net, x, y, d, drill, neck, in_pad=self.VIA_IN_PAD if in_pad is None else in_pad)
 
     def drop(self, net, pad, dx, dy, w=0.3, layer=None, d=0.6, drill=0.3):
         """Short stub from a pad to a via at pad + (dx, dy): the usual way a pad reaches an inner plane."""

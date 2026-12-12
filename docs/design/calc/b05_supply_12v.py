@@ -213,9 +213,16 @@ put("Qgslope", (QG10[1] - QGS[1] - QGD[1]) / (10 - VPL) * 1e9, "%.1f")
 TPS_VIN_MAX, TPS_VIN_ABS = 17.0, 20.0
 TPS_UVLO_ON = 2.7 + 0.18
 I_CAN = 70e-3                        # A, TCAN1044AEV ICC dominant max, RL 60 ohm (TI SLLSFN9 Table 6.5)
-I_3V3 = 150e-3                       # A, the 3.3 V rail, ASSUMED (MCU, encoder, RS-422 driver, LEDs)
-ETA5 = 0.85                          # 5 V buck efficiency at 0.37 A, ASSUMED (block 06)
-I5 = I_AUX5 + I_CAN + I_3V3
+ETA5 = 0.85                          # 5 V buck efficiency, ASSUMED (block 06)
+# The +5V load is block 06's (calc/out/06_numbers.tex: its +3V3 / +3V3A load table with 20 % margin, the LDO's ground
+# current, CAN dominant and AUX 150 mA). build.sh runs block 05 before 06, so run the calcs twice after a block 06
+# change. Until the Codex review (12 Dec 2026) this block used its own 150 + 70 + 150 = 370 mA.
+_B6 = dict(__import__("re").findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^{}]*)\}",
+                                    open(os.path.join(OUTD, "06_numbers.tex"), encoding="utf-8").read()))
+I5 = float(_B6["rlIfive"]) * 1e-3          # A, normal design current
+I5_WORST = float(_B6["rlIfiveW"]) * 1e-3   # A, CAN bus fault and AUX at the TPS2552's top (306 mA)
+I_AKS = 0.193                              # A, AksIM-2 on AUX (decision D9, block 08), in place of the 150 mA
+I_3V3 = I5 - I_AUX5 - I_CAN                # A, what the 3.3 V side takes from +5V (block 06)
 P5 = 5.0 * I5
 P5IN = P5 / ETA5
 put("Ican", I_CAN * 1e3, "%.0f"); put("Ithree", I_3V3 * 1e3, "%.0f"); put("Ifive", I5 * 1e3, "%.0f")
@@ -381,9 +388,13 @@ section("RON: largest E96 value with the 60 V peak <= 95 % of the minimum curren
 CR = 3.3e-9
 R7 = 49.9e3
 scan = []
+# This scan records the first issue's 22 uH result, which used a 370 mA +5V load; it keeps that load (i_load reads
+# the global P5IN), so the history reproduces. Every later design uses block 06's load.
+_P5IN_NOW, P5IN = P5IN, 5.0 * 0.370 / ETA5
 for ron in [v for v in E96ALL if 90e3 <= v <= 200e3]:
     d = Design("scan", ron, 580e3, R7, 30e3, CR, vm_req=15.0, ind=OLD)
     scan.append((ron, d.ipk, d.fsw_max, d.v12w, d.vin_ok))
+P5IN = _P5IN_NOW
 RON_OK = [s for s in scan if s[1] <= 0.95 * ILIM[0]]
 RON_22 = max(s[0] for s in RON_OK)          # what the 22 uH inductor allows (first issue of this note)
 RON = 130e3                                 # R5: DECISION 11 Dec 2026 (owner kept 130 k with the larger inductor)
@@ -556,6 +567,16 @@ for tag, v in [("T", TOD.vlo), ("R", REC.vlo)]:
     put("Iall" + tag, i_load(v) * 1e3, "%.0f")
 put("Itpstwelve", P5IN / REC.v12w * 1e3, "%.0f")
 
+# 12 V bus with heavier +5V loads: the AksIM-2 on AUX (D9), and block 06's worst (CAN fault, AUX at the limiter)
+section("12 V bus dropout with other +5V loads")
+put("Ifiveworst", I5_WORST * 1e3, "%.0f"); put("Ifiveaks", (I5 - I_AUX5 + I_AKS) * 1e3, "%.0f")
+for tag, i5x in (("Aks", I5 - I_AUX5 + I_AKS), ("Fault", I5_WORST)):
+    p_in_x = 5.0 * i5x / ETA5
+    f_x = (lambda v, p=p_in_x: I_VM_MAX + p / v + v / 600e3)
+    put("Vtwelvew" + tag, dropout(VBUS_MIN, REC.ron, True, i_fn=f_x, ind=REC.ind)[0], "%.2f")
+    put("Vtwelvet" + tag, dropout(VBUS_MIN, REC.ron, False, i_fn=f_x, ind=REC.ind)[0], "%.2f")
+put("VmUvFallMax", VM_UV_FALL_MAX, "%.1f"); put("VmUvRiseMax", VM_UV_RISE_MAX, "%.1f")
+
 # =====================================================================================================================
 section("inductor: saturation and current-limit overshoot")
 ipk_cl = ILIM[2]
@@ -628,6 +649,12 @@ put("Vovtrip", V_OV, "%.1f"); put("Vlov", V_OV - REC.vlo, "%.1f")
 put("Vlratio", (VBUS_MAX - REC.vlo) / NEW["vrated"], "%.2f")
 put("Vltvsratio", (V_TVS - REC.vlo) / NEW["vrated"], "%.2f")
 put("Vltvsover", V_TVS - REC.vlo - NEW["vrated"], "%.1f")
+# The same with D1's clamp at 100 C, block 03's design maximum (03_numbers.tex dlTvsVcTHundred, 0.103 %/C on the
+# whole clamp curve). At that voltage the FETs and U1 (100 V) are already over their ratings (block 03), so L1 is
+# not the first part to see too much. Added after the Codex review, 12 Dec 2026.
+V_TVS_HOT = float(_B3["dlTvsVcTHundred"])
+put("Vtvshot", V_TVS_HOT, "%.1f"); put("Vltvshot", V_TVS_HOT - REC.vlo, "%.1f")
+put("Vltvshotover", V_TVS_HOT - REC.vlo - NEW["vrated"], "%.1f")
 put("Vbusatrated", REC.vlo + NEW["vrated"], "%.1f")
 put("Vltwelve", VBUS_MIN - REC.v12w, "%.1f")
 

@@ -40,14 +40,14 @@ Top side, tallest parts:
   keep-out under the body. It replaced the Eaton SDCHA1V8040-101-R (8.0 x 8.0 x 4.0 mm), which failed its own
   datasheet (change list section 4, D12). The old L1 (Wurth MAPI-4020) was 2.1 mm.
 - **D1**, 5.0SMDJ60A (SMC), 2.3 mm.
+- **Bus capacitors** C100-C107 and C5, TDK C3216X7S2A225K160AE, 1.9 mm maximum (block 03).
+- **C10**, Samsung CL31B106KLHNNNE (1206), 1.8 mm maximum (block 05), on the top side since the L1 re-layout (the
+  old C10, a 1210 at 2.5 mm nominal, sat on the bottom and did not fit the 2.3 mm envelope).
 
 Bottom side, tallest parts:
 
 - **L2**, Wurth 74438336033 (MAPI-3020), 2.0 mm (block 06).
-- **Bus capacitors** C100-C123 and C5, TDK C3216X7S2A225K160AE, 1.9 mm maximum (block 03).
-- **C10**, Samsung CL31B106KLHNNNE (1206), 1.8 mm maximum (block 05). The old C10, a 1210 at 2.5 mm nominal,
-  sits on the bottom and did not fit the 2.3 mm envelope. This file used to place it on the top side and say
-  every part fit; that was wrong.
+- **Bus capacitors** C108-C123, TDK C3216X7S2A225K160AE, 1.9 mm maximum (block 03).
 - **SOIC-8** (U6 TCAN1044, U8 MAX3490), 1.75 mm.
 - **K1**, Omron G3VM-101UR (VSON-4), 1.3 mm (block 08). The CPC1017N SOP-4 it replaces was 2.1 mm.
 - **C76**, 47 nF C0G 1206, 0.95 mm (block 02).

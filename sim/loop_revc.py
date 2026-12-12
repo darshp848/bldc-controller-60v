@@ -30,9 +30,18 @@ from shapely.ops import unary_union
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 
-# tools/stackup.py: copper centre heights (mm, F.Cu top = 0) and thicknesses
-T = {"F.Cu": 0.070, "In1.Cu": 0.035, "In2.Cu": 0.035, "In3.Cu": 0.035, "In4.Cu": 0.070, "B.Cu": 0.070}
-Z = {"F.Cu": -0.035, "In1.Cu": -0.2875, "In2.Cu": -0.5225, "In3.Cu": -1.0075, "In4.Cu": -1.26, "B.Cu": -1.53}
+# Copper centre heights (mm, F.Cu top = 0) and thicknesses, derived from tools/stackup.py (the stack-up written into
+# the board: 70 um on all six layers, dielectrics 0.20 / 0.20 / 0.36 / 0.20 / 0.20 mm).
+# NOTE (12 Dec 2026): the extractions in sim/out/revc_loop_*.txt were run with the earlier stack-up (35 um In1-In3,
+# centres -0.2875 / -0.5225 / -1.0075 / -1.26 / -1.53 mm) on the rev C copper; they have not been rerun with this one.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+from stackup import COPPER_MM, DIELECTRIC  # noqa: E402
+
+T, Z = {}, {}
+_top = 0.0
+for _n, (_cu, _t) in enumerate(COPPER_MM):
+    T[_cu], Z[_cu] = _t, -(_top + _t / 2)
+    _top += _t + (DIELECTRIC[_n][1] if _n < len(DIELECTRIC) else 0.0)
 ORDER = ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"]
 Z_CLIP = 0.6                      # SuperSO8 die / clip height above F.Cu (override: clip=0.35 on the command line)
 for _a in sys.argv:

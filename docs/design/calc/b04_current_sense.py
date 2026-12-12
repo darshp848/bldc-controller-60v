@@ -146,7 +146,9 @@ PAD_W, PAD_H, PAD_X = 1.8, 3.4, 2.6
 TAP_X, TAP_Y, TAP_S = 1.55, 1.1, 0.5
 put("padgap", 2 * PAD_X - PAD_W, "%.2f", "mm, inner edge to inner edge (Bourns 3.40)")
 put("padspan", 2 * PAD_X + PAD_W, "%.2f", "mm, outer edge to outer edge")
-put("tapover", PAD_X - PAD_W / 2 - (TAP_X - TAP_S / 2) , "%.2f", "mm tap overlap into the solder pad")
+put("tapover", (TAP_X + TAP_S / 2) - (PAD_X - PAD_W / 2), "%.2f", "mm tap overlap into the solder pad (along x)")
+put("tapout", (PAD_X - PAD_W / 2) - (TAP_X - TAP_S / 2), "%.2f", "mm the tap sticks out of the pad into the gap")
+put("tapjoin", TAP_S, "%.2f", "mm length of the tap / pad joint (along y, the tap's full side)")
 put("tapy", TAP_Y, "%.2f", "mm tap offset from pad centre line (Bourns: 0)")
 put("termhalf", 3.05 / 2, "%.3f", "mm half terminal width")
 
@@ -250,14 +252,14 @@ for g in (G_AMP, G_RMS):
     put("IEO" + GN[g], EO_LSB * LSB / (g * R0), "%.2f", "A ADC offset, G=%d" % g)
     put("Ihalf" + GN[g], 0.5 * LSB / (g * R0), "%.3f", "A half LSB, G=%d" % g)
 
-# ---- bias current through mismatched sense traces (BOARD lengths, board_geom.py; 1 oz inner, 2 oz outer)
+# ---- bias current through mismatched sense traces (BOARD lengths, board_geom.py; 2 oz (70 um) on every layer, O5)
 RHO = 1.72e-8
 def r_tr(segs):  # (length mm, width mm, thickness um)
     return sum(RHO * L * 1e-3 / (w * 1e-3 * t * 1e-6) for L, w, t in segs)
 
 
-R_SPA = r_tr([(1.163, 0.15, 70), (0.971, 0.2, 70), (17.69, 0.2, 35)])
-R_SNA = r_tr([(9.37, 0.2, 70), (9.21, 0.2, 35)])
+R_SPA = r_tr([(1.163, 0.15, 70), (0.971, 0.2, 70), (17.69, 0.2, 70)])
+R_SNA = r_tr([(9.37, 0.2, 70), (9.21, 0.2, 70)])
 put("RSPA", R_SPA * 1e3, "%.0f", "mOhm SPA trace")
 put("RSNA", R_SNA * 1e3, "%.0f", "mOhm SNA trace")
 put("Vbiaserr", IBIAS * abs(R_SPA - R_SNA) * 1e6, "%.1f", "uV bias-current error")

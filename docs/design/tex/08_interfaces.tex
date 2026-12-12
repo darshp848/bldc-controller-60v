@@ -130,6 +130,9 @@ Same with DAEC off & $\ioThetanodae$\textdegree\ el. & & keep DAEC on \\
 Output pin current, 33 $\Omega$, shorted to GND / +5V & $\ioIgnd$ / $\ioIfive\unit{mA}$ & $\ioIiomax\unit{mA}$ & \bad \\
 GPIO pin current, 100 $\Omega$, shorted to GND / +5V & $\ioIgpiognd$ / $\ioIgpiofive\unit{mA}$ & $\ioIiomax\unit{mA}$ & \bad \\
 Same with $\ioRauxnew\unit{\Omega}$ & $\ioIgnew$ / $\ioIfivenew\unit{mA}$ & $\ioIiomax\unit{mA}$ & \ok \\
++5V short in reset into U7's CLK / MOSI clamp, $\ioRauxfirst$ / $\ioRauxnew\unit{\Omega}$ & $\ioIinjsckfirst$ / $\ioIinjsck\unit{mA}$ & R73's $\ioIinjnew\unit{mA}$ (MISO) & \bad\ / \ok \\
+Series resistor in a +5V short, $\ioRauxfirst$ / $\ioRauxnew\unit{\Omega}$ & $\ioPauxfirst$ / $\ioPauxnew\unit{mW}$ & $\ioPerjtwoderate\unit{mW}$ (85 \textdegree C) & \bad\ / \ok \\
+R71, worst CAN frames back to back, 0603 / 0805 & $\ioPrsevoneworst\unit{mW}$ & $\ioPrsevonederate$ / $\ioPrsevonederatenew\unit{mW}$ (85 \textdegree C) & \marg\ / \ok \\
 Far-end overshoot on a 0.3 m cable, 33 $\Omega$ & $\ioVfirst\unit{V}$ & $\ioVfarabs\unit{V}$ & \marg\ (\asm) \\
 5 V device on AUX MISO into U7's MISO clamp, 33 $\Omega$ & $\ioIinj\unit{mA}$ & no injection allowed & \bad \\
 U7 MISO load through 33 $\Omega$, 0.3 / 1 m cable & $\ioCutseven$ / $\ioCutsevenlong\unit{pF}$ & $\ioClimit\unit{pF}$ & \marg \\
@@ -491,10 +494,27 @@ R_T = R_{71}(1\pm0.01) + R_{ON}:\quad \ioRtnmin\unit{\Omega}\ (R_{ON}\to0)\ \tex
 \]
 with R71 = $\ioRsevonenew\unit{\Omega}$ (E96); typical $\ioRtntyp\unit{\Omega}$. Keeping 110 $\Omega$ would give
 $\ioRtoldnewr\unit{\Omega}$ hot, just over. Reflection $\Gamma$ = $\ioGnmin$ to $\ioGnhot$. R71 carries
-$V_{OD}/R_T\le\ioIkone\unit{mA}$ and dissipates $\ioPrsevone\unit{mW}$ if the bus were dominant all the time; CAN frames
-are at most about half dominant, $\ioPrsevonehalf\unit{mW}$, against the ERJ-3EK's $\ioPrsevonederate\unit{mW}$ at
-85 \textdegree C. Panasonic ERJ-3EKF1070V, 0603: DigiKey Active, $\ioSresevone$ in stock. (The 1/3 W 0603 parts at
-107 $\Omega$ had no stock.)
+$V_{OD}/R_T\le\ioIkone\unit{mA}$ and dissipates $\ioPrsevone\unit{mW}$ if the bus were dominant all the time. The
+transceiver's TXD dominant time-out stops this board holding the bus dominant, but traffic can be mostly dominant:
+bit stuffing adds one recessive bit after five dominant bits and does not balance the frame. The worst frames are
+all-zero ID and data sent back to back (CRC taken as all zero, the bound; ISO 11898-1:2015 stuffing rules):
+\begin{itemize}
+\item classic, 8 bytes at 1 Mbit/s: $\ioDomclassic$ \% of the time dominant;
+\item CAN FD, 64 bytes, no bit-rate switch: $\ioDomfdslow$ \%;
+\item CAN FD, 64 bytes, 1 / 8 Mbit/s: $\ioDomfdfast$ \%.
+\end{itemize}
+The worst gives $\ioPrsevoneworst\unit{mW}$ against the ERJ-3EK's $\ioPrsevonederate\unit{mW}$ at 85 \textdegree C
+(100 mW at 70 \textdegree C, linear to 0 at 155 \textdegree C), which it takes up to $\ioDomlimit$ \% dominant.
+Marginal, at every worst corner together: $V_{OD}$ at its 3.3 V maximum, R71 at $-1$ \%, a fully loaded bus of
+all-zero 64-byte frames, and an 85 \textdegree C board. (An earlier version of this note said frames are ``at most
+about half dominant''; that was wrong.) The 0.25 W 0603 parts at 107 $\Omega$ (ERJ-PA3, ERJ-P03, CRCW-HP) had no
+DigiKey stock on 12 Dec 2026.
+
+\textbf{R71 becomes an 0805} (owner, 12 Dec 2026): Panasonic ERJ-6ENF1070V, 107 $\Omega$ 1 \%, 0.125 W at
+70 \textdegree C on the same thick-film curve (Panasonic AOA0000C304), $\ioPrsevonederatenew\unit{mW}$ at
+85 \textdegree C: $\ioPrsevonemargin\times$ the worst $\ioPrsevoneworst\unit{mW}$, and it takes up to
+$\ioDomlimitnew$ \% dominant. DigiKey Active, 83,776 in stock (12 Dec 2026). Same place on B.Cu, (133.4, 95.3);
+its pads clear J1's VBUS pad by 0.73 mm (0.6 mm rule) and C40 by 0.6 mm.
 
 \section{RS-422, U8}\label{s:rs}
 
@@ -660,11 +680,22 @@ continuous overload. \textbf{Both values fail.}
 \end{itemize}
 The smallest resistor that keeps a short to +5V inside $\ioIiomax\unit{mA}$:
 \[
-R_s \ge \frac{V_{5,max}}{I_{IO,max}} = \frac{\ioVfivehi}{\ioIiomax\unit{mA}} = \ioRprot\unit{\Omega}\quad\Rightarrow\quad
-R_s = \ioRauxnew\unit{\Omega}
+R_s \ge \frac{V_{5,max}}{I_{IO,max}} = \frac{\ioVfivehi}{\ioIiomax\unit{mA}} = \ioRprot\unit{\Omega}
 \]
-giving $\ioIgnew\unit{mA}$ (to GND) and $\ioIfivenew\unit{mA}$ (to +5V). With the pin driven high into +5V,
-$\ioIfivehigh\unit{mA}$ flows back through the output stage into +3V3: acceptable.
+The first choice, $\ioRauxfirst\unit{\Omega}$, met this, but two more limits govern:
+\begin{itemize}
+\item \textbf{U7's inputs.} R72 and R74 feed SPI3\_SCK and SPI3\_MOSI, which also run to U7's CLK and MOSI. While
+the MCU is in reset PB3 (JTDO) and PB5 are not driven, so a +5V short at J3 pushes current into U7's input clamp
+(AS Table 3: input $\le V_{DD}+0.3$ V), the same case as R73 on MISO below:
+$(V_{5,max} - (V_{3,min}+0.3))/(R_s(1-0.01))$ = $\ioIinjsckfirst\unit{mA}$ with $\ioRauxfirst\unit{\Omega}$.
+\item \textbf{Resistor power.} With the pin driven low and $R_{out}\to0$ the resistor takes
+$V_{5,max}^2/(R_s(1-0.01))$ = $\ioPauxfirst\unit{mW}$ with $\ioRauxfirst\unit{\Omega}$, against an ERJ-2RK's
+$\ioPerjtwoderate\unit{mW}$ at 85 \textdegree C (100 mW at 70 \textdegree C, linear to 0 at 155 \textdegree C). A cable short can last.
+\end{itemize}
+$R_s = \ioRauxnew\unit{\Omega}$, the part R73 already uses (Panasonic ERJ-2RKF4700X), on all five AUX outputs (R72,
+R74, R75, R77, R78): $\ioIinjsck\unit{mA}$ into U7's clamp, matching R73's $\ioIinjnew\unit{mA}$; $\ioPauxnew\unit{mW}$
+in the resistor; $\ioIgnew\unit{mA}$ (to GND) and $\ioIfivenew\unit{mA}$ (to +5V) at the pin. With the pin driven high
+into +5V, $\ioIfivehigh\unit{mA}$ flows back through the output stage into +3V3: acceptable.
 
 \textbf{Edges and ringing on the cable.} No AUX cable is defined. Assume (\asm) $\ioLcab\unit{m}$ of discrete wire,
 $Z_0 = \ioZcab\unit{\Omega}$ to its return, 5 ns/m (one-way delay $t_d = \ioTdcab\unit{ns}$, $C = t_d/Z_0 = \ioCcab\unit{pF}$),
@@ -881,10 +912,10 @@ DigiKey stock read through the API on 11 Dec 2026.
 D70 & PESD2CAN,\allowbreak 215 & Nexperia PESD2CANFD60\-LT-QR, SOT-23, same footprint and pins & $\ioSdseventy$ & sec.~\ref{s:esd}: 60 V working, $\le\ioCdnew\unit{pF}$ \\
 K1 & CPC1017NTR & Omron/Aratas G3VM-101UR(TR05), VSON-4 2.45$\times$1.45 mm, \textbf{new footprint} & $\ioSkone$ & sec.~\ref{s:term}: active, 100 V \\
 R70 & 680 $\Omega$ & 270 $\Omega$ 0402, Panasonic ERJ-2RKF2700X & $\ioSreseventy$ & $I_F\ge 5\unit{mA}$, eq.\ for $R_{70}$ \\
-R71 & 110 $\Omega$ & 107 $\Omega$ 0603, Panasonic ERJ-3EKF1070V & $\ioSresevone$ & $R_T\le\ioRthi\unit{\Omega}$ hot \\
-R72, R74, R75 & 33 $\Omega$ & 270 $\Omega$ 0402, ERJ-2RKF2700X & $\ioSaux$ & pin current $\le 20\unit{mA}$ \\
+R71 & 110 $\Omega$ & 107 $\Omega$ 0805, Panasonic ERJ-6ENF1070V (0603 ERJ-3EKF1070V until 12 Dec 2026) & 83,776 & $R_T\le\ioRthi\unit{\Omega}$ hot; worst CAN traffic \\
+R72, R74, R75 & 33 $\Omega$ & 470 $\Omega$ 0402, ERJ-2RKF4700X & $\ioSrseventhree$ & pin current, U7 clamp, power \\
 R73 & 33 $\Omega$ & 470 $\Omega$ 0402, ERJ-2RKF4700X & $\ioSrseventhree$ & U7 MISO clamp, $C_L$ \\
-R77, R78 & 100 $\Omega$ & 270 $\Omega$ 0402, ERJ-2RKF2700X & $\ioSaux$ & pin current $\le 20\unit{mA}$ \\
+R77, R78 & 100 $\Omega$ & 470 $\Omega$ 0402, ERJ-2RKF4700X & $\ioSrseventhree$ & pin current, power \\
 new $\times$2 & -- & 680 $\Omega$ 0402 ERJ-2RKF6800X: RS422\_A to +3V3, RS422\_B to GND & $\ioSbias$ & receiver fail-safe \\
 new & -- & TI TPS2552DBVR from +5V to a new net +5V\_AUX (J3.1, J4.1); EN to GND; $R_{ILIM}$ 100 k$\Omega$ ERJ-2RKF1003X; 100 nF at IN, 1 \textmu F at OUT & $\ioSltwo$; $\ioSrilim$ & AUX short must not reset the node \\
 TH1 & NCP18XH103\-F03RB & Murata NCU18XH103F60RB, 0603 & $\ioSthone$ & NFND; same curve \\

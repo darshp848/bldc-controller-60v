@@ -35,8 +35,8 @@ typical switching charges. Scope of each column:
 - Non-FET items at P1, 48 V: shunts 0.20 W, phase copper 0.39 W, gate drive 0.26 W, regulators 0.5 W and bus
   capacitors 0.1 W (the last two ASSUMED from blocks 05-06 and 03).
 - At P1, 48 V the hot FET's 2.6 W is 55 % switching: switching dominates at this current.
-- Block 01's Table B gives the worst corner (VGS 7.5 V, maximum switching charges): 21.7 W per board at P1,
-  48 V, and up to 188.7 W at P3.
+- Block 01's Table B gives the worst corner (VGS 7.5 V, maximum switching charges): 22.8 W per board at P1,
+  48 V, and up to 189.9 W at P3.
 - The earlier budget here (about 9 W per board) used 40 kHz and IDRIVE 300/600 mA. Those settings give
   11.1 W for the six FETs at 150 C; at 50 kHz and 150/300 mA the six FETs take 15.5 W.
 
@@ -94,13 +94,14 @@ with still air on both faces, which is 17.5 K/W for the whole board.
 | R3: from 25 C, TH1 reaches 100 C no sooner than the MD80 does (22-30 A) | <= 7.4 K/W at 42 V, <= 6.6 K/W at 48 V |
 | MAB's 78 A / 3 s point | not reachable by any Rout: TH1 crosses 100 C at 1.7 s, the junction passed 150 C at 0.25 s |
 
-At 20 A rms the board dissipates 17.0 W at 48 V and 18.7 W at 60 V. In still air alone the power stage
-would settle near 365 C, so the board shuts down at 100 C. Continuous current at 40 C and 48 V with TH1
+At 20 A rms the board dissipates 17.8 W at 48 V and 19.6 W at 60 V (block 01; the gate drive is 1.0-1.1 W of
+that, counted from the DRV8353's VM and VDRAIN draw since 12 Dec 2026). In still air alone the power stage
+would settle near 374 C, so the board shuts down at 100 C. Continuous current at 40 C and 48 V with TH1
 under 100 C:
 
 | Rout | free air only | 10 K/W | 5 K/W | 2 K/W | 1 K/W |
 |---|---|---|---|---|---|
-| Continuous [A rms] | 3.1 | 12.5 | 19.5 | 35.1 | 53.5 |
+| Continuous [A rms] | 1.8 | 11.5 | 18.8 | 34.6 | 53.1 |
 
 Until the heat sink exists the board is rated in free air and derated (00_requirements R3).
 
@@ -140,12 +141,12 @@ DRV8353 could not cross the DC-link rows with In1 and In2 reserved for GND and V
 
 | Layer | Use |
 |---|---|
-| F.Cu | MOSFETs, DRV8353, MCU, regulators; VBUS, phase and low-side pours; GND fill |
+| F.Cu | MOSFETs, shunts, DRV8353, MCU, regulators, L1, DC-link first row; VBUS, phase and low-side pours; GND fill |
 | In1.Cu | Solid GND reference plane (no signal routing) |
 | In2.Cu | Signals; GND fill |
 | In3.Cu | Signals; GND fill |
 | In4.Cu | VBUS plane from the Micro-Fits to the bridge, phase copper under the FETs; GND fill |
-| B.Cu | Shunts, DC-link second row, encoder, CAN, RS-422; low-side pours; GND fill |
+| B.Cu | DC-link second row, encoder, CAN, RS-422, 5 V buck; low-side pours; GND fill |
 
 Design rules: default 0.15 mm track/space, 0.45/0.2 mm vias (0.1 mm minimum where the
 autorouter necked down at pads); HV_60V class 0.4 mm tracks, 0.6/0.3 mm vias, 0.2 mm clearance.
@@ -185,8 +186,9 @@ autorouter necked down at pads); HV_60V class 0.4 mm tracks, 0.6/0.3 mm vias, 0.
 8. **Buck layout.** A new 100 nF 100 V 0603 sits directly across U1 pin 2 (VIN) and pin 1 (RTN); C5 is
    2.4 mm from VIN and rotates so its GND pad faces pin 1 (blocks 03, 05). Keep the SW node (SW12) small: move
    R8 to the SW pin, which removes the 7.5 mm SW12 track on B.Cu. Keep R6, R7 and C9 on the FB side of U1,
-   and FB away from L1 and SW. L1 is now 8 x 8 mm, so the U1 area is re-placed
-   (block 05).
+   and FB away from L1 and SW. L1 is now the Panasonic ETQ-P4M101KVC, 10.7 x 10.0 x 4.0 mm at (148.88, 86.15),
+   with an 11.7 x 11.0 mm keep-out for top copper and vias under the body; the U1 area, U5 and the RS-422
+   group were re-placed for it (block 05, change list D12 and section 11).
 9. **Screw keep-outs.** Silkscreen rings mark the 4.8 mm standoff / screw-head area at every
    mounting hole. No copper other than GND inside them (the MD80 docs warn about screw
    heads shorting to planes).

@@ -38,16 +38,20 @@ Panasonic ETQ-P4M101KVC} (D12, owner, 11 Dec 2026): 100\,$\mu$H $\pm$20\,\%, $I_
 $-$30\,\%, \bkRdcnew\,m$\Omega$ max, 80\,V$_{0-p}$ rated, 10.7$\times$10.0$\times$4.0\,mm max, metal composite,
 shielded, AEC-Q200; \bkstockLetq\ at DigiKey (section~\ref{sec:Lrep}). In current limit at 60\,V the peak is
 \bkIpkcl\,A (\bkIsatmargin\,\% under $I_{SAT}$). The voltage across it is \bkVlsixty\,V at 60\,V and \bkVlov\,V at the
-\bkVovtrip\,V over-voltage trip: pass. At the TVS clamp it is \bkVltvs\,V, \bkVltvsover\,V over the 80\,V rating: an
-\textbf{accepted exception} (\dec{} 11 Dec 2026), not a pass. Its footprint is 12.6\,mm long with an 11.7$\times$11.0\,mm
+\bkVovtrip\,V over-voltage trip: pass. At the TVS clamp it is \bkVltvs\,V at 25\,\textdegree C (\bkVltvsover\,V over
+the 80\,V rating) and \bkVltvshot\,V with D1 at 100\,\textdegree C, block 03's design maximum (\bkVltvshotover\,V
+over): an \textbf{accepted exception} (\dec{} 11 Dec 2026), not a pass. At that clamp the FETs and U1 (100\,V) are
+already past their ratings (block 03). Its footprint is 12.6\,mm long with an 11.7$\times$11.0\,mm
 keep-out under the body; it fits the U1/L1 area only with U5 moved 2.75\,mm east and the RS-422 driver group
 re-placed. \textbf{The owner chose that} (\dec{} 11 Dec 2026, option 1), and the board now carries the Panasonic part
 (section~\ref{sec:Lrep}).
 \item The 82\,$\mu$H part (SDCHA1V8040-820-R, $I_{SAT}$ 1.6\,A) was checked at its $-$20\,\% tolerance, \bkLaltmin\,$\mu$H,
-as the coordinator asked. It starts in every corner, but the current fall in the forced off-time is \bkIfallE\,A, over
-the 0.70\,A rule. \textbf{It breaks the rule, so the 100\,$\mu$H part stays} (section~\ref{sec:Lalt}).
+as the coordinator asked. With block 06's \bkIfive\,mA +5V load (since 12 Dec 2026; the first issue used 370\,mA)
+it stalls in the worst start-up corner, and the current fall in the forced off-time is \bkIfallE\,A, over the
+0.70\,A rule. \textbf{It breaks the rule, so the 100\,$\mu$H part stays} (section~\ref{sec:Lalt}).
 \item With it the model starts at a 60\,V bus in every corner, whichever way the synchronous switch behaves during the
-forced off-time (section~\ref{sec:start}). The 68\,$\mu$H test case does not, so 82\,$\mu$H is the practical minimum.
+forced off-time (section~\ref{sec:start}). The 82 and 68\,$\mu$H cases do not, so 100\,$\mu$H is the practical
+minimum at this load.
 \end{itemize}
 
 \clearpage
@@ -107,7 +111,9 @@ VM highest, all tolerances & \bkVhiR\,V & \bkVMceil\,V asked; \bkVhiR\,V accepte
 VM highest against the parts on \texttt{+16V} & \bkRatingpctR\,\% of 25\,V & every part $\ge$ 25\,V & \ok \\
 Bus above which VM $\ge$ \bkVMreq\,V, worst / typical & \bkVinokR\,V / \bkVinokRtyp\,V & 12\,V bus (R1) & \bad{} (a
 buck cannot) \\
-VM at the 12\,V bus, worst / typical & \bkVtwelvewR\,V / \bkVtwelvetR\,V & DRV8353 VM $\ge$ 9.0\,V & \marg \\
+VM at the 12\,V bus, worst / typical (+5V \bkIfive\,mA, block 06) & \bkVtwelvewR\,V / \bkVtwelvetR\,V & DRV8353 VM $\ge$ 9.0\,V & \marg \\
+Same, AksIM-2 on AUX (+5V \bkIfiveaks\,mA, D9) & \bkVtwelvewAks\,V / \bkVtwelvetAks\,V & rising UVLO $\le$ \bkVmUvRiseMax\,V & \bad\ worst (start-up risk, D8) \\
+Same, CAN fault and AUX at the limiter (+5V \bkIfiveworst\,mA) & \bkVtwelvewFault\,V / \bkVtwelvetFault\,V & falling UVLO $\le$ \bkVmUvFallMax\,V & \bad\ worst (the driver may stop) \\
 On-time at 60\,V, shortest & \bktonsixtyR\,ns & $\ge$ 100\,ns & \ok \\
 On-time at the \bkVtvs\,V clamp, shortest & \bktontvsR\,ns & $\ge$ 100\,ns & \marg \\
 Switching frequency range & \bkfminR--\bkfmaxR\,kHz & none in the DS & note \\
@@ -132,11 +138,11 @@ L1 peak in current limit at the \bkVtvs\,V clamp & \bkIpkcltvs\,A & $I_{SAT}$ \b
 82\,$\mu$H alternative (Eaton): fall in the forced off-time at \bkLaltmin\,$\mu$H & \bkIfallE\,A & $<$ 0.70\,A & \bad{}
 (not used) \\
 L1 voltage, 60\,V running / \bkVovtrip\,V OV trip & \bkVlsixty\,V / \bkVlov\,V & 80\,V$_{0-p}$ rated (Panasonic) & \ok \\
-L1 voltage at the \bkVtvs\,V TVS clamp & \bkVltvs\,V & 80\,V$_{0-p}$ & \textbf{accepted exception} (\dec{} 11 Dec 2026;
-\bkVltvsover\,V over) \\
+L1 voltage at the \bkVtvs\,V TVS clamp (25\,\textdegree C) / \bkVtvshot\,V (100\,\textdegree C) & \bkVltvs\ / \bkVltvshot\,V & 80\,V$_{0-p}$ & \textbf{accepted exception} (\dec{} 11 Dec 2026;
+\bkVltvsover\ / \bkVltvshotover\,V over) \\
 L1 RMS current, 60\,V & \bkIrms\,A & \bkIrpnew\,A (40\,K rise, 4-layer FR4) & \ok \\
-VM at the 12\,V bus, worst / typical & \bkVtwelvewR{} / \bkVtwelvetR\,V & no worse than the SDCHA (9.02 / 10.58\,V) &
-\ok \\
+VM at the 12\,V bus, worst / typical & \bkVtwelvewR{} / \bkVtwelvetR\,V & no worse than the SDCHA at the same load (at
+the first issue's 370\,mA: SDCHA 9.02 / 10.58\,V, Panasonic 9.06 / 10.59\,V) & \ok \\
 Output ripple / capacitive-to-injected ratio & \bkdVoutR\,mV / \bkcapratioR & ratio $<$ 1 (DS 8.2.1.2.6) & \ok \\
 C10 height, proposed part & 1.8\,mm max & $\le$ 2.0\,mm (R6: 2.3) & \ok \\
 C10 height, \emph{today} & 2.5\,mm nominal & $\le$ 2.3\,mm & \bad \\
@@ -213,8 +219,8 @@ Table 6 \\
 Gate swing & 12\,V & \ds{} SLVSFV1B Table 7.5 (VGSH, VGSL max at VM 15\,V) \\
 5\,V buck U2 & replaced by a $\ge$28\,V part (block 06); the model starts it at the TPS62163's 2.9\,V & \dec{} 11
 Dec 2026; \ds{} TI SLVSAM2E Table 7.5 \\
-5\,V loads: AUX, CAN, 3.3\,V rail & 150, \bkIcan, \bkIthree\,mA & \pub{}; \ds{} TI SLLSFN9 ($I_{CC}$ dominant, 60\,$\Omega$);
-\asm{} (block 06 owns it) \\
+5\,V loads: AUX, CAN, 3.3\,V side & 150, \bkIcan, \bkIthree\,mA (total \bkIfive\,mA; worst \bkIfiveworst\,mA) &
+\calc{} block 06 (its load table, calc/out/06\_numbers.tex); until 12 Dec 2026 this block assumed 150 + 70 + 150\,mA \\
 5\,V buck efficiency & \bketafive\,\% & \asm{} (block 06) \\
 SW rise + fall time & \bktrf\,ns & \asm \\
 Board values and geometry & design.py; distances below & \brd{} main @ 85cb311 \\
@@ -241,7 +247,8 @@ I_{VM} = I_{VM,idle} + 3Q_gf + k\cdot 3Q_gf = 13 + \bkIvglsmax + 2\times\bkIvgls
 (\text{bound}),\qquad \bkIvmtyp\unit{mA}\ (\text{typical},\ k=1)
 \]
 
-\textbf{5\,V buck U2.} The 5\,V side: AUX 150\,mA + CAN \bkIcan\,mA + 3.3\,V rail \bkIthree\,mA = \bkIfive\,mA, so
+\textbf{5\,V buck U2.} The 5\,V side, from block 06's load table: AUX 150\,mA + CAN \bkIcan\,mA + the 3.3\,V side
+(LDO input with margin and ground current) \bkIthree\,mA = \bkIfive\,mA, so
 $P_5 = \bkPfive$\,W and $P_5/\eta = \bkPfivein$\,W from the rail. U2 is a constant-power load: it draws \bkItpsR\,mA at
 the new rail's lowest regulated value, \bkItpsT\,mA at today's, \bkItpstwelve\,mA in dropout at the 12\,V bus.
 
@@ -300,8 +307,13 @@ t_{ON} = \bktontwelvewR\unit{ns},\ D = \bkDtwelvewR,\ V_{OUT} = \bkVtwelvewR\uni
 t_{ON} = \bktontwelvetR\unit{ns},\ D = \bkDtwelvetR,\ V_{OUT} = \bkVtwelvetR\unit{V}\ \text{(typical)}
 \]
 Today's parts give \bkVtwelvewT\,V and \bkVtwelvetT\,V. The lower $R_{ON}$ costs some of this headroom.
-\textbf{Block~02's assumption of 10--10.5\,V is right for a typical part; a worst-case part gives \bkVtwelvewR\,V}, just
-above the DRV8353's 9\,V minimum and its 9.0\,V highest rising UVLO.
+\textbf{Block~02's assumption of 10--10.5\,V is right for a typical part; a worst-case part gives \bkVtwelvewR\,V}, at
+the DRV8353's 9\,V minimum and its 9.0\,V highest rising UVLO, with block 06's \bkIfive\,mA +5V load. Heavier +5V
+loads take more: with the AksIM-2 on AUX (\bkIfiveaks\,mA, D9) the worst case is \bkVtwelvewAks\,V, below the highest
+rising UVLO, so a worst-case board may not start at a 12\,V bus (the risk D8 accepts); with a CAN bus fault and AUX at
+the limiter's top (\bkIfiveworst\,mA) it is \bkVtwelvewFault\,V, below the \bkVmUvFallMax\,V highest falling UVLO, so
+a running worst-case board can stop its driver at a 12\,V bus in that fault. Typical parts give \bkVtwelvetAks\ and
+\bkVtwelvetFault\,V.
 
 The worst-case rail reaches \bkVMreq\,V at a \bkVinokR\,V bus (typical \bkVinokRtyp\,V). Figure~\ref{fig:rail} is the
 curve block~02 should use. Over 12--\bkVinokR\,V the rail follows the bus; no buck can do better.
@@ -354,8 +366,13 @@ sees $V_{IN}-V_{OUT}$, largest at the low output setpoint \bkVloR\,V:
 \]
 Running at 60\,V (\bkVlratio\ of the rating) and at the firmware over-voltage trip of \bkVovtrip\,V (block 03): \textbf{pass}.
 At the TVS clamp, \bkVltvs\,V is \bkVltvsover\,V over the rating (\bkVltvsratio$\times$), for the length of a surge only.
-\textbf{Accepted exception, not a pass} (\dec{} 11 Dec 2026, owner, change D12): no part of 100\,$\mu$H with
-$I_{SAT}\ge1.6$\,A in a 4.0\,mm height states a rating of 81.6\,V or more (search in section~\ref{sec:Lrep}).
+With D1 at 100\,\textdegree C, the clamp block 03 designs to (\bkVtvshot\,V: its 0.103\,\%/\textdegree C applied to the
+whole clamp curve), L1 sees $\bkVtvshot - \bkVloR = \bkVltvshot$\,V, \bkVltvshotover\,V over. (D12 was first written
+with the 25\,\textdegree C figure only; the Codex review of 12 Dec 2026 found the gap.) At that clamp the FETs and U1,
+all 100\,V parts, are already past their ratings (block 03, ``Clamp at IPP''), so L1 is not the first part to be
+over-stressed. \textbf{Accepted exception, not a pass} (\dec{} 11 Dec 2026, owner, change D12): no part of
+100\,$\mu$H with $I_{SAT}\ge1.6$\,A in a 4.0\,mm height states a rating of 81.6\,V or more (search in
+section~\ref{sec:Lrep}).
 
 \subsection{Choosing the larger L1}\label{sec:Lsel}
 
@@ -500,7 +517,8 @@ Abracon AMDLA1004S-101MT & 2.7 ($-$30\,\%) & 310 & not stated & 11.0$\times$10.0
 \end{center}
 \textbf{Pick: Panasonic ETQ-P4M101KVC} (D12, owner, 11 Dec 2026). Every block-05 check with it is in the table at the
 start; the changes against the SDCHA are a lower DCR (\bkRdcnew\ against 360\,m$\Omega$ max: VM at the 12\,V bus
-\bkVtwelvewR{} / \bkVtwelvetR\,V worst / typical, was 9.02 / 10.58\,V), a softer $L(I)$ (\bkLfacnewone\,\% at 1.0\,A against
+9.06 / 10.59\,V worst / typical at the first issue's 370\,mA +5V load, was 9.02 / 10.58\,V; \bkVtwelvewR{} /
+\bkVtwelvetR\,V at block 06's \bkIfive\,mA), a softer $L(I)$ (\bkLfacnewone\,\% at 1.0\,A against
 83\,\%: forced-off-time fall \bkIfallRthree\,A, was 0.644\,A) and $I_{SAT}$ margin \bkIsatmargin\,\% (was $-$1\,\%).
 
 \textbf{Footprint.} KiCad 10's \texttt{L\_Panasonic\_PCC-M1040ML} has pads 3.45$\times$5.0\,mm at $\pm$4.625\,mm (outer
@@ -598,7 +616,8 @@ the setpoint. The model is \calc, not measured. The 82 and 68\,$\mu$H cases use 
 \end{figure}
 
 With 100\,$\mu$H the rail starts in every corner, whichever way the switch behaves, so the open question of the first
-issue no longer decides the design. 82\,$\mu$H also starts; 68\,$\mu$H stalls in the worst corner. A bench start-up at a
+issue no longer decides the design. With block 06's \bkIfive\,mA +5V load, 82 and 68\,$\mu$H stall in the worst
+corner (with the first issue's 370\,mA, 82\,$\mu$H still started). A bench start-up at a
 60\,V bus with U2 loaded remains the first test on the first board.
 
 \subsection{Ripple injection (R8, C8, C9)}
@@ -823,7 +842,8 @@ VIN \bkVtvs\,V against 100\,V: marginal (block 03 owns the clamp and its tempera
 \item R5, R3 and R8 are 0603 parts, rated 75\,V working (design.py notes, lines 105, 111, 121). They see close to
 \bkVtvs\,V for the length of the surge, so they rely on their short-time overload rating, which was not checked here.
 \item C5, C6, C42 and the new bypass are 100\,V parts.
-\item L1 sees \bkVltvs\,V against Panasonic's 80\,V$_{0-p}$: the accepted exception of section~\ref{sec:L}.
+\item L1 sees \bkVltvs\,V (\bkVltvshot\,V with D1 at 100\,\textdegree C) against Panasonic's 80\,V$_{0-p}$: the
+accepted exception of section~\ref{sec:L}.
 \item The on-time is \bktontvsR\,ns.
 \end{itemize}
 
@@ -900,7 +920,7 @@ No soft-start and no VCC diode (owner decision; section on VCC).
 
 \section{Not covered}
 \begin{itemize}
-\item L1's voltage during a TVS clamp (\bkVltvs\,V against 80\,V$_{0-p}$) is an accepted exception (\dec{} 11 Dec 2026),
+\item L1's voltage during a TVS clamp (\bkVltvs--\bkVltvshot\,V against 80\,V$_{0-p}$) is an accepted exception (\dec{} 11 Dec 2026),
 not a verified rating; Panasonic was not asked.
 \item The $L(I)$ curve was traced from Panasonic's plot (AGL0000C63 p.8) and is a typical part; the $-$20\,\% part is
 assumed to follow the same ratio.

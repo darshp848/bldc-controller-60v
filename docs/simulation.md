@@ -5,6 +5,12 @@ supersedes one, a dated note at the top of the section says so; the original tex
 
 ## Layout rev C (current board): switching loop and ringing
 
+> **Note, 12 Dec 2026.** These extractions used the stack-up of the time: 35 um copper on In1-In3 and
+> the older layer heights. The board is now 70 um on all six layers with a thinner middle prepreg
+> (`tools/stackup.py`), and the power stage has been re-routed since rev C. `sim/loop_revc.py` now takes
+> its copper heights and thicknesses from `tools/stackup.py`; the loop and gate inductances below have
+> not been re-extracted with it. Treat the 2-3 nH figures as rev C values until they are rerun.
+
 Run 2-3 Dec 2026 on the routed rev C copper. Scripts: `sim/revc_extract.py` (KiCad python, dumps the
 power-stage copper), `sim/loop_revc.py` (FastHenry2 3.0 model built from that copper),
 `sim/double_pulse_revc.py` (LTspice 26 double pulse), `sim/run_revc_batch.sh`, `sim/run_dp_revc.sh`.
@@ -403,7 +409,7 @@ modulation at 92 % duty; above that, reconstruct the third phase from the other 
 ## 6. Copper loss in the power path (by calculation)
 
 > **Note, 11 Dec 2026.** The "~9 W semiconductor loss" this section compares against is superseded: block 01
-> puts the six FETs at 15.5 W and the board at 17.0 W (20 A rms, 48 V, 50 kHz, Tj 150 C). Block 01 counts the
+> puts the six FETs at 15.5 W and the board at 17.8 W (20 A rms, 48 V, 50 kHz, Tj 150 C). Block 01 counts the
 > phase copper at 0.39 W at that point.
 
 Sheet resistance: 2 oz outer 0.25 mOhm/sq, 1 oz inner 0.49 mOhm/sq.

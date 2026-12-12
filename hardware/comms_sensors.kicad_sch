@@ -5725,7 +5725,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 226.06 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -5758,7 +5758,7 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-3EKF1070V"
+		(property "MPN" "Panasonic ERJ-6ENF1070V"
 			(at 226.06 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -5769,7 +5769,7 @@
 				)
 			)
 		)
-		(property "Note" "Block 08: 107 + K1 on-resistance gives 105.9-128.7 ohm total termination"
+		(property "Note" "Block 08: 107 + K1 on-resistance gives 105.9-128.7 ohm total termination; 0805 for the worst CAN traffic (84 mW against 103 mW at 85 C)"
 			(at 226.06 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -7059,7 +7059,7 @@
 				)
 			)
 		)
-		(property "Value" "270"
+		(property "Value" "470"
 			(at 74.17 177.8 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7102,7 +7102,18 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2RKF2700X"
+		(property "MPN" "Panasonic ERJ-2RKF4700X"
+			(at 72.39 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08 AUX: as R77"
 			(at 72.39 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -7334,7 +7345,7 @@
 				)
 			)
 		)
-		(property "Value" "270"
+		(property "Value" "470"
 			(at 52.58 109.22 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7377,7 +7388,7 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2RKF2700X"
+		(property "MPN" "Panasonic ERJ-2RKF4700X"
 			(at 50.8 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -7388,7 +7399,7 @@
 				)
 			)
 		)
-		(property "Note" "Block 08 AUX: a short at the connector stays <= 20 mA per pin"
+		(property "Note" "Block 08 AUX: a +5V short at the connector puts <= 3.5 mA into U7's input clamp and <= 58 mW in the resistor (82 mW at 85 C)"
 			(at 50.8 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -7756,7 +7767,7 @@
 				)
 			)
 		)
-		(property "Value" "270"
+		(property "Value" "470"
 			(at 113.54 110.49 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7799,7 +7810,18 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2RKF2700X"
+		(property "MPN" "Panasonic ERJ-2RKF4700X"
+			(at 111.76 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08 AUX: <= 58 mW in a +5V short"
 			(at 111.76 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -8622,7 +8644,7 @@
 				)
 			)
 		)
-		(property "Value" "270"
+		(property "Value" "470"
 			(at 53.85 177.8 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8665,7 +8687,7 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2RKF2700X"
+		(property "MPN" "Panasonic ERJ-2RKF4700X"
 			(at 52.07 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -8676,7 +8698,7 @@
 				)
 			)
 		)
-		(property "Note" "Block 08 AUX: a short at the connector stays <= 20 mA per pin"
+		(property "Note" "Block 08 AUX: a short at the connector stays <= 11 mA per pin and <= 58 mW"
 			(at 52.07 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -8813,7 +8835,7 @@
 				)
 			)
 		)
-		(property "Value" "270"
+		(property "Value" "470"
 			(at 93.22 110.49 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8856,7 +8878,18 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic ERJ-2RKF2700X"
+		(property "MPN" "Panasonic ERJ-2RKF4700X"
+			(at 91.44 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Block 08 AUX: as R72"
 			(at 91.44 110.49 0)
 			(hide yes)
 			(show_name no)

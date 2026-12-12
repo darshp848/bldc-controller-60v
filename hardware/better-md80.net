@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "hardware/better-md80.kicad_sch")
-		(date "2026-12-11T15:18:58")
+		(date "2026-12-12T04:34:34")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -10367,15 +10367,15 @@
 		(comp
 			(ref "R71")
 			(value "107")
-			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-3EKF1070V")
+					(name "MPN") "Panasonic ERJ-6ENF1070V")
 				(field
-					(name "Note") "Block 08: 107 + K1 on-resistance gives 105.9-128.7 ohm total termination")
+					(name "Note") "Block 08: 107 + K1 on-resistance gives 105.9-128.7 ohm total termination; 0805 for the worst CAN traffic (84 mW against 103 mW at 85 C)")
 				(field
-					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -10389,11 +10389,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-3EKF1070V")
+				(value "Panasonic ERJ-6ENF1070V")
 			)
 			(property
 				(name "Note")
-				(value "Block 08: 107 + K1 on-resistance gives 105.9-128.7 ohm total termination")
+				(value "Block 08: 107 + K1 on-resistance gives 105.9-128.7 ohm total termination; 0805 for the worst CAN traffic (84 mW against 103 mW at 85 C)")
 			)
 			(property
 				(name "Sheetname")
@@ -10432,14 +10432,14 @@
 		)
 		(comp
 			(ref "R72")
-			(value "270")
+			(value "470")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF2700X")
+					(name "MPN") "Panasonic ERJ-2RKF4700X")
 				(field
-					(name "Note") "Block 08 AUX: a short at the connector stays <= 20 mA per pin")
+					(name "Note") "Block 08 AUX: a +5V short at the connector puts <= 3.5 mA into U7's input clamp and <= 58 mW in the resistor (82 mW at 85 C)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -10455,11 +10455,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF2700X")
+				(value "Panasonic ERJ-2RKF4700X")
 			)
 			(property
 				(name "Note")
-				(value "Block 08 AUX: a short at the connector stays <= 20 mA per pin")
+				(value "Block 08 AUX: a +5V short at the connector puts <= 3.5 mA into U7's input clamp and <= 58 mW in the resistor (82 mW at 85 C)")
 			)
 			(property
 				(name "Sheetname")
@@ -10564,12 +10564,14 @@
 		)
 		(comp
 			(ref "R74")
-			(value "270")
+			(value "470")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF2700X")
+					(name "MPN") "Panasonic ERJ-2RKF4700X")
+				(field
+					(name "Note") "Block 08 AUX: as R72")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -10585,7 +10587,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF2700X")
+				(value "Panasonic ERJ-2RKF4700X")
+			)
+			(property
+				(name "Note")
+				(value "Block 08 AUX: as R72")
 			)
 			(property
 				(name "Sheetname")
@@ -10624,12 +10630,14 @@
 		)
 		(comp
 			(ref "R75")
-			(value "270")
+			(value "470")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF2700X")
+					(name "MPN") "Panasonic ERJ-2RKF4700X")
+				(field
+					(name "Note") "Block 08 AUX: <= 58 mW in a +5V short")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -10645,7 +10653,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF2700X")
+				(value "Panasonic ERJ-2RKF4700X")
+			)
+			(property
+				(name "Note")
+				(value "Block 08 AUX: <= 58 mW in a +5V short")
 			)
 			(property
 				(name "Sheetname")
@@ -10750,14 +10762,14 @@
 		)
 		(comp
 			(ref "R77")
-			(value "270")
+			(value "470")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF2700X")
+					(name "MPN") "Panasonic ERJ-2RKF4700X")
 				(field
-					(name "Note") "Block 08 AUX: a short at the connector stays <= 20 mA per pin")
+					(name "Note") "Block 08 AUX: a short at the connector stays <= 11 mA per pin and <= 58 mW")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -10773,11 +10785,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF2700X")
+				(value "Panasonic ERJ-2RKF4700X")
 			)
 			(property
 				(name "Note")
-				(value "Block 08 AUX: a short at the connector stays <= 20 mA per pin")
+				(value "Block 08 AUX: a short at the connector stays <= 11 mA per pin and <= 58 mW")
 			)
 			(property
 				(name "Sheetname")
@@ -10816,12 +10828,14 @@
 		)
 		(comp
 			(ref "R78")
-			(value "270")
+			(value "470")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Panasonic ERJ-2RKF2700X")
+					(name "MPN") "Panasonic ERJ-2RKF4700X")
+				(field
+					(name "Note") "Block 08 AUX: as R77")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -10837,7 +10851,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Panasonic ERJ-2RKF2700X")
+				(value "Panasonic ERJ-2RKF4700X")
+			)
+			(property
+				(name "Note")
+				(value "Block 08 AUX: as R77")
 			)
 			(property
 				(name "Sheetname")

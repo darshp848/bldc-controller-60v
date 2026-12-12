@@ -62,6 +62,7 @@ R_0R = "Panasonic ERJ-2GE0R00X"
 R_10K = "Vishay CRCW040210K0FKED"
 R_GATE = "Vishay CRCW04022R20FKED"          # 2.2 ohm 1 % 0402
 R_270 = "Panasonic ERJ-2RKF2700X"
+R_470 = "Panasonic ERJ-2RKF4700X"
 VM_MPN = "Murata GRM31CD71H106KE11L"        # 10 uF 50 V X7T +-10 % 1206, 1.8 mm max (block 02 VM capacitor)
 
 # Micro-Fit 2x3 R/A. Pads 1-3: row nearest board edge (housing bottom row),
@@ -340,8 +341,9 @@ sheet("comms_sensors", "CAN-FD, onboard encoder, AUX encoder ports, motor thermi
          note="Block 08 termination: software termination switch, 100 V MOSFET relay, Ron <= 14 ohm (the CPC1017N "
               "is obsolete). Pins 1 anode, 2 cathode, 3 / 4 output"),
     R("R70", "270", "CAN_TERM_EN", "TERM_LED", mpn=R_270, note="Block 08: K1 LED current 5.4-8.8 mA"),
-    R("R71", "107", "TERM_MID", "CANL", "0603", "Panasonic ERJ-3EKF1070V",
-      note="Block 08: 107 + K1 on-resistance gives 105.9-128.7 ohm total termination"),
+    R("R71", "107", "TERM_MID", "CANL", "0805", "Panasonic ERJ-6ENF1070V",
+      note="Block 08: 107 + K1 on-resistance gives 105.9-128.7 ohm total termination; 0805 for the worst CAN "
+           "traffic (84 mW against 103 mW at 85 C)"),
     Part("U7", "Sensor_Magnetic:AS5047D", "AS5147P",
          {"4": "SPI3_MOSI", "3": "SPI3_MISO", "2": "SPI3_SCK", "1": "ENC_nCS", "12": "ENC_V3", "5": "GND",
           "11": "+3V3", "13": "GND"},
@@ -356,11 +358,12 @@ sheet("comms_sensors", "CAN-FD, onboard encoder, AUX encoder ports, motor thermi
     Part("J3", "Connector_Generic:Conn_01x06", "AUX1 SPI enc",
          {"1": "+5V_AUX", "2": "GND", "3": "AUX_nCS_C", "4": "AUX_SCK", "5": "AUX_MOSI", "6": "AUX_MISO"},
          FP["AUX1"], "Molex 0530480610", note="Molex 53048-0610; MD80 AUX1 pinout; tin (the gold -0650 is obsolete)"),
-    R("R72", "270", "SPI3_SCK", "AUX_SCK", mpn=R_270,
-      note="Block 08 AUX: a short at the connector stays <= 20 mA per pin"),
-    R("R73", "470", "SPI3_MISO", "AUX_MISO", mpn="Panasonic ERJ-2RKF4700X", note="Block 08 AUX MISO"),
-    R("R74", "270", "SPI3_MOSI", "AUX_MOSI", mpn=R_270),
-    R("R75", "270", "AUX_nCS", "AUX_nCS_C", mpn=R_270),
+    R("R72", "470", "SPI3_SCK", "AUX_SCK", mpn=R_470,
+      note="Block 08 AUX: a +5V short at the connector puts <= 3.5 mA into U7's input clamp and <= 58 mW in "
+           "the resistor (82 mW at 85 C)"),
+    R("R73", "470", "SPI3_MISO", "AUX_MISO", mpn=R_470, note="Block 08 AUX MISO"),
+    R("R74", "470", "SPI3_MOSI", "AUX_MOSI", mpn=R_470, note="Block 08 AUX: as R72"),
+    R("R75", "470", "AUX_nCS", "AUX_nCS_C", mpn=R_470, note="Block 08 AUX: <= 58 mW in a +5V short"),
     # AUX 5 V limiter (block 08 AUX 5 V): a shorted encoder cable must not take +5V (and the MCU) down.
     # TPS2552 SOT-23-6 (TI SLVS841): 1 IN, 2 GND, 3 EN (active low), 4 FAULT (open drain), 5 ILIM, 6 OUT.
     Part("U9", "better_md80:TPS2552DBV", "TPS2552DBVR",
@@ -383,9 +386,9 @@ sheet("comms_sensors", "CAN-FD, onboard encoder, AUX encoder ports, motor thermi
     Part("J4", "Connector_Generic:Conn_01x08", "AUX2 RS422",
          {"1": "+5V_AUX", "2": "GND", "3": "AUX_GPIO1_C", "4": "AUX_GPIO2_C", "5": "RS422_Y", "6": "RS422_Z",
           "7": "RS422_A", "8": "RS422_B"}, FP["AUX2"], "Molex 0530480810", note="Molex 53048-0810; MD80 AUX2 pinout; tin (the gold -0850 is obsolete)"),
-    R("R77", "270", "AUX_GPIO1", "AUX_GPIO1_C", mpn=R_270,
-      note="Block 08 AUX: a short at the connector stays <= 20 mA per pin"),
-    R("R78", "270", "AUX_GPIO2", "AUX_GPIO2_C", mpn=R_270),
+    R("R77", "470", "AUX_GPIO1", "AUX_GPIO1_C", mpn=R_470,
+      note="Block 08 AUX: a short at the connector stays <= 11 mA per pin and <= 58 mW"),
+    R("R78", "470", "AUX_GPIO2", "AUX_GPIO2_C", mpn=R_470, note="Block 08 AUX: as R77"),
     Part("J5", "Connector_Generic:Conn_01x02", "Motor NTC", {"1": "TEMP_MOTOR_C", "2": "GND"}, FP["NTC"],
          "", note="Solder pads for MAB motor thermistor"),
     R("R79", "10k", "+3V3A", "TEMP_MOTOR_C", mpn=R_10K),

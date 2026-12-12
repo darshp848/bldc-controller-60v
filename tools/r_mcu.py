@@ -126,7 +126,7 @@ def place(B):
         mv(ref, S(x), 103.9, 270, "F")
     # block 07: C61 (VDD pin 24) on the bottom with its +3V3 pad on pin 24's via; C66 (VREF+) on the bottom under
     # the pins 19-21 corner, its +3V3A pad on a via at the pins 20 / 21 junction, its GND pad to pin 19's GND via
-    mv("C61", S(161.23), 100.25, 0, "B")
+    mv("C61", S(160.75), 99.77, 90, "B")   # vertical: +3V3 pad on pin 24's via, GND pad north toward pin 23's via
     mv("C66", S(159.0), 98.85, 90, "B")
     # VBUS sense divider and filter on B.Cu beside the bus cap C108 (VBUS pad shared)
     mv("R1", 161.1, 103.25, 0, "B")
@@ -208,7 +208,7 @@ def local(B):
     B.trk("GND", [("C73", "2"), (168.98, 93.2)], 0.25, b)
     # pin 24 (VDD): far via -> F.Cu to FB1 / C61; In4 north to C63 (V24B) and west to R41's +3V3 via
     B.trk("+3V3", [VIA[24], (S(160.75), 101.2), ("FB1", "1")], 0.3)
-    B.trk("GND", [("C61", "2"), (S(161.71), 97.55), (S(161.01), 96.85), GND_UNDER[5]], 0.25, b)
+    B.trk("GND", [("C61", "2"), (S(160.75), 97.2), GND_UNDER[5]], 0.25, b)   # straight north beside pins 23/24
     B.via("+3V3", *V24B, **VS)
     B.trk("+3V3", [V24B, ("C63", "1")], 0.2, b)
     B.trk("+3V3", [VIA[24], (S(161.6), 99.4), (S(161.6), 94.1), V24B], 0.2, "In4.Cu")

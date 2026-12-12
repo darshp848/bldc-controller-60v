@@ -159,7 +159,7 @@ Switch-node edge time & \cstedge\ ns & \asm & block 02 sets IDRIVE \\
 FET $R_{DS(on)}$, 10 V & \csRdsTyp\ typ, \csRdsMax\ max m$\Omega$ & \ds & Infineon ISC022N10NM6 Rev.\ 2.1, Table 4 \\
 FET $R_{DS(on)}$, 8 V & \csRdsTypEight\ typ, \csRdsMaxEight\ max m$\Omega$ & \ds & as above \\
 $R_{DS(on)}$ factor at 150 / $-$40 $^\circ$C & \csKhot\ / \csKcold & \ds & ISC022N10NM6 Diagram 9 (linear axes), traced from the vector path \\
-Sense-trace geometry & see section \ref{sec:route} & \brd & better-md80.kicad\_pcb; stack-up F.Cu 70 $\mu$m, In2/In3 35 $\mu$m \\
+Sense-trace geometry & see section \ref{sec:route} & \brd & better-md80.kicad\_pcb; stack-up 70 $\mu$m on every layer (O5) \\
 \bottomrule
 \end{longtable}
 }
@@ -257,7 +257,7 @@ Feature & Bourns, p.2 & Board footprint \\
 Solder pad & 1.80 $\times$ 3.40 mm & 1.8 $\times$ 3.4 mm \\
 Gap between pads (inner edges) & 3.40 mm & \cspadgap\ mm \\
 Sense tap position & on the inner edge, on the pad centre line & on the inner edge, \cstapy\ mm off the centre line \\
-Sense tap & 0.4 mm neck, run out past the pad & 0.5 mm square, copper only, overlapping the pad by \cstapover\ mm \\
+Sense tap & 0.4 mm neck, run out past the pad & 0.5 mm square, copper only, \cstapover\ mm inside the pad and \cstapout\ mm out into the gap, joined along its full \cstapjoin\ mm side \\
 Both taps & same side & same side ($+y$) \\
 \bottomrule
 \end{tabular}
@@ -634,7 +634,7 @@ the \csoffCalTwenty~A residual offset.
 \item Capacitive: SNA over VBUS couples about \csCSNA~pF (0.2~mm core, $\varepsilon_r$ 4.5 ASSUMED). Its current flows
 to the shunt through the \csRSNA~m$\Omega$ trace: \csVcapSNA~$\mu$V per V/ns of bus edge. Negligible.
 \item The driver's input bias current (250~$\mu$A max) through the unequal trace resistances (SPA \csRSPA~m$\Omega$,
-SNA \csRSNA~m$\Omega$, inner copper 1~oz per the board file) gives \csVbiaserr~$\mu$V = \csIbiaserr~mA. Negligible.
+SNA \csRSNA~m$\Omega$, 2~oz copper on every layer per the board file) gives \csVbiaserr~$\mu$V = \csIbiaserr~mA. Negligible.
 \end{itemize}
 
 So the split planes on phase A add little. The review's finding is confirmed as a fact of the layout but refuted as a

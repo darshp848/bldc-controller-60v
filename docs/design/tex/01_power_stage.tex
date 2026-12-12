@@ -145,7 +145,8 @@ Copper fill per layer; in-plane continuity & 0.8; per layer (\S\ref{sec:tj}) & \
 Still-air coefficient per face & \psHair\,W/m$^2$K & \asm & convection plus radiation, 50--100\,\textdegree C \\
 Parts' heat capacity & \psCparts\,J/K & \asm & connectors, capacitors, FETs, lead stubs \\
 Lead frame and solder under each tab & 0.25 and 0.05\,mm & \asm & typical SuperSO8 \\
-Regulators / bus capacitors / gate drive & \psPreg\ / \psPcaps\ / \psPgate\,W & \asm & blocks 05--06 / 03 / 02 \\
+Regulators / bus capacitors & \psPreg\ / \psPcaps\,W & \asm & blocks 05--06 / 03 \\
+Gate drive (DRV8353 from VM and VDRAIN), 48 / 60\,V & \psPgate\ / \psPgateSixty\,W & \ds & TI SLVSFV1B eqs.\ 36--39; block 02 \\
 Via plating; drill & 20\,$\mu$m; 0.3\,mm & \asm & JLC 6-layer class \\
 \bottomrule
 \end{longtable}
@@ -394,7 +395,16 @@ Point & $V_{bus}$ & \multicolumn{4}{c|}{hot FET [W]} & phase & 6 FETs & non-FET 
 \end{table}
 
 Non-FET items at P1, 48\,V: shunts $2\times\tfrac12 I_{rms}^2 R_{sh}$ = \psPoneSh\,W; phase copper $3 I_{rms}^2 \times
-0.25\,\mathrm{m\Omega}\times1.31$ = \psPoneCu\,W; gate drive $6\,Q_g\,12\,\mathrm V\,f$ = \psPgate\,W; regulators
+0.25\,\mathrm{m\Omega}\times1.31$ = \psPoneCu\,W; gate drive, everything the DRV8353 draws from VM and VDRAIN
+(TI SLVSFV1B p.66, eqs.\ 36--39; it covers the driver and the gate resistors),
+\[
+P_{gate} = I_{VCP}(V_M + V_{bus}) + I_{VGLS}V_M + I_{VM}V_M,\qquad I_{VCP} = I_{VGLS} = 3\,Q_g f = \psIcp\,\mathrm{mA},
+\]
+with $V_M$ = \psVmGate\,V (decision D3), $I_{VM}$ = \psIvmTyp\,mA typical (\psIvmMax\,mA maximum, p.8) and $Q_g$
+0--10\,V typical: \psPgate\,W at 48\,V and \psPgateSixty\,W at 60\,V (\psPgateMaxSixty\,W with maximum $Q_g$ and
+$I_{VM}$; block 02 evaluates the same equation at its worst corner, with $Q_g$ at the 12\,V gate swing and $V_M$
+16.64\,V, for U4's junction temperature). An earlier issue counted only $6\,Q_g\,12\,\mathrm V\,f$ =
+\psPgateOld\,W, which left out the charge pump's draw from VDRAIN and the driver's own current. Regulators
 \psPreg\,W and bus capacitors \psPcaps\,W (ASSUMED, from blocks 05--06 and 03). At P1 and 48\,V the hot FET's
 \psPoneFortyEightHot\,W is \psPoneFortyEightCond\,W conduction, \psPoneFortyEightSw\,W switching
 (\psPoneFortyEightSwShare\,\%) and \psPoneFortyEightDead\,W diode: switching dominates at this current.
