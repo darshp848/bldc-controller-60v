@@ -132,7 +132,8 @@ sheet("regulators", "Auxiliary supplies: 60V->16V->5V->3.3V", [
       note="Block 05 sec. 4.6, eq. 7: type 3 ripple, >= 25 mV at FB from a 16 V bus. At U1's SW pin. Up to 60 V "
            "across it; 0603 is 75 V"),
     C("C8", "3.3n", "RIPL12", "+16V", mpn="Murata GRM1555C1H332JE01D", note="Cr"),
-    C("C9", "100n 25V", "RIPL12", "FB12", mpn="Murata GRM155R71E104KE14J", note="Cac; ~15 V DC across it"),
+    C("C9", "100n 50V", "RIPL12", "FB12", mpn="Murata GRM155R71H104KE14J",
+      note="Cac; ~15 V DC across it. 50 V part: the 25 V GRM155R71E104KE14J had no DigiKey stock (12 Dec 2026)"),
     C("C10", "10u 35V", "+16V", "GND", "1206", "Samsung CL31B106KLHNNNE",
       note="Block 05 sec. 4.8: X7R 1.8 mm max; top side since the L1 re-layout (4.0 mm top envelope, R6), beside L1 pad 2"),
     C("C11", "1u 25V", "+16V", "GND", "0603", MLCC_1U_25V),
@@ -239,7 +240,7 @@ sheet("gate_driver", "DRV8353S gate driver and current-sense amplifiers", [
         note="Block 02 VM capacitor: one of three in parallel within about 10 mm of U4 pin 3. TI asks >= 10 uF on VM; "
              "read as effective at 16.64 V over -40 to 125 C, each part keeps 4.26 uF worst, three give 12.8 uF")
       for ref in ("C40", "C77", "C78")],
-    C("C41", "100n 25V", "+16V", "GND", mpn="Murata GRM155R71E104KE14J"),
+    C("C41", "100n 50V", "+16V", "GND", mpn="Murata GRM155R71H104KE14J"),
     C("C42", "100n 100V", "VBUS", "GND", "0603", "Murata GRM188R72A104KA35D", note="VBUS HF bypass at U1's input"),
     C("C43", "47n 100V", "CPH", "CPL", "0603", "Yageo CC0603KRX7R0BB473"),
     C("C44", "1u 25V", "VCP", "VDRAIN", "0603", MLCC_1U_25V),

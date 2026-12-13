@@ -6,14 +6,13 @@ Qty,Top,Bottom,Value,MPN,Footprint,DNP,Note
 25,C5 C100 C101 C102 C103 C104 C105 C106 C107,C108 C109 C110 C111 C112 C113 C114 C115 C116 C117 C118 C119 C120 C121 C122 C123,2.2u 100V,TDK C3216X7S2A225K160AE,C_1206_3216Metric,,"Block 05 sec. 4.9: GND pad faces U1 pin 1; DC-link row, 12 top + 12 bottom as on MD80"
 2,C7,C20,10n 50V,Murata GRM155R71H103KA88D,C_0402_1005Metric,,Block 06 eq. 6: 1.45 ms soft start; LM5017 datasheet: 0.01 uF
 1,,C8,3.3n,Murata GRM1555C1H332JE01D,C_0402_1005Metric,,Cr
-2,,C9 C41,100n 25V,Murata GRM155R71E104KE14J,C_0402_1005Metric,,Cac; ~15 V DC across it
+3,,C9 C18 C41,100n 50V,Murata GRM155R71H104KE14J,C_0402_1005Metric,,"Block 06 input-cap rule: directly across U2 pin 3 (VIN) and pin 4 (GND), same side as U2; Cac; ~15 V DC across it. 50 V part: the 25 V GRM155R71E104KE14J had no DigiKey stock (12 Dec 2026)"
 1,C10,,10u 35V,Samsung CL31B106KLHNNNE,C_1206_3216Metric,,"Block 05 sec. 4.8: X7R 1.8 mm max; top side since the L1 re-layout (4.0 mm top envelope, R6), beside L1 pad 2"
 1,,C12,10u 25V,Cal-Chip GMC21X7R106K25NT,C_0805_2012Metric,,X7R; Murata GRM21BZ71E106KE15L is the same grade
 2,,C13 C21,22u 10V,Cal-Chip GMC21X7R226M10NT,C_0805_2012Metric,,"Block 06, TI Table 10-2: C13 + C21 for >= 10 uF effective"
 2,,C14 C15,2.2u,Murata GRM188R71A225KE15D,C_0603_1608Metric,,Block 06 sec. 10: 0.47 uF effective
 4,C16 C65 C80,C73,1u,Cal-Chip GMC04X7R105K10NT,C_0402_1005Metric,,Block 08: TPS2552 OUT; VDDA
 16,C17 C32 C70 C75 C79,C19 C47 C60 C61 C62 C63 C66 C67 C71 C72 C74,100n,Murata GRM155R71C104KA88J,C_0402_1005Metric,,"Block 06: BST, X7R 16 V; Block 08: TPS2552 IN bypass, >= 0.1 uF at the pins; VBAT; VREF; VREF+"
-1,,C18,100n 50V,Murata GRM155R71H104KE14J,C_0402_1005Metric,,"Block 06 input-cap rule: directly across U2 pin 3 (VIN) and pin 4 (GND), same side as U2"
 3,,C23 C27 C31,2.2n 100V,TDK C1608C0G2A222J080AA,C_0603_1608Metric,DNP,"Block 01 snubbers: C0G, still DNP; orderable if fitted"
 3,C77,C40 C78,10u 50V,Murata GRM31CD71H106KE11L,C_1206_3216Metric,,"Block 02 VM capacitor: one of three in parallel within about 10 mm of U4 pin 3. TI asks >= 10 uF on VM; read as effective at 16.64 V over -40 to 125 C, each part keeps 4.26 uF worst, three give 12.8 uF"
 1,C43,,47n 100V,Yageo CC0603KRX7R0BB473,C_0603_1608Metric,,

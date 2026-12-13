@@ -302,7 +302,7 @@ the pump keeps it there for any VM: TI rates single-supply use with VM = VDRAIN 
 \item C43 (CPH--CPL): it carries at most about VM, $\gdVMHi\unit{V}$ on a 100 V part ($\gdRatioCfortyThree$ \% of rating). \ok
 \item C44 (VCP--VDRAIN): $\le12\unit{V}$ on 25 V. C45 (VGLS): $\le16\unit{V}$ on 25 V. C46 (DVDD): $\le5.25\unit{V}$ on
 10 V. None of them sees VM. \ok
-\item C41 (100 nF 25 V on VM): $\gdRatioCfortyOne$ \% of its rating. \ok\ C40: see below.
+\item C41 (100 nF 50 V on VM; the 25 V part it replaced had no stock, 12 Dec 2026): $\gdRatioCfortyOne$ \% of its rating. \ok\ C40: see below.
 \end{itemize}
 
 \textbf{C40: the VM bulk capacitor.} TI states the requirement three times:
@@ -468,7 +468,7 @@ Part & Datasheet asks & Board & Verdict \\ \midrule
 C43 CPH--CPL & 47 nF X5R/X7R, rated for VDRAIN & 47 nF X7R 100 V 0603 (VDRAIN $\le$ TVS clamp 96.8 V) & \ok \\
 C44 VCP--VDRAIN & 1 \textmu F X5R/X7R 16 V & 1 \textmu F X7R 25 V 0603 & \ok \\
 C45 VGLS--GND & 1 \textmu F X5R/X7R 16 V & 1 \textmu F X7R 25 V 0603 (VGLS $\le$ 16 V) & \ok \\
-C41 VM & 0.1 \textmu F X5R/X7R, VM-rated & 100 nF 25 V 0402 & \ok \\
+C41 VM & 0.1 \textmu F X5R/X7R, VM-rated & 100 nF 50 V 0402 & \ok \\
 C40 VM & $\ge$10 \textmu F, VM-rated & 10 \textmu F 25 V 0805: $\gdCfortyOld\unit{\mu F}$ at 16.64 V & \bad\ (section \ref{s:vm}) \\
 C46 DVDD & 1 \textmu F X5R/X7R 6.3 V & 1 \textmu F X7R 10 V 0402 & \marg \\
 \bottomrule

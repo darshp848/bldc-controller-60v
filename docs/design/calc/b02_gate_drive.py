@@ -143,7 +143,9 @@ COLD_SPREAD = 0.9          # Rds(on) min / typ at -40 C
 C_PER_MM, C_VIA, C_SDO = 0.14e-12, 0.3e-12, 5e-12   # trace, via, DRV SDO pin
 V3V3_MAX = 3.3 * 1.05
 T_BOARD_U4 = 100.0         # board temperature at U4, C (at most the FET shutdown thermistor reading)
-VM_CEIL = 20.0             # V, highest VM for the 25 V parts left on the rail (C41, C9, C11, C12), 80 % of rating
+VM_CEIL = 20.0             # V, highest VM for the 25 V parts left on the rail (C11, C12), 80 % of rating;
+                           # C9 and C41 are 50 V since 12 Dec 2026 (the 25 V part had no stock)
+C41_RATING = 50.0          # V, Murata GRM155R71H104KE14J
 
 # --- block 05 final design (owner decisions of 11 Dec 2026): +16V rail, R6 576k / R7 49.9k 0.1 %, TPS62932 (30 V)
 # read from block 05's calc/out/05_numbers.tex so the two notes cannot drift apart
@@ -225,7 +227,7 @@ put("RsixNew", 576, "%.0f")
 put("VglsRegMax", VGLS_REG[2], "%.0f"); put("VglsAbs", DRV_VGLS_ABS, "%.0f")
 put("VMabs", DRV_VM_ABS, "%.0f")
 put("VMmargLo", VM_RANGE[0] - VM_MIN, "%.2f")
-put("RatioCfortyOne", 100 * VM_RANGE[1] / 25.0, "%.0f")
+put("RatioCfortyOne", 100 * VM_RANGE[1] / C41_RATING, "%.0f")
 put("RatioCfortyThree", 100 * VM_RANGE[1] / 100.0, "%.0f")
 # old-filter ripple lowers VGSH at bus peaks (section 3), at the 85cb311 rail:
 h12, _ = tri(VM_NOW)

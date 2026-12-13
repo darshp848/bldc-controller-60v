@@ -5349,7 +5349,7 @@
 				)
 			)
 		)
-		(property "Value" "100n 25V"
+		(property "Value" "100n 50V"
 			(at 160.27 43.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5392,7 +5392,7 @@
 				)
 			)
 		)
-		(property "MPN" "Murata GRM155R71E104KE14J"
+		(property "MPN" "Murata GRM155R71H104KE14J"
 			(at 160.02 41.91 0)
 			(hide yes)
 			(show_name no)

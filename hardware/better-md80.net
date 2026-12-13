@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "hardware/better-md80.kicad_sch")
-		(date "2026-12-12T04:34:34")
+		(date "2026-12-12T10:28:06")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -2654,14 +2654,14 @@
 		)
 		(comp
 			(ref "C9")
-			(value "100n 25V")
+			(value "100n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Murata GRM155R71E104KE14J")
+					(name "MPN") "Murata GRM155R71H104KE14J")
 				(field
-					(name "Note") "Cac; ~15 V DC across it")
+					(name "Note") "Cac; ~15 V DC across it. 50 V part: the 25 V GRM155R71E104KE14J had no DigiKey stock (12 Dec 2026)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -2677,11 +2677,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Murata GRM155R71E104KE14J")
+				(value "Murata GRM155R71H104KE14J")
 			)
 			(property
 				(name "Note")
-				(value "Cac; ~15 V DC across it")
+				(value "Cac; ~15 V DC across it. 50 V part: the 25 V GRM155R71E104KE14J had no DigiKey stock (12 Dec 2026)")
 			)
 			(property
 				(name "Sheetname")
@@ -6593,12 +6593,12 @@
 		)
 		(comp
 			(ref "C41")
-			(value "100n 25V")
+			(value "100n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Murata GRM155R71E104KE14J")
+					(name "MPN") "Murata GRM155R71H104KE14J")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -6614,7 +6614,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Murata GRM155R71E104KE14J")
+				(value "Murata GRM155R71H104KE14J")
 			)
 			(property
 				(name "Sheetname")
