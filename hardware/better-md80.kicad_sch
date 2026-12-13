@@ -22,7 +22,7 @@
 		)
 		(uuid "25e4b777-890d-5eed-921d-b44dc592fa96")
 	)
-	(text "Connectivity uses global labels: every net name is identical on every sheet."
+	(text "Supply rails are power symbols; every other net is a global label, named the same on every sheet."
 		(exclude_from_sim no)
 		(at 30.48 172 0)
 		(effects

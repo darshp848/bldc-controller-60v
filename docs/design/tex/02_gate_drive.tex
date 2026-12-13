@@ -57,16 +57,15 @@ Board values: U4 line 198; C40 210; C41 214; C43 216; C44 217; the VDRAIN commen
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.27\textwidth]{fig/02_u4.png}\hfill
-\begin{minipage}[b]{0.66\textwidth}
-\includegraphics[width=\textwidth]{fig/02_parts_a.png}\\[3mm]
-\includegraphics[width=0.85\textwidth]{fig/02_parts_b.png}\\[3mm]
-\includegraphics[width=0.8\textwidth]{fig/02_phaseA.png}
-\end{minipage}
-\caption{Left: U4 on the gate-driver sheet, with the ENABLE pull-down R42 below it. Right, top and middle: U4's
-supply, charge-pump, VDRAIN and logic parts (C40--C47, R82, C76, R40, R41). Right, bottom: phase A on the power-stage
-sheet. The gate resistors R20 (high side) and R21 (low side) are $0\unit{\Omega}$ today. Phases B and C use R22--R25
-in the same way.}
+\includegraphics[width=0.48\textwidth]{fig/02_u4.png}\hfill
+\includegraphics[width=0.48\textwidth]{fig/02_parts_a.png}\\[3mm]
+\includegraphics[width=0.48\textwidth]{fig/02_phaseA.png}\hfill
+\includegraphics[width=0.48\textwidth]{fig/02_parts_b.png}
+\caption{Top left: U4 on the gate-driver sheet. Top right: U4's supply, charge-pump, VDRAIN and logic parts
+(C40--C47, C77, C78, R82, C76, R40--R42). Bottom left: phase A on the power-stage sheet, with the gate resistors R20
+(high side) and R21 (low side); the drawing shows the current board, where they are 2.2\,$\Omega$ (this note's change;
+they were $0\unit{\Omega}$ at 85cb311). Phases B and C use R22--R25 in the same way. Bottom right: the CSA output
+filters (block 04).}
 \end{figure}
 
 \section{Result}

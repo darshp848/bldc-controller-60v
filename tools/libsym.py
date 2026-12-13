@@ -145,13 +145,36 @@ def custom_library():
     # TPS2552 SOT-23-6 (TI SLVS841, Table 5-1): 1 IN, 2 GND, 3 EN (active low), 4 FAULT, 5 ILIM, 6 OUT
     lim = make_ic(
         "TPS2552DBV",
-        left=[("1", "IN", "power_in"), ("3", "~{EN}", "input"), ("5", "ILIM", "passive"), ("2", "GND", "power_in")],
+        left=[("1", "IN", "power_in"), ("3", "~{EN}", "input"), ("2", "GND", "power_in"), ("5", "ILIM", "passive")],
         right=[("6", "OUT", "power_out"), ("4", "~{FAULT}", "open_collector")],
         value="TPS2552DBVR", footprint="Package_TO_SOT_SMD:SOT-23-6",
         datasheet="https://www.ti.com/lit/ds/symlink/tps2552.pdf",
         description="Current-limited power switch, adjustable limit, active-low enable, SOT-23-6", width=15.24)
+    rails = [power_rail(n) for n in ("VBUS", "+16V", "+5V", "+3V3", "+3V3A", "+5V_AUX")]
     return [Sym("kicad_symbol_lib"), [Sym("version"), 20241209], [Sym("generator"), "better_md80_gen"],
-            [Sym("generator_version"), "9.0"], drv, lim, mosfet_relay()]
+            [Sym("generator_version"), "9.0"], drv, lim, mosfet_relay()] + rails
+
+
+def power_rail(rail):
+    """The stock VDD power symbol (open arrow pointing up) renamed to a rail: a power symbol joins its net by name,
+    so it carries the same net as the global labels the sheets used before."""
+    s = copy.deepcopy(_raw("power", "VDD"))
+
+    def walk(node):
+        for i, item in enumerate(node):
+            if isinstance(item, list):
+                if item and item[0] == "symbol" and isinstance(item[1], str):
+                    item[1] = item[1].replace("VDD", rail, 1)
+                if item and item[0] == "property" and item[1] == "Value":
+                    item[2] = rail
+                if item and item[0] == "property" and item[1] == "Description":
+                    item[2] = "Power symbol creates a global label with name \"%s\"" % rail
+                if item and item[0] == "name" and item[1] == "VDD":
+                    item[1] = rail
+                walk(item)
+    s[1] = rail
+    walk(s)
+    return s
 
 
 def mosfet_relay():

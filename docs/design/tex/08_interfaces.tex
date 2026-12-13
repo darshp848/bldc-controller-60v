@@ -41,16 +41,16 @@ confirmed or refuted in section \ref{s:review}.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{fig/08_sch_can.png}\\[3mm]
-\includegraphics[width=\textwidth]{fig/08_sch_aux1.png}\\[3mm]
-\includegraphics[width=0.80\textwidth]{fig/08_sch_aux2.png}\\[3mm]
-\includegraphics[width=0.22\textwidth]{fig/08_sch_enc.png}\qquad
-\includegraphics[width=0.28\textwidth]{fig/08_sch_th1.png}
-\caption{First row: CAN transceiver U6 with C70/C71, ESD diode D70, termination switch K1 with R70 (LED) and R71.
-Second row: AUX1 J3 with R72--R75, RS-422 U8 with C74 and R76. Third row: AUX2 J4 with R77/R78, motor thermistor pads
-J5 with R79, R80, C75 (all comms\_sensors sheet). Bottom: encoder U7 (comms\_sensors; its caps C72/C73 and R81 sit next
-to it on the sheet) and the FET thermistor TH1 with R33 and C32 (power\_stage sheet). The generated schematic joins
-parts by net label; overlapping reference and value text is the generator's.}
+\includegraphics[width=0.49\textwidth]{fig/08_sch_can.png}\hfill
+\includegraphics[width=0.49\textwidth]{fig/08_sch_aux1.png}\\[3mm]
+\includegraphics[width=0.62\textwidth]{fig/08_sch_aux2.png}\\[3mm]
+\includegraphics[width=0.32\textwidth]{fig/08_sch_enc.png}\hfill
+\includegraphics[width=0.25\textwidth]{fig/08_sch_aux5v.png}\hfill
+\includegraphics[width=0.32\textwidth]{fig/08_sch_th1.png}
+\caption{Top: CAN transceiver U6 with C70/C71, ESD diode D70 and the termination switch K1 with R70 (LED) and R71;
+AUX1 J3 with R72--R75. Middle: AUX2, RS-422 U8 with C74, R76, R83, R84, and J4 with R77/R78. Bottom: encoder U7
+with C72/C73 and R81, the AUX 5 V limiter U9, and the motor thermistor pads J5 with R79, R80, C75 (all on the
+comms\_sensors sheet). The FET thermistor TH1 is in block 01.}
 \end{figure}
 
 \begin{center}

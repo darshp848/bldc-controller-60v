@@ -1,8 +1,10 @@
 """Generate the KiCad 9 project (schematics + project library) from design.py.
 
-Connectivity is expressed with global labels placed directly on symbol pin ends,
-so every net is visible by name on every sheet. Run:  python tools/gen_sch.py
+design.py holds the connectivity; sch_layout.py places each sheet by hand (through schem.Layout, which refuses a
+wire that would join two nets). Supply rails are power symbols, every other net a global label, so net names do
+not depend on the drawing. Run:  python tools/gen_sch.py
 """
+import math
 import os
 import sys
 import uuid
@@ -11,6 +13,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from sexp import Sym, dump  # noqa: E402
 import libsym  # noqa: E402
 import design  # noqa: E402
+import schem  # noqa: E402
+import sch_layout  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "hardware"))
 PROJECT = "better-md80"
@@ -38,55 +42,16 @@ def snap(v, g=1.27):
     return round(round(v / g) * g, 4)
 
 
-# ------------------------------------------------------------------ geometry helpers
-
-def sym_extent(pins):
-    xs = [p["x"] for p in pins] or [0]
-    ys = [p["y"] for p in pins] or [0]
-    return min(xs), max(xs), min(ys), max(ys)
-
-
-def place_parts(parts, flats):
-    """Simple shelf packing. Returns {ref: (x, y)} in schematic coords (y down)."""
-    pos = {}
-    x0, y0 = 25.4, 30.48
-    x, y, row_h = x0, y0, 0
-    maxw = 380
-    for p in parts:
-        pins = libsym.pins_of(flats[p.lib_id])
-        l, r, b, t = sym_extent(pins)
-        lab = max([len(n or "") for n in p.pins.values()] + [0]) * 1.1 + 4
-        left = (-l + (lab if any(pp["rot"] == 0 for pp in pins) else 3))
-        right = (r + (lab if any(pp["rot"] == 180 for pp in pins) else 3))
-        top = t + (lab if any(pp["rot"] == 270 for pp in pins) else 4)
-        bot = -b + (lab if any(pp["rot"] == 90 for pp in pins) else 4)
-        w = max(left + right + 5, 20.32)
-        h = top + bot + 10
-        if x + w > maxw and x > x0:
-            x, y, row_h = x0, y + row_h, 0
-        pos[p.ref] = (snap(x + left), snap(y + top))
-        x += w
-        row_h = max(row_h, h)
-    return pos, y + row_h
-
-
-def paper_for(height):
-    if height < 270:
-        return "A3", 420, 297
-    if height < 400:
-        return "A2", 594, 420
-    return "A1", 841, 594
-
-
 # ------------------------------------------------------------------ sheet writer
 
 def lib_symbols(flats, ids):
     return [S("lib_symbols")] + [flats[i] for i in sorted(ids)]
 
 
-def symbol_instance(p, flat, x, y, sheet_path):
+def symbol_instance(p, flat, x, y, sheet_path, rot=0, spots=None):
+    """spots: (ref_xy, ref_justify, value_xy, value_justify) from the layout, else library spots rotated."""
     props = libsym.props_of(flat)
-    inst = [S("symbol"), [S("lib_id"), p.lib_id], [S("at"), x, y, 0], [S("unit"), 1],
+    inst = [S("symbol"), [S("lib_id"), p.lib_id], [S("at"), x, y, rot], [S("unit"), 1],
             [S("exclude_from_sim"), S("no")], [S("in_bom"), S("no") if p.ref.startswith("#") else S("yes")],
             [S("on_board"), S("no") if p.ref.startswith("#") else S("yes")],
             [S("dnp"), S("yes") if p.dnp else S("no")], [S("uuid"), uid("sym", p.ref)]]
@@ -97,11 +62,29 @@ def symbol_instance(p, flat, x, y, sheet_path):
         src = props.get(key)
         at = src and [a for a in src if isinstance(a, list) and a[0] == "at"]
         px, py = (float(at[0][1]), float(at[0][2])) if at else (0.0, 0.0)
+        if rot:
+            a = math.radians(rot)
+            px, py = px * math.cos(a) - py * math.sin(a), px * math.sin(a) + py * math.cos(a)
+        fx, fy, just = snap(x + px, 0.01), snap(y - py, 0.01), None
+        eff = src and [a for a in src if isinstance(a, list) and a[0] == "effects"]
+        if eff:
+            j = [a for a in eff[0] if isinstance(a, list) and a[0] == "justify"]
+            if j:
+                just = " ".join(str(v) for v in j[0][1:] if str(v) in ("left", "right")) or None
+        if spots and key in ("Reference", "Value"):
+            (fx, fy), just = (spots[0], spots[1]) if key == "Reference" else (spots[2], spots[3])
+            fx, fy = round(fx, 4), round(fy, 4)
+            just = None if just == "center" else just
+            if rot == 180 and just:   # KiCad mirrors a field's justification with a half-turned symbol
+                just = {"left": "right", "right": "left"}[just]
         hide = key not in ("Reference", "Value") or p.ref.startswith("#")
+        if key == "Value" and p.ref.startswith("#PWR"):
+            hide = False
         if key == "Value" and p.ref.startswith("#FLG"):
             hide = True
-        inst.append([S("property"), key, values[key], [S("at"), snap(x + px, 0.01), snap(y - py, 0.01), 0],
-                     font(justify=None, hide=hide)])
+        # KiCad turns field text with the symbol; counter-rotate so every reference and value reads horizontally
+        inst.append([S("property"), key, values[key], [S("at"), fx, fy, (-rot) % 180],
+                     font(justify=just, hide=hide)])
     for key, val in (("MPN", p.mpn), ("Note", p.note)):
         if val:
             inst.append([S("property"), key, val, [S("at"), x, y, 0], font(hide=True)])
@@ -120,42 +103,87 @@ def label(net, x, y, angle, key):
              font(size=1.27, justify=just, hide=True)]]
 
 
-def write_sheet(sh, root_uuid, sheet_uuid, page_no, flats):
-    parts = sh["parts"]
-    pos, height = place_parts(parts, flats)
-    paper, pw, ph = paper_for(height)
-    items = []
-    used = set()
+def _stroke(width=0, kind="default", color=None):
+    s = [S("stroke"), [S("width"), width], [S("type"), S(kind)]]
+    if color:
+        s.append([S("color"), color[0], color[1], color[2], 1])
+    return s
+
+
+def write_layout_sheet(sh, root_uuid, sheet_uuid, flats, layout_fn, page_no):
+    """Hand-placed sheet (tools/sch_layout.py)."""
+    name = sh["file"][:-len(".kicad_sch")]
+    lay = schem.Layout(sh, flats, libsym.pins_of)
+    layout_fn(lay)
+    lay.finish()
+    for w in lay.warnings:
+        print("  layout warning (%s): %s" % (name, w))
     path = "/%s/%s" % (root_uuid, sheet_uuid)
-    for p in parts:
+    items, used = [], set()
+    # boxes first so everything else draws on top
+    for k, (x1, y1, x2, y2, col, _title) in enumerate(lay.boxes):
+        items.append([S("rectangle"), [S("start"), x1, y1], [S("end"), x2, y2],
+                      _stroke(0.254, "dash", tuple(int(c * 0.6) for c in col)),
+                      [S("fill"), [S("type"), S("color")], [S("color"), col[0], col[1], col[2], 0.35]],
+                      [S("uuid"), uid("box", name, str(k))]])
+    for p in sh["parts"]:
         flat = flats[p.lib_id]
         used.add(p.lib_id)
-        x, y = pos[p.ref]
-        items.append(symbol_instance(p, flat, x, y, path))
-        pins = libsym.pins_of(flat)
-        nums = {pin["num"] for pin in pins}
-        unknown = set(p.pins) - nums
-        if unknown:
-            raise SystemExit("%s: unknown pins %s" % (p.ref, sorted(unknown)))
-        for pin in pins:
-            if pin["num"] not in p.pins:
-                raise SystemExit("%s pin %s (%s) is not mapped" % (p.ref, pin["num"], pin["name"]))
-            net = p.pins[pin["num"]]
-            ex, ey = snap(x + pin["x"], 0.01), snap(y - pin["y"], 0.01)
-            if net is None:
-                items.append([S("no_connect"), [S("at"), ex, ey], [S("uuid"), uid("nc", p.ref, pin["num"])]])
-            else:
-                items.append(label(net, ex, ey, (pin["rot"] + 180) % 360, p.ref + "." + pin["num"]))
+        x, y, rot = lay.place_[p.ref]
+        items.append(symbol_instance(p, flat, x, y, path, rot, lay.field_spots(p.ref)))
+    for k, (net, x, y) in enumerate(lay.powers):
+        lib_id = "power:GND" if net == "GND" else "better_md80:" + net
+        if lib_id not in flats:
+            lib, nm = lib_id.split(":")
+            flats[lib_id] = libsym.flat_symbol(lib, nm)
+        used.add(lib_id)
+        pw = design.Part("#PWR%d%02d" % (page_no, k), lib_id, net, {"1": net})
+        inst = symbol_instance(pw, flats[lib_id], x, y, path)
+        inst[[i for i, it in enumerate(inst) if isinstance(it, list) and it and it[0] == "uuid"][0]] = \
+            [S("uuid"), uid("pwr", name, str(k))]
+        items.append(inst)
+    for k, (a, b, col) in enumerate(lay.wires):
+        items.append([S("wire"), [S("pts"), [S("xy"), a[0], a[1]], [S("xy"), b[0], b[1]]],
+                      _stroke(0, "default", col), [S("uuid"), uid("wire", name, str(k))]])
+    for k, (x, y) in enumerate(lay.junctions):
+        items.append([S("junction"), [S("at"), x, y], [S("diameter"), 0], [S("color"), 0, 0, 0, 0],
+                      [S("uuid"), uid("junc", name, str(k))]])
+    for k, (net, x, y, ang) in enumerate(lay.labels):
+        items.append(label(net, x, y, ang, "%s/%d" % (name, k)))
+    for (x, y), rp in lay.nc_pins:
+        items.append([S("no_connect"), [S("at"), x, y], [S("uuid"), uid("nc", *rp.split("."))]])
+    for k, (text, x, y, size, bold, col) in enumerate(lay.texts):
+        eff = [S("effects"), [S("font"), [S("size"), size, size]] + ([[S("bold"), S("yes")]] if bold else [])
+               + ([[S("color"), col[0], col[1], col[2], 1]] if col else []), [S("justify"), S("left")]]
+        items.append([S("text"), text, [S("exclude_from_sim"), S("no")], [S("at"), x, y, 0], eff,
+                      [S("uuid"), uid("text", name, str(k))]])
+    paper = lay.paper
     doc = [S("kicad_sch"), [S("version"), 20250114], [S("generator"), "eeschema"],
            [S("generator_version"), "9.0"], [S("uuid"), sheet_uuid], [S("paper"), paper],
-           [S("title_block"), [S("title"), sh["title"]], [S("date"), "2026-09-28"], [S("rev"), "A"],
+           [S("title_block"), [S("title"), sh["title"]], [S("date"), "2026-12-12"], [S("rev"), "A"],
             [S("company"), "better-md80"],
             [S("comment"), 1, "48 V nominal / 60 V max MD80-compatible BLDC controller"],
-            [S("comment"), 2, "Generated by tools/gen_sch.py from tools/design.py - edit design.py, not this file"]],
+            [S("comment"), 2, "Generated by tools/gen_sch.py (layout: tools/sch_layout.py) from tools/design.py - "
+                              "edit those, not this file"]],
            lib_symbols(flats, used)] + items + [[S("embedded_fonts"), S("no")]]
     with open(os.path.join(ROOT, sh["file"]), "w", encoding="utf8", newline="\n") as f:
         f.write(dump(doc) + "\n")
     return paper
+
+
+def write_sheet(sh, root_uuid, sheet_uuid, page_no, flats):
+    name = sh["file"][:-len(".kicad_sch")]
+    for p in sh["parts"]:
+        nums = {pin["num"]: pin["name"] for pin in libsym.pins_of(flats[p.lib_id])}
+        unknown = set(p.pins) - set(nums)
+        if unknown:
+            raise SystemExit("%s: unknown pins %s" % (p.ref, sorted(unknown)))
+        for num, pname in nums.items():
+            if num not in p.pins:
+                raise SystemExit("%s pin %s (%s) is not mapped" % (p.ref, num, pname))
+    if name not in sch_layout.LAYOUTS:
+        raise SystemExit("sheet %s has no layout in tools/sch_layout.py" % name)
+    return write_layout_sheet(sh, root_uuid, sheet_uuid, flats, sch_layout.LAYOUTS[name], page_no)
 
 
 def write_root(root_uuid, sheets):
@@ -180,7 +208,7 @@ def write_root(root_uuid, sheets):
     notes = [
         "better-md80: MD80 v3.0 form-factor BLDC controller for 48 V nominal / 60 V max buses.",
         "Voltage-limiting parts of the original (gate driver, bus caps, regulators, TVS) replaced with 100 V-class parts.",
-        "Connectivity uses global labels: every net name is identical on every sheet.",
+        "Supply rails are power symbols; every other net is a global label, named the same on every sheet.",
         "See ../docs/ for architecture, BOM, thermal/layout and firmware notes.",
     ]
     for k, t in enumerate(notes):

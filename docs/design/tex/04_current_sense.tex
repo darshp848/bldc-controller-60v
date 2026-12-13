@@ -28,10 +28,9 @@ and \texttt{hardware/better-md80.kicad\_pcb} at main @ 85cb311. Nothing here is 
 \end{minipage}
 \end{center}
 
-Left: U4, the DRV8353FS, with C48--C50 on its SOx outputs (sheet \texttt{gate\_driver}; R42 on the left is not part of
-this block). Right, top: the phase A and phase C shunts (sheet \texttt{power\_stage}; the generator prints the reference
-and value of RS1 and RS3 on top of each other). Right, middle: the VREF capacitor C47. Right, bottom: the MCU's ADC
-pins (sheet \texttt{mcu}). Phase B has no shunt: its low-side source goes to GND, and so do the phase B amplifier's inputs SPB and
+Left: the output filters R43--R45 / C48--C50 between U4's SOx pins and the MCU (sheet \texttt{gate\_driver}). Right,
+top: the phase A and phase C shunts (sheet \texttt{power\_stage}). Right, middle: the VREF capacitor C47. Right, bottom:
+the MCU's ADC pins (sheet \texttt{mcu}). Phase B has no shunt: its low-side source goes to GND, and so do the phase B amplifier's inputs SPB and
 SNB. Firmware computes $i_B = -(i_A + i_C)$.
 
 \begin{center}
