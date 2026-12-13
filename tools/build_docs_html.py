@@ -65,7 +65,8 @@ BLOCKS = [
 
 
 def md_to_html(src, prefix, anchors):
-    out = subprocess.run([PANDOC, os.path.join(ROOT, src), "-f", "gfm", "-t", "html5", "--wrap=none",
+    out = subprocess.run([PANDOC, os.path.join(ROOT, src), "-f", "gfm+tex_math_dollars", "-t", "html5",
+                          "--math-method=mathml", "--wrap=none",
                           "--id-prefix=%s-" % prefix], capture_output=True, text=True, encoding="utf8")
     if out.returncode:
         raise SystemExit("pandoc failed on %s: %s" % (src, out.stderr))

@@ -59,7 +59,9 @@ voltage available both fall. Block 05 works out where, and whether that has to b
 
 The connector limit caps the power that can reach the board:
 
-P_in,max = V_bus x I_in = **120 W at 12 V, 480 W at 48 V, 600 W at 60 V**.
+$$P_{in,max} = V_{bus} \times I_{in}$$
+
+which is **120 W at 12 V, 480 W at 48 V, 600 W at 60 V**.
 
 Phase current is not limited by this. At standstill the motor draws torque current with almost no power. Bus
 current only follows shaft power.
@@ -71,7 +73,7 @@ current only follows shaft power.
 | Continuous phase current, no cooling | 20 A | PUBLISHED: "Max Continuous Phase Current w/o cooling 20 A" |
 | Peak phase current | 80 A for 2 s | PUBLISHED: "Max Peak Phase Current (t = 2 s) 80 A" |
 
-MAB does not say whether these are rms or amplitude. Sinusoidal currents have amplitude = √2 × rms.
+MAB does not say whether these are rms or amplitude. Sinusoidal currents have amplitude $= \sqrt{2} \times$ rms.
 
 | Reading | Continuous | Peak, rms | Peak, amplitude | Locked-rotor leg (DC, worst angle) |
 |---|---|---|---|---|
@@ -107,7 +109,9 @@ full amplitude as DC and the other two carry half of it each, returning through 
 **How often the peak may repeat.** Heating goes with current squared. To keep the long-run rms at 20 A, a 2 s
 burst needs a rest at zero current of
 
-t_rest = t_pk × (I_pk,rms² / I_cont² − 1) = **14 s** (amplitude reading) or **30 s** (rms reading).
+$$t_{rest} = t_{pk} \left( \frac{I_{pk,rms}^2}{I_{cont}^2} - 1 \right)$$
+
+which is **14 s** (amplitude reading) or **30 s** (rms reading).
 
 That is a firmware duty limit, not a part requirement.
 
@@ -151,7 +155,9 @@ cannot prove the board meets it.
 | Torque bandwidth | 50 Hz to 2.5 kHz, adjustable | PUBLISHED |
 | Usable modulation | 90.8 % of the SVPWM linear limit on phases A and C | STUDY: block 04 duty cap with two low-side shunts at G = 20 (O12 closed 11 Dec 2026; was 95 % ASSUMED) |
 
-The largest phase-voltage amplitude available is V_ph = V_bus / √3 × 0.95:
+The largest phase-voltage amplitude available is
+
+$$V_{ph} = \frac{V_{bus}}{\sqrt{3}} \times 0.95$$
 
 - **6.6 V** at 12 V
 - **26.3 V** at 48 V
@@ -185,7 +191,7 @@ The board names no motor (DECISION 11 Dec 2026: use the MD80 ratings as they are
 ripple, electrical frequency, energy coming back), it uses the four CubeMars examples already in
 `sim/inverter_ripple.py` (DATASHEET, cubemars.com). They are examples, not requirements.
 
-| Motor | R line-line | L line-line | Top electrical frequency (48 V, no load) | PWM periods per electrical cycle | Current ripple bound at 48 V, V/(6 L_ph f) | Winding energy at 113 A amplitude |
+| Motor | R line-line | L line-line | Top electrical frequency (48 V, no load) | PWM periods per electrical cycle | Current ripple bound at 48 V, $V / (6 L_{ph} f)$ | Winding energy at 113 A amplitude |
 |---|---|---|---|---|---|---|
 | AK70-10 KV100 | 272 mΩ | 113 µH | 1680 Hz | 29.8 | 2.83 A p-p | 0.54 J |
 | AK10-9 V2 KV60 | 195 mΩ | 181 µH | 1008 Hz | 49.6 | 1.77 A p-p | 0.87 J |
@@ -193,10 +199,11 @@ ripple, electrical frequency, energy coming back), it uses the four CubeMars exa
 | AK60-6 V3 KV80 | 595 mΩ | 676 µH | 896 Hz | 55.8 | 0.47 A p-p | 3.25 J |
 
 How these rows are worked:
-- L_ph = L_LL / 2 (the equivalent star, which holds for star and delta windings).
-- Electrical frequency = output rpm × gear ratio × pole pairs / 60.
-- Winding energy E = ½ L_ph (i_A² + i_B² + i_C²). For balanced sine currents the sum of squares is 1.5 Î² at every
-  instant, so E = 0.75 × L_ph × Î². The first version of this table used 1.5, twice too high; block 03 caught it.
+- $L_{ph} = L_{LL} / 2$ (the equivalent star, which holds for star and delta windings).
+- Electrical frequency $= \text{output rpm} \times \text{gear ratio} \times \text{pole pairs} / 60$.
+- Winding energy $E = \tfrac{1}{2} L_{ph} (i_A^2 + i_B^2 + i_C^2)$. For balanced sine currents the sum of squares is
+  $1.5\,\hat{I}^2$ at every instant, so $E = 0.75\, L_{ph} \hat{I}^2$. The first version of this table used 1.5, twice
+  too high; block 03 caught it.
 
 These motors' own peak ratings (11–30 A) are far below 80 A. The 80 A rating is the board's, carried over from the
 MD80.

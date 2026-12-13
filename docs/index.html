@@ -29,6 +29,8 @@ table{border-collapse:collapse;font-size:14.5px}
 th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
 th{background:var(--soft);font-weight:600}
 .prose img{max-width:100%;height:auto}
+math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math;font-size:1.12em}
+math[display=block]{font-size:1.3em;margin:14px 0;overflow-x:auto;overflow-y:hidden}
 /* overview */
 .intro{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
 .intro img{width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
@@ -523,7 +525,8 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 </table></div>
 <p>The board must run the motor over the whole 12–60 V range. Below some bus voltage the gate drive and the motor voltage available both fall. Block 05 works out where, and whether that has to be a reduced-performance mode.</p>
 <p>The connector limit caps the power that can reach the board:</p>
-<p>P_in,max = V_bus x I_in = <strong>120 W at 12 V, 480 W at 48 V, 600 W at 60 V</strong>.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>i</mi><mi>n</mi><mo>,</mo><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>=</mo><msub><mi>V</mi><mrow><mi>b</mi><mi>u</mi><mi>s</mi></mrow></msub><mo>×</mo><msub><mi>I</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">P_{in,max} = V_{bus} \times I_{in}</annotation></semantics></math></p>
+<p>which is <strong>120 W at 12 V, 480 W at 48 V, 600 W at 60 V</strong>.</p>
 <p>Phase current is not limited by this. At standstill the motor draws torque current with almost no power. Bus current only follows shaft power.</p>
 <h3 id="requirements-r2-phase-current">R2 Phase current</h3>
 <div class='tw'><table>
@@ -547,7 +550,7 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 </tr>
 </tbody>
 </table></div>
-<p>MAB does not say whether these are rms or amplitude. Sinusoidal currents have amplitude = √2 × rms.</p>
+<p>MAB does not say whether these are rms or amplitude. Sinusoidal currents have amplitude <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msqrt><mn>2</mn></msqrt><mo>×</mo></mrow><annotation encoding="application/x-tex">= \sqrt{2} \times</annotation></semantics></math> rms.</p>
 <div class='tw'><table>
 <thead>
 <tr>
@@ -601,7 +604,8 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <li>This is the hardest case for the FETs and the shunt, and it is the case blocks 01 and 04 are sized on.</li>
 </ul>
 <p><strong>How often the peak may repeat.</strong> Heating goes with current squared. To keep the long-run rms at 20 A, a 2 s burst needs a rest at zero current of</p>
-<p>t_rest = t_pk × (I_pk,rms² / I_cont² − 1) = <strong>14 s</strong> (amplitude reading) or <strong>30 s</strong> (rms reading).</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mrow><mi>r</mi><mi>e</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>t</mi><mrow><mi>p</mi><mi>k</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msubsup><mi>I</mi><mrow><mi>p</mi><mi>k</mi><mo>,</mo><mi>r</mi><mi>m</mi><mi>s</mi></mrow><mn>2</mn></msubsup><msubsup><mi>I</mi><mrow><mi>c</mi><mi>o</mi><mi>n</mi><mi>t</mi></mrow><mn>2</mn></msubsup></mfrac><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">t_{rest} = t_{pk} \left( \frac{I_{pk,rms}^2}{I_{cont}^2} - 1 \right)</annotation></semantics></math></p>
+<p>which is <strong>14 s</strong> (amplitude reading) or <strong>30 s</strong> (rms reading).</p>
 <p>That is a firmware duty limit, not a part requirement.</p>
 <h3 id="requirements-r3-temperature">R3 Temperature</h3>
 <div class='tw'><table>
@@ -713,7 +717,8 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 </tr>
 </tbody>
 </table></div>
-<p>The largest phase-voltage amplitude available is V_ph = V_bus / √3 × 0.95:</p>
+<p>The largest phase-voltage amplitude available is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>p</mi><mi>h</mi></mrow></msub><mo>=</mo><mfrac><msub><mi>V</mi><mrow><mi>b</mi><mi>u</mi><mi>s</mi></mrow></msub><msqrt><mn>3</mn></msqrt></mfrac><mo>×</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">V_{ph} = \frac{V_{bus}}{\sqrt{3}} \times 0.95</annotation></semantics></math></p>
 <ul>
 <li><strong>6.6 V</strong> at 12 V</li>
 <li><strong>26.3 V</strong> at 48 V</li>
@@ -804,7 +809,7 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <th>L line-line</th>
 <th>Top electrical frequency (48 V, no load)</th>
 <th>PWM periods per electrical cycle</th>
-<th>Current ripple bound at 48 V, V/(6 L_ph f)</th>
+<th>Current ripple bound at 48 V, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>6</mn><msub><mi>L</mi><mrow><mi>p</mi><mi>h</mi></mrow></msub><mi>f</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">V / (6 L_{ph} f)</annotation></semantics></math></th>
 <th>Winding energy at 113 A amplitude</th>
 </tr>
 </thead>
@@ -849,9 +854,9 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 </table></div>
 <p>How these rows are worked:</p>
 <ul>
-<li>L_ph = L_LL / 2 (the equivalent star, which holds for star and delta windings).</li>
-<li>Electrical frequency = output rpm × gear ratio × pole pairs / 60.</li>
-<li>Winding energy E = ½ L_ph (i_A² + i_B² + i_C²). For balanced sine currents the sum of squares is 1.5 Î² at every instant, so E = 0.75 × L_ph × Î². The first version of this table used 1.5, twice too high; block 03 caught it.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi>p</mi><mi>h</mi></mrow></msub><mo>=</mo><msub><mi>L</mi><mrow><mi>L</mi><mi>L</mi></mrow></msub><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">L_{ph} = L_{LL} / 2</annotation></semantics></math> (the equivalent star, which holds for star and delta windings).</li>
+<li>Electrical frequency <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mtext mathvariant="normal">output rpm</mtext><mo>×</mo><mtext mathvariant="normal">gear ratio</mtext><mo>×</mo><mtext mathvariant="normal">pole pairs</mtext><mi>/</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">= \text{output rpm} \times \text{gear ratio} \times \text{pole pairs} / 60</annotation></semantics></math>.</li>
+<li>Winding energy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>L</mi><mrow><mi>p</mi><mi>h</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>i</mi><mi>A</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>i</mi><mi>B</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>i</mi><mi>C</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E = \tfrac{1}{2} L_{ph} (i_A^2 + i_B^2 + i_C^2)</annotation></semantics></math>. For balanced sine currents the sum of squares is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.5</mn><mspace width="0.167em"></mspace><msup><mover><mi>I</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1.5\,\hat{I}^2</annotation></semantics></math> at every instant, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>0.75</mn><mspace width="0.167em"></mspace><msub><mi>L</mi><mrow><mi>p</mi><mi>h</mi></mrow></msub><msup><mover><mi>I</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">E = 0.75\, L_{ph} \hat{I}^2</annotation></semantics></math>. The first version of this table used 1.5, twice too high; block 03 caught it.</li>
 </ul>
 <p>These motors' own peak ratings (11–30 A) are far below 80 A. The 80 A rating is the board's, carried over from the MD80.</p>
 <h3 id="requirements-r8-insulation-and-fabrication">R8 Insulation and fabrication</h3>
