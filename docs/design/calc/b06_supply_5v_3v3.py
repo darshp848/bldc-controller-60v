@@ -331,6 +331,17 @@ put("CoutW", COUT_W * 1e6, "%.1f", "uF two parts worst")
 put("CoutN", COUT_N * 1e6, "%.1f", "uF two parts nominal at 5 V")
 put("CtabMin", C_TAB_MIN * 1e6, "%.0f")
 put("CtabTyp", C_TAB_TYP * 1e6, "%.0f")
+# C13 / C21 are Cal-Chip GMC21X7R226M10NT; no Cal-Chip DC-bias curve was available, so the Murata GRM21BZ71A226ME15
+# curve stands in (ASSUMED proxy, review S6). Its uncertainty is not known. Break-even: the DC-bias value one part
+# must keep at 5.17 V for two worst-case parts to give the Table 10-2 minimum, C = C_min / (2 x 0.8 x 0.85 x 0.95).
+C1_NEED = C_TAB_MIN / 2 / cworst(1.0, TOL_M)
+put("CthirteenNeed", C1_NEED * 1e6, "%.2f", "uF per part at 5.17 V for the 10 uF minimum")
+put("CthirteenNeedPct", C1_NEED / 22e-6 * 100, "%.1f", "% of 22 uF")
+put("CthirteenProxyPct", c13[5.17] / 22e-6 * 100, "%.1f", "% of 22 uF, Murata proxy at 5.17 V")
+put("CthirteenSlack", (1 - C1_NEED / c13[5.17]) * 100, "%.0f", "% less than the proxy the part may keep")
+put("TpsIout", TPS_IOUT, "%.0f", "A TPS62932 rating (SLUSEA4D 8.3)")
+put("CbypFiveW", cworst(CB["GRM155R71C104KA88"][5.17]) * 1e9, "%.0f", "nF, a 100 nF 16 V 0402 at 5.17 V worst (C79)")
+put("CbypFive", CB["GRM155R71C104KA88"][5.17] * 1e9, "%.1f", "nF at 5.17 V, 25 C")
 dv_c = R["dw"] / (8 * F_LO * COUT_W)
 dv_esr = R["dw"] * ESR13 / 2
 put("dVc", dv_c * 1e3, "%.1f", "mV p-p (eq. 20)")
@@ -407,14 +418,27 @@ put("UvloInt", UVLO_RISE_MAX, "%.1f")
 
 section("U2 soft start and inrush")
 CSS = put("Css", 10.0, "%.0f", "nF") * 1e-9
+# C20 (Murata GRM155R71H103KA88D): tolerance letter K = +/-10 % (DATASHEET, Murata part-number code). Corners
+# (review S5, 13 Dec 2026): shortest ramp with the block's worst capacitance, cworst() = C (1 - 10 %) (1 - 15 % X7R
+# temperature) (1 - 5 % ageing), and the largest I_SS; longest ramp with C +10 % and the smallest I_SS. DC bias at
+# 0.8 V on a 50 V part is neglected.
+CSS_LO = put("CssLo", cworst(CSS) * 1e9, "%.2f", "nF C20 worst low") * 1e-9
+CSS_HI = put("CssHi", CSS * (1 + TOL_K) * 1e9, "%.1f", "nF C20 +10 %") * 1e-9
 TSS = put("tss", CSS * VFB_NOM / ISS_NOM * 1e3, "%.2f", "ms (eq. 6)") / 1e3
-TSS_MIN = put("tssMin", CSS * VFB_NOM / ISS_MAX * 1e3, "%.2f", "ms") / 1e3
-put("tssMax", CSS * VFB_NOM / ISS_MIN * 1e3, "%.2f", "ms")
+TSS_MIN = put("tssMin", CSS_LO * VFB_NOM / ISS_MAX * 1e3, "%.2f", "ms") / 1e3
+put("tssMax", CSS_HI * VFB_NOM / ISS_MIN * 1e3, "%.2f", "ms")
+put("tssMinNom", CSS * VFB_NOM / ISS_MAX * 1e3, "%.2f", "ms, nominal C20 (as until 13 Dec 2026)")
+put("tssMaxNom", CSS * VFB_NOM / ISS_MIN * 1e3, "%.2f", "ms, nominal C20")
+put("IssMin", ISS_MIN * 1e6, "%.1f"); put("IssMax", ISS_MAX * 1e6, "%.1f")
 put("CssMin", CSS_MIN * 1e9, "%.1f")
 C_AUX = 10e-6   # ASSUMED AUX device capacitance
-C5_0V = 2 * c13[0.0] + CB["GRM188R71A225KE15"][0.0] + 0.1e-6   # C13, C21, new C14, C70
+# +5V at 0 V: C13, C21, C14, C70, and U9's C79 (IN) and C80 (OUT, on +5V_AUX; counted, since U9 is enabled from the
+# start). 100 nF parts at nominal; C80 (Cal-Chip 1 uF 10 V 0402) by its Murata proxy at 0 V.
+C5_0V = (2 * c13[0.0] + CB["GRM188R71A225KE15"][0.0] + 0.1e-6       # C13, C21, C14, C70
+         + 0.1e-6 + CB["GRM155Z71A105KE01"][0.0])                    # C79, C80 (added 13 Dec 2026, review S5)
 put("Caux", C_AUX * 1e6, "%.0f")
 put("Cfivezero", C5_0V * 1e6, "%.1f", "uF on +5V at 0 V")
+put("Cauxbyp", (0.1e-6 + CB["GRM155Z71A105KE01"][0.0]) * 1e6, "%.2f", "uF C79 + C80 at 0 V")
 SLOPE = VOUT5 / TSS_MIN
 put("slope", SLOPE * 1e-6 * 1e3, "%.2f", "mV/us fastest 5 V ramp")
 inr5 = (C5_0V + C_AUX) * SLOPE

@@ -36,3 +36,11 @@
 	(layer outer)
 	(condition "A.NetClass == 'HV_60V' && A.Net != B.Net && (A.memberOfFootprint('J1') || A.memberOfFootprint('J2') || B.memberOfFootprint('J1') || B.memberOfFootprint('J2'))")
 	(constraint clearance (min 0.6mm)))
+# The same at the other parts hardware/fab/README.md masks from the coating (review 13 Dec 2026, F3): the phase-wire
+# pads J10-J12 and the motor thermistor connector J5. 'J1?' matches J10-J19 only. U7 (encoder) is masked too, but a
+# PHC via sits 0.425 mm from its unused pin 9 and cannot move without re-routing U4's fan-out, so U7's west pad row
+# (pins 8-10) stays coated (owner, 13 Dec 2026; hardware/fab/README.md step 5) and U7 is not in this rule.
+(rule "60 V uncoated: phase pads and J5 (D5)"
+	(layer outer)
+	(condition "A.NetClass == 'HV_60V' && A.Net != B.Net && (A.memberOfFootprint('J1?') || A.memberOfFootprint('J5') || B.memberOfFootprint('J1?') || B.memberOfFootprint('J5'))")
+	(constraint clearance (min 0.6mm)))

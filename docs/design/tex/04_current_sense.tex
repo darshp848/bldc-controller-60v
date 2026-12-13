@@ -40,10 +40,11 @@ SNB. Firmware computes $i_B = -(i_A + i_C)$.
 Ref & Part & Nets (BOARD line) & Job \\
 \midrule
 RS1, RS3 & 0.5 m$\Omega$, Bourns CSS2H-2512R-L500FE, 2512 & LSA/LSC to GND; taps SPA/SNA, SPC/SNC (l.181--187) & turn the low-side current of phases A and C into a voltage \\
-U4 CSA A, C & DRV8353FSRTAR, pins 9/10 $\to$ 23 and 19/20 $\to$ 21 & SPA, SNA, SOA; SPC, SNC, SOC (l.203--206) & amplify the shunt voltage by $G$ around VREF/2 \\
-U4 CSA B & pins 12/11 $\to$ 22 & SPB = SNB = GND, SOB (l.204, 206) & unused; its output reads its own offset \\
-C47 & 100 nF, 0402 X7R & +3V3A at U4 VREF, pin 24 (l.199, 226) & VREF bypass; VREF also sets the output bias VREF/2 \\
-C48, C49, C50 & 470 pF, 0402 C0G, Murata GRM1555C1H471JA01D & SOA, SOB, SOC to GND (l.230--232) & charge for the ADC sample capacitor; no series resistor \\
+U4 CSA A, C & DRV8353FSRTAR, pins 9/10 $\to$ 23 and 19/20 $\to$ 21 & SPA, SNA, SOA\_DRV; SPC, SNC, SOC\_DRV (l.232--235) & amplify the shunt voltage by $G$ around VREF/2 \\
+U4 CSA B & pins 12/11 $\to$ 22 & SPB = SNB = GND, SOB\_DRV (l.233, 235) & unused; its output reads its own offset \\
+C47 & 100 nF, 0402 X7R & +3V3A at U4 VREF, pin 24 (l.228, 255) & VREF bypass; VREF also sets the output bias VREF/2 \\
+R43, R44, R45 & \csRf~$\Omega$ 1 \%, 0402, Panasonic ERJ-2RKF47R0X & SOA\_DRV to SOA, SOB\_DRV to SOB, SOC\_DRV to SOC, at U4 pins 23/22/21 (l.261--263) & isolate the amplifier from C48--C50 \\
+C48, C49, C50 & 470 pF, 0402 C0G, Murata GRM1555C1H471JA01D & SOA, SOB, SOC to GND, behind R43--R45 (l.264--267); \csdCfortyEight, \csdCfortyNine, \csdCfifty~mm from U5 pins 8, 9, 10 & charge for the ADC sample capacitor \\
 U5 & STM32G491CCT6, LQFP-48 & SOA, SOB, SOC on pins 8, 9, 10 (PA0, PA1, PA2); VREF+ pin 20 = +3V3A (l.241--243) & 12-bit ADC \\
 \bottomrule
 \end{tabular}
@@ -75,10 +76,10 @@ Error at the \csIcmd\ A peak, zero-cal / zero- and gain-cal & \csachZcCmd\ / \cs
 Duty cap on A, C at 50 kHz, $G=\csGfw$, sample at the PWM centre & \cscapFwC\ \% & & not used \\
 Same, late trigger (adopted) & \cscapFw\ \% & sets the usable modulation (O12) & \ok \\
 Usable modulation & \cscapFw\ \% of the SVPWM limit & \csmusable\ (R4, ASSUMED) & \bad: R4 lowered (O12) \\
-Load on each SOx output & \csCf\ pF (\csCratio$\times$), no series R & 60 pF, the only load TI characterises & \bad \\
+Load on each SOx output & \csCf\ pF (\csCratio$\times$) behind \csRf~$\Omega$ (R43--R45, fitted) & 60 pF, the only load TI characterises & \ok\ (isolated by R43--R45) \\
 SOx current to slew \csCf\ pF at \csSR\ V/$\mu$s & \csIload\ mA & \csIso\ mA ($I_{SO}$, rec.\ max) & \marg \\
-ADC kick recovery with the proposed \csRf\ $\Omega$ & \cstneed\ ns & \csts\ ns sample time & \ok \\
-Proposed \csRf\ $\Omega$ against $R_{AIN}$ max & \csRf\ $\Omega$ & \csRainMax\ $\Omega$ (shortest sample) & \ok \\
+ADC kick recovery with \csRf\ $\Omega$ & \cstneed\ ns & \csts\ ns sample time & \ok \\
+\csRf\ $\Omega$ (R43--R45) against $R_{AIN}$ max & \csRf\ $\Omega$ & \csRainMax\ $\Omega$ (shortest sample) & \ok \\
 Dual simultaneous sampling of SOA and SOC & ADC2\_IN1 + ADC1\_IN3 & both on fast channels, different ADCs & \ok \\
 Magnetic pick-up at the sample instant, A / C & \csIsampA\ / \csIsampC\ mA & \csoffCalTwenty\ A residual offset & \ok \\
 Bias-current error from unequal sense traces & \csIbiaserr\ mA & \csoffCalTwenty\ A & \ok \\
@@ -158,7 +159,9 @@ Switch-node edge time & \cstedge\ ns & \asm & block 02 sets IDRIVE \\
 FET $R_{DS(on)}$, 10 V & \csRdsTyp\ typ, \csRdsMax\ max m$\Omega$ & \ds & Infineon ISC022N10NM6 Rev.\ 2.1, Table 4 \\
 FET $R_{DS(on)}$, 8 V & \csRdsTypEight\ typ, \csRdsMaxEight\ max m$\Omega$ & \ds & as above \\
 $R_{DS(on)}$ factor at 150 / $-$40 $^\circ$C & \csKhot\ / \csKcold & \ds & ISC022N10NM6 Diagram 9 (linear axes), traced from the vector path \\
-Sense-trace geometry & see section \ref{sec:route} & \brd & better-md80.kicad\_pcb; stack-up 70 $\mu$m on every layer (O5) \\
+Sense-trace geometry & see section \ref{sec:route} & \brd & better-md80.kicad\_pcb \\
+Stack-up: copper; dielectrics F--In1 \ldots\ In4--B & \cstcu\ mm on every layer (O5); \csdielOne, \csdielTwo, \csdielThree, \csdielFour, \csdielFive\ mm & \brd & the \texttt{(stackup ...)} block saved in better-md80.kicad\_pcb (written by tools/stackup.py), read by the script \\
+SOx capacitor to U5 pin, C48 / C49 / C50 & \csdCfortyEight\ / \csdCfortyNine\ / \csdCfifty\ mm & \brd & better-md80.kicad\_pcb at c8ca438, KiCad python, capacitor signal pad to U5 pad centre (pins 8, 9, 10) \\
 \bottomrule
 \end{longtable}
 }
@@ -531,9 +534,12 @@ section~\ref{sec:trip}). The review's statement is confirmed.
 \section{SOx output filter: C48--C50}
 \label{sec:filter}
 
-\textbf{The board.} C48, C49 and C50 (470~pF C0G) connect straight from SOA, SOB and SOC to GND, with no resistor
-(BOARD l.230--232). C48 sits \cslCfourEightU~mm of trace from U4 and \cslCfourEightM~mm from U5. The design.py note ``at MCU pin'' is not what
-the layout shows.
+\textbf{The board.} U4's outputs (pins 23/22/21, nets SOA\_DRV, SOB\_DRV, SOC\_DRV) go through R43, R44 and R45
+(\csRf~$\Omega$, at U4) to SOA, SOB and SOC. C48, C49 and C50 (470~pF C0G) sit on SOA, SOB and SOC to GND, behind the
+resistors (BOARD l.261--267; change list \S3). Measured from each capacitor's signal pad to the centre of its U5 pin:
+C48 \csdCfortyEight~mm (pin 8), C49 \csdCfortyNine~mm (pin 9), C50 \csdCfifty~mm (pin 10). The first version of this
+note found the capacitors straight on U4's outputs with no resistor, nearer U4 than U5; the rest of this section is
+the reason for the change.
 
 \textbf{What TI characterises.} The only load TI states for the SOx outputs is the test condition ``60-pF load'' on the
 output slew rate (10~V/$\mu$s) and on the unity-gain bandwidth (10~MHz) (SLVSFV1B \S7.5, p.12). TI states no maximum
@@ -547,8 +553,8 @@ it cannot be shown from the datasheet, and at $G=5$ the crossover is \csxoverrat
 Marginal.
 \end{itemize}
 
-\textbf{Proposed: R43, R44, R45 = \csRf~$\Omega$ in series}, between U4 pins 23/22/21 and C48/C49/C50. Keep
-C48--C50 at 470~pF, moved to U5's pins. The resistor isolates the amplifier from the capacitor above a few MHz. The
+\textbf{Fitted: R43, R44, R45 = \csRf~$\Omega$ in series}, between U4 pins 23/22/21 and C48/C49/C50. C48--C50 stay
+at 470~pF, now at U5's pins (distances above). The resistor isolates the amplifier from the capacitor above a few MHz. The
 capacitor still holds charge for the ADC's sampling capacitor.
 
 \[
@@ -604,7 +610,16 @@ side 0.35~mm apart on In3 for about 10~mm, and on different layers 0.5~mm apart 
 \end{itemize}
 
 The loop each pair encloses, closed through its shunt, is computed as a vector area, $\vec A = \tfrac12\sum
-\vec r_i\times\vec r_{i+1}$, over the actual track corners with each layer at its copper height:
+\vec r_i\times\vec r_{i+1}$, over the actual track corners with each layer at the centre height of its copper. The
+heights come from the stack-up saved in the board file: \cstcu~mm copper on every layer, dielectrics \csdielOne,
+\csdielTwo, \csdielThree, \csdielFour\ and \csdielFive~mm from the top. Measured down from the top of F.Cu:
+\[
+z_F = \tfrac12\,\cstcu = \cszF,\quad
+z_{In2} = \cstcu + \csdielOne + \cstcu + \csdielTwo + \tfrac12\,\cstcu = \cszIntwo,\quad
+z_{In3} = z_{In2} + \tfrac12\,\cstcu + \csdielThree + \tfrac12\,\cstcu = \cszInthree\unit{mm},
+\]
+so F.Cu to In2 is \cszFtwo~mm and In2 to In3 \cszTwothree~mm. The first version of this note used the earlier
+stack-up (35~$\mu$m inner copper, 0.45~mm middle dielectric): \cszFtwoOld\ and \cszTwothreeOld~mm.
 
 \begin{center}
 \small
@@ -618,19 +633,22 @@ Phase C (SPC/SNC) & \csCxy\ mm$^2$ & \csCvert\ mm$^2$ \\
 \end{tabular}
 \end{center}
 
-Phase A's stacked run keeps its loop small. Its two layer crossings cancel most of the upright area. \textbf{Phase C
-encloses \csACratio\ times more.}
+Phase A's stacked run keeps its flat loop small. Its upright area is \csAvert~mm$^2$, \csAvertFrac~\% of the flat
+area; with the earlier stack-up it was \csAvertOld~mm$^2$, so the layer crossings no longer cancel most of it. Phase
+C's upright area is \csCvert~mm$^2$ (\csCvertOld~mm$^2$ before). \textbf{Phase C's flat loop is \csACratio\ times
+phase A's.}
 
 Estimate of the induced error. Take the field of a straight switched-current path $d = \csdsrc$~mm away (ASSUMED) as
 uniform over the loop: $V = A\,\frac{\mu_0}{2\pi d}\,\frac{di}{dt}$.
 \begin{itemize}
-\item At the switching edges: \csVedgeA~mV (A) and \csVedgeC~mV (C) per A/ns. These are spikes of tens of ns, long
-before the sample, but they can exceed the 0.3~V input range. The amplifier's recovery from them is not specified
+\item At the switching edges: \csVedgeA~mV (A) and \csVedgeC~mV (C) per A/ns. A horizontal field of the same strength
+through the upright areas gives \csVedgevertA~mV (A) and \csVedgevertC~mV (C) per A/ns, so the flat areas set the
+pick-up. These are spikes of tens of ns, long before the sample, but they can exceed the 0.3~V input range. The amplifier's recovery from them is not specified
 (see the settling section).
 \item At the sample instant the only slope is the ripple, about \csripslope~A/$\mu$s (\csVph~V across \csLph~$\mu$H, the
 AK70-10 example): \csVsampA~$\mu$V = \csIsampA~mA (A), \csVsampC~$\mu$V = \csIsampC~mA (C). Both are small against
 the \csoffCalTwenty~A residual offset.
-\item Capacitive: SNA over VBUS couples about \csCSNA~pF (0.2~mm core, $\varepsilon_r$ 4.5 ASSUMED). Its current flows
+\item Capacitive: SNA over VBUS couples about \csCSNA~pF (\csdielFour~mm core, $\varepsilon_r$ 4.5 ASSUMED). Its current flows
 to the shunt through the \csRSNA~m$\Omega$ trace: \csVcapSNA~$\mu$V per V/ns of bus edge. Negligible.
 \item The driver's input bias current (250~$\mu$A max) through the unequal trace resistances (SPA \csRSPA~m$\Omega$,
 SNA \csRSNA~m$\Omega$, 2~oz copper on every layer per the board file) gives \csVbiaserr~$\mu$V = \csIbiaserr~mA. Negligible.
@@ -717,7 +735,7 @@ SNA (In3 over VBUS) and SPA (In2 under GND) split across planes & layout confirm
 ADC mapping allows dual simultaneous SOA/SOC & confirmed & only as ADC1 = SOC (IN3), ADC2 = SOA (IN1) \\
 CSA range: gain 20 gives $\pm$140 A & nominal confirmed & worst case \csrngwTwenty~A: short of the \csInRms~A rms benchmark, \csrngMarg~$\times$ the derated trip's \csItripHi~A \\
 Shunt: CSS2H power and land pattern fine & mostly confirmed & land pattern yes; power fine for the amplitude reading, marginal for rms at P3 \\
-SO lines routing fine & confirmed & \cslSO~mm each, F.Cu, no vias; C48--C50 nearer U4 than U5 \\
+SO lines routing fine & confirmed & \cslSO~mm each, F.Cu, no vias; C48--C50 were then nearer U4 than U5. Now behind R43--R45 at U5, \csdCfortyEight--\csdCfortyNine~mm from its pins \\
 firmware.md VDS\_LVL 0.45 V not a register value & confirmed & 0.4 or 0.5 V; the code is now block 02's, set from the \csItrip~A trip \\
 \bottomrule
 \end{longtable}
@@ -726,10 +744,12 @@ firmware.md VDS\_LVL 0.45 V not a register value & confirmed & 0.4 or 0.5 V; the
 \section*{Changes this note calls for}
 
 \begin{enumerate}
-\item \textbf{Add R43, R44, R45: 47 $\Omega$, 1 \%, 0402, Panasonic ERJ-2RKF47R0X}, in series from U4 pins 23/22/21
-to C48/C49/C50, resistors at U4, capacitors at U5 pins 8/9/10. C48--C50 stay 470~pF (GRM1555C1H471JA01D). Governing
+\item \textbf{R43, R44, R45: 47 $\Omega$, 1 \%, 0402, Panasonic ERJ-2RKF47R0X} (done, change list \S3), in series
+from U4 pins 23/22/21 (SOA\_DRV, SOB\_DRV, SOC\_DRV) to C48/C49/C50, resistors at U4, capacitors at U5 pins 8/9/10
+(\csdCfortyEight, \csdCfortyNine, \csdCfifty~mm). C48--C50 stay 470~pF (GRM1555C1H471JA01D). Governing
 equations: $t_{need} = \tau\ln(\Delta V/0.5\,\text{LSB})$ and $R \le R_{AIN,max}$ (section~\ref{sec:filter}).
-DigiKey stock 203\,872 on 11 Dec 2026, active. This needs a new net (e.g.\ SOA\_DRV) on each line.
+DigiKey stock 203\,872 on 11 Dec 2026, active. On the next layout pass, move C50 closer to U5 pin 10 if routing
+allows.
 \item \textbf{docs/firmware.md:}
  \begin{itemize}
  \item CSA\_GAIN = \csGfw~V/V (section~\ref{sec:trip}).
@@ -746,7 +766,8 @@ DigiKey stock 203\,872 on 11 Dec 2026, active. This needs a new net (e.g.\ SOA\_
 section~\ref{sec:o11}.
 \item \textbf{Layout:} route SPC/SNC stacked on adjacent layers like phase A to cut its loop from \csCxy~mm$^2$ to
 about \csAxy~mm$^2$. Low priority.
-\item \textbf{design.py:} the C48 note says ``at MCU pin''; the layout places it near U4. Correct it with change 1.
+\item \textbf{design.py:} the C48--C50 notes say ``at U5 pin 8/9/10''; give the measured distances
+(\csdCfortyEight, \csdCfortyNine, \csdCfifty~mm).
 \end{enumerate}
 
 \section*{Not covered}

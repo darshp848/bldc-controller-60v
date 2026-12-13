@@ -8,7 +8,9 @@
 2. Gerbers (6 copper layers, mask, paste for the stencil, silk, Edge.Cuts) and Excellon drill (PTH and NPTH in
    separate files), zipped for upload: better-md80_jlc_gerbers.zip. Fails if a copper layer has no filled region.
 3. Hand-assembly BOM (better-md80_hand_bom.csv): one line per value + footprint + MPN, with the top and bottom
-   designators split, so each side can be pasted and placed from its own column. Lines without an MPN are counted.
+   designators split by the footprint's layer, so each side can be pasted and placed from its own column. Footprints
+   that are not placed as parts (not in the pos file: J6, MECH1) go to a "Not placed" column with their side in
+   brackets. Lines without an MPN are counted.
 4. Placement file (better-md80_pos.csv) and assembly drawings per side (assembly_top.pdf, assembly_bottom.pdf,
    bottom mirrored as seen when the board is flipped).
 """
@@ -22,6 +24,9 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sexp  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HW = os.path.join(ROOT, "hardware")
@@ -80,10 +85,29 @@ def gerbers(pcb):
     return files, z
 
 
+def footprint_sides(pcb):
+    """Side of every footprint from its own layer in the board file (F.Cu top, B.Cu bottom)."""
+    board = sexp.parse(open(pcb, encoding="utf-8").read())
+    sides = {}
+    for fp in (n for n in board if isinstance(n, list) and n and n[0] == "footprint"):
+        layer = next(x[1] for x in fp if isinstance(x, list) and x and x[0] == "layer")
+        ref = next(x[2] for x in fp if isinstance(x, list) and len(x) > 2 and x[0] == "property"
+                   and x[1] == "Reference")
+        sides[ref] = {"F.Cu": "top", "B.Cu": "bottom"}[layer]
+    return sides
+
+
 def bom_and_pos(pcb):
     pos = os.path.join(OUT, NAME + "_pos.csv")
     cli("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both", "-o", pos, pcb)
-    side = {r["Ref"]: r["Side"] for r in csv.DictReader(open(pos, encoding="utf-8"))}
+    placed = {r["Ref"]: r["Side"] for r in csv.DictReader(open(pos, encoding="utf-8"))}
+    # The side comes from the footprint's layer. The pos file only lists footprints that are placed as parts; those
+    # marked "exclude from position files" (J6, a Tag-Connect pad pattern; MECH1, the holes) are not in it and go to
+    # the "Not placed" column with their side in brackets, so they are never read as parts for the bottom.
+    side = footprint_sides(pcb)
+    wrong = sorted(r for r, s in placed.items() if side.get(r) != s)
+    if wrong:
+        sys.exit("pos file side differs from the footprint layer: %s" % ", ".join(wrong))
     raw = os.path.join(tempfile.mkdtemp(prefix="bom_"), "bom.csv")
     cli("sch", "export", "bom", "--fields", "Reference,Value,Footprint,MPN,${DNP},Note",
         "--labels", "Ref,Value,Footprint,MPN,DNP,Note", "--group-by", "", "--ref-range-delimiter", "",
@@ -92,8 +116,11 @@ def bom_and_pos(pcb):
     for r in csv.DictReader(open(raw, encoding="utf-8")):
         key = (r["Value"], r["Footprint"].split(":")[-1], r["MPN"], r["DNP"])
         e = lines.setdefault(key, dict(top=[], bottom=[], other=[], note=set()))
-        s = side.get(r["Ref"])
-        (e["top"] if s == "top" else e["bottom"] if s == "bottom" else e["other"]).append(r["Ref"])
+        ref = r["Ref"]
+        if ref in placed:
+            e[side[ref]].append(ref)
+        else:
+            e["other"].append("%s (%s)" % (ref, side.get(ref, "n/a")))
         if r["Note"]:
             e["note"].add(r["Note"])
 
@@ -105,14 +132,14 @@ def bom_and_pos(pcb):
     no_mpn = 0
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["Qty", "Top", "Bottom", "Value", "MPN", "Footprint", "DNP", "Note"])
+        w.writerow(["Qty", "Top", "Bottom", "Not placed", "Value", "MPN", "Footprint", "DNP", "Note"])
         for (val, fp, mpn, dnp), e in sorted(lines.items(), key=lambda kv: nat(sorted(
                 kv[1]["top"] + kv[1]["bottom"] + kv[1]["other"], key=nat)[0])):
             n = len(e["top"]) + len(e["bottom"]) + len(e["other"])
             if not mpn and not dnp:
                 no_mpn += 1
-            w.writerow([n, " ".join(sorted(e["top"], key=nat)), " ".join(sorted(e["bottom"] + e["other"], key=nat)),
-                        val, mpn, fp, dnp, "; ".join(sorted(e["note"]))])
+            w.writerow([n, " ".join(sorted(e["top"], key=nat)), " ".join(sorted(e["bottom"], key=nat)),
+                        " ".join(sorted(e["other"], key=nat)), val, mpn, fp, dnp, "; ".join(sorted(e["note"]))])
     return out, pos, no_mpn, len(lines)
 
 

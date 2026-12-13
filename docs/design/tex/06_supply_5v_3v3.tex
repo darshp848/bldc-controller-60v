@@ -81,7 +81,7 @@ Inductor peak at \rlIdes\ A, worst L and $f$ & \rlIpk\ A & \rlIhsMin\ A (HS limi
 L2 $I_{sat}$ (30 \%) against the HS limit max & \rlIsatThirty\ A & \rlIhsMax\ A & \ok \\
 L2 height (bottom side) & \rlLH\ mm & \rlhBot\ mm & \ok \\
 Ripple ratio $K$ at \rlVinMax\ / \rlVinLo\ V & \rlKnom\ / \rlKmin\ \% of 2 A & 20--60 \%; $\geq$ 10 \% & \ok \\
-Output capacitance, two 22 $\mu$F, worst & \rlCoutW\ $\mu$F & \rlCtabMin\ $\mu$F min.\ effective (TI Table 10-2) & \ok \\
+Output capacitance, two 22 $\mu$F, worst (Murata proxy for the Cal-Chip part) & \rlCoutW\ $\mu$F & \rlCtabMin\ $\mu$F min.\ effective (TI Table 10-2) & \ok{} if the Cal-Chip part keeps $\ge$ \rlCthirteenNeed\ $\mu$F at 5.17 V \\
 Output capacitance, C13 alone (as built), worst & \rlCthirteenW\ $\mu$F & \rlCtabMin\ $\mu$F & \bad \\
 +5V ripple, PWM / PFM, worst & \rlrippFive\ / \rldVpfm\ mV p-p & 0.5 \% of 5 V (\asm) & \ok \\
 Input capacitance at \rlVinMax\ V, worst (proxy) & \rlCtwelveW\ $\mu$F + \rlChfW\ nF; \rldVin\ mV p-p & TI example 400 mV & \ok \\
@@ -136,6 +136,7 @@ TPS62932 min.\ on / off time & \rltonMin\ / \rltoffMin\ ns; max duty \rlDmax\ \%
 TPS62932 EN & rise \rlVenRise\ (max \rlVenRiseMax) V; fall \rlVenFall\ (min \rlVenFallMin) V; $I_p$ \rlIp, $I_h$ \rlIh\ $\mu$A & \ds & SLUSEA4D p.6; eq.\ 3--5 p.21 \\
 EN pull-up current tolerance & $\pm$\rlIpTol\ \% & \asm & TI gives typical values only \\
 TPS62932 soft start & 4.5 / 5.5 / 6.5 $\mu$A; $C_{SS}\geq$ \rlCssMin\ nF & \ds & SLUSEA4D p.7, p.4; eq.\ 6 \\
+C20 tolerance & $\pm$10 \% & \ds & Murata part-number code (GRM155R71H103KA88D, letter K) \\
 TPS62932 LC at 5 V, 1.2 MHz & \rlLtab\ $\mu$H; $C_{eff}$ \rlCtabTyp\ typ, \rlCtabMin\ $\mu$F min & \ds & SLUSEA4D Table 10-2 p.32 \\
 TPS62932 $\theta_{JA}$ & \rlthEvmTps\ (EVM) / \rlthJedecTps\ (JEDEC) $^\circ$C/W & \ds & SLUSEA4D 8.4 p.6 \\
 TPS6293x efficiency & Fig.\ 8-21 (TPS62932, 5 V, 500 kHz); 8-18 / 8-19 (3.3 V, 500 / 1200 kHz) & \ds & SLUSEA4D pp.11--12, traced from the vector paths by script \\
@@ -293,6 +294,20 @@ GRM21BZ71A226ME15) holds \rlCthirteenFive\ $\mu$F at 5.0 V and \rlCthirteenHi\ $
 in parallel} (C13 and a new C21, same part) give \rlCoutW\ $\mu$F worst and \rlCoutN\ $\mu$F nominal, matching TI's
 typical value. The second 22 $\mu$F is therefore kept, now as a requirement of the new buck.
 
+\textbf{These values rest on another maker's curve.} C13 and C21 are Cal-Chip GMC21X7R226M10NT. No Cal-Chip DC-bias
+curve was available, so the Murata GRM21BZ71A226ME15 curve (same value, voltage, size and dielectric) stands in for it
+(\asm{} proxy). Different makers' 0805 22 $\mu$F 10 V parts can keep quite different fractions at 5 V, and how far the
+Cal-Chip part differs is not known. The margin depends on it, so here is the break-even: two worst-case parts give the
+\rlCtabMin\ $\mu$F minimum if each keeps at least
+\[
+C_{5.17\,V} \ge \frac{\rlCtabMin\unit{\mu F}}{2\times0.8\times0.85\times0.95} = \rlCthirteenNeed\unit{\mu F}
+\ (\rlCthirteenNeedPct\ \%\ \text{of } 22\unit{\mu F})
+\]
+at \rlVfiveHi\ V, against the proxy's \rlCthirteenHi\ $\mu$F (\rlCthirteenProxyPct\ \%). The check passes as long as the
+Cal-Chip part keeps at most about \rlCthirteenSlack\ \% less capacitance at 5 V than the Murata part; beyond that it
+fails. The Cal-Chip curve,
+or fitting the characterised Murata part, would close this (open item below).
+
 Ripple at \rlVinMax\ V, worst parts (eq.\ 20, 19):
 \begin{gather*}
 \Delta V_C = \frac{\Delta I_L}{8 f_{SW} C_{OUT}} = \rldVc\unit{mV},\qquad \Delta V_{ESR} = \Delta I_L\,R_{ESR} = \rldVesr\unit{mV};\\
@@ -355,11 +370,19 @@ The typical start sits a little under 8 V so that the worst case keeps margin to
 
 \section{U2: soft start and efficiency}
 
-\textbf{Soft start} (eq.\ 6): $t_{SS} = C_{SS} V_{REF}/I_{SS}$ = \rlCss\ nF $\times$ 0.8 V / 5.5 $\mu$A = \rltss\ ms
-(\rltssMin--\rltssMax\ ms), above the \rlCssMin\ nF minimum: Murata GRM155R71H103KA88D, already on the BOM. The
-fastest ramp is \rlslope\ mV/$\mu$s. Inrush into +5V, \rlCfivezero\ $\mu$F at 0 V plus an assumed \rlCaux\ $\mu$F AUX
-device, is \rlIinrfive\ mA; U3 follows the ramp and draws \rlIinrthree\ mA for +3V3. Together \rlItotstart\ mA, well
-under the \rlIhsMin\ A limit.
+\textbf{Soft start} (eq.\ 6): $t_{SS} = C_{SS} V_{REF}/I_{SS}$ = \rlCss\ nF $\times$ 0.8 V / 5.5 $\mu$A = \rltss\ ms,
+with C20 = Murata GRM155R71H103KA88D, already on the BOM. The corners take C20's tolerance ($\pm$10 \%, letter K) as well
+as $I_{SS}$ (\rlIssMin--\rlIssMax\ $\mu$A). Shortest: C20 at this note's worst low value, $10\times0.9\times0.85\times0.95$ =
+\rlCssLo\ nF, still above the \rlCssMin\ nF minimum; longest: \rlCssHi\ nF:
+\[
+t_{SS} = \frac{\rlCssLo\unit{nF}\times0.8\unit{V}}{\rlIssMax\unit{\mu A}} = \rltssMin\unit{ms}\quad\text{to}\quad
+\frac{\rlCssHi\unit{nF}\times0.8\unit{V}}{\rlIssMin\unit{\mu A}} = \rltssMax\unit{ms}
+\]
+(\rltssMinNom--\rltssMaxNom\ ms with C20 at nominal, as this note had it until 13 Dec 2026). The fastest ramp is
+$5\unit{V}/t_{SS,min}$ = \rlslope\ mV/$\mu$s. Inrush into +5V, \rlCfivezero\ $\mu$F at 0 V (C13, C21, C14, C70, and
+U9's C79 and C80, \rlCauxbyp\ $\mu$F, since U9 is on from the start) plus an assumed \rlCaux\ $\mu$F AUX device, is
+\rlIinrfive\ mA; U3 follows the ramp and draws \rlIinrthree\ mA for +3V3. Together \rlItotstart\ mA, well under the
+\rlIhsMin\ A limit and U2's \rlTpsIout\ A rating.
 
 \textbf{Efficiency and dissipation.}\label{sec:eff} TI has no TPS62932 5 V curve at 1.2 MHz. The loss is built from
 three traced curves (vector paths, by script): Fig.\ 8-21 (TPS62932, 5 V, 500 kHz) gives the loss at 500 kHz, and the

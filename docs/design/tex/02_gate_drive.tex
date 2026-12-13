@@ -41,7 +41,7 @@ C40, C41 & VM bulk ($10\unit{\mu F}$ today; three $10\unit{\mu F}$ 50 V proposed
 C43 & Charge-pump flying capacitor, CPH--CPL, $47\unit{nF}$ $100\unit{V}$. \\
 C44 & Charge-pump storage capacitor, VCP--VDRAIN, $1\unit{\mu F}$ $25\unit{V}$. Supplies each high-side turn-on. \\
 C45 & Low-side regulator (VGLS) capacitor, $1\unit{\mu F}$ $25\unit{V}$. Supplies each low-side turn-on. \\
-R82, C76 & VDRAIN network: $22\unit{\Omega}$ from VBUS, $2.2\unit{\mu F}$ $100\unit{V}$ to GND. VDRAIN is the high-side VDS-monitor reference and the charge-pump reference. \\
+R82, C76 & VDRAIN network: $\gdRnew\unit{\Omega}$ from VBUS, $\gdCnew\unit{nF}$ C0G $100\unit{V}$ to GND (13 Dec 2026; $22\unit{\Omega}$ / $2.2\unit{\mu F}$ at 85cb311, then $1\unit{\Omega}$ / $47\unit{nF}$). VDRAIN is the high-side VDS-monitor reference and the charge-pump reference. \\
 C46 & DVDD (internal 5 V regulator) capacitor, $1\unit{\mu F}$ $10\unit{V}$ 0402. \\
 R40, R41 & Open-drain pull-ups to +3V3: nFAULT ($10\unit{k\Omega}$) and SDO / DRV\_MISO ($10\unit{k\Omega}$). \\
 R42 & ENABLE pull-down, $100\unit{k\Omega}$: keeps the driver asleep while the MCU is in reset. \\
@@ -95,12 +95,14 @@ C44 / C45 droop per turn-on (40 \% of nominal C left) & $\gdDroopVcp$ / $\gdDroo
 \multicolumn{4}{@{}l}{\emph{VDRAIN (section \ref{s:vdrain})}} \\
 HS VDS-monitor offset, R82 $\times$ VDRAIN current (now) & $\gdOffNowTyp$--$\gdOffNowMax\unit{V}$ & $\le\gdErrBudget\unit{mV}$ & \bad \\
 HS VDS-monitor error from bus ripple (now) & $\pm\gdErrOldFifty\unit{V}$ & $\le\gdErrBudget\unit{mV}$ & \bad \\
-Same, proposed 1 $\Omega$ / 47 nF, DC + ripple & $\gdEtotNew\unit{mV}$ & $\le\gdErrBudget\unit{mV}$ & \ok \\
-SHx above VDRAIN, continuous (now) & $\gdShxContOld\unit{V}$ & 5 V & \ok \\
+Same, fitted $\gdRnew\unit{\Omega}$ / $\gdCnew\unit{nF}$, DC + ripple, block 03's $\gdRipPP\unit{V}$ p-p & $\gdEtotNew\unit{mV}$ (1 $\Omega$ / 47 nF: $\gdEtotPrev$) & $\le\gdErrBudget\unit{mV}$ & \gdEtotNewOk \\
+SHx above VDRAIN, continuous (85cb311 / fitted network) & $\gdShxContOldShort$ / $\gdShxContNew\unit{V}$ & 5 V & \gdShxContOldOk\ / \ok \\
 SHx above VDRAIN, LS turn-off spike (any RC) & $\gdShxLoA$--$\gdShxVC\unit{V}$ & 10 V for 200 ns & \marg \\
-VDRAIN slew, bus ripple (proposed) & $\le\gdSlewRipShort\unit{V/\mu s}$ & 2 V/\textmu s & \ok \\
+VDRAIN slew, bus ripple (any network that tracks it) & $\gdSlewRipHundred$ (1--2 m), $\gdSlewRipShort\unit{V/\mu s}$ (0.3 m) & 2 V/\textmu s & \gdSlewRipOk \\
 VDRAIN slew, hot-plug (now / proposed) & $\gdSlewHpOldShort$ / $\gdSlewHpShort\unit{V/\mu s}$ & 2 V/\textmu s & \bad\ (O7) \\
-VDRAIN slew, switching ringing (proposed) & $\approx\gdSlewSpikeNew\unit{V/\mu s}$ & 2 V/\textmu s & open (O8) \\
+VDRAIN slew, switching ringing (fitted) & $\approx\gdSlewSpikeNew\unit{V/\mu s}$ (was $\gdSlewSpikePrev$) & 2 V/\textmu s & open (O8) \\
+VDRAIN trace damping, 11.6 mm, $\gdCnew\unit{nF}$ / $\gdRnew\unit{\Omega}$ & $Q=\gdQtrNow$ & $\le 1$ & \gdQtrOk \\
+R82 average power, IDRIVEP 150 mA / 1 A code & $\gdPavg$ / $\gdPavgMax\unit{mW}$ & $\gdPrated\unit{mW}$ & \gdPavgOk\ (pulse curve not read) \\
 \multicolumn{4}{@{}l}{\emph{Drive strength and timing (sections \ref{s:idrive}, \ref{s:dt})}} \\
 Peak VDS at 60 V / 80 A, IDRIVE 150 / 300 mA (STUDY) & 78 V (87 V vendor model) & $\gdMarginRule\unit{V}$ & \ok \\
 SHx slew at turn-off, IDRIVEN 300 mA & $\gdDvdtOff\unit{V/ns}$ & 2 V/ns & \ok \\
@@ -112,9 +114,12 @@ Same with 2.2 $\Omega$ & $\gdQttMax$ & $\le 1$ & \ok \\
 Off-gate kick, 2.2 $\Omega$, IDRIVEP 150 mA & $\gdDvgTT\unit{V}$ & $\gdVthHot\unit{V}$ (V$_{th}$ min, 150 \textdegree C) & \ok \\
 \multicolumn{4}{@{}l}{\emph{Over-current monitor (section \ref{s:ocp})}} \\
 Firmware VDS\_LVL 0.45 V & not a code & 0.4 or 0.5 V & \bad \\
-No false trip at the derated peak, +16V: VDS\_LVL $\gdCodeN\unit{V}$ & $\gdVneedN\unit{V}$ at $\gdIvds\unit{A}$ & $\gdCodeNmin\unit{V}$ & \marg\ (\gdMargN\ \%) \\
-Same, low bus (VM $\gdVMBusW\unit{V}$): VDS\_LVL $\gdCodeLb\unit{V}$ & $\gdVneedLb\unit{V}$ at $\gdIvdsLb\unit{A}$ & $\gdCodeLbMin\unit{V}$ & \marg\ (\gdMargLb\ \%) \\
-Fault peak, OCP\_DEG 1 \textmu s: $\gdCodeN\unit{V}$ at 60 V / $\gdCodeLb\unit{V}$ at $\le\gdVbLbTrue\unit{V}$ & $\gdIpkNOne$ / $\gdIpkLbOne\unit{A}$ & $\gdIdpulse\unit{A}$ & \ok\ / \marg \\
+No false trip at the derated peak, +16V: VDS\_LVL $\gdCodeSet\unit{V}$ (firmware today) & $\gdVneedN\unit{V}$ at $\gdIvds\unit{A}$ & $\gdCodeSetMin\unit{V}$ & \gdSetOk\ ($\gdMargSet$ \%) \\
+Same, low bus (VM $\gdVMBusW\unit{V}$): VDS\_LVL $\gdCodeLbSet\unit{V}$ (firmware today) & $\gdVneedLb\unit{V}$ at $\gdIvdsLb\unit{A}$ & $\gdCodeLbSetMin\unit{V}$ & \gdLbSetOk\ ($\gdMargLbSet$ \%) \\
+Lowest code that rides through, normal / low bus & $\gdCodeN$ / $\gdCodeLb\unit{V}$ & minimum above $V_{need}$ & \gdMargNok\ ($\gdMargN$ \%) / \gdMargLbok\ ($\gdMargLb$ \%) \\
+Fault peak with those codes, OCP\_DEG 1 \textmu s: 60 V / $\le\gdVbLbTrue\unit{V}$ & $\gdIpkNOne$ / $\gdIpkLbOne\unit{A}$ & $\gdIdpulse\unit{A}$ & \gdIpkNokOne\ / \gdIpkLbokOne \\
+Same with the previous 1 $\Omega$ / 47 nF network & $\gdVneedNprev$ / $\gdVneedLbPrev\unit{V}$ & $\gdCodeSetMin$ / $\gdCodeLbSetMin\unit{V}$ & replaced ($\gdMargSetPrev$ / $\gdMargLbSetPrev$ \%) \\
+0.5 V code if the input current reaches $\gdIdcCmd\unit{A}$ (no firmware limit) & $\gdVneedNcmd\unit{V}$ & $\gdCodeSetMin\unit{V}$ & \gdSetCmdOk\ ($\gdMargSetCmd$ \%) \\
 Benchmark only: no false trip at 80 A / 113 A, +16V & $\gdVneedAmp$ / $\gdVneedRms\unit{V}$ & $\gdCodeMinAmp$ / $\gdCodeMinRms\unit{V}$ & superseded \\
 \multicolumn{4}{@{}l}{\emph{Firmware undervoltage trip, O13 (section \ref{s:uv})}} \\
 UV trip / restart (VBUS reading, calibrated) & $\gdVoffC$ / $\gdVonC\unit{V}$ & a true 12 V bus reads $\ge\gdTwelveC\unit{V}$ & \ok \\
@@ -176,11 +181,21 @@ Loop $L_{11}$ A / B / C (full board) & 3.57 / 2.28 / 3.53 nH & \study & simulati
 Shared (common-source) $M$ A / B / C & 1.53 / 0.27 / 1.14 nH & \study & simulation.md, rev C \\
 LS gate loop $L_{22}$ A / B / C & 16.9 / 18.6 / 21.7 nH & \study & simulation.md, rev C \\
 Double-pulse peaks, 60 V / 80 A & see section \ref{s:idrive} & \study & simulation.md; sim/out/double\_pulse\_revc\_*.txt \\
-Bus ripple, 48--50 kHz & $\gdRipPP\unit{V}$ p-p (1--2 m leads); $\gdRipPPShort\unit{V}$ (0.3 m) & \study & simulation.md, PWM table \\
+Bus ripple, 48 kHz, P1 (20 A rms), 48 V & $\gdRipPP\unit{V}$ p-p (1--2 m leads); $\gdRipPPShort\unit{V}$ (0.3 m) & \calc & block 03, STUDY-scaled ripple (\texttt{dlVstLongPOne}, \texttt{dlVstShortPOne}), read by the script. Was $\gdRipPPSim$ / $\gdRipPPShortSim\unit{V}$ (simulation.md PWM table: the example motors at their rated current) \\
+Bus ripple per A of phase amplitude, 48 V & $\gdVpa\unit{V}$ p-p/A & \calc & block 03 (\texttt{dlVpaDesFE}) \\
+Copper, R82's pickup to the HS drains (Q1 / Q3 / Q5), DC current from J1 & $\gdRpickA$ / $\gdRpickB$ / $\gdRpickC\unit{m\Omega}$ at 20 \textdegree C & \study & DC copper solve of the board file at c8ca438 (13 Dec 2026 review; 0.1 mm grid, 70 \textmu m copper, $1.72\times10^{-8}\,\Omega$m), top of the bracket \\
+Copper, HS source pins to the SHx pickup via (A / B / C) & $\gdRshxA$ / $\gdRshxB$ / $\gdRshxC\unit{m\Omega}$ at 20 \textdegree C & \study & same solve, 0.05 mm grid \\
+Copper, Q2 to RS1 (low side, phase A) & $\gdRlsCu\unit{m\Omega}$ at 20 \textdegree C & \study & same solve \\
+Copper temperature coefficient & $\gdAlphaCu$/K & \pub & handbook value, as block 01 \\
+Input current (connector rating) & $\gdIdc\unit{A}$ & \pub & 00\_requirements R1; no firmware limit enforces it \\
+Usable modulation & $\gdMuse$ & \asm & requirements.json (R4) \\
 Bank capacitor at bias & $\gdCsevenSixFE\unit{\mu F}$ (48 V), $\gdCsevenSixSZ\unit{\mu F}$ (60 V) & \study & simulation.md inputs (TDK data) \\
 Hot-plug lead & $\gdLcabShort$--$\gdLcabLong\unit{\mu H}$ & \study & sim/out/bus\_surge.txt \\
 R6 / R7, LM5017 $V_{REF}$ & 422 k / 49.9 k, 1.225 V & \brd & design.py 118--120 \\
-R82 / C76 & 22 $\Omega$ / 2.2 \textmu F (TDK C3216X7S2A225K160AB) & \brd & design.py 221--222 \\
+R82 / C76 at 85cb311 & 22 $\Omega$ / 2.2 \textmu F (TDK C3216X7S2A225K160AB) & \brd & design.py 221--222 \\
+R82 / C76 fitted & $\gdRnew\unit{\Omega}$ 1 \%, Rohm ESR03EZPF1R80 (0603, 1/3 W) / $\gdCnew\unit{nF}$ 5 \% 100 V C0G, KEMET C1206C222J1GACTU & \dec & owner, 13 Dec 2026, from the candidates in section \ref{s:ocp}; tools/design.py \\
+R82 / C76 previous & 1 $\Omega$ 1 \%, Rohm ESR03EZPF1R00 / 47 nF 5 \% C0G, Murata GRM3195C2A473JA01D & \dec & 11 Dec 2026, replaced 13 Dec 2026 \\
+ESR03 rated power & $\gdPrated\unit{mW}$ & \ds & Rohm ESR03 (0603); the single-pulse curve was not read \\
 R40 / R41 / R42 & 10 k / 10 k / 100 k & \brd & design.py 227--229 \\
 Gate lanes (GHx+GHx\_G, GLx+GLx\_G) & 22.7--33.6 mm & \brd & board file \\
 DRV\_MISO; VDRAIN track & 14.0 mm, 2 vias; 11.6 mm & \brd & board file \\
@@ -217,7 +232,7 @@ Trace inductance & 0.6 nH/mm & \asm & 0.2 mm trace over a plane \\
 Fault inductance & $\gdLfault\unit{\mu H}$ & \asm & short at the end of a 0.5 m lead \\
 SDO line: trace, via, DRV pin & 0.14 pF/mm, 0.3 pF, 5 pF & \asm & \\
 +3V3 maximum & $\gdVpu\unit{V}$ & \asm & 3.3 V + 5 \% \\
-Board temperature at U4 & $\gdTboardUfour\unit{^\circ C}$ & \asm & the FET thermistor cutoff \\
+Board temperature at U4, and of the power copper & $\gdTboardUfour\unit{^\circ C}$ & \asm & the FET thermistor cutoff \\
 \bottomrule
 \end{longtable}
 \end{center}
@@ -521,6 +536,9 @@ current.
 \[
 e(f) = A\,\frac{\omega\tau}{\sqrt{1+(\omega\tau)^2}},\qquad A=\tfrac12\times\gdRipPP\unit{V}=\gdRipA\unit{V}.
 \]
+The ripple is block 03's at its P1 point (20 A rms, 48 V bus, 1--2 m leads), so both blocks use the same waveform.
+The first version of this note used $\gdRipPPSim\unit{V}$ p-p from simulation.md's PWM table, which is the example
+motors at their rated current, far under the board's own operating points.
 At 50 kHz, $e=\gdErrOldFifty\unit{V}$; at 100 kHz, $\gdErrOldHundred\unit{V}$ (Figure \ref{f:vd}). Whenever the bus
 dips, the monitor reads high by up to that much. Against the 0.45 V minimum trip of the 0.5 V code, at zero current,
 the dip exceeds the trip for
@@ -530,19 +548,21 @@ t = \frac{\pi-2\arcsin(0.45/e)}{2\pi f_{PWM}} = \gdTdipOld\unit{\mu s}\text{ per
 longer than any OCP\_DEG up to 4 \textmu s. If the high side is on through such a dip, the driver latches a false
 over-current fault. \textbf{The review's nuisance-trip finding is confirmed.}
 \item \textbf{Gate drive.} The same lag lowers $V_{GSH}$ at the bus peaks, to $\gdVgshMinNow-\gdRipA=\gdVgshDipOld\unit{V}$
-minimum at the 85cb311 rail, Rds(on) $\times\gdkDipOld$. On +16V the same lag would take 1.7 V off the 9.0 V minimum.
+minimum at the 85cb311 rail: \gdDipOldNote. On +16V the same lag would take $\gdRipA\unit{V}$ off the 9.0 V minimum.
 \end{itemize}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{fig/02_vdrain.png}
-\caption{VDRAIN tracking error $e(f)$ for a 1.7 V ripple amplitude, for the present, the review's and the proposed
-networks. Vertical lines: 50 and 100 kHz.}\label{f:vd}
+\caption{VDRAIN tracking error $e(f)$ for a $\gdRipA\unit{V}$ ripple amplitude (block 03, P1), for the 85cb311, the
+review's, the previous (1 $\Omega$ / 47 nF) and the fitted ($\gdRnew\unit{\Omega}$ / $\gdCnew\unit{nF}$) networks, and for the largest time constant that keeps the 0.5 V code (section \ref{s:ocp}).
+Vertical lines: 50 and 100 kHz.}\label{f:vd}
 \end{figure}
 
-\textbf{Limit (a), continuous.} With the high side on, SHx is at the bus. It can exceed VDRAIN by the ripple amplitude
-plus the DC offset: $\gdShxContOld\unit{V}$ ($\gdShxContOldShort\unit{V}$ on a 0.3 m lead to a stiff supply), under
-5 V. \ok
+\textbf{Limit (a), continuous.} With the high side on, SHx is at the bus. Behind the 85cb311 network it can exceed
+VDRAIN by the ripple amplitude plus the DC offset: $\gdShxContOld\unit{V}$ ($\gdShxContOldShort\unit{V}$ on a 0.3 m
+lead to a stiff supply), against 5 V: \gdShxContOldOk. Behind the fitted $\gdRnew\unit{\Omega}$ / $\gdCnew\unit{nF}$ network the excess is the
+tracking error plus the DC offset, $\gdEripNew+\gdEdcNew\unit{mV}=\gdShxContNew\unit{V}$. \ok
 
 \textbf{Limit (a), the switching spike.} At low-side turn-off the load current moves into the high-side diode. The
 loop inductance then puts an overshoot $\Delta V=V_{pk}-V_{bus}$ across the low-side FET. STUDY, at 60 V / 80 A with
@@ -607,30 +627,61 @@ limit at every hot-plug}. Pre-charge (O7) is needed in either case. Its requirem
 I_{inrush} \le C_{bus}\times 2\unit{V/\mu s} = \gdIinrush\unit{A},\quad\text{e.g. a series resistance } R_{pc}\ge \frac{V_{bus}}{C_{bus}\cdot 2\unit{V/\mu s}} = \gdRpc\unit{\Omega}
 \]
 during the plug-in. That resistance also over-damps the lead resonance ($R_{pc}>2\sqrt{L/C}=\gdRpcDamp\unit{\Omega}$ at
-2 \textmu H). Once pre-charged, the regen pump-up (60 to 63 V in 12.4 \textmu s at 5 A, \study) is $\gdSlewRegen\unit{V/\mu s}$. Bus ripple with the network below stays at or under $\gdSlewRipShort\unit{V/\mu s}$. \ok
+2 \textmu H). Once pre-charged, the regen pump-up (60 to 63 V in 12.4 \textmu s at 5 A, \study) is $\gdSlewRegen\unit{V/\mu s}$. \ok
+
+\textbf{Bus ripple slew.} A network that tracks the ripple slews with it: $\pi f V_{pp}=\gdSlewRipFifty\unit{V/\mu s}$
+at 50 kHz and $2\pi f A=\gdSlewRipHundred\unit{V/\mu s}$ at 100 kHz on 1--2 m leads; on the 0.3 m lead
+$\gdSlewRipShortFifty$ and $\gdSlewRipShort\unit{V/\mu s}$. All are above 2 V/\textmu s. A network slow enough to
+hold the ripple under 2 V/\textmu s could not track it (the trade-off above). So O8 must also ask TI whether the rating
+applies to periodic bus ripple. Status: \gdSlewRipOk.
 
 \textbf{The replacement network.} Requirement (\asm): the VDRAIN network may add at most $\gdErrBudget\unit{mV}$ of
 error, DC plus ripple, to the high-side monitor. That is about 20 \% of the 0.45 V minimum trip of the 0.5 V code.
 \begin{enumerate}
 \item \emph{Series resistance} from the DC offset. With half the budget for DC:
-$R\le 0.05/I_{VDRAIN,max} = 0.05/\gdIvdNewMax\unit{mA}=\gdRmaxDc\unit{\Omega}$. Choose $\mathbf{R_{82}=\gdRnew\unit{\Omega}}$:
-the offset is $\gdEdcNew\unit{mV}$.
+$R\le 0.05/I_{VDRAIN,max} = 0.05/\gdIvdNewMax\unit{mA}=\gdRmaxDc\unit{\Omega}$. Fitted (owner, 13 Dec 2026):
+$\mathbf{R_{82}=\gdRnew\unit{\Omega}}$ 1 \%, Rohm ESR03EZPF1R80. The offset is $R_{82}\times1.01\times I_{VDRAIN,max}
+=\gdRnew\times1.01\times\gdIvdNewMax\unit{mA}=\gdEdcNew\unit{mV}$ (\gdRnewOk; it was $\gdEdcPrev\unit{mV}$ with 1 $\Omega$).
+It makes the high side read low, the safe direction for false trips.
 \item \emph{Time constant} from ripple tracking at 100 kHz, with the $\gdErrRipLeft\unit{mV}$ left:
 $A\,\omega\tau/\sqrt{1+\omega^2\tau^2}\le\gdErrRipLeft\unit{mV}$ with $A=\gdRipA\unit{V}$, so $\tau\le\gdTauMax\unit{ns}$, $C\le\gdCmaxNew\unit{nF}$.
-\item Choose $\mathbf{C_{76}=\gdCnew\unit{nF}}$ \textbf{C0G 100 V}. C0G has no DC-bias loss.
-$\tau=\gdTauNew\unit{ns}$ with tolerances, $f_c=\gdFcNew\unit{MHz}$. Ripple error $\gdEripNew\unit{mV}$ at 100 kHz,
-$\gdEripNewFifty\unit{mV}$ at 50 kHz. Total $\gdEtotNew\unit{mV}$. \ok
-\item \emph{Gate-charge pulse.} During a high-side turn-on, IDRIVEP flows from VDRAIN through R82. The drop is
-$I_{DRIVEP}R_{82}=\gdPulseNew\unit{V}$ at 150 mA ($\gdPulseNewMax\unit{V}$ at the 1 A maximum code). It briefly
-lowers $V_{GSH}$ and makes the monitor read low, which is the safe direction.
-\item \emph{Damping of the trace.} The VDRAIN trace inductance $L$ and C76 form an LC whose $Q=\sqrt{L/C}/R$:
+The VDS\_LVL codes set a tighter limit, $\tau\le\gdTauAllow\unit{ns}$ (section \ref{s:ocp}).
+\item Fitted: $\mathbf{C_{76}=\gdCnew\unit{nF}}$ \textbf{5 \% C0G 100 V}, KEMET C1206C222J1GACTU (1206, the same
+footprint). C0G has no DC-bias loss. With the tolerances,
+$\tau=\gdRnew\times1.01\times\gdCnew\unit{nF}\times1.05=\gdTauNew\unit{ns}$, $f_c=\gdFcNew\unit{MHz}$: \gdCnewOk.
+Ripple error $\gdEripNew\unit{mV}$ at 100 kHz, $\gdEripNewFifty\unit{mV}$ at 50 kHz. Total $\gdEtotNew\unit{mV}$
+against the $\gdErrBudget\unit{mV}$ budget: \gdEtotNewOk.
+\item \emph{Previous network} (1 $\Omega$ / 47 nF C0G, 11 Dec 2026): $\tau=\gdTauPrev\unit{ns}$, ripple error
+$\gdEripPrev\unit{mV}$ at 100 kHz and $\gdEripPrevFifty\unit{mV}$ at 50 kHz, total $\gdEtotPrev\unit{mV}$. It was sized
+against the earlier $\gdRipPPSim\unit{V}$ p-p ripple ($\tau\le\gdTauMaxSim\unit{ns}$; error $\gdEripNewSim\unit{mV}$),
+and with block 03's ripple it failed the VDS\_LVL codes (section \ref{s:ocp}).
+\item \emph{Gate-charge pulse.} During a high-side turn-on, IDRIVEP flows from VBUS through R82: C76 holds only about
+1 nC against $Q_g\approx\gdQgTwelve\unit{nC}$. The drop is $I_{DRIVEP}R_{82}=\gdPulseNew\unit{V}$ at 150 mA
+($\gdPulseNewMax\unit{V}$ at the 1 A maximum code). It briefly lowers $V_{GSH}$ and makes the monitor read low, the
+safe direction. Power in R82:
 \begin{itemize}
-\item today's 11.6 mm trace ($\approx\gdLtrNow\unit{nH}$): $Q=\gdQtrNow$;
-\item a 25 mm Kelvin trace from the high-side drains ($\gdLtrKelvin\unit{nH}$): $Q=\gdQtrKelvin$.
+\item at 150 mA: $I^2R=\gdPpk\unit{W}$ for $Q_g/I=\gdTpk\unit{ns}$, $IRQ_g=\gdEpk\unit{nJ}$ per pulse; three turn-ons
+per period give $3f_{PWM}IRQ_g=\gdPavg\unit{mW}$;
+\item at the 1 A code: $\gdPpkMax\unit{W}$ for $\gdTpkMax\unit{ns}$, $\gdEpkMax\unit{nJ}$ per pulse, $\gdPavgMax\unit{mW}$
+average;
+\item the DC part, $I_{VDRAIN}^2R=\gdPrNew\unit{mW}$.
 \end{itemize}
-Both are damped. \ok
-\item R82 dissipation: $I^2R=\gdPrNew\unit{mW}$. A pulse-rated 0603 (the board's ESR03 series) also takes the hot-plug
-charging current of C76.
+Against the ESR03's $\gdPrated\unit{mW}$ rating the average is \gdPavgOk. The single-pulse curve of the ESR03 was not
+read (no datasheet on disk), so the $\gdPpkMax\unit{W}$ / $\gdTpkMax\unit{ns}$ pulse is not checked against it; at
+150 mA it is $\gdPpk\unit{W}$, under the continuous rating.
+\item \emph{Hot-plug.} C76 charges through R82; R82 takes at most $\tfrac12CV^2=\gdEhp\unit{\mu J}$ for a step to 60 V
+(it was $\gdEhpPrev\unit{\mu J}$ with 47 nF).
+\item \emph{Damping of the trace.} The VDRAIN trace inductance $L$ and C76 form an LC with $Z_0=\sqrt{L/C}$ and
+$Q=Z_0/R$:
+\begin{itemize}
+\item today's 11.6 mm trace ($\approx\gdLtrNow\unit{nH}$): $Z_0=\gdZoNow\unit{\Omega}$, $Q=\gdQtrNow$ (\gdQtrOk; it was
+$\gdQtrPrevNow$ with 1 $\Omega$ / 47 nF);
+\item a 25 mm Kelvin trace from the high-side drains ($\gdLtrKelvin\unit{nH}$), if the tap moves: $Z_0=\gdZoKelvin\unit{\Omega}$,
+$Q=\gdQtrKelvin$. That is under-damped; moving the tap needs R82 $\ge\gdZoKelvin\unit{\Omega}$ or a shorter trace.
+\end{itemize}
+\item \emph{Switching ringing.} With $\tau=\gdTauNew\unit{ns}$ the spike reaches VDRAIN at about
+$\Delta V/\tau=\gdDvMax\unit{V}/\gdTauNew\unit{ns}=\gdSlewSpikeNew\unit{V/\mu s}$ (it was $\gdSlewSpikePrev$ with
+47 nF), far above 2 V/\textmu s. No RC that tracks the ripple can stop it; whether the rating applies is open item O8.
 \end{enumerate}
 
 Compared with the review's 10 $\Omega$ / 47 nF ($f_c=\gdFcRev\unit{kHz}$):
@@ -642,10 +693,13 @@ Compared with the review's 10 $\Omega$ / 47 nF ($f_c=\gdFcRev\unit{kHz}$):
 It removes most of today's error, but not enough for a 0.5 V trip level.
 
 \textbf{Where to tap.} TI asks for a dedicated trace to the common point of the high-side drains (DRV p.69). Today R82
-lands on a VBUS-plane via next to U4, 13 mm from the drains. At ripple frequencies the plane is one node. At switching
-frequencies the RC removes the spike either way. Moving the tap to the drain copper is good practice, but none of the
-numbers above depends on it. \textbf{The review's location fix is optional; its value change is confirmed, with the
-values above.}
+lands on a VBUS-plane via next to U4, 13 mm from the drains. At switching frequencies the RC removes the spike either
+way. At DC the plane is not one node: the bus current from J1 to the bridge flows past the tap, so the tap sits above
+the drains by $R_{pick}I_{DC}$. A DC copper solve of the board gives $R_{pick}=\gdRpickA$ / $\gdRpickB$ /
+$\gdRpickC\unit{m\Omega}$ to Q1 / Q3 / Q5 (20 \textdegree C). SHx is likewise tapped on the phase copper below the
+high-side source pins. Both drops add to the measured VDS; section \ref{s:ocp} counts them. Moving the tap to the
+drain copper, and SHx onto the source-pin copper, would shrink them. \textbf{The review's value change is confirmed;
+its location fix is worth doing at the next layout pass} (13 Dec 2026 review, P7).
 
 \subsection{IDRIVE and TDRIVE}\label{s:idrive}
 
@@ -794,8 +848,36 @@ s}/\gdLllMin\unit{\mu H} = \gdDiLag\unit{A}$.
 \end{itemize}
 The FET is hot ($T_J$ = 150 \textdegree C), at Rds(on) max and the lowest gate voltage the driver guarantees.
 \[
-V_{need} = I_{VDS}\,R_{hot} + e_{VDRAIN},\qquad \text{code: the lowest with } V_{VDS,min} > V_{need}.
+V_{need} = I_{VDS}\,R_{hot} + e_{VDRAIN} + \Delta V_{Cu},\qquad \text{code: the lowest with } V_{VDS,min} > V_{need}.
 \]
+\begin{itemize}
+\item $e_{VDRAIN}$: the fitted network's ripple error at 100 kHz on block 03's ripple, $\gdEripNew\unit{mV}$
+(section \ref{s:vdrain}; $\gdEripNewFifty\unit{mV}$ if all of the ripple were at 50 kHz). The DC offset of R82 makes
+the high side read \emph{low}, so it is left out here.
+\item $\Delta V_{Cu}$: the copper between the monitor's taps and the FET (section \ref{s:vdrain}, ``Where to tap''). R82's
+pickup sits above the drain by $R_{pick}I_{DC}$, with $I_{DC}$ the bus current from the connector; SHx is tapped below
+the source pins, $R_{SHx}I_{VDS}$ further down. Both make VDS read high. At a $\gdTboardUfour\unit{^\circ C}$ board,
+$k_{Cu}=1+\alpha(T-20)=1+\gdAlphaCu\times80=\gdKcu$:
+\[
+\Delta V_{Cu} = (R_{pick}\,I_{DC} + R_{SHx}\,I_{VDS})\,k_{Cu},\qquad I_{DC}=\gdIdc\unit{A}\ \text{(the connector rating)}.
+\]
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Phase & $R_{pick}$ (m$\Omega$) & $R_{SHx}$ (m$\Omega$) & $R_{pick}I_{DC}k_{Cu}$ (mV) & $R_{SHx}I_{VDS}k_{Cu}$ (mV) & $\Delta V_{Cu}$ (mV) \\ \midrule
+A (Q1) & $\gdRpickA$ & $\gdRshxA$ & $\gdDvpickA$ & $\gdDvshxA$ & $\gdDvcuA$ \\
+B (Q3) & $\gdRpickB$ & $\gdRshxB$ & $\gdDvpickB$ & $\gdDvshxB$ & $\gdDvcuB$ \\
+C (Q5) & $\gdRpickC$ & $\gdRshxC$ & $\gdDvpickC$ & $\gdDvshxC$ & $\gdDvcuC$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Phase \gdCuPhase\ is the worst, $\Delta V_{Cu}=\gdDvcu\unit{mV}$. Nothing in the firmware limits the input current to
+$\gdIdc\unit{A}$: at full modulation ($\gdMuse$, $\cos\varphi=1$) the largest command draws
+$\tfrac{\sqrt3}{2}\times\gdMuse\times\gdIcmd=\gdIdcCmd\unit{A}$, which makes $\Delta V_{Cu}=\gdDvcuCmd\unit{mV}$ and
+$V_{need}=\gdVneedNcmd\unit{V}$.
 
 \begin{center}
 \small
@@ -807,35 +889,88 @@ Firmware trip / highest true current it may miss & $\gdItripFw$ / $\gdItripFwHi\
 Rise in one PWM period & $\gdDiLag\unit{A}$ (60 V, 50 kHz) & $\gdDiLagLb\unit{A}$ ($\gdVbLbTrue\unit{V}$, $\gdFpwmBusW\unit{kHz}$) \\
 $I_{VDS}$ & $\gdIvds\unit{A}$ & $\gdIvdsLb\unit{A}$ \\
 Lowest guaranteed $V_{GSH}$; $R_{hot}$ & $\gdVgshMinLo\unit{V}$; $\gdRhotHs\unit{m\Omega}$ & $\gdVgshLb\unit{V}$; $\gdRhotLb\unit{m\Omega}$ \\
+$I_{VDS}R_{hot}$ + $e_{VDRAIN}$ + $\Delta V_{Cu}$ & $\gdVfet\unit{V}+\gdEripNew\unit{mV}+\gdDvcu\unit{mV}$ & $\gdVfetLb\unit{V}+\gdEripNew\unit{mV}+\gdDvcuLb\unit{mV}$ \\
 $V_{need}$ & $\gdVneedN\unit{V}$ & $\gdVneedLb\unit{V}$ \\
-VDS\_LVL (min / max) & \textbf{$\gdCodeN\unit{V}$} ($\gdCodeNmin$ / $\gdCodeNmax$), margin $\gdMargN$ \% & \textbf{$\gdCodeLb\unit{V}$} ($\gdCodeLbMin$ / $\gdCodeLbMax$), margin $\gdMargLb$ \% \\
-Catches, hot minimum / cold maximum & $\gdItripMinHotN$ / $\gdItripMaxN\unit{A}$ & $\gdItripMinHotLb$ / $\gdItripMaxLb\unit{A}$ \\
-Fault peak, OCP\_DEG 1 / 2 / 4 / 8 \textmu s & $\gdIpkNOne$ / $\gdIpkNTwo$ / $\gdIpkNFour$ / $\gdIpkNEight\unit{A}$ & $\gdIpkLbOne$ / $\gdIpkLbTwo$ / $\gdIpkLbFour$ / $\gdIpkLbEight\unit{A}$ \\
+Firmware today (min), margin & $\gdCodeSet\unit{V}$ ($\gdCodeSetMin$), $\gdMargSet$ \% \gdSetOk & $\gdCodeLbSet\unit{V}$ ($\gdCodeLbSetMin$), $\gdMargLbSet$ \% \gdLbSetOk \\
+Lowest code that rides through (min / max) & $\gdCodeN\unit{V}$ ($\gdCodeNmin$ / $\gdCodeNmax$), margin $\gdMargN$ \% & $\gdCodeLb\unit{V}$ ($\gdCodeLbMin$ / $\gdCodeLbMax$), margin $\gdMargLb$ \% \\
+That code catches, hot minimum / cold maximum & $\gdItripMinHotN$ / $\gdItripMaxN\unit{A}$ & $\gdItripMinHotLb$ / $\gdItripMaxLb\unit{A}$ \\
+Its fault peak, OCP\_DEG 1 / 2 / 4 / 8 \textmu s & $\gdIpkNOne$ / $\gdIpkNTwo$ / $\gdIpkNFour$ / $\gdIpkNEight\unit{A}$ & $\gdIpkLbOne$ / $\gdIpkLbTwo$ / $\gdIpkLbFour$ / $\gdIpkLbEight\unit{A}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \begin{itemize}
-\item \textbf{VDS\_LVL = $\gdCodeN\unit{V}$ (1000b) whenever VBUS reads above $\gdVlbLeave\unit{V}$}, unchanged from
-the amplitude-reading choice. The code below, $\gdCodeBelow\unit{V}$, has a minimum of $\gdCodeBelowMin\unit{V}$, under
-$V_{need}$. The margin is thin ($\gdMargN$ \%) because four worst cases stack: 150 \textdegree C, Rds(on) max, minimum
-$V_{GSH}$, and a full-bus rise through the whole lag. The low side, at $V_{GSL}\ge\gdVgslMinLo\unit{V}$, needs only
-$\gdVneedNls\unit{V}$. Run backwards, the rule keeps this code for a largest command up to $\gdIcmdMaxN\unit{A}$; if
-block 01's limit rises above that, VDS\_LVL becomes the next code up.
-\item \textbf{VDS\_LVL = $\gdCodeLb\unit{V}$ while in the low-bus mode} (below $\gdVlbSw\unit{V}$). At VM
-$\gdVMBusW\unit{V}$ the high-side gate is only $\gdVgshLb\unit{V}$ and Rds(on) is $\times\gdkLb$: the $\gdCodeN\unit{V}$
-code would trip from $\gdItripNAtLb\unit{A}$ (hot), under the $\gdIvdsLb\unit{A}$ it must ride through
-(\gdNcodeFailsLb). Firmware
-writes VDS\_LVL over SPI when it enters and leaves the low-bus mode, together with the current limit and $f_{PWM}$.
+\item \textbf{VDS\_LVL = $\gdCodeSet\unit{V}$ ($\gdBitsSet$) at a normal bus}, with the fitted
+$\gdRnew\unit{\Omega}$ / $\gdCnew\unit{nF}$ network: $V_{need}=\gdVneedN\unit{V}$ against its $\gdCodeSetMin\unit{V}$
+minimum, margin $\gdMargSet$ \% ($\gdMargSetFifty$ \% if all of the ripple were at 50 kHz): \gdSetOk, thin
+(\gdMargNok). The margin is thin because four worst cases stack: 150 \textdegree C, Rds(on) max, minimum $V_{GSH}$,
+and a full-bus rise through the whole lag. Run backwards, the rule keeps this code for a largest command up to
+$\gdIcmdMaxSet\unit{A}$; if block 01's limit rises above that, VDS\_LVL becomes the next code up. If the input current
+reached $\gdIdcCmd\unit{A}$ (no firmware limit holds it to $\gdIdc\unit{A}$), $V_{need}=\gdVneedNcmd\unit{V}$:
+\gdSetCmdOk\ ($\gdMargSetCmd$ \%). An input-current limit in firmware closes that.
+\item \textbf{Why the network was changed.} With the previous 1 $\Omega$ / 47 nF network $V_{need}$ was
+$\gdVneedNprev\unit{V}$ (margin $\gdMargSetPrev$ \%, $\gdMargSetFiftyPrev$ \% at 50 kHz), so the code held only up to a
+$\gdIcmdMaxSetPrev\unit{A}$ command; the monitor could trip before the firmware, and with OCP\_MODE latched all six FETs
+turn off, which block 03 shows can take the bus past 100 V on a supply that cannot sink current. A higher code alone
+did not help: the rule then gave $\gdCodeNprev$ / $\gdCodeLbPrev\unit{V}$ (low bus still $\gdMargLbPrev$ \%) with fault
+peaks of $\gdIpkNOnePrev$ / $\gdIpkLbOnePrev\unit{A}$ against the FET's $\gdIdpulse\unit{A}$. The first version of this
+note had $\gdVneedNold\unit{V}$ and a 1 \% margin: it used the $\gdRipPPSim\unit{V}$ p-p ripple and left out
+$\Delta V_{Cu}$.
+\item \textbf{Ripple coincidence.} Whether the largest ripple and $I_{VDS}$ can coincide is not shown either way (at
+60 V block 03's ripple cap holds the current low). At the derated peak itself block 03's scaling gives
+$\gdVpa\times\gdIcmd=\gdRipPPCmd\unit{V}$ p-p at 48 V; behind the fitted network that is
+$e_{VDRAIN}=\gdEripCmdFifty$--$\gdEripCmd\unit{mV}$ (50--100 kHz).
+\item \textbf{Low-bus mode, VDS\_LVL = $\gdCodeLbSet\unit{V}$ ($\gdBitsLbSet$)}, below $\gdVlbSw\unit{V}$: at VM
+$\gdVMBusW\unit{V}$ the high-side gate is only $\gdVgshLb\unit{V}$ and Rds(on) is $\times\gdkLb$. $V_{need}=\gdVneedLb\unit{V}$
+against $\gdCodeLbSetMin\unit{V}$: \gdLbSetOk\ ($\gdMargLbSet$ \%, \gdMargLbok; it was $\gdMargLbSetPrev$ \% with
+47 nF). The normal-bus $\gdCodeSet\unit{V}$ code would trip there from $\gdItripNAtLb\unit{A}$ (hot), under the
+$\gdIvdsLb\unit{A}$ it must ride through (\gdNcodeFailsLb). Firmware writes VDS\_LVL over SPI when it enters and leaves
+the low-bus mode, together with the current limit and $f_{PWM}$.
+\item The rule's lowest codes are now the firmware's: $\gdCodeN$ / $\gdCodeLb\unit{V}$. Their fault peaks at OCP\_DEG
+1 \textmu s are $\gdIpkNOne$ / $\gdIpkLbOne\unit{A}$ against $\gdIdpulse\unit{A}$: \gdIpkNokOne\ / \gdIpkLbokOne
+($\gdIpkNMargOne$ / $\gdIpkLbMargOne$ \% under). The larger R82 offset ($\gdEdcNew\unit{mV}$) raises the cold trip
+current slightly.
+\item The low side reads SHx against SPx, the Kelvin tap at the shunt, so its VDS includes the FET-to-shunt copper
+(phase A, $\gdRlsCu\unit{m\Omega}$): at $V_{GSL}\ge\gdVgslMinLo\unit{V}$,
+$V_{need,LS}=I_{VDS}(R_{hot,LS}+\gdRlsCu\unit{m\Omega}\times k_{Cu})=\gdVneedNls\unit{V}$, under the
+$\gdCodeSetMin\unit{V}$ minimum: \gdLsOk\ ($\gdMargLs$ \%). VDRAIN does not enter it.
 \item The $\gdCodeLb\unit{V}$ code must not stay set at a high bus: at 60 V its fault peak would be
 $\gdIpkLbAtSixty\unit{A}$, over the FET's $\gdIdpulse\unit{A}$ pulse rating.
 \item \textbf{OCP\_DEG = 1 \textmu s} (00b). It is the shortest setting, and it still covers the turn-on transient (VDS
-falls within the Miller time, $\le\gdTrMax\unit{ns}$, and rings for under 100 ns). The fault peak is then
-$\gdIpkNOne\unit{A}$ at 60 V and $\gdIpkLbOne\unit{A}$ in the low-bus mode, against 920 A. 2 \textmu s would also pass at
-60 V ($\gdIpkNTwo\unit{A}$) but leaves under 2 \% at the low-bus code; 4 \textmu s, the default, fails.
-\item What the backstop catches: any FET current above $\gdItripMinHotN\unit{A}$ (hot) and certainly above
-$\gdItripMaxN\unit{A}$ (cold, $-40$ \textdegree C) at a normal bus.
+falls within the Miller time, $\le\gdTrMax\unit{ns}$, and rings for under 100 ns). With today's codes the fault peak is
+$\gdIpkSetOne\unit{A}$ at 60 V ($\gdIpkSetTwo\unit{A}$ at 2 \textmu s) and $\gdIpkLbSetOne\unit{A}$ in the low-bus mode
+($\gdIpkLbSetTwo\unit{A}$ at 2 \textmu s), against 920 A; 4 \textmu s, the default, fails ($\gdIpkSetFour\unit{A}$).
+\item What today's $\gdCodeSet\unit{V}$ code catches: any FET current above $\gdItripMinHotSet\unit{A}$ (hot) and
+certainly above $\gdItripMaxSet\unit{A}$ (cold, $-40$ \textdegree C) at a normal bus.
 \end{itemize}
+
+\subsubsection*{The fix (applied 13 Dec 2026): a faster VDRAIN network}
+
+Keep the 0.5 / 0.8 V codes and shrink $e_{VDRAIN}$. The $\gdCodeSet\unit{V}$ code leaves
+$e_{allow}=\gdCodeSetMin\unit{V}-\gdVfet\unit{V}-\gdDvcu\unit{mV}=\gdEallow\unit{mV}$ for the ripple at the derated peak ($\gdEallowLb\unit{mV}$
+for $\gdCodeLbSet\unit{V}$ in the low-bus mode, so the normal bus sets it). With $A=\gdRipA\unit{V}$ at 100 kHz,
+\[
+\tau \le \frac{x}{2\pi f\sqrt{1-x^2}},\quad x=\frac{e_{allow}}{A}:\qquad \tau\le\gdTauAllow\unit{ns}
+\]
+against the previous network's $\gdTauPrev\unit{ns}$. C0G candidates, each with the E12 resistor at or above both 1 $\Omega$ and
+$\sqrt{L/C}$ (so $Q\le1$ on today's 11.6 mm trace), with the same 1 \% / 5 \% tolerances:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+C76, R82 & $\tau$ & $e_{VDRAIN}$ & DC offset & $V_{need}$ / margin & low bus / margin & $Q$ & $I_{DRIVEP}R_{82}$ \\
+& (ns) & (mV) & (mV) & $\gdCodeSet$ V code (V / \%) & $\gdCodeLbSet$ V code (V / \%) & & at 150 mA (V) \\ \midrule
+\gdPropRows
+\bottomrule
+\end{tabular}
+\end{center}
+With no capacitor at all (TI's EVM), $V_{need}=\gdVfet\unit{V}+\gdDvcu\unit{mV}=\gdVneedNoC\unit{V}$, margin $\gdMargNoC$ \%: the most
+any network gives while $\Delta V_{Cu}$ stays. The smaller the capacitor, the more of the switching ringing reaches
+VDRAIN (O8), and the larger the drop of each gate-charge pulse across R82 (it reads low, the safe side). Moving the
+VDRAIN tap to the drain copper and the SHx taps onto the source-pin copper cuts $\Delta V_{Cu}$ ($\gdDvcu\unit{mV}$)
+and widens every margin above (a 25 mm tap trace would need a larger R82 for damping, section \ref{s:vdrain}).
+\textbf{The owner chose the 2.2 nF / 1.8 $\Omega$ row} (13 Dec 2026): R82 Rohm ESR03EZPF1R80, C76 KEMET
+C1206C222J1GACTU, same footprints. Its numbers are the ones used above.
 
 \subsubsection*{Against the 80 A benchmark (first version, superseded)}
 
@@ -848,7 +983,7 @@ R_{hot,HS} = 2.24\unit{m\Omega}\times\gdDnine\times k(\gdVgshMinLo\unit{V}) = \g
 \[
 V_{need} = (I_{pk}+\tfrac12\Delta I_{ripple})R_{hot,HS} + e_{VDRAIN}.
 \]
-Here $e_{VDRAIN}=\gdEripNew\unit{mV}$ is the proposed network's ripple error. The DC offset of R82 makes the high side
+Here $e_{VDRAIN}=\gdEripNew\unit{mV}$ is the fitted network's ripple error. The DC offset of R82 makes the high side
 read \emph{low}, so it does not cause false trips.
 
 \textbf{Requirement 2: catch a short before the FET's 920 A pulse rating.} The trip current is highest with a cold FET:
@@ -880,11 +1015,13 @@ Settings:
 short pass 920 A.
 \item The deglitch still covers the turn-on transient: VDS falls in the Miller time ($\le\gdTrMax\unit{ns}$), and the
 ringing lasts under 100 ns.
-\item VDS\_LVL = 0.5 V (1000b) if 80 A is an amplitude, 0.7 V (1010b) if it is rms (O1). Superseded by the derated
-peak above; kept as the benchmark record.
+\item VDS\_LVL = $\gdCodeAmp\unit{V}$ ($\gdBitsAmp$) if 80 A is an amplitude, $\gdCodeRms\unit{V}$ ($\gdBitsRms$) if it
+is rms (O1), with block 03's ripple (the first version, on the $\gdRipPPSim\unit{V}$ p-p ripple, had 0.5 V and 0.7 V).
+Superseded by the derated peak above; kept as the benchmark record.
 \item Both margins are thin ($\gdMargAmp$ and $\gdMargRms$ \%) because they stack three worst cases: $T_J$ 150
 \textdegree C, Rds(on) max, and minimum $V_{GSH}$. \marg
-\item The rms case leaves the fault peak at $\gdIpkRmsOne\unit{A}$, close to 920 A.
+\item The fault peak at OCP\_DEG 1 \textmu s is $\gdIpkAmpOne\unit{A}$ (amplitude) and $\gdIpkRmsOne\unit{A}$ (rms)
+against 920 A.
 \end{itemize}
 
 \textbf{firmware.md's 0.45 V} is not a register code: the codes are 0.4 V (0111b) and 0.5 V (1000b) (DRV p.53).
@@ -1074,12 +1211,14 @@ pin 38;
 \begin{tabular}{@{}p{3.6cm}p{2.0cm}p{10.4cm}@{}}
 \toprule
 Finding & Verdict & Evidence \\ \midrule
-1. VDRAIN filter & partly confirmed & Ripple and DC errors confirmed (section \ref{s:vdrain}), and the DC offset is $\gdOffNowTyp$--$\gdOffNowMax\unit{V}$, not $\gdOffDocLo$--$\gdOffDocHi\unit{mV}$, because VDRAIN also carries $I_{VCP}$. ``SHx 17--26 V above VDRAIN'' overstates the spike: only the loop share above SHx counts, giving $\gdShxLoA$--$\gdShxVC\unit{V}$. No RC fixes that part. The proposed 10 $\Omega$/47 nF leaves $\gdEdcRev\unit{mV}$ DC and $\gdEripRevFifty$--$\gdEripRev\unit{mV}$ ripple error, so this note uses 1 $\Omega$/47 nF C0G. Tap location: optional. Pre-charge: needed in any case, since today's board already exceeds 2 V/\textmu s at hot-plug. \\
+1. VDRAIN filter & partly confirmed & Ripple and DC errors confirmed (section \ref{s:vdrain}), and the DC offset is $\gdOffNowTyp$--$\gdOffNowMax\unit{V}$, not $\gdOffDocLo$--$\gdOffDocHi\unit{mV}$, because VDRAIN also carries $I_{VCP}$. ``SHx 17--26 V above VDRAIN'' overstates the spike: only the loop share above SHx counts, giving $\gdShxLoA$--$\gdShxVC\unit{V}$. No RC fixes that part. The proposed 10 $\Omega$/47 nF leaves $\gdEdcRev\unit{mV}$ DC and $\gdEripRevFifty$--$\gdEripRev\unit{mV}$ ripple error, so this note used 1 $\Omega$/47 nF C0G (since 13 Dec 2026: $\gdRnew\unit{\Omega}$ / $\gdCnew\unit{nF}$, S1 below). Tap location: it matters at DC after all (13 Dec 2026, P7 below). Pre-charge: needed in any case, since today's board already exceeds 2 V/\textmu s at hot-plug. \\
 2. Gate-drive supply too low & confirmed; fixed & $V_{GSH}\ge\gdVgshMinNow\unit{V}$ at $\gdVMnow\unit{V}$ (the review's 7.5 V is the 12 V row). The fix ``about 14 V (R6 = 523 k)'' was not enough: VM must be $\ge\gdVMmin\unit{V}$. Block 05's +16V ($\gdVMLo$--$\gdVMHi\unit{V}$, R6 576 k) meets it. \\
 10. SDO pull-up & confirmed & 10 k$\Omega$ allows $\gdFmaxNow\unit{MHz}$. 1.0 k$\Omega$ at 5 MHz. \\
 13. Gate loops & confirmed & $Q$ up to $\gdQzMax$ with 0 $\Omega$; 2.2 $\Omega$ gives $\le\gdQttMax$. Lanes 22.7--33.6 mm. \\
 DC bias of C40, C44, C46 & confirmed for C40 & C40 keeps $\gdCfortyOld\unit{\mu F}$ at 16.64 V: fails the 10 \textmu F. Three 1206 50 V parts proposed. C44 passes even at 40 \% capacitance. C46 marginal. \\
-firmware VDS\_LVL 0.45 V & confirmed & Not a code. Use 0.5 V or 0.7 V with OCP\_DEG 1 \textmu s (section \ref{s:ocp}). \\
+firmware VDS\_LVL 0.45 V & confirmed & Not a code. Codes and OCP\_DEG 1 \textmu s in section \ref{s:ocp}. \\
+13 Dec 2026, S1: VDRAIN tracking checked against too small a ripple & confirmed & With block 03's $\gdRipPP\unit{V}$ p-p (was $\gdRipPPSim$), the 1 $\Omega$ / 47 nF network's $e_{VDRAIN}$ was $\gdEripPrev\unit{mV}$ (was $\gdEripNewSim$) and the $\gdCodeSet\unit{V}$ code failed at the derated peak, margin $\gdMargSetPrev$ \%. Fixed 13 Dec 2026 (owner): R82 $\gdRnew\unit{\Omega}$, C76 $\gdCnew\unit{nF}$ C0G, $e_{VDRAIN}=\gdEripNew\unit{mV}$, margins $\gdMargSet$ / $\gdMargLbSet$ \% (section \ref{s:ocp}). \\
+13 Dec 2026, P7: VDS monitor leaves out the pickup copper & confirmed & $\Delta V_{Cu}=\gdDvcu\unit{mV}$ (phase \gdCuPhase, $\gdIdc\unit{A}$ DC), $\gdDvcuCmd\unit{mV}$ at $\gdIdcCmd\unit{A}$; now in $V_{need}$. Moving the taps (DRV p.69) would cut it. \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1093,8 +1232,8 @@ Stock: DigiKey API, 11 Dec 2026.
 \begin{tabular}{@{}p{1.5cm}p{2.2cm}p{5.0cm}p{3.2cm}p{2.4cm}@{}}
 \toprule
 Ref & Now & New & Set by & DigiKey stock \\ \midrule
-R82 & 22 $\Omega$ 0603 & \textbf{1 $\Omega$ 1 \% 0603}, Rohm ESR03EZPF1R00 (anti-surge, 1/3 W) & DC offset $R\le\gdRmaxDc\unit{\Omega}$; damping, section \ref{s:vdrain} & 23\,880, active \\
-C76 & 2.2 \textmu F 100 V X7S 1206 & \textbf{47 nF 5 \% 100 V C0G 1206}, Murata GRM3195C2A473JA01D (0.95 mm, fits the 2.3 mm bottom envelope) & $\tau\le\gdTauMax\unit{ns}$ & 5\,685, active \\
+R82 & 22 $\Omega$ 0603 (then 1 $\Omega$, ESR03EZPF1R00, 11 Dec) & \textbf{$\gdRnew\unit{\Omega}$ 1 \% 0603}, Rohm ESR03EZPF1R80 (AEC-Q200 pulse-withstanding, 1/3 W); owner, 13 Dec 2026 & DC offset $R\le\gdRmaxDc\unit{\Omega}$; $\tau\le\gdTauAllow\unit{ns}$; damping, section \ref{s:vdrain} & 4\,165 (13 Dec 2026) \\
+C76 & 2.2 \textmu F 100 V X7S 1206 (then 47 nF C0G, GRM3195C2A473JA01D, 11 Dec) & \textbf{$\gdCnew\unit{nF}$ 5 \% 100 V C0G 1206}, KEMET C1206C222J1GACTU, same footprint; owner, 13 Dec 2026 & $\tau\le\gdTauAllow\unit{ns}$ for the 0.5 / 0.8 V codes (section \ref{s:ocp}) & 38\,510 (13 Dec 2026) \\
 R20--R25 & 0 $\Omega$ & \textbf{2.2 $\Omega$ 1 \% 0402}, Vishay CRCW04022R20FKED & $R_{ext}\ge\gdRneedMax\unit{\Omega}$ for $Q\le1$ & 99\,430, active \\
 R41 & 10 k$\Omega$ & \textbf{1.0 k$\Omega$ 1 \% 0402}, Panasonic ERJ-2RKF1001X (already on the BOM) & $\gdRmin\le R\le\gdRmaxSpiFive\unit{\Omega}$ at 5 MHz & 3\,881\,464, active \\
 C46 (optional) & 1 \textmu F 10 V 0402 & 1 \textmu F 25 V X7R 0603, Yageo CC0603KRX7R8BB105 (on the BOM) & DC bias, if the footprint fits & 3\,650, active \\
@@ -1104,13 +1243,26 @@ C40 (+ two new refs) & 10 \textmu F 25 V X7R 0805, Cal-Chip GMC21X7R\-106K25NT &
 \end{tabular}
 \end{center}
 
+\textbf{Applied 13 Dec 2026 (owner, review S1 and P7):} R82 / C76 as in the table, $\tau=\gdTauNew\unit{ns}$ (was
+$\gdTauPrev\unit{ns}$), so the $\gdCodeSet$ / $\gdCodeLbSet\unit{V}$ codes ride through the derated peak with block
+03's ripple (margins $\gdMargSet$ / $\gdMargLbSet$ \%). Still open:
+\begin{itemize}
+\item Read the ESR03 single-pulse curve for the $\gdPpkMax\unit{W}$ / $\gdTpkMax\unit{ns}$ pulse at the 1 A IDRIVEP code
+(at today's 150 mA the pulse is $\gdPpk\unit{W}$).
+\item Layout, proposed: VDRAIN tap on the high-side drain copper, SHx taps on the source-pin copper (DRV p.69); this
+removes most of the $\gdDvcu\unit{mV}$ copper term. A 25 mm tap trace needs R82 $\ge\gdZoKelvin\unit{\Omega}$ for $Q\le1$.
+\end{itemize}
+
 \textbf{Firmware} (docs/firmware.md):
 \begin{itemize}
 \item SPI1 at 5 MHz.
 \item TDRIVE 2000 ns (10b).
 \item OCP\_DEG 1 \textmu s (00b).
-\item VDS\_LVL $\gdCodeN\unit{V}$ (1000b) at a normal bus; $\gdCodeLb\unit{V}$ (1011b, one step per 0.1 V above 0.7 V = 1010b, DRV p.53) in the low-bus mode (VBUS reading
-below $\gdVlbSw\unit{V}$, back above $\gdVlbLeave\unit{V}$). Set for the derated peak (section \ref{s:ocp}).
+\item VDS\_LVL $\gdCodeSet\unit{V}$ ($\gdBitsSet$) at a normal bus; $\gdCodeLbSet\unit{V}$ ($\gdBitsLbSet$, DRV p.53) in the low-bus mode (VBUS reading
+below $\gdVlbSw\unit{V}$, back above $\gdVlbLeave\unit{V}$). Unchanged; with the $\gdRnew\unit{\Omega}$ / $\gdCnew\unit{nF}$
+network they hold at the derated peak with $\gdMargSet$ / $\gdMargLbSet$ \% margin and a largest command of
+$\gdIcmdMaxSet\unit{A}$ (section \ref{s:ocp}). The firmware.md VDS\_LVL note should quote these figures:
+$e_{VDRAIN}=\gdEripNew\unit{mV}$, $\Delta V_{Cu}=\gdDvcu\unit{mV}$, $V_{need}=\gdVneedN\unit{V}$.
 \item Undervoltage: trip at VBUS $<\gdVoffC\unit{V}$, restart above $\gdVonC\unit{V}$, VBUS calibrated, $\gdTuv\unit{ms}$
 debounce; controlled stop (section \ref{s:uv}). Closes O13.
 \item Keep IDRIVEP / IDRIVEN 150 / 300 mA; IDRIVEP $\le\gdIpAllowTT\unit{mA}$ with 2.2 $\Omega$ until measured.
@@ -1142,7 +1294,7 @@ VDRAIN to it.
 \item block 05: +16V at $\gdVMLo$--$\gdVMHi\unit{V}$ above a $\gdBusReg\unit{V}$ bus, and $\gdVMBusW$ / $\gdVMBusT\unit{V}$
 (worst / typical) at the 12 V bus (its final design, used as given);
 \item block 01: the FET loss at the IDRIVE kept here;
-\item block 03: the bus ripple used here (3.4 V p-p);
+\item block 03: the bus ripple used here ($\gdRipPP\unit{V}$ p-p at P1, read from \texttt{03\_numbers.tex});
 \item blocks 04 and 07: the sampling window against the dead-time share;
 \item block 07: PC15's drive of ENABLE.
 \end{itemize}
@@ -1158,6 +1310,11 @@ Murata's typical curves; capacitor aging is not included.
 \item The gate loops are not field-solved for the high side; they are scaled from the low-side extraction.
 \item The current-sense amplifiers, VREF, SOx filters and SEN\_OCP are block 04. FET losses and temperature are block 01.
 \item The 2 V/\textmu s reading (O8) is an interpretation, not a TI statement.
+\item The ripple error uses block 03's P1 ripple at a 48 V bus as a sine at 100 kHz. Its real shape, its size at the
+derated peak and at the low bus, and whether its largest swing meets $I_{VDS}$ within the deglitch time, are not
+modelled.
+\item The copper terms are a DC solve at 20 \textdegree C scaled to 100 \textdegree C; the share of the bus current
+the DC-link capacitors carry locally at the drains is not taken off.
 \end{itemize}
 
 \end{document}

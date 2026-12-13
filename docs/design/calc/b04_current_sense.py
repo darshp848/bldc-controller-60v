@@ -8,6 +8,7 @@ Sources of every constant are given in the note's Inputs table; the tags are rep
 import json
 import math
 import os
+import re
 
 import numpy as np
 import matplotlib
@@ -332,7 +333,7 @@ section("settling")
 T_DMCU = 150e-9             # MCU dead time, docs/firmware.md (STUDY/firmware note)
 T_DDRV = 100e-9             # DRV DEAD_TIME = 100 ns, docs/firmware.md; SLVSFV1B p.10
 T_EDGE = 100e-9             # switch-node transition (ASSUMED; block 02 owns IDRIVE)
-R_F, C_F, C_ADC = 47.0, 470e-12, 5e-12
+R_F, C_F, C_ADC = 47.0, 470e-12, 5e-12   # BOARD R43-R45 47 ohm, C48-C50 470 pF (design.py l.261-267); C_ADC DS13122
 TAU_RC = R_F * (C_F + C_ADC)
 T_RC = math.log(100) * TAU_RC
 F_ADC = 40e6                # ADC clock HCLK/4 (ASSUMED; firmware.md does not set it)
@@ -389,8 +390,12 @@ for f, nm in ((40e3, "Forty"), (60e3, "Sixty")):
 
 # =============================================================== output filter and ADC S&H
 section("filter")
-put("Rf", R_F, "%.0f", "Ohm proposed")
-put("Cf", C_F * 1e12, "%.0f", "pF (C48-C50, BOARD design.py l.230-232)")
+put("Rf", R_F, "%.0f", "Ohm (R43-R45, fitted, BOARD design.py l.261-263)")
+put("Cf", C_F * 1e12, "%.0f", "pF (C48-C50, BOARD design.py l.264-267)")
+# BOARD: capacitor signal pad (SOx side) to the U5 ADC pad centre, straight line, KiCad python on
+# hardware/better-md80.kicad_pcb at c8ca438 (board loaded read-only): C48 (154.25, 95.18) -> U5.8 (156.588, 95.25)
+for nm, v in (("dCfortyEight", 2.34), ("dCfortyNine", 4.97), ("dCfifty", 3.88)):
+    put(nm, v, "%.2f", "mm to U5 pin 8 / 9 / 10")
 put("Cadc", C_ADC * 1e12, "%.0f", "pF")
 put("tauRC", TAU_RC * 1e9, "%.1f", "ns")
 put("fcRC", 1 / (2 * math.pi * R_F * C_F) / 1e6, "%.1f", "MHz")
@@ -418,9 +423,30 @@ put("phaseloss", math.degrees(math.atan((UGB / 21) / (1 / (2 * math.pi * 100 * C
 
 # =============================================================== sense loop geometry (BOARD, board_geom.py)
 section("sense loop")
-Z = {"F": 0.035, "In2": 0.07 + 0.2 + 0.035 + 0.2 + 0.0175, "In3": 0.07 + 0.2 + 0.035 + 0.2 + 0.035 + 0.45 + 0.0175}
+# Copper heights from the stack-up saved in the board file (BOARD hardware/better-md80.kicad_pcb, (stackup ...),
+# written by tools/stackup.py): read in order, each copper layer's centre measured down from the top of F.Cu.
+_pcb = open(os.path.join(HERE, "..", "..", "..", "hardware", "better-md80.kicad_pcb"), encoding="utf-8").read()
+_stk = _pcb[_pcb.index("(stackup"):_pcb.index("(copper_finish", _pcb.index("(stackup"))]
+_ly = re.findall(r'\(layer "([^"]+)"\s*\(type "([^"]+)"\)\s*(?:\(thickness ([0-9.]+)\))?', _stk)
+STACK = [(n, float(t)) for n, ty, t in _ly if ty in ("copper", "prepreg", "core")]
+Z, _top = {}, 0.0
+for _n, _t in STACK:
+    if _n.endswith(".Cu"):
+        Z[_n[:-3]] = _top + _t / 2
+    _top += _t
+T_CU = put("tcu", dict(STACK)["F.Cu"], "%.3f", "mm copper, every layer (board stack-up)")
+DIEL = [t for n, t in STACK if not n.endswith(".Cu")]
+for _i, _nm in enumerate(("One", "Two", "Three", "Four", "Five")):
+    put("diel" + _nm, DIEL[_i], "%.2f", "mm dielectric %d" % (_i + 1))
+put("zF", Z["F"], "%.3f", "mm F.Cu centre below the top of F.Cu")
+put("zIntwo", Z["In2"], "%.3f", "mm In2 centre")
+put("zInthree", Z["In3"], "%.3f", "mm In3 centre")
 put("zFtwo", Z["In2"] - Z["F"], "%.3f", "mm F.Cu to In2")
 put("zTwothree", Z["In3"] - Z["In2"], "%.3f", "mm In2 to In3")
+# the first version's heights (35 um inner copper, 0.45 mm middle dielectric), kept only to show the change
+Z_OLD = {"F": 0.035, "In2": 0.07 + 0.2 + 0.035 + 0.2 + 0.0175, "In3": 0.07 + 0.2 + 0.035 + 0.2 + 0.035 + 0.45 + 0.0175}
+put("zFtwoOld", Z_OLD["In2"] - Z_OLD["F"], "%.4f", "mm F.Cu to In2, first version")
+put("zTwothreeOld", Z_OLD["In3"] - Z_OLD["In2"], "%.3f", "mm In2 to In3, first version")
 LOOPA = [  # SPA shunt -> U4, then SNA U4 -> shunt; closed through the shunt
     (146.1, 114.15, "F"), (146.3, 113.2, "F"), (146.3, 113.2, "In2"), (144.08, 113.2, "In2"),
     (143.73, 112.85, "In2"), (143.73, 105.88, "In2"), (143.2, 105.35, "In2"), (143.2, 102.6, "In2"),
@@ -437,8 +463,9 @@ LOOPC = [
     (156.3, 112.0, "F"), (156.1, 111.05, "F")]
 
 
-def vec_area(loop):
-    p = np.array([(x, y, Z[l]) for x, y, l in loop])
+def vec_area(loop, z=None):
+    z = Z if z is None else z
+    p = np.array([(x, y, z[l]) for x, y, l in loop])
     q = np.roll(p, -1, axis=0)
     a = 0.5 * np.cross(p, q).sum(axis=0)
     return a  # mm^2 (x, y, z components)
@@ -449,11 +476,14 @@ put("Axy", abs(AA[2]), "%.1f", "mm2 phase A loop, flat (vertical field)")
 put("Avert", math.hypot(AA[0], AA[1]), "%.2f", "mm2 phase A loop, upright (horizontal field)")
 put("Cxy", abs(AC[2]), "%.1f", "mm2 phase C loop, flat")
 put("Cvert", math.hypot(AC[0], AC[1]), "%.2f", "mm2 phase C loop, upright")
+AAo, ACo = vec_area(LOOPA, Z_OLD), vec_area(LOOPC, Z_OLD)
+put("AvertOld", math.hypot(AAo[0], AAo[1]), "%.2f", "mm2 phase A upright, first version's heights")
+put("CvertOld", math.hypot(ACo[0], ACo[1]), "%.2f", "mm2 phase C upright, first version's heights")
+put("AvertFrac", 100 * math.hypot(AA[0], AA[1]) / abs(AA[2]), "%.0f", "% phase A upright over flat")
 put("ACratio", abs(AC[2]) / abs(AA[2]), "%.1f", "phase C flat area over phase A")
 # BOARD track lengths by layer (mm), read with pcbnew from hardware/better-md80.kicad_pcb
 for nm, v in (("lSPAin", 17.69), ("lSPAf", 2.13), ("lSNAin", 9.21), ("lSNAf", 9.37), ("lSPCin", 17.89),
-              ("lSPCf", 4.98), ("lSNCin", 12.54), ("lSNCf", 8.83), ("lSO", 8.79), ("lCfourEightU", 2.4),
-              ("lCfourEightM", 6.4)):
+              ("lSPCf", 4.98), ("lSNCin", 12.54), ("lSNCf", 8.83), ("lSO", 8.79)):
     put(nm, v, "%.1f", "mm")
 L_STACK = 112.85 - 105.88
 put("Lstack", L_STACK, "%.1f", "mm SPA (In2) over SNA (In3) run")
@@ -472,9 +502,12 @@ for area, nm in ((abs(AA[2]), "A"), (abs(AC[2]), "C")):
     put("Vedge" + nm, k * 1e9 * 1e3, "%.0f", "mV per A/ns at the edges")
     put("Vsamp" + nm, k * DIDT_RIP * 1e6, "%.0f", "uV at the sample instant")
     put("Isamp" + nm, k * DIDT_RIP / R0 * 1e3, "%.0f", "mA at the sample instant")
-# Capacitive pick-up of SNA from the VBUS plane under it (In3 over In4, 0.2 mm core, er 4.5 ASSUMED), into the
-# low-impedance side (sense trace to the shunt). Edge dv/dt of the bus ASSUMED 1 V/ns.
-C_SNA = 8.854e-12 * 4.5 * 0.2e-3 * 9.21e-3 / 0.2e-3
+# the upright areas in a horizontal field of the same strength (same uniform-field estimate)
+for area, nm in ((math.hypot(AA[0], AA[1]), "A"), (math.hypot(AC[0], AC[1]), "C")):
+    put("Vedgevert" + nm, area * 1e-6 * 2e-7 / D_SRC * 1e9 * 1e3, "%.0f", "mV per A/ns, upright area")
+# Capacitive pick-up of SNA from the VBUS plane under it (In3 over In4, dielectric 4 of the board stack-up,
+# er 4.5 ASSUMED), into the low-impedance side (sense trace to the shunt). Edge dv/dt of the bus ASSUMED 1 V/ns.
+C_SNA = 8.854e-12 * 4.5 * 0.2e-3 * 9.21e-3 / (DIEL[3] * 1e-3)
 put("CSNA", C_SNA * 1e12, "%.2f", "pF SNA to VBUS")
 put("VcapSNA", C_SNA * 1e9 * R_SNA * 1e6, "%.0f", "uV per V/ns of bus edge")
 

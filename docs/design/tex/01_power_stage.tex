@@ -83,7 +83,8 @@ R3: TH1 reaches 100\,\textdegree C no sooner than the MD80 (22--30\,A, 42\,V) & 
 R3 at MAB's 78\,A / 3\,s point & TH1 at 100\,\textdegree C in \psMabSevenEightThHundred\,s & 3\,s & \bad \\
 20\,A rms continuous, 40\,\textdegree C air, 60\,V, $T_j \le 150$\,\textdegree C & needs $R_{out} \le$ \psRoutSsTjSixty\,K/W & & open (O3) \\
 Same, without reaching the 100\,\textdegree C TH1 shutdown & needs $R_{out} \le$ \psRoutSsThSixty\,K/W & & open (O3) \\
-Thermal vias in the drain tabs (BOARD) & 0 & & \bad \\
+Same, free air only, 48\,V (no heat path yet) & \psContFree\,A rms continuous (\psContFreeOld\,A with the old 0.5\,W regulator allocation) & 20\,A & \bad\ until O3 \\
+Thermal vias in the drain tabs (BOARD) & 16 per tab since the first issue; no B.Cu tab land & & \marg\ (\S\ref{sec:vias}) \\
 TH1 sees the 2\,s peak in time & reads \psThAtTjOneFifty\,\textdegree C when $T_j$ = 150\,\textdegree C & & \bad\ (firmware model needed) \\
 Phase/bus necks, IPC long-trace chart, 20\,A, one layer & \S\ref{sec:cu} & & \bad \\
 Phase/bus necks, short-neck model, 20\,A & under 3\,K & & \marg\ (neck length ASSUMED) \\
@@ -126,7 +127,9 @@ IDRIVEP / IDRIVEN & 150 / 300\,mA & \study & docs/firmware.md lines 69--70 (bloc
 Dead time: MCU + DRV8353 DEAD\_TIME & 150 + 100\,ns & \study & docs/firmware.md lines 53, 76 (block 02) \\
 Gate voltage cases & 10, 8, 7.5\,V & \asm & block 02 sets which one the driver guarantees \\
 FET positions, drain-tab area & Fig.\,above; \psRzero\,mm equivalent radius (20.07\,mm$^2$) & \brd & better-md80.kicad\_pcb \\
-Vias in the drain tabs & 0 on all six & \brd & better-md80.kicad\_pcb, pad 5 of Q1--Q6 \\
+Vias in the drain tabs & first issue: 0 on all six (``as built'' in this note); now 16 per tab, 4\,$\times$\,4,
+0.30\,mm, filled and capped (the ``vias'' case); no tab-net land on B.Cu under the tabs yet & \brd & better-md80.kicad\_pcb, pad 5 of Q1--Q6;
+09\_change\_list.md \\
 Drain-net vias just outside each tab & 3 to 8, 0.28--0.8\,mm from the tab edge & \brd & better-md80.kicad\_pcb \\
 Stack-up & 70\,$\mu$m (2\,oz) on all six layers; dielectrics 0.2, 0.2, 0.36, 0.2, 0.2\,mm (1.60\,mm) & \dec{}
 11 Dec 2026 (O5, section~\ref{sec:cu}) & tools/stackup.py; better-md80.kicad\_pcb; hardware/fab/README.md \\
@@ -144,7 +147,9 @@ Copper fill per layer; in-plane continuity & 0.8; per layer (\S\ref{sec:tj}) & \
 Still-air coefficient per face & \psHair\,W/m$^2$K & \asm & convection plus radiation, 50--100\,\textdegree C \\
 Parts' heat capacity & \psCparts\,J/K & \asm & connectors, capacitors, FETs, lead stubs \\
 Lead frame and solder under each tab & 0.25 and 0.05\,mm & \asm & typical SuperSO8 \\
-Regulators / bus capacitors & \psPreg\ / \psPcaps\,W & \asm & blocks 05--06 / 03 \\
+Regulator heat: U1 + L1 at 48 / 60\,V & \psPicFortyEight\,+\,\psPlFortyEight\ / \psPicSixty\,+\,\psPlSixty\,mW & \study & block 05 loss table at its worst load (\texttt{bkPicff}, \texttt{bkPlff}, \texttt{bkPicsx}, \texttt{bkPlsx}) \\
+Regulator heat: U2 / U3 & \psPuTwo\ / \psPuThree\,mW & \study & block 06, U2 at its design load (\texttt{rlPdes}), U3 (\texttt{rlPUthree}) \\
+Bus capacitors & \psPcaps\,W & \asm & block 03 \\
 Gate drive (DRV8353 from VM and VDRAIN), 48 / 60\,V & \psPgate\ / \psPgateSixty\,W & \ds & TI SLVSFV1B eqs.\ 36--39; block 02 \\
 Via plating; drill & 20\,$\mu$m; 0.3\,mm & \asm & JLC 6-layer class \\
 \bottomrule
@@ -403,8 +408,21 @@ with $V_M$ = \psVmGate\,V (decision D3), $I_{VM}$ = \psIvmTyp\,mA typical (\psIv
 0--10\,V typical: \psPgate\,W at 48\,V and \psPgateSixty\,W at 60\,V (\psPgateMaxSixty\,W with maximum $Q_g$ and
 $I_{VM}$; block 02 evaluates the same equation at its worst corner, with $Q_g$ at the 12\,V gate swing and $V_M$
 16.64\,V, for U4's junction temperature). An earlier issue counted only $6\,Q_g\,12\,\mathrm V\,f$ =
-\psPgateOld\,W, which left out the charge pump's draw from VDRAIN and the driver's own current. Regulators
-\psPreg\,W and bus capacitors \psPcaps\,W (ASSUMED, from blocks 05--06 and 03). At P1 and 48\,V the hot FET's
+\psPgateOld\,W, which left out the charge pump's draw from VDRAIN and the driver's own current. Bus capacitors
+\psPcaps\,W (ASSUMED, block 03). The regulators' heat is taken from the supply blocks' own loss numbers:
+\[
+P_{reg}(V) = P_{U1}(V) + P_{L1}(V) + P_{U2} + P_{U3},
+\]
+with U1 (LM5017) and L1 from block 05's loss table at its worst load (the DRV8353's maximum VM current, highest
+switching frequency): \psPicFortyEight\,+\,\psPlFortyEight\,mW at 48\,V and \psPicSixty\,+\,\psPlSixty\,mW at
+60\,V; U2 (5\,V buck) \psPuTwo\,mW at block 06's design load, from TI's efficiency curve; U3 (3.3\,V LDO)
+\psPuThree\,mW, $(V_{5,hi}-V_{3,lo})(I_3+I_{GND})$ in block 06. U2 and U3 run from the gate-drive rail and +5V, so
+they do not change with the bus. $P_{reg}$ = \psPregFortyEight\,W at 48\,V and \psPregSixty\,W at 60\,V; below
+48\,V the 48\,V value is kept, which overstates U1 at 42\,V. All of it is heat outside the power stage (node 2 in
+\S\ref{sec:r3}). Until 13 Dec 2026 this note ASSUMED \psPregOld\,W, less than U1 alone dissipates (findings S2
+and P5 of the 13 Dec review); the board loss at P1 rises from \psPoneBoardOldFortyEight\ / \psPoneBoardOldSixty\ to
+\psPoneFortyEightBoard\ / \psPoneSixtyBoard\,W (48 / 60\,V). Block 01 runs before blocks 05 and 06 in
+\texttt{build.sh}, so it reads their previous outputs; rerun it after a change there. At P1 and 48\,V the hot FET's
 \psPoneFortyEightHot\,W is \psPoneFortyEightCond\,W conduction, \psPoneFortyEightSw\,W switching
 (\psPoneFortyEightSwShare\,\%) and \psPoneFortyEightDead\,W diode: switching dominates at this current.
 
@@ -533,6 +551,19 @@ would shut down at 100\,\textdegree C. With $R_{out}$:
 \psRoutSsThSixty\,K/W (60\,V). This is the governing number for ``20\,A continuous''.
 \end{itemize}
 
+\textbf{Effect of the regulator heat} (\S\ref{sec:loss}; the old 0.5\,W allocation in brackets). The regulators sit
+on node 2, so a watt there raises node 1 by only $G_{12}/(G_{12}+G_{2a})$ of what a watt on node 1 would. Even so:
+$R_{out}$ for TH1 under 100\,\textdegree C at 20\,A is \psRoutSsThFortyEight\ / \psRoutSsThSixty\,K/W at 48 / 60\,V
+(\psRoutSsThOldFortyEight\ / \psRoutSsThOldSixty); for $T_j \le 150$\,\textdegree C \psRoutSsTjFortyEight\ /
+\psRoutSsTjSixty\,K/W (\psRoutSsTjOldFortyEight\ / \psRoutSsTjOldSixty); R3 \psRoutRthree\ / \psRoutRthreeFortyEight\,K/W
+at 42 / 48\,V (\psRoutRthreeOld\ / \psRoutRthreeFortyEightOld). The free-air case changes most. With no phase current
+the board still dissipates \psPfixedFortyEight\,W of gate drive, regulators and capacitors at 48\,V, plus
+\psPfixedFetsFortyEight\,W in the six FETs (output charge and dead time); in still air at 40\,\textdegree C that
+alone holds node 1 at \psSsZeroFreeTone\,\textdegree C (\psSsZeroFreeToneOld\,\textdegree C with 0.5\,W). So with
+no heat path the board has no continuous rating at 40\,\textdegree C: TH1 sits at the shutdown with the motor
+idle. The old allocation gave \psContFreeOld\,A rms. At 25\,\textdegree C (MAB's test ambient) the idle board
+settles at \psSsZeroFreeToneTest\,\textdegree C.
+
 \textbf{Derating until O3 is decided.} Continuous current at 40\,\textdegree C and 48\,V with TH1 under
 100\,\textdegree C:
 \begin{center}
@@ -556,10 +587,18 @@ A curve that stops means the lower currents never reach 100\,\textdegree C.}
 \section{Thermal vias in the drain tabs}
 \label{sec:vias}
 
-\textbf{As built} (BOARD, checked with KiCad's Python API): no via lies inside pad 5 of any of Q1--Q6. Three to
-eight drain-net vias sit 0.28--0.8\,mm outside each tab edge. This confirms the second check's item 3 finding.
+\textbf{As built at the first issue} (BOARD, checked with KiCad's Python API): no via lay inside pad 5 of any of
+Q1--Q6. Three to eight drain-net vias sit 0.28--0.8\,mm outside each tab edge. This confirmed the second check's
+item 3 finding. ``As built'' in the tables of this note means that board.
 
-\textbf{Proposed array.} Pad 5 is 4.42\,$\times$\,4.55\,mm. Keeping via centres \psViaEdge\,mm from the pad edge
+\textbf{The board now} (change list, applied): every tab of Q1--Q6 carries the array below, 16 vias, 4\,$\times$\,4,
+0.30\,mm drill, filled and capped; the ``vias'' rows of this note apply. The model joins those vias from F.Cu to
+In4 (the drain net is on both), so the 2\,s results do not depend on B.Cu. What is still missing is a tab-net land
+on B.Cu under each tab: bottom parts (C109--C111, R30--R32) sit there now. Without that land the vias have no copper
+of their net on B.Cu to spread into, so no bottom-side heat path to a heat sink exists yet. The owner deferred the lands to the heat
+sink work (O3, 13 Dec 2026).
+
+\textbf{The array} (proposed at the first issue, now on the board). Pad 5 is 4.42\,$\times$\,4.55\,mm. Keeping via centres \psViaEdge\,mm from the pad edge
 leaves room for \psViaNx\,$\times$\,\psViaNy\ = \psViaN\ vias at a \psViaPitch\,mm pitch, \psViaD\,mm drill,
 \psViaPlate\,$\mu$m wall, epoxy filled and copper capped (so solder does not wick away from the tab). Through the
 \psLboard\,mm board one via is
@@ -576,7 +615,8 @@ R_{via} = \frac{L}{k_{Cu}\,\pi\big(r^2-(r-t)^2\big)} = \frac{\psLboard\,\mathrm{
 2\,s current limit rises by about \psIlimGain\,A (\S\ref{sec:tj}). The vias are thin compared with the heat they would have
 to move.
 \item For the continuous case, the array is what makes any bottom-side heat path possible: \psViaRsix\,K/W for the
-six tabs to B.Cu, against \psRoutSsThSixty\,K/W allowed in total. A path through bare FR4 could not meet R3.
+six tabs to B.Cu, against \psRoutSsThSixty\,K/W allowed in total. A path through bare FR4 could not meet R3. This
+needs the B.Cu tab lands above.
 \item Layout cost: the HS tabs are VBUS and the LS tabs PHx; B.Cu under them must be that net, and an insulating
 thermal pad is then needed between B.Cu and the housing.
 \end{itemize}
@@ -659,12 +699,30 @@ Neck & $w$ & Cu & IPC long & \multicolumn{3}{c}{short neck, $L = w$ [K]} \\
 \end{tabular}
 \end{center}
 With every layer at 70\,$\mu$m all the necks are fine on the short-neck model at every point: at most
-\psNeckLsEighty--\psNeckLsHundredThirteen\,K at the 80\,A and 113\,A peaks. On the first issue's 35\,$\mu$m inner layers
+\psNeckLsEighty--\psNeckLsHundredThirteen\,K at the 80\,A and 113\,A peaks, \psNeckIlimLo--\psNeckIlimHi\,K at the
+derated 2\,s limits with the via arrays (\psIlimViasNineSixty--\psIlimViasHalfFortyEight\,A) and \psNeckTwenty\,K at
+20\,A. On a short neck with $L = w$ the rise does not depend on the width. On the first issue's 35\,$\mu$m inner layers
 the LSA/LSC and GND necks reached \psNeckLsEightyOld--\psNeckLsHundredThirteenOld\,K; 2\,oz inner copper removes that.
 The second check's ``necks pass IPC for 20\,A'' still holds only on the short-neck model: on the IPC long-trace chart
 the 2.0\,mm LSA neck rises \psIpcDtLsa\,K at 20\,A on one 70\,$\mu$m layer (\psIpcDtLsaOld\,K on 35\,$\mu$m). The necks
 are a few millimetres long between wide pours, so the short-neck figure is the one that applies; measuring the neck
 lengths would confirm it.
+
+\textbf{Known layout limitation: phase A low side} (\study, DC copper solve of the board at c8ca438 in the 13 Dec 2026
+review, finding P3: every layer on a 0.025\,mm grid, sheet resistance $\rho_{20}/70\,\mu$m, via barrels with a
+20\,$\mu$m wall, saved zone fills, 20\,\textdegree C). From the FET source pins to the shunt pad, Q2$\to$RS1 is
+\psRlsALo--\psRlsAHi\,m$\Omega$ and Q6$\to$RS3 \psRlsCLo--\psRlsCHi\,m$\Omega$, phase A \psRlsRatioLo--\psRlsRatioHi\
+times phase C (the range is how the current enters the pins: one potential, or spread evenly). The cause is the
+geometry: \psLsDistA\,mm from source pad to shunt pad on A against \psLsDistC\,mm on C, and the LSA neck above. With the whole
+current on the path and copper at 100\,\textdegree C ($P = I^2 R\,k_{100}$, $k_{100}$ = \psKcuHundred, the higher
+resistance; an upper bound, since the low side conducts only part of each period when running):
+\psPlsATwenty\ against \psPlsCTwenty\,W at 20\,A, \psPlsDiffTwenty\,W more on phase A; \psPlsAForty\ against
+\psPlsCForty\,W at 40\,A, \psPlsDiffForty\,W more (\psElsDiffForty\,J over a 2\,s peak). The extra 20\,A loss is
+\psLsShareTwenty\,\% of the P1 board loss at 60\,V and raises node 1 by $\Delta P\,\partial T_1/\partial P_1$ =
+\psPlsDiffTwenty\,W $\times$ \psDtOneDpOne\,K/W = \psDtLsDiffTwenty\,K at the $R_{out}$ of \S\ref{sec:r3}
+($\partial T_1/\partial P_1 = 1/(G_{1a} + 1/R_{out} + G_{12}G_{2a}/(G_{12}+G_{2a}))$). It decides no rating, and
+the board is not changed for it; widening F.Cu north of Q2 and bringing the LSA In2/In3 pours closer to the RS1 pad
+is the fix for a later layout pass.
 
 \section{Snubbers}
 \label{sec:snub}
@@ -722,7 +780,7 @@ The high-side loops were not extracted; their length is the reason the 31\,mm ca
 \toprule
 Finding (hardware/review/second\_check\_2026-12-11.md) & Verdict & Evidence \\
 \midrule
-3: no via in any FET drain tab & confirmed & KiCad API: 0 vias in pad 5 of Q1--Q6 \\
+3: no via in any FET drain tab & confirmed & KiCad API: 0 vias in pad 5 of Q1--Q6 (16 per tab added since, \S\ref{sec:vias}) \\
 3: about 12\,W for the six FETs at 20\,A rms, 48\,V, 50\,kHz, 150/300\,mA & confirmed & \psPoneFortyEightBoardFetsHundred\,W at $T_j$ 100\,\textdegree C, \psPoneFortyEightBoardFets\,W at 150\,\textdegree C (Table A) \\
 3: about 14\,W per board & confirmed, slightly higher & \psPoneFortyEightBoard\,W at 150\,\textdegree C with every item \\
 3: docs budget 9\,W used 40\,kHz and 300/600\,mA & confirmed & those settings give \psPoneFortyEightBoardFetsFast\,W for the six FETs at 150\,\textdegree C here; docs/thermal\_layout.md is stale \\
@@ -751,7 +809,7 @@ power stage (lower loss per FET, parallel FETs, or a package cooled from the top
 20\,A continuous at 40\,\textdegree C and 60\,V (\psRoutRthreeFortyEight\,K/W meets the R3 timing at 48\,V).
 \item \textbf{Via-in-pad arrays} in the Q1--Q6 drain tabs: \psViaN\ vias of \psViaD\,mm, \psViaPitch\,mm pitch, epoxy filled
 and capped; set the board's via filling and capping to match. Needed for any bottom-side heat path
-(\S\ref{sec:vias}).
+(\S\ref{sec:vias}). Applied. Still open: a tab-net land on B.Cu under each tab, deferred with O3 (13 Dec 2026).
 \item \textbf{R20--R25:} 0\,$\Omega$ $\to$ 2.2\,$\Omega$ 1\,\%, 0402, Vishay CRCW04022R20FKED (DigiKey stock 99\,430,
 11 Dec 2026). Equation in \S\ref{sec:rg}.
 \item \textbf{C23, C27, C31:} add MPN TDK C1608C0G2A222J080AA (2.2\,nF 100\,V C0G 0603; DigiKey stock 2\,505,
@@ -771,6 +829,8 @@ DRV8353's output impedance beyond a constant IDRIVE.
 \item Motor-side losses, ripple-current loss in the FETs (small at these ripple levels), and any motor's actual
 $\Delta$ at stall.
 \item The heat path itself and the housing (O3); convection and radiation constants are ASSUMED.
+\item Heat in the loads of the logic rails (MCU, CAN transceiver, encoder): only the regulators' own losses are
+counted.
 \item The real neck lengths and the IPC-2152 chart itself; dv/dt gate bounce with 2.2\,$\Omega$ (block 02 and the
 bench); the high-side gate-loop inductances.
 \item Avalanche and short-circuit withstand.

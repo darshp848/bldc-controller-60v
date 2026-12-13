@@ -7,7 +7,7 @@ Prints every number in tex/03_dc_link.tex and writes
   tex/fig/03_*.png          the plots
 
 Tags as in docs/design/README.md. Every DATASHEET constant names its document and page; BOARD values cite
-tools/design.py by line (main @ 85cb311). stdlib + numpy + matplotlib only.
+tools/design.py by line (main @ c8ca438). stdlib + numpy + matplotlib only.
 """
 import json
 import math
@@ -62,7 +62,8 @@ T_SHUT = RI["T_fet_shutdown"]["value"]
 MOTORS = RI["motors"]["value"]
 I_CONT_RMS = RI["I_cont"]["value"]
 I_PK = RI["I_peak"]["value"]
-M_MAX = M_USE * 2 / SQ3          # largest modulation index M = U_ph,pk / (V_bus / 2) the SVPWM inverter is run at
+M_MAX = M_USE * 2 / SQ3          # largest modulation index M = U_ph,pk / (V_bus / 2) the SVPWM inverter is run at;
+#                                  M_USE (fraction of the SVPWM linear limit) is read from requirements.json
 
 # operating points (00_requirements section 2): name -> (phase rms, phase amplitude)
 OPS = [("P1", I_CONT_RMS, RD["I_cont_amp"]),
@@ -71,11 +72,17 @@ OPS = [("P1", I_CONT_RMS, RD["I_cont_amp"]),
 OPNAME = {"P1": "P1, 20 A rms", "P2a": "P2, 80 A amplitude", "P2r": "P2, 80 A rms"}
 
 # ---- BOARD (tools/design.py) ----
-N_BANK = 24            # L83-84: C100-C123, 2.2 uF 100 V 1206, TDK C3216X7S2A225K160AB (BULK_MPN, L55)
-N_TDK_EXTRA = 1        # L103: C5, same TDK part, VBUS-GND at U1
-N_100N = 5             # C6 (L104), C42 (L215), C22/C26/C30 (L172): 100 nF 100 V 0603 X7R, Murata GRM188R72A104KA35D
-R1, R2, C4 = 100e3, 5.1e3, 10e-9     # L85-88
-R82 = 22.0             # L221, VDRAIN filter resistor in front of C76 (L222)
+N_BANK = 24            # L88-89: C100-C123, 2.2 uF 100 V 1206, BULK_MPN (L56) = TDK C3216X7S2A225K160AE
+N_TOP, N_BOT = 8, 16   # board file @ c8ca438: C100-C107 on F.Cu, C108-C123 on B.Cu
+N_TDK_EXTRA = 1        # L112: C5, same TDK part, VBUS-GND at U1
+N_100N = 6             # C2 (L110), C6 (L113), C22/C26/C30 (L200), C42 (L244): 100 nF 100 V 0603 X7R, Murata
+#                        GRM188R72A104KA35D, all VBUS-GND
+R1, R2, C4 = 100e3, 3.65e3, 10e-9    # L90-94: R1 CRCW0603100KFKEA, R2 Panasonic ERJ-2RKF3651X, C4 10 nF
+R2_OLD = 5.1e3         # R2 before 11 Dec 2026 (ERJ-2RKF5101X), the value the second check reviewed
+R82, C76 = 1.8, 2.2e-9  # L252-256: VDRAIN filter, Rohm ESR03EZPF1R80 + KEMET C1206C222J1GACTU (C0G 100 V); not in
+#                         the bank. DECISION (owner, 13 Dec 2026; block 02 owns it). History: 22 ohm / 2.2 uF, then
+#                         1 ohm / 47 nF
+R82_HIST = ((22.0, 2.2e-6), (1.0, 47e-9))
 TOL_R = 0.01           # R1 CRCW0603 1 %, R2 ERJ-2RKF 1 %
 TCR_R = 100e-6         # both +/-100 ppm/K (Vishay doc 20035 p.2; DigiKey parametric for ERJ-2RKF)
 
@@ -170,6 +177,21 @@ ST_HP = dict(L=2e-6, R=41e-3, C=20e-6, Rl=1e3, bv=70.0, rs=0.52, tr=10e-9)
 ST_POLES = os.path.join(REPO, "sim", "out", "bus_poles.log")
 ST_SWEEP = os.path.join(REPO, "sim", "out", "bus_sweep.json")
 ST_FE, ST_VDC, ST_N = 200.0, 48.0, 24        # sim/bus_ripple.py L278-279, bank_n L36
+# STUDY, 50 kHz runs of sim/bus_ripple.py (build, solve_stack) with sim/inverter_ripple.py (run, pts 400, f_e 200 Hz),
+# 13 Dec 2026, not saved in sim/out. Harmonics to 1 MHz; the cable branch current and the board-port voltage as in
+# bus_ripple.sweep(). (a) The review's check point: 60 V, AK70-9 V3 at 12.8 A amplitude, M 1.0, PDS, 1 m, 0.70 uH/m,
+# bank 15.631 uF (as 24 equal parts). Results agree with verify_sch M2 (10.051 / 10.629 A).
+ST_CONN = dict(cbank=15.631, idc=9.5484, iac_nom=3.1378, iac_least=4.6687)
+# (b) Sweep: 4 example motors x M (0.5, 0.8, 1.0, 1.0483) x bus (48, 60 V) x bank C(V) of this note (25 TDK + 6 Murata,
+# nominal and low corner) x source (PDS; battery, 3 L; bench, 4 C/L) x lead (1, 2 m) x L' 0.50-1.30 uH/m in 0.05 x
+# damping (nominal, least). 34 816 cases. Per case a = I_DC / I_amp and b = I_ac,cable / I_amp.
+ST_CONN_RATIO = {"least": 0.6386, "nominal": 0.6260}   # max b / a: 60 V, AK60-6 V3, M 0.5, PDS, 1 m, 0.50 uH/m,
+#                                                        low-corner bank (both dampings)
+ST_CONN_A = 0.3603         # a at that case
+ST_CONN_B_MAX = 0.4948     # max b (least damped): 60 V, AK60-6 V3, M 1.048, bench, 1 m, 0.65 uH/m, low corner
+ST_Q50 = {"least": 8.356, "nominal": 5.657}   # max (v_pp / I_amp) x C used, V uF / A, 1-2 m: 60 V, AK60-6 V3,
+#                                               low corner (least: M 1.048, bench, 1 m, 0.65 uH/m; nominal: M 1.0, PDS,
+#                                               1 m, 0.75 uH/m)
 
 # ---- ASSUMED ----
 L_LEAD_PER_M = 1e-6               # as sim/bus_surge.py (2 m -> 2 uH); bundled-pair formula gives 0.5-1.3 uH/m
@@ -178,7 +200,13 @@ TJ_LIST = [25.0, T_AMB, 85.0, T_SHUT]   # TVS junction = local board temperature
 RISE_LIM = 20.0                   # K, MLCC self-heating limit (TDK curves end at 19.6 K)
 T_COLD = -55.0                    # coldest point of TDK's bias curve, used for the low-capacitance corner
 DT_R = 60.0                       # K, resistor temperature excursion from a 25 C calibration (25 -> 85 C)
-LAT_PERIODS = 2                   # firmware: detect in the next sample, act in the period after
+# Firmware OV reaction, PWM periods after the filtered VBUS reading crosses 63 V (firmware/src @ c8ca438, read only,
+# not measured): the VBUS conversion started in one PWM interrupt is read in the next (control/motor.c,
+# ADC1_2_IRQHandler); the trip needs 2 consecutive readings above 63 V (control/protection.c, OV_SAMPLES 2); every
+# 64th slot converts the die sensor instead of VBUS (motor.c, reg_div & 63); pwm_zero_vector() acts at once.
+# A crossing just after a sample: next sample 1 T later, read 2 T later (count 1), next read 3 T later (count 2).
+LAT_PERIODS_TYP = 3               # without the sensor slot
+LAT_PERIODS = 4                   # with the sensor slot in between: the worst case, used below
 V_PRE_LIM = 64.0                  # V, hot-plug peak the note asks for: 2.7 V under VBR min, so the TVS stays off
 
 # =====================================================================================================================
@@ -213,7 +241,7 @@ for v, nm in ((V_MIN, "Twelve"), (V_NOM, "FortyEight"), (V_MAX, "Sixty")):
     mac("Cpart" + nm, c_tdk(v) * 1e6, "%.3f", "TDK part at %g V, uF" % v)
     mac("CpartRatio" + nm, 100 * c_tdk(v) / 2.2e-6, "%.0f", "  as %% of 2.2 uF")
     mac("Cmur" + nm, c_mur(v) * 1e9, "%.0f", "Murata 100 nF at %g V, nF" % v)
-    mac("Cbank" + nm, c_bank(v) * 1e6, "%.1f", "bank (25 TDK + 5 x 100 nF) at %g V, uF" % v)
+    mac("Cbank" + nm, c_bank(v) * 1e6, "%.1f", "bank (25 TDK + 6 x 100 nF) at %g V, uF" % v)
     mac("CbankLo" + nm, c_bank(v, k_lo) * 1e6, "%.1f", "  low corner, uF")
     mac("CbankHi" + nm, c_bank(v, k_hi) * 1e6, "%.1f", "  high corner, uF")
 mac("CbankZero", c_bank(0) * 1e6, "%.1f", "bank at 0 V, uF")
@@ -230,7 +258,14 @@ mac("SimCheckFE", abs(c_tdk(V_NOM) * 1e6 - 0.80) / 0.80 * 100, "%.1f", "docs/sim
 mac("SimCheckSixty", abs(c_tdk(V_MAX) * 1e6 - 0.62) / 0.62 * 100, "%.1f", "docs/simulation.md 0.62 uF at 60 V, diff %")
 mac("MurDropFE", -float(np.interp(48, *np.array(MUR_DCB).T)), "%.0f")
 mac("MurDropSixty", -float(np.interp(60, *np.array(MUR_DCB).T)), "%.0f")
-mac("CsevSixty", c_tdk(V_MAX) * 1e6 * R82, "%.1f", "C76 x R82 time constant at 60 V, us")
+mac("TauVdrain", R82 * C76 * 1e9, "%.1f", "VDRAIN filter R82 x C76, ns (C0G: no bias loss)")
+mac("Rvd", R82, "%.1f")
+mac("Cvd", C76 * 1e9, "%.1f")
+mac("CvdShareBank", C76 / C60 * 100, "%.3f", "C76 as share of the bank at 60 V, %")
+mac("Nmur", N_100N, "%d")
+mac("Ntdk", N_BANK + N_TDK_EXTRA, "%d")
+mac("Ntop", N_TOP, "%d")
+mac("Nbot", N_BOT, "%d")
 
 
 TRAP = getattr(np, "trapezoid", None) or np.trapz
@@ -272,7 +307,8 @@ M_STAR = 8 * (KA + KB) / 9
 G_STAR = math.sqrt(2 * M_STAR * (KA + KB - 9 * M_STAR / 16))
 mac("KA", KA, "%.4f")
 mac("KB", KB, "%.4f")
-mac("Mmax", M_MAX, "%.3f", "largest M in use (0.95 x 2/sqrt3)")
+mac("Muse", M_USE * 100, "%.1f", "share of the SVPWM linear limit used (requirements.json m_svpwm_usable), %")
+mac("Mmax", M_MAX, "%.3f", "largest M in use (m x 2/sqrt3)")
 mac("Mstar", M_STAR, "%.3f", "M of the maximum at cos phi = 1")
 mac("Gstar", G_STAR, "%.3f", "I_C,rms / I_rms at that maximum")
 mac("Gzero", kr(1, M_MAX, 0.0), "%.3f", "I_C,rms / I_rms at cos phi = 0, M max")
@@ -336,10 +372,23 @@ def esr(f):
     return float(10 ** np.interp(math.log10(f), np.log10(fe), np.log10(fr)))
 
 
-ESR_FSW = esr(F_PWM)
+# The fitted part is the soft-termination AE (BULK_MPN). TDK gives its ESR at one point near f_pwm (47.9 kHz); the
+# AB curve is scaled by the ratio there (ASSUMED: same shape). Rth is the AB's (same 1206 body).
+K_AE = ALT_AE_ESR50 / esr(47.9e3)
+
+
+def esr_fit(f):
+    return esr(f) * K_AE
+
+
+ESR_FSW = esr_fit(F_PWM)
 rth = [k / (i * i) / esr(f) for (f, i, k) in TDK_RIP]
 RTH = float(np.mean(rth))
-mac("EsrFsw", ESR_FSW * 1e3, "%.1f", "ESR at f_pwm, mOhm")
+mac("EsrFsw", esr(F_PWM) * 1e3, "%.1f", "AB part: ESR at f_pwm, mOhm")
+mac("EsrAeFortyEight", ALT_AE_ESR50 * 1e3, "%.1f", "AE part: ESR at 47.9 kHz, mOhm (TDK)")
+mac("EsrAbFortyEight", esr(47.9e3) * 1e3, "%.1f", "AB part: ESR at 47.9 kHz, mOhm (TDK curve)")
+mac("Kae", K_AE, "%.3f", "AE / AB ESR at 47.9 kHz")
+mac("EsrFswFit", ESR_FSW * 1e3, "%.1f", "fitted AE part: ESR at f_pwm, AB curve x %.3f, mOhm" % K_AE)
 mac("EsrHundred", esr(100e3) * 1e3, "%.1f", "ESR at 100 kHz, mOhm")
 mac("EsrFortyK", esr(40e3) * 1e3, "%.1f", "ESR at 40 kHz, mOhm (simulation.md says 27)")
 mac("KHundred", TDK_RIP[0][2] / TDK_RIP[0][1] ** 2, "%.2f", "TDK rise / I^2 at 100 kHz, K/A^2")
@@ -356,7 +405,7 @@ def spectrum_esr(M, c, i_amp):
     p = 2 * np.abs(X[1:]) ** 2
     f = np.arange(1, len(X)) * f1
     keep = f >= 1e3
-    w = np.array([esr(max(x, 25e3)) for x in f[keep]])
+    w = np.array([esr_fit(max(x, 25e3)) for x in f[keep]])
     return float((p[keep] * w).sum() / p[keep].sum()), float(p[f < 0.75 * F_PWM].sum() / p.sum())
 
 
@@ -460,14 +509,40 @@ for v, nm in ((V_NOM, "FortyEight"), (V_MAX, "Sixty")):
     mac("AltThree" + nm, float(np.interp(v, d33v, d33c)), "%.3f", "3.3 uF part at %g V, uF" % v)
     mac("AltThreeGain" + nm, (float(np.interp(v, d33v, d33c)) * 1e-6 / c_tdk(v) - 1) * 100, "%.0f",
         "  gain over 2.2 uF part, %")
-mac("AltThreeEsrRatio", ALT33_ESR50 / esr(47.9e3), "%.2f", "3.3 uF / 2.2 uF ESR near f_pwm")
+mac("AltThreeEsrRatio", ALT33_ESR50 / ALT_AE_ESR50, "%.2f", "3.3 uF / fitted 2.2 uF AE ESR near f_pwm")
 g60 = float(np.interp(V_MAX, d33v, d33c)) * 1e-6 / c_tdk(V_MAX)
 mac("AltThreeRip", (1 - 1 / g60) * 100, "%.0f", "3.3 uF: bus ripple reduction at 60 V (1 - C_old/C_new), %")
 mac("AltThreeMode", (1 - math.sqrt(1 / g60)) * 100, "%.0f", "3.3 uF: lead modes move down by, %")
-mac("AltThreeHeat", ALT33_ESR50 / esr(47.9e3) * 100, "%.0f", "3.3 uF: heating relative to now, %")
+mac("AltThreeHeat", ALT33_ESR50 / ALT_AE_ESR50 * 100, "%.0f", "3.3 uF: heating relative to the fitted AE part, %")
 for nm, k in (("AB", "C3216X7S2A225K160AB"), ("AE", "C3216X7S2A225K160AE"), ("Three", "C3216X7S2A335K160AB"),
               ("ThreeCga", "CGA5L3X7S2A335K160AB"), ("Rtwo", "ERJ-2RKF3651X")):
     mac("Stock" + nm, "{:,}".format(STOCK[k]), "%s", "DigiKey stock " + k)
+
+# =====================================================================================================================
+# 2b. Connector rms current (verify_sch M2): I_conn,rms = sqrt(I_DC^2 + I_ac,cable^2)
+# =====================================================================================================================
+head("2b. CONNECTOR")
+c_tot_nom = math.hypot(ST_CONN["idc"], ST_CONN["iac_nom"])
+c_tot_least = math.hypot(ST_CONN["idc"], ST_CONN["iac_least"])
+mac("ConnCbank", ST_CONN["cbank"], "%.3f")
+mac("ConnIdc", ST_CONN["idc"], "%.2f", "check point: DC input current, A")
+mac("ConnIacNom", ST_CONN["iac_nom"], "%.2f", "  cable ripple, nominal damping, A rms")
+mac("ConnIacLeast", ST_CONN["iac_least"], "%.2f", "  cable ripple, least damped, A rms")
+mac("ConnTotNom", c_tot_nom, "%.2f", "  connector rms, nominal, A")
+mac("ConnTotLeast", c_tot_least, "%.2f", "  connector rms, least damped, A")
+mac("ConnOverPct", (c_tot_least / I_IN - 1) * 100, "%.1f", "  over 10 A by, %")
+I_LIM = I_IN / math.sqrt(1 + ST_CONN_RATIO["least"] ** 2)
+I_LIM_NOM = I_IN / math.sqrt(1 + ST_CONN_RATIO["nominal"] ** 2)
+assert I_LIM / ST_CONN_A < I_PK, "amplitude clamp would bind first"
+mac("ConnRatio", ST_CONN_RATIO["least"], "%.3f", "sweep: largest I_ac,cable / I_DC, least damped")
+mac("ConnRatioCase", "60 V, AK60-6, $M$ = 0.5, PDS, 1 m, 0.50 \\textmu H/m, low-corner bank", "%s")
+mac("ConnA", ST_CONN_A, "%.3f")
+mac("ConnAmpAtLim", I_LIM / ST_CONN_A, "%.1f", "  amplitude at which that case reaches the limit, A")
+mac("IinLim", math.floor(I_LIM * 10) / 10, "%.1f", "firmware DC input-current limit for 10 A rms, A (rounded down)")
+mac("IinLimExact", I_LIM, "%.2f", "  unrounded, A")
+mac("IinLimNom", I_LIM_NOM, "%.2f", "  nominal damping, A")
+mac("ConnBmax", ST_CONN_B_MAX, "%.3f", "sweep: largest cable ripple per A amplitude, A/A")
+mac("ConnAmpReactive", I_IN / ST_CONN_B_MAX, "%.0f", "  amplitude at which cable ripple alone reaches 10 A, A")
 
 # =====================================================================================================================
 # 3. Bus voltage ripple and resonance
@@ -498,47 +573,118 @@ _, idc_q = svpwm(M_MAX, 0.0, 1.0)
 mac("VsUnity", cap_only_vpp(idc_r, f1, 1.0) * 8 * f1 * 50, "%.2f", "switched ripple x 8Cf/I at M*, cos 1")
 mac("VsReactive", cap_only_vpp(idc_q, f1, 1.0) * 4 * f1 * 50, "%.2f", "switched ripple x 4Cf/I at M max, cos 0")
 
-# STUDY ripple per amp of phase amplitude at 48 kHz (sim/out/bus_sweep.json), nominal damping
-vpa = {"long": 0.0, "short": 0.0}
+# STUDY ripple per amp of phase amplitude at 48 kHz (sim/out/bus_sweep.json: 48 V, every motor, operating point and
+# network corner). Each row's ripple belongs to the bank that row modelled: 24 parts of 0.62 / 0.80 / 0.90 uF by
+# corner (sim/bus_ripple.py INPUTS bank_n, bank_c; corners() takes product(bank_c, cable_l_per_m), then the source
+# variants: battery 3, pds 1, bench 4). The network is linear and the bank sets the ripple, so for another bank C on
+# the same network dV_pp / I = q / C with q = (v_pp / I) x C_row (V uF / A). Scaling by C48 / C(V) instead counted the
+# bank loss twice (the worst row already used 0.62 uF per part); verify_sch M3 (13 Dec 2026).
+ST_BANK_C = (0.62e-6, 0.80e-6, 0.90e-6)
+ST_NVAR = {"battery": 3, "pds": 1, "bench": 4}
+vpa, qst = {}, {}
 for r in json.load(open(ST_SWEEP)):
-    if r["fsw"] != 48e3 or r["damping"] != "nominal":
+    if r["fsw"] != 48e3:
         continue
     mp = MOTORS[r["motor"]]
     ipk = mp["I_rated"] if r["op"].startswith("rated") else mp["I_peak"]
-    k = "short" if " 0.3m" in r["net"] else "long"
-    vpa[k] = max(vpa[k], r["v_pp"] / ipk)
-mac("VpaLong", vpa["long"], "%.3f", "STUDY V p-p per A amplitude, 1-2 m leads")
-mac("VpaShort", vpa["short"], "%.3f", "STUDY V p-p per A amplitude, 0.3 m lead")
+    m_ = re.match(r"(\w+) (\w+) x(\d) ([\d.]+)m c(\d+)", r["net"])
+    c_row = ST_N * ST_BANK_C[(int(m_.group(5)) // ST_NVAR[m_.group(2)]) // 3]
+    k = ("short" if " 0.3m" in r["net"] else "long", r["damping"])
+    vpa[k] = max(vpa.get(k, 0.0), r["v_pp"] / ipk)
+    qst[k] = max(qst.get(k, 0.0), r["v_pp"] / ipk * c_row)
+mac("VpaLong", vpa[("long", "nominal")], "%.3f", "STUDY V p-p per A amplitude, 1-2 m leads, nominal damping")
+mac("VpaLongLeast", vpa[("long", "least")], "%.3f", "  least damped")
+mac("VpaShort", vpa[("short", "nominal")], "%.3f", "STUDY V p-p per A amplitude, 0.3 m lead")
+mac("CrowStudy", ST_N * ST_BANK_C[0] * 1e6, "%.2f", "bank of the worst STUDY rows, 24 x 0.62 uF, uF")
+for k, nm in ((("long", "least"), "QLong"), (("long", "nominal"), "QLongNom"), (("short", "least"), "QShort"),
+              (("short", "nominal"), "QShortNom")):
+    mac(nm, qst[k] * 1e6, "%.2f", "STUDY q = max (v_pp / I) C_row, %s %s, V uF / A" % k)
+mac("QfiftyLeast", ST_Q50["least"], "%.2f", "STUDY 50 kHz: q, least damped, V uF / A")
+mac("QfiftyNom", ST_Q50["nominal"], "%.2f", "  nominal")
+q50_ok = ST_Q50["least"] <= qst[("long", "least")] * 1e6 and ST_Q50["nominal"] <= qst[("long", "nominal")] * 1e6
+mac("QfiftyVerdict", "Both are under the 48 kHz values, so the 48 kHz $q$ covers the board's 50 kHz." if q50_ok else
+    r"\textbf{The 50 kHz values are higher; the design uses them.}", "%s")
+# design case (the note's rule: low corner for every voltage check; least damping, verify M3-C)
+Q_L, Q_S = qst[("long", "least")], qst[("short", "least")]
+if not q50_ok:
+    Q_L = max(Q_L, ST_Q50["least"] * 1e-6)
+
+
+def c_lo(v):
+    return c_bank(v, k_lo)
+
+
+def vpa_at(vb, q=Q_L, cb_fn=c_lo):
+    """Bus ripple p-p per A of phase amplitude at bus vb: q / C(vb)."""
+    return q / cb_fn(vb)
+
+
+mac("VpaDesFE", vpa_at(V_NOM), "%.3f", "design ripple per A at 48 V (q least / C low corner), V/A")
+mac("VpaDesSixty", vpa_at(V_MAX), "%.3f", "  at 60 V, V/A")
 vr_rows = []
 for key, i_rms, i_amp in OPS:
     K = key.replace("2a", "TwoA").replace("2r", "TwoR").replace("1", "One")
-    vl, vs = vpa["long"] * i_amp, vpa["short"] * i_amp
-    vl60, vs60 = vl * C48 / C60, vs * C48 / C60
+    vl, vs = vpa_at(V_NOM) * i_amp, vpa_at(V_NOM, Q_S) * i_amp
+    vl60, vs60 = vpa_at(V_MAX) * i_amp, vpa_at(V_MAX, Q_S) * i_amp
     pk_l, pk_s = V_MAX + vl60 / 2, V_MAX + vs60 / 2
     pk48 = V_NOM + vl / 2
     mac("VstLong" + K, vl, "%.1f", "%s STUDY-scaled ripple, 1-2 m, 48 V, V p-p" % key)
     mac("VstShort" + K, vs, "%.1f", "%s STUDY-scaled ripple, 0.3 m, 48 V, V p-p" % key)
     mac("VpkFE" + K, pk48, "%.1f", "  peak at 48 V, 1-2 m")
-    mac("VpkLong" + K, pk_l, "%.1f", "  peak at 60 V, 1-2 m (scaled by C48/C60)")
+    mac("VpkLong" + K, pk_l, "%.1f", "  peak at 60 V, 1-2 m (q / C_lo(60))")
     mac("VpkShort" + K, pk_s, "%.1f", "  peak at 60 V, 0.3 m")
 
     def vv_(p):
         return r"\ok" if p < TVS_VBR_MIN else (r"\marg" if p < TVS_VBR_MAX else r"\bad")
 
+    mac("VvFE" + K, vv_(pk48))
+    mac("VvLong" + K, vv_(pk_l))
     vr_rows.append(r"%s & %.1f & %.1f & %.1f & %.1f %s & %.1f %s & %.1f \\"
                    % (OPNAME[key], 2 * i_amp / (8 * C60L * F_PWM), worst_sim[key], vl, pk48, vv_(pk48), pk_l,
                       vv_(pk_l), pk_s))
 mac("VrRows", "\n".join(vr_rows))
-# phase amplitude at which the ripple peak reaches VBR min, as a function of bus (STUDY scaling, 1-2 m leads)
+
+
+def ion_at(vb, cb_fn=c_lo, q=Q_L):
+    """Phase amplitude at which the ripple peak vb + I q / (2 C(vb)) reaches VBR min (1-2 m leads unless q = Q_S)."""
+    return max(0.0, (TVS_VBR_MIN - vb) * 2 * cb_fn(vb) / q)
+
+
+# phase amplitude at which the ripple peak reaches VBR min, as a function of bus (design case, 1-2 m leads)
 for vb, nm in ((V_NOM, "FortyEight"), (54.0, "FiftyFour"), (V_MAX, "Sixty")):
-    cb = c_bank(vb)
-    mac("Ion" + nm, (TVS_VBR_MIN - vb) * 2 / (vpa["long"] * C48 / cb), "%.0f",
-        "amplitude at which the ripple peak reaches 66.7 V at %g V bus, 1-2 m, A" % vb)
-# phase amplitude at which the 60 V bus ripple peak reaches the TVS VBR min (STUDY scaling, 1-2 m leads)
-ion = (TVS_VBR_MIN - V_MAX) * 2 / (vpa["long"] * C48 / C60)
-mac("IonLong", ion, "%.0f", "phase amplitude at which ripple peak reaches 66.7 V at 60 V, 1-2 m, A")
-ion_s = (TVS_VBR_MIN - V_MAX) * 2 / (vpa["short"] * C48 / C60)
-mac("IonShort", ion_s, "%.0f", "  same, 0.3 m lead, A")
+    mac("Ion" + nm, ion_at(vb), "%.1f", "amplitude at which the ripple peak reaches 66.7 V at %g V bus, 1-2 m, A" % vb)
+    mac("IonNom" + nm, ion_at(vb, q=qst[("long", "nominal")]), "%.1f", "  nominal damping, low corner, A")
+    mac("IonNomC" + nm, ion_at(vb, c_bank, qst[("long", "nominal")]), "%.1f", "  nominal damping, nominal C, A")
+    mac("IonLeastNomC" + nm, ion_at(vb, c_bank), "%.1f", "  least damping, nominal C, A")
+mac("IonLong", ion_at(V_MAX), "%.0f", "phase amplitude at which ripple peak reaches 66.7 V at 60 V, 1-2 m, A")
+mac("IonShort", ion_at(V_MAX, q=Q_S), "%.0f", "  same, 0.3 m lead, A")
+# The earlier scaling (P2 derivation, verify_pwr 13 Dec 2026): dV/I = VpaLong x C48 / C(V), nominal C and damping.
+I_CLAMP_FW = 51.0     # firmware hard clamp on the amplitude command, firmware/src/config/params.h P_I_CLAMP_A @ c8ca438
+
+
+def ion_old(vb):
+    return (TVS_VBR_MIN - vb) * 2 / (vpa[("long", "nominal")] * C48 / c_bank(vb))
+
+
+def v_where(fn, target, lo=V_NOM, hi=V_MAX):
+    """Bus voltage at which the falling curve fn crosses target (bisection to 1 mV)."""
+    while hi - lo > 1e-4:
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if fn(mid) >= target else (lo, mid)
+    return (lo + hi) / 2
+
+
+v51_old = v_where(ion_old, I_CLAMP_FW)
+v51 = v_where(ion_at, I_CLAMP_FW)
+mac("IclampFw", I_CLAMP_FW, "%.0f")
+mac("CbankFiftyFive", c_bank(55.0) * 1e6, "%.3f", "bank at 55 V, nominal, uF")
+mac("CbankFortyEightX", C48 * 1e6, "%.3f", "bank at 48 V, nominal, uF (3 decimals)")
+mac("VoldFiftyFive", 55.0 + vpa[("long", "nominal")] * I_CLAMP_FW / 2 * C48 / c_bank(55.0), "%.2f",
+    "earlier scaling: ripple peak at 55 V bus, 51 A, V")
+mac("IonOldFiftyFive", ion_old(55.0), "%.2f", "earlier scaling: Ion at 55 V, A")
+mac("IonOldSixty", ion_old(V_MAX), "%.1f", "earlier scaling: Ion at 60 V, A")
+mac("VfiftyOneOld", v51_old, "%.2f", "earlier scaling: bus above which Ion < 51 A clamp, V")
+mac("VfiftyOne", v51, "%.2f", "design case: bus above which Ion < 51 A clamp, V")
 
 # ---- O10 against the derated peak (00_requirements R2, DECISION 11 Dec 2026): the board's 2 s rating is block 01's
 # locked-rotor limit with the via arrays, read from calc/out/01_numbers.tex (block 01 runs first in build.sh).
@@ -548,11 +694,6 @@ _n01 = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", open(os.path.join(
                                                                     encoding="utf-8").read()))
 DER = {V_NOM: (float(_n01["psIlimViasNineFortyEight"]), float(_n01["psIlimViasHalfFortyEight"])),
        V_MAX: (float(_n01["psIlimViasNineSixty"]), float(_n01["psIlimViasHalfSixty"]))}
-
-
-def ion_at(vb, cb_fn=c_bank):
-    """Phase amplitude at which the 1-2 m ripple peak reaches VBR min at bus vb (STUDY scaling by C48/C(vb))."""
-    return (TVS_VBR_MIN - vb) * 2 / (vpa["long"] * C48 / cb_fn(vb))
 
 
 def der_at(vb, k):
@@ -574,23 +715,27 @@ mac("VcrossHi", v_cross_hi, "%.1f", "  same against the duty-0.5 limit, V")
 
 
 # the 3.3 uF option: same count, its DC-bias curve (TDK Product Center data above)
-def c_bank33(v):
-    return (N_BANK + N_TDK_EXTRA) * float(np.interp(v, d33v, d33c)) * 1e-6 + N_100N * c_mur(v)
+def c_bank33(v, k=1.0):
+    return (N_BANK + N_TDK_EXTRA) * float(np.interp(v, d33v, d33c)) * 1e-6 * k + N_100N * c_mur(v)
 
 
-mac("IonSixtyThree", ion_at(V_MAX, c_bank33), "%.0f", "3.3 uF bank: Ion at 60 V, A")
-mac("IonFiftyFourThree", ion_at(54.0, c_bank33), "%.0f", "3.3 uF bank: Ion at 54 V, A")
-mac("CbankSixtyThree", c_bank33(V_MAX) * 1e6, "%.1f", "3.3 uF bank at 60 V, uF")
-c_need = DER[V_MAX][0] / ion_at(V_MAX) * C60
-mac("CbankNeed", c_need * 1e6, "%.1f", "bank at 60 V for Ion = lowest derated limit, uF")
-mac("CbankNeedRatio", c_need / C60, "%.2f")
-v_cross3 = float(vs_[np.argmax([ion_at(v, c_bank33) < der_at(v, 0) for v in vs_])])
+def c_lo33(v):
+    return c_bank33(v, k_lo)
+
+
+mac("IonSixtyThree", ion_at(V_MAX, c_lo33), "%.0f", "3.3 uF bank: Ion at 60 V, A")
+mac("IonFiftyFourThree", ion_at(54.0, c_lo33), "%.0f", "3.3 uF bank: Ion at 54 V, A")
+mac("CbankSixtyThree", c_bank33(V_MAX) * 1e6, "%.1f", "3.3 uF bank at 60 V, nominal, uF")
+c_need = DER[V_MAX][0] / ion_at(V_MAX) * C60L
+mac("CbankNeed", c_need * 1e6, "%.1f", "bank at 60 V (low corner) for Ion = lowest derated limit, uF")
+mac("CbankNeedRatio", c_need / C60L, "%.2f")
+v_cross3 = float(vs_[np.argmax([ion_at(v, c_lo33) < der_at(v, 0) for v in vs_])])
 mac("VcrossThree", v_cross3, "%.1f", "3.3 uF bank: bus above which Ion < derated limit (duty 0.9), V")
 mac("NbankParts", N_BANK + N_TDK_EXTRA, "%d")
 mac("HeightThree", 1.9, "%.1f", "C3216X7S2A335K160AB max height, mm (T 1.6 +0.3/-0.1, TDK)")
 print("  O10: derated 2 s limit at 60 V %.0f-%.0f A amplitude (rms reading %.0f A); Ion60 %.1f A (2.2 uF), %.1f A "
       "(3.3 uF); bank %.1f -> %.1f uF at 60 V, %.1f uF needed; TVS governs above %.1f V (2.2 uF), %.1f V (3.3 uF)"
-      % (DER[V_MAX][0], DER[V_MAX][1], DER[V_MAX][0] * math.sqrt(2), ion_at(V_MAX), ion_at(V_MAX, c_bank33),
+      % (DER[V_MAX][0], DER[V_MAX][1], DER[V_MAX][0] * math.sqrt(2), ion_at(V_MAX), ion_at(V_MAX, c_lo33),
          C60 * 1e6, c_bank33(V_MAX) * 1e6, c_need * 1e6, v_cross, v_cross3))
 # check of the docs/simulation.md hand-bound claim (about 1.0 V at 40 kHz, AK10-9 at 10.6 A)
 mac("DocBoundCheck", MOTORS["AK10-9 V2 KV60"]["I_rated"] / (8 * N_BANK * 0.80e-6 * 40e3), "%.2f",
@@ -915,10 +1060,13 @@ mac("HzIsafeBatt", isafe, "%.1f", "largest Hi-Z current, battery 2 m, 100 C, V <
 mac("HzIsafeOpen", (V_PART / s_t(T_SHUT) - TVS_VBR_MAX) / RD_TVS, "%.0f",
     "largest Hi-Z current, open supply, 100 C (clamp = 100 V), A")
 
-# braking into a supply that cannot sink
-tau_old = (R1 * R2 / (R1 + R2)) * C4
+# braking into a supply that cannot sink. The firmware cannot start counting before the bus reaches 63 V, and its
+# filtered reading lags a ramp by tau; it acts LAT_PERIODS later. Caught if t(66.7 V) - t(63 V) > tau + n T.
+TAU_DIV = (R1 * R2 / (R1 + R2)) * C4
+LAT = TAU_DIV + LAT_PERIODS / F_PWM
+LAT_TYP = TAU_DIV + LAT_PERIODS_TYP / F_PWM
 reg_rows = []
-for ireg in (1.0, 5.0, 20.0):
+for ireg in (0.25, 0.5, 1.0, 5.0, 20.0):
     t_trip = Q_HEAD_TRIP / ireg
     t_on = Q_HEAD_ON / ireg
     vs = v_tvs(ireg, T_SHUT)
@@ -927,12 +1075,18 @@ for ireg in (1.0, 5.0, 20.0):
     tds = np.logspace(-3, 1, 400)
     ok = [td for td in tds if fig2_kw(td) * tvs_derate(T_SHUT) * 1e3 >= p]
     t_surv = max(ok) if ok else 0.0
-    lat = (R1 * 3.65e3 / (R1 + 3.65e3)) * C4 + LAT_PERIODS / F_PWM
-    caught = t_on > lat
-    reg_rows.append(r"%.0f & %.0f & %.0f & %s & %.1f & %.0f & %s \\" % (
-        ireg, t_trip * 1e6, t_on * 1e6, "yes" if caught else "no", vs, p,
+    caught = (t_on - t_trip) > LAT
+    reg_rows.append(r"%.2g & %.0f & %.0f & %.0f & %s & %.1f & %.0f & %s \\" % (
+        ireg, t_trip * 1e6, t_on * 1e6, (t_on - t_trip) * 1e6, "yes" if caught else "no", vs, p,
         ("$>$10 ms" if t_surv >= 9.99 else "%.1f ms" % t_surv) if p > TVS_PD else "steady"))
 mac("RegRows", "\n".join(reg_rows))
+mac("QtripOn", (Q_HEAD_ON - Q_HEAD_TRIP) * 1e6, "%.1f", "bank charge 63 -> 66.7 V, low corner, uC")
+mac("Lat", LAT * 1e6, "%.1f", "firmware OV latency tau + 4 T, us")
+mac("LatTyp", LAT_TYP * 1e6, "%.1f", "  tau + 3 T (no sensor slot), us")
+mac("LatPeriodsTyp", LAT_PERIODS_TYP, "%d")
+mac("IcatchMax", (Q_HEAD_ON - Q_HEAD_TRIP) / LAT, "%.2f",
+    "largest braking current the firmware catches before 66.7 V (tau + 4 T), A")
+mac("IcatchTyp", (Q_HEAD_ON - Q_HEAD_TRIP) / LAT_TYP, "%.2f", "  with tau + 3 T, A")
 mac("RegOnFive", Q_HEAD_ON / 5.0 * 1e6, "%.0f", "5 A braking: time from 60 V to TVS breakdown, us")
 # winding energy against the bank headroom
 ratios = [0.75 * mp["L_LL"] / 2 * ia ** 2 / E_HEAD_ON for mp in MOTORS.values() for _, _, ia in OPS]
@@ -972,12 +1126,12 @@ def kdiv_min(r1, r2):
 
 
 V_DESIGN = v_tvs(TVS_IPP, T_SHUT)
-R2_NEW = 3.65e3
+R2_NEW = R2            # 3.65 k: this note's value of 11 Dec 2026, now fitted (design.py L92)
 d_tot = TOL_R + TCR_R * DT_R
 r2_max_allowed = PIN_ABS * R1 * (1 - d_tot) / (V_DESIGN - PIN_ABS) / (1 + d_tot)
 mac("VDesign", V_DESIGN, "%.1f", "design maximum bus: VC at IPP, TJ 100 C, V")
 mac("RtwoMaxAllowed", r2_max_allowed / 1e3, "%.2f", "largest R2 nominal for 4.0 V at that bus, k")
-for nm, r2 in (("Old", R2), ("New", R2_NEW), ("Rev", 4.3e3)):
+for nm, r2 in (("Old", R2_OLD), ("New", R2_NEW), ("Rev", 4.3e3)):
     k = kdiv(R1, r2)
     mac("Kdiv" + nm, 1 / k, "%.2f", "R2 %.2fk: division ratio" % (r2 / 1e3))
     mac("Vfs" + nm, VREF / k, "%.1f", "  bus at 3.3 V (full scale), V")
@@ -1001,7 +1155,7 @@ for nm, r2 in (("Old", R2), ("New", R2_NEW), ("Rev", 4.3e3)):
     rep_err = C_ADC * F_PWM * rth_ * VREF
     mac("RepErr" + nm, rep_err * 1e3, "%.2f", "  repeated-sampling error at 50 kHz, worst, mV")
     mac("RepErrBus" + nm, rep_err / k, "%.2f", "  in bus volts")
-    mac("Lag" + nm, (rth_ * C4 + LAT_PERIODS / F_PWM) * 1e6, "%.0f", "  detection latency tau + 2 T, us")
+    mac("Lag" + nm, (rth_ * C4 + LAT_PERIODS / F_PWM) * 1e6, "%.0f", "  detection latency tau + 4 T, us")
 E_NEW = kdiv_max(R1, R2_NEW) / kdiv(R1, R2_NEW) - 1
 mac("OvLo", V_MAX * (1 + E_NEW), "%.1f", "OV trip, lowest setting that never trips at 60 V, V")
 mac("OvHi", TVS_VBR_MIN * (1 - E_NEW), "%.1f", "OV trip, highest setting that trips before 66.7 V, V")
@@ -1010,7 +1164,7 @@ mac("ErrCal", e_cal * 100, "%.2f", "ratio error after a 25 C calibration, %")
 mac("OvLoCal", V_MAX * (1 + e_cal), "%.1f")
 mac("OvHiCal", TVS_VBR_MIN * (1 - e_cal), "%.1f")
 mac("Rone", R1 / 1e3, "%.0f")
-mac("Rtwo", R2 / 1e3, "%.1f")
+mac("Rtwo", R2_OLD / 1e3, "%.1f")
 mac("RtwoNew", R2_NEW / 1e3, "%.2f")
 mac("Cfour", C4 * 1e9, "%.0f")
 mac("DtR", DT_R, "%.0f")
@@ -1018,16 +1172,83 @@ mac("DtR", DT_R, "%.0f")
 v_r1 = V_MAX * R1 / (R1 + R2_NEW)
 mac("VroneSixty", v_r1, "%.1f", "R1 voltage at 60 V, V")
 mac("VroneClamp", V_DESIGN * R1 / (R1 + R2_NEW), "%.1f", "R1 voltage at design max, V")
-mac("ProneSixty", V_MAX ** 2 / (R1 + R2_NEW) * 1e3, "%.0f", "R1 power at 60 V, mW")
+mac("PdivSixty", V_MAX ** 2 / (R1 + R2_NEW) * 1e3, "%.2f", "divider power V^2/(R1 + R2) at 60 V, mW")
+mac("ProneSixty", v_r1 ** 2 / R1 * 1e3, "%.2f", "R1 power V_R1^2/R1 at 60 V, mW")
 mac("CrcwUmax", CRCW0603_UMAX, "%.0f")
 mac("CrcwOvl", CRCW_OVL * CRCW0603_UMAX, "%.0f")
 mac("CrcwPseventy", CRCW0603_P70 * 1e3, "%.0f")
 # firmware: bulk capacitance a supply that cannot sink must provide, per A of regen, with ASC after detection
-lag_new = (R1 * R2_NEW / (R1 + R2_NEW)) * C4 + LAT_PERIODS / F_PWM
-c_per_a = lag_new / (TVS_VBR_MIN - 63.0)
-mac("CperA", c_per_a * 1e6, "%.1f", "external C per A of regen so ASC lands before 66.7 V, uF/A")
+c_per_a = LAT / (TVS_VBR_MIN - 63.0)
+mac("CperA", c_per_a * 1e6, "%.1f", "external C per A of regen so ASC lands before 66.7 V, uF/A (tau + 4 T)")
 mac("CtwentyA", 20 * c_per_a * 1e6, "%.0f", "  for 20 A, uF")
-mac("SlopeMax", (TVS_VBR_MIN - 63.0) / lag_new / 1e6, "%.3f", "bus slope the firmware can catch, V/us")
+mac("CtwentyATyp", 20 * LAT_TYP / (TVS_VBR_MIN - 63.0) * 1e6, "%.0f", "  for 20 A with tau + 3 T, uF")
+mac("StudyCapShort", (1 - 470e-6 / (20 * c_per_a)) * 100, "%.0f", "STUDY 470 uF for 20 A: short of C_ext by, %")
+mac("SlopeMax", (TVS_VBR_MIN - 63.0) / LAT / 1e6, "%.3f", "bus slope the firmware can catch, V/us")
+
+# =====================================================================================================================
+# 6b. Ripple-cap table for the firmware (O10)
+# =====================================================================================================================
+head("6b. RIPPLE CAP TABLE")
+# DECISION (owner, 13 Dec 2026): the firmware follows this table, built on the complete worst case (least damping,
+# low-corner bank, consistent 1/C scaling, uncalibrated VBUS error). The board is derated at 60 V accordingly. The
+# earlier scaling (onset 53.39 V, review P2) is kept only for comparison.
+# The cap holds at every bus voltage. The firmware compares a VBUS reading; the true bus can be up to
+# V_read / (1 - E_NEW) (uncalibrated ratio error, section 6). Between table points the firmware interpolates linearly;
+# the curve bends upward, so a chord between two points on it lies above it. Each point is lowered in 0.5 A steps until
+# every chord is at or under the curve (checked on a 200-step grid per segment).
+
+
+def cap_true(vr):
+    return ion_at(vr / (1 - E_NEW))
+
+
+V_ZERO_R = TVS_VBR_MIN * (1 - E_NEW)          # reading at which the true bus may already be at VBR min
+TAB_V = [V_NOM] + [float(v) for v in range(50, int(V_ZERO_R) + 1)] + [math.floor(V_ZERO_R * 10) / 10]
+tab_a = [math.floor(cap_true(v) * 2) / 2 for v in TAB_V[:-1]] + [0.0]
+for _ in range(500):
+    worst_ex = 0.0
+    for i in range(len(TAB_V) - 1):
+        vv = np.linspace(TAB_V[i], TAB_V[i + 1], 201)
+        ex = float(np.max(np.interp(vv, TAB_V[i:i + 2], tab_a[i:i + 2]) - np.array([cap_true(x) for x in vv])))
+        if ex > 1e-9:
+            d = math.ceil(ex * 2) / 2
+            tab_a[i] = max(0.0, tab_a[i] - d)
+            tab_a[i + 1] = max(0.0, tab_a[i + 1] - d)
+            worst_ex = max(worst_ex, ex)
+    if worst_ex == 0.0:
+        break
+vfine = np.linspace(TAB_V[0], TAB_V[-1], 20001)
+tab_margin = float(np.min(np.array([cap_true(x) for x in vfine]) - np.interp(vfine, TAB_V, tab_a)))
+assert tab_margin >= 0, tab_margin
+
+
+def fw_now(v):
+    """The firmware's present cap, firmware/src/control/protection.c ripple_cap_a() @ c8ca438 (read only)."""
+    if v <= 55.0:
+        return None
+    a = 81 + (v - 48) * (48 - 81) / 6 if v <= 54 else 48 + (v - 54) * (22 - 48) / 6
+    return max(a, 0.0)
+
+
+cap_rows = []
+for v, a in zip(TAB_V, tab_a):
+    fw = fw_now(v)
+    fw_s = "none (%.0f A clamp)" % I_CLAMP_FW if fw is None else "%.1f" % fw
+    over = min(I_CLAMP_FW, fw if fw is not None else I_CLAMP_FW) > cap_true(v)
+    cap_rows.append(r"%.1f & %.1f & %.1f & %.1f & %s%s \\" % (v, v / (1 - E_NEW), cap_true(v), a, fw_s,
+                                                                r" \bad" if over else ""))
+    print("  reading %5.1f V (true <= %5.1f V): curve %6.2f A, table %5.1f A, firmware now %s"
+          % (v, v / (1 - E_NEW), cap_true(v), a, fw_s))
+mac("CapRows", "\n".join(cap_rows))
+mac("CapMargin", tab_margin, "%.2f", "smallest curve - table over the whole range, A")
+mac("VzeroRead", V_ZERO_R, "%.1f", "reading at which the cap reaches 0 A, V")
+mac("EdivPct", E_NEW * 100, "%.2f", "uncalibrated divider ratio error used, %")
+v51_read = float(vfine[np.argmax(np.interp(vfine, TAB_V, tab_a) < I_CLAMP_FW)])
+mac("VfiftyOneRead", v51_read, "%.2f", "reading above which the table is below the 51 A clamp, V")
+mac("CapSixty", float(np.interp(V_MAX, TAB_V, tab_a)), "%.1f", "table value at a 60 V reading, A")
+fw_excess = max(min(I_CLAMP_FW, fw_now(v) if fw_now(v) is not None else I_CLAMP_FW) - cap_true(v)
+                for v in np.linspace(V_NOM, V_MAX, 1201))
+mac("FwExcess", fw_excess, "%.1f", "present firmware cap above the curve, worst point 48-60 V, A")
 
 # =====================================================================================================================
 # 7. Small parts on VBUS: rating and stress
@@ -1035,11 +1256,13 @@ mac("SlopeMax", (TVS_VBR_MIN - 63.0) / lag_new / 1e6, "%.3f", "bus slope the fir
 head("7. SMALL PARTS")
 mac("VproofTdk", TDK_VPROOF * 100, "%.0f", "TDK voltage proof, V for 1 s")
 mac("Delta", (TOL_R + TCR_R * DT_R) * 100, "%.1f", "resistor tolerance + TCR, %")
-# BOARD (hardware/better-md80.kicad_pcb @ 85cb311, part origins and U1 pin 2 = VIN, mm)
-U1_VIN = (139.87, 86.70)
-for ref, xy in (("C5", (139.90, 89.10)), ("C6", (136.70, 88.90)), ("C42", (135.50, 92.75))):
-    mac("Dist" + ref.replace("C", "C").replace("5", "Five").replace("6", "Six").replace("42", "FortyTwo"),
-        math.hypot(xy[0] - U1_VIN[0], xy[1] - U1_VIN[1]), "%.1f", "%s origin to U1 VIN pin, mm" % ref)
+# BOARD (hardware/better-md80.kicad_pcb @ c8ca438): pad centre to pad centre, mm. Each capacitor's pad 1 (VBUS) to
+# U1 pad 2 (VIN), and C2's pad 2 (GND) to U1 pad 1 (RTN).
+U1_VIN, U1_RTN = (140.385, 80.80), (141.655, 80.80)
+for ref, nm, xy in (("C2", "Two", (140.245, 78.90)), ("C5", "Five", (140.275, 76.90)),
+                    ("C6", "Six", (130.625, 98.60)), ("C42", "FortyTwo", (130.625, 100.40))):
+    mac("DistC" + nm, math.hypot(xy[0] - U1_VIN[0], xy[1] - U1_VIN[1]), "%.1f", "%s pad 1 to U1 pad 2 (VIN), mm" % ref)
+mac("DistCTwoRtn", math.hypot(141.795 - U1_RTN[0], 78.90 - U1_RTN[1]), "%.1f", "C2 pad 2 to U1 pad 1 (RTN), mm")
 mac("WorkRatio", V_MAX / 100 * 100, "%.0f", "60 V working / 100 V rated, %")
 mac("HotRatio", HPW / 100 * 100, "%.0f", "worst hot-plug / rated, %")
 
@@ -1051,7 +1274,7 @@ for nm, val, fmt in (("Vmax", V_MAX, "%.0f"), ("Vnom", V_NOM, "%.0f"), ("Vmin", 
                      ("TvsIr", TVS_IR * 1e6, "%.0f"), ("TvsVr", TVS_VR, "%.0f"), ("TvsPppm", TVS_PPPM / 1e3, "%.0f"),
                      ("RiseLim", RISE_LIM, "%.0f"), ("Tshut", T_SHUT, "%.0f"), ("Tamb", T_AMB, "%.0f"),
                      ("LatPeriods", LAT_PERIODS, "%d"), ("Cadc", C_ADC * 1e12, "%.0f"), ("PinAbs", PIN_ABS, "%.1f"),
-                     ("Vref", VREF, "%.1f"), ("Rlead", R_LEAD * 1e3, "%.0f"), ("Rtwoeight", R82, "%.0f"),
+                     ("Vref", VREF, "%.1f"), ("Rlead", R_LEAD * 1e3, "%.0f"),
                      ("StHpTwo", ST_SURGE["hp2_smdj"], "%.1f"), ("StHpTwoI", ST_SURGE["hp2_smdj_I"], "%.1f"),
                      ("StHpNone", ST_SURGE["hp2_none"], "%.1f"), ("StHpSmbj", ST_SURGE["hp2_smbj"], "%.1f"),
                      ("StRgFive", ST_SURGE["rg5"], "%.1f"), ("StRgTwenty", ST_SURGE["rg20"], "%.1f"),
@@ -1125,8 +1348,8 @@ plt.close(fig)
 # divider
 fig, ax = plt.subplots(figsize=(6.4, 2.8))
 vb = np.linspace(0, 120, 300)
-for r2, col, lab in ((R2, "C3", "R2 5.1k (board)"), (4.3e3, "C1", "R2 4.3k (review)"),
-                     (R2_NEW, "C0", "R2 3.65k (this note)")):
+for r2, col, lab in ((R2_OLD, "C3", "R2 5.1k (before 11 Dec)"), (4.3e3, "C1", "R2 4.3k (review)"),
+                     (R2_NEW, "C0", "R2 3.65k (fitted)")):
     ax.plot(vb, vb * kdiv_max(R1, r2), color=col, lw=1, label=lab + ", worst tolerance")
 ax.axhline(PIN_ABS, color="r", ls="--", lw=0.7)
 ax.axhline(VREF, color="0.5", ls=":", lw=0.7)

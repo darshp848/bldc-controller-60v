@@ -241,14 +241,19 @@ sheet("gate_driver", "DRV8353S gate driver and current-sense amplifiers", [
              "read as effective at 16.64 V over -40 to 125 C, each part keeps 4.26 uF worst, three give 12.8 uF")
       for ref in ("C40", "C77", "C78")],
     C("C41", "100n 50V", "+16V", "GND", mpn="Murata GRM155R71H104KE14J"),
-    C("C42", "100n 100V", "VBUS", "GND", "0603", "Murata GRM188R72A104KA35D", note="VBUS HF bypass at U1's input"),
+    C("C42", "100n 100V", "VBUS", "GND", "0603", "Murata GRM188R72A104KA35D",
+      note="VBUS HF bypass on the bottom beside C6, near the bus input J1 / D1 (block 05). U1's input capacitor is C2"),
     C("C43", "47n 100V", "CPH", "CPL", "0603", "Yageo CC0603KRX7R0BB473"),
     C("C44", "1u 25V", "VCP", "VDRAIN", "0603", MLCC_1U_25V),
     # VDRAIN (block 02 VDRAIN): the charge-pump current flows through R82, so it stays small (22 ohm put 0.27-0.41 V
-    # on the high-side VDS monitor, against a 100 mV budget), and tau = R82 C76 = 47 ns <= 75 ns so VDRAIN tracks the
-    # bus ripple. The 2 V/us VDRAIN slew limit is met by the system pre-charge requirement, not by this filter.
-    R("R82", "1", "VBUS", "VDRAIN", "0603", "Rohm ESR03EZPF1R00", note="Block 02 VDRAIN: tau 47 ns with C76"),
-    C("C76", "47n 100V", "VDRAIN", "GND", "1206", "Murata GRM3195C2A473JA01D", note="Block 02 VDRAIN: C0G"),
+    # on the high-side VDS monitor, against a 100 mV budget). tau = R82 C76 is 50 ns; block 02 now needs <= 8.4 ns
+    # for VDRAIN to track the bus ripple (13 Dec 2026 review S1/P7; part change proposed, open). The 2 V/us VDRAIN
+    # slew limit is met by the system pre-charge requirement, not by this filter.
+    R("R82", "1.8", "VBUS", "VDRAIN", "0603", "Rohm ESR03EZPF1R80",
+      note="Block 02 VDRAIN: tau about 4 ns with C76 (needs <= 8.4 ns to track bus ripple); owner 13 Dec 2026, "
+           "was 1 ohm / 47 nF"),
+    C("C76", "2.2n 100V", "VDRAIN", "GND", "1206", "KEMET C1206C222J1GACTU",
+      note="Block 02 VDRAIN: C0G; owner 13 Dec 2026, was 47 nF"),
     FLAG("#FLG06", "VDRAIN"),
     C("C45", "1u 25V", "VGLS", "GND", "0603", MLCC_1U_25V),
     C("C46", "1u 25V", "DVDD", "GND", "0603", MLCC_1U_25V, note="Block 02: 25 V 0603 for DC-bias margin"),
@@ -262,9 +267,11 @@ sheet("gate_driver", "DRV8353S gate driver and current-sense amplifiers", [
     R("R44", "47", "SOB_DRV", "SOB", mpn="Panasonic ERJ-2RKF47R0X", note="Block 04 output filter: at U4 pin 22"),
     R("R45", "47", "SOC_DRV", "SOC", mpn="Panasonic ERJ-2RKF47R0X", note="Block 04 output filter: at U4 pin 21"),
     C("C48", "470p", "SOA", "GND", mpn="Murata GRM1555C1H471JA01D",
-      note="CSA output filter at U5 pin 8, behind R43 (block 04 SOx filter)"),
-    C("C49", "470p", "SOB", "GND", mpn="Murata GRM1555C1H471JA01D", note="At U5 pin 9, behind R44 (block 04)"),
-    C("C50", "470p", "SOC", "GND", mpn="Murata GRM1555C1H471JA01D", note="At U5 pin 10, behind R45 (block 04)"),
+      note="CSA output filter at U5 pin 8 (2.34 mm, pad to pin centre), behind R43 (block 04 SOx filter)"),
+    C("C49", "470p", "SOB", "GND", mpn="Murata GRM1555C1H471JA01D",
+      note="At U5 pin 9 (4.97 mm), behind R44 (block 04)"),
+    C("C50", "470p", "SOC", "GND", mpn="Murata GRM1555C1H471JA01D",
+      note="At U5 pin 10 (3.88 mm), behind R45 (block 04); move closer on the next layout pass"),
 ])
 
 # --------------------------------------------------------------------------- 5. MCU
@@ -372,7 +379,9 @@ sheet("comms_sensors", "CAN-FD, onboard encoder, AUX encoder ports, motor thermi
          "TI TPS2552DBVR", nc=["4"],
          note="Block 08 AUX 5 V: limit 232-306 mA with R85; EN tied low (on); FAULT unused (no free MCU pin)"),
     R("R85", "100k", "ILIM_AUX", "GND", mpn="Panasonic ERJ-2RKF1003X", note="Block 08: R_ILIM"),
-    C("C79", "100n", "+5V", "GND", mpn=MLCC_100N, note="Block 08: TPS2552 IN bypass, >= 0.1 uF at the pins"),
+    C("C79", "100n", "+5V", "GND", mpn=MLCC_100N,
+      note="Block 08: TPS2552 IN bypass at the pins, 100 nF nominal (TI asks 0.1 uF); "
+           "about 70 nF effective at 5.17 V worst"),
     C("C80", "1u", "+5V_AUX", "GND", mpn=MLCC_1U, note="Block 08: TPS2552 OUT"),
     Part("U8", "Interface_UART:MAX3490xSA", "MAX3490EESA+",
          {"1": "+3V3", "4": "GND", "2": "RS422_RX", "3": "RS422_TX", "8": "RS422_A", "7": "RS422_B",

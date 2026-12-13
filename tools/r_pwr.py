@@ -73,7 +73,7 @@ def place(B):
     # 16 V output cap on top beside L1 pad 2 (no via may sit under L1's body): +16V pad south, GND pad north
     mv("C10", 156.4, 84.5, 90, "F")
     # ---- 16 V feedback network and VCC cap under U1's south pins (B.Cu)
-    mv("C3", 139.45, 89.2, 270, "B")     # VCC pad north, 0.25 mm from the VCC via under pin 6
+    mv("C3", 139.35, 88.8, 270, "B")     # VCC pad north, on the VCC via under pin 6: 1.84 mm to pin 6 (block 05: 2 mm)
     mv("R7", 136.6, 87.6, 180, "B")      # FB pad east at the FB via under pin 5
     mv("R6", 136.75, 89.0, 0, "B")       # FB pad east, +16V pad west
     mv("C9", 137.6, 90.35, 180, "B")     # RIPL pad east, FB pad west
@@ -146,7 +146,7 @@ def buck16(B):
     B.trk("UVLO12", [("U1", "3"), (139.115, 80.0), (138.815, 79.7), UVLO_V], 0.2)
     B.via("UVLO12", *UVLO_V, **VS)
     B.trk("UVLO12", [UVLO_V, (138.45, 77.6)], 0.2, "B.Cu")
-    B.trk("UVLO12", [UVLO_V, (138.45, 79.0), ("R4", "1")], 0.2, "B.Cu")
+    B.trk("UVLO12", [(138.45, 79.0), ("R4", "1")], 0.2, "B.Cu")   # tees off the track above (no doubled copper)
     B.trk("GND", [("R4", "2"), (136.8, 79.0), (136.55, 79.25)], 0.25, "B.Cu")
     # ---- RON: pin 4 -> R5.2 (F.Cu)
     B.trk("RON12", [("U1", "4"), ("R5", "2")], 0.2)
@@ -158,7 +158,7 @@ def buck16(B):
     # ---- VCC: pin 6 -> via -> C3 (B.Cu); FB: pin 5 -> via -> R7 / R6 / C9 (B.Cu)
     B.trk("VCC12", [("U1", "6"), VCC_V], 0.25)
     B.via("VCC12", *VCC_V, **VS)
-    B.trk("VCC12", [VCC_V, ("C3", "1")], 0.25, "B.Cu")
+    B.trk("VCC12", [VCC_V, (139.35, 87.735), ("C3", "1")], 0.25, "B.Cu")
     B.trk("FB12", [("U1", "5"), FB_V], 0.2)
     B.via("FB12", *FB_V, **VS)
     B.trk("FB12", [FB_V, ("R7", "1")], 0.2, "B.Cu")
@@ -176,9 +176,9 @@ def buck16(B):
     for x, y in ((139.55, 82.3), (139.55, 83.3), (139.55, 84.3), (141.73, 82.6), (141.73, 83.5)):
         B.via("GND", x, y, **VS)
     # ---- VCC cap C3 GND and C14 GND (B.Cu) to a via clear of R8's SW pad
-    B.trk("GND", [("C14", "2"), (140.475, 89.975), ("C3", "2")], 0.25, "B.Cu")
+    B.trk("GND", [("C14", "2"), (140.475, 89.975), (139.6, 89.975)], 0.25, "B.Cu")    # ends inside C3.2
     B.via("GND", 139.3, 90.65, **VS)
-    B.trk("GND", [("C3", "2"), (139.3, 90.65)], 0.25, "B.Cu")
+    B.trk("GND", [("C3", "2"), (139.35, 90.6), (139.3, 90.65)], 0.25, "B.Cu")
     # ---- +16V out: L1.2 -> C10.1 (F.Cu) -> two vias east of L1's keep-out (V16) -> In3 lane west under L1 (no via
     # there) to the gate driver's VM via (XI 140.9 / 96.05); the B.Cu VM caps hang off that via (r_gate). A tee
     # north on x 147.025 to vias north of the keep-out feeds the 5 V buck's input caps C12 / C18 and R11 (B.Cu).
@@ -328,7 +328,7 @@ def sense(B):
     w = WS
     # VBUS for the sense divider and the DC-link caps beside it (B.Cu)
     B.trk("VBUS", [("C108", "1"), ("R1", "1")], 0.4, "B.Cu")
-    B.trk("VBUS", [("C108", "1"), (159.0, 104.6), (159.0, 108.2), ("C121", "1")], 0.6, "B.Cu")
+    B.trk("VBUS", [("C108", "1"), (159.0, 104.6), (159.0, 108.2), (159.475, 108.675), ("C121", "1")], 0.6, "B.Cu")
     B.trk("VBUS", [(161.0, 109.7), ("C26", "1")], 0.6, "B.Cu")
     B.trk("VBUS", [("C30", "1"), ("C105", "1")], 0.6)
     # VBUS_SENSE: pin 11's via under U5 -> In2 east under U5 (y 97.6), south east of the motor NTC's lane to a via
@@ -380,4 +380,6 @@ def sense(B):
     # DNP snubbers: R3x's phase pad sits on the low-side drain-tab via array (make_pcb); R3x -> C2x (B.Cu)
     for ph, r, c in (("PHA", "R30", "C23"), ("PHC", "R32", "C31")):
         B.trk("SNUB" + ph[-1], [(r, "2"), (c, "1")], 0.4, "B.Cu")
-    B.trk("SNUBB", [("R31", "2"), (152.4, 123.725), ("C27", "1")], 0.4, "B.Cu")
+    B.trk("SNUBB", [("R31", "2"), (152.45, 123.775), ("C27", "1")], 0.4, "B.Cu")
+    # C27's GND pad sits between J11's and J12's 0.6 mm rings, cut off from GND_fill_B: own via in the pad
+    B.via("GND", 152.9, 125.775)

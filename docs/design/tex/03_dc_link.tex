@@ -11,8 +11,9 @@ This note checks everything that holds the DC bus between the Micro-Fit connecto
 ceramic capacitors, the ripple current they carry and the bus ripple they leave, the resonance with the supply lead,
 the TVS diode D1 and the hot-plug surge, the energy that comes back from the motor, and the bus-voltage divider into
 the MCU. Every number comes from the script \texttt{calc/b03\_dc\_link.py}. Board values are from
-\texttt{tools/design.py} (cited as BOARD with its line) and the board file at main @ 85cb311. Simulation results quoted as
-STUDY come from \texttt{sim/out/}. Nothing here is measured.
+\texttt{tools/design.py} (cited as BOARD with its line) and the board file at main @ c8ca438. Simulation results quoted as
+STUDY come from \texttt{sim/out/}, or from runs of \texttt{sim/bus\_ripple.py} described where they are used. Nothing
+here is measured.
 
 \section{The circuit}
 
@@ -30,22 +31,27 @@ the sheet \texttt{power\_input}. Bottom: the bus-voltage divider R1, R2 and its 
 \toprule
 Ref & Part & BOARD line & Job \\
 \midrule
-J1, J2 & Molex Micro-Fit 2x3 & 76--80 & bus in and daisy-chain out; 10 A rms (R1) \\
-C100--C123 & 2.2 \textmu F 100 V X7S 1206, TDK C3216X7S2A225K160AB; 12 top, 12 bottom & 55, 83--84 & the DC link: supply the pulsed bridge current the lead cannot \\
-C5 & same TDK part, at U1 & 103 & LM5017 input capacitor; also part of the bank \\
-C6, C42 & 100 nF 100 V X7R 0603, Murata GRM188R72A104KA35D & 104, 215 & HF bypass at the 12 V buck input \\
-C22, C26, C30 & same Murata part, one per half-bridge & 172--173 & HF bypass across each half-bridge \\
-R82 + C76 & 22 $\Omega$ + 2.2 \textmu F (TDK, as above) & 221--222 & VDRAIN filter (block 02); behind 22 $\Omega$, not counted in the bank \\
-D1 & Littelfuse 5.0SMDJ60A, 5 kW, SMC & 81--82 & clamp surges on VBUS \\
-R1, R2 & \dlRone\ k$\Omega$ 0603 Vishay CRCW0603100KFKEA; \dlRtwo\ k$\Omega$ 0402 Panasonic ERJ-2RKF5101X & 85--87 & divide VBUS down for the ADC \\
-C4 & 10 nF 50 V X7R 0402 & 88 & anti-alias filter and ADC charge reservoir \\
-U5 pin 11 & STM32G491CCT6, PA3 = ADC1\_IN4, a TT\_a pin & 243 & reads VBUS\_SENSE \\
+J1, J2 & Molex Micro-Fit 2x3 & 81--85 & bus in and daisy-chain out; 10 A rms (R1) \\
+C100--C123 & 2.2 \textmu F 100 V X7S 1206, TDK C3216X7S2A225K160AE (soft termination); \dlNtop\ top (C100--C107), \dlNbot\ bottom & 56, 88--89 & the DC link: supply the pulsed bridge current the lead cannot \\
+C5 & same TDK part, at U1 & 112 & LM5017 input capacitor; also part of the bank \\
+C2 & 100 nF 100 V X7R 0603, Murata GRM188R72A104KA35D & 110 & HF bypass directly across U1 VIN / RTN \\
+C6, C42 & same Murata part & 113, 244 & HF bypass on VBUS, by J1 / D1 (not at U1) \\
+C22, C26, C30 & same Murata part, one per half-bridge & 200 & HF bypass across each half-bridge \\
+R82 + C76 & \dlRvd\ $\Omega$ 0603 Rohm ESR03EZPF1R80 + \dlCvd\ nF 100 V C0G 1206 KEMET C1206C222J1GACTU & 252--256 & VDRAIN filter (block 02), $\tau$ = \dlTauVdrain\ ns (owner, 13 Dec 2026; was 22 $\Omega$ / 2.2 \textmu F, then 1 $\Omega$ / 47 nF); behind R82, not counted in the bank \\
+D1 & Littelfuse 5.0SMDJ60A, 5 kW, SMC & 86--87 & clamp surges on VBUS \\
+R1, R2 & \dlRone\ k$\Omega$ 0603 Vishay CRCW0603100KFKEA; \dlRtwoNew\ k$\Omega$ 0402 Panasonic ERJ-2RKF3651X & 90--93 & divide VBUS down for the ADC \\
+C4 & 10 nF 50 V X7R 0402 & 94 & anti-alias filter and ADC charge reservoir \\
+U5 pin 11 & STM32G491CCT6, PA3 = ADC1\_IN4, a TT\_a pin & 285 & reads VBUS\_SENSE \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The bank in this note is the 24 row capacitors plus C5 (25 TDK parts) and the five 100 nF parts, all wired straight
-across VBUS--GND. The 24-part row alone is used where the current divides among the row (ripple heating).
+The bank in this note is the 24 row capacitors plus C5 (\dlNtdk\ TDK parts) and the 100 nF parts (\dlNmur: C2, C6,
+C22, C26, C30, C42), all wired straight across VBUS--GND. C76 (\dlCvd\ nF, \dlCvdShareBank\ \% of the bank at 60 V) sits behind R82 and
+is not counted. The 24-part row
+alone is used where the current divides among the row (ripple heating). The row part is the soft-termination AE
+version (design.py line 56: the AB part had no stock); TDK gives the same DC-bias data for both, and the AE part's ESR
+is used for heating (section \ref{s:ripple}).
 
 \section*{Result}
 
@@ -66,14 +72,16 @@ Per part at 48 / 60 V against docs/simulation.md 0.80 / 0.62 \textmu F & \dlCpar
 \multicolumn{4}{@{}l}{\emph{Ripple current (section \ref{s:ripple})}} \\
 Per-part rise, P1, equal share / 1--2 m lead & \dlDtPOneEq\ / \dlDtPOneLong\ K & \dlRiseLim\ K & \ok \\
 Per-part rise, P1, 0.3 m lead & \dlDtPOneShort\ K & \dlRiseLim\ K & \bad \\
-Per-part rise, P2 amp, 1--2 m, 2 s burst & \dlDtBPTwoALong\ K & \dlRiseLim\ K & \ok \\
-Per-part rise, P2 rms, 1--2 m, 2 s burst & \dlDtBPTwoRLong\ K & \dlRiseLim\ K & \ok \\
+Per-part rise, P2 amp, 1--2 m, 2 s burst & \dlDtBPTwoALong\ K & \dlRiseLim\ K & \dlVPTwoALong \\
+Per-part rise, P2 rms, 1--2 m, 2 s burst & \dlDtBPTwoRLong\ K & \dlRiseLim\ K & \dlVPTwoRLong \\
+Connector J1 rms current with cable ripple, input held at \dlIin\ A DC (section \ref{s:conn}) & up to \dlConnTotLeast\ A rms & \dlIin\ A rms & \bad; firmware input limit \dlIinLim\ A \\
 \multicolumn{4}{@{}l}{\emph{Bus voltage ripple (section \ref{s:vrip})}} \\
-Ripple peak, P1, 48 V / 60 V, 1--2 m & \dlVpkFEPOne\ / \dlVpkLongPOne\ V & \dlTvsVbrMin\ V (TVS starts) & \ok\ / \marg \\
-Ripple peak, P2 amp, 48 V / 60 V, 1--2 m & \dlVpkFEPTwoA\ / \dlVpkLongPTwoA\ V & \dlTvsVbrMin\ V & \marg\ / \bad \\
-Ripple peak, P2 rms, 48 V, 1--2 m & \dlVpkFEPTwoR\ V & \dlTvsVbrMin\ V & \bad \\
+Ripple peak, P1, 48 V / 60 V, 1--2 m & \dlVpkFEPOne\ / \dlVpkLongPOne\ V & \dlTvsVbrMin\ V (TVS starts) & \dlVvFEPOne\ / \dlVvLongPOne \\
+Ripple peak, P2 amp, 48 V / 60 V, 1--2 m & \dlVpkFEPTwoA\ / \dlVpkLongPTwoA\ V & \dlTvsVbrMin\ V & \dlVvFEPTwoA\ / \dlVvLongPTwoA \\
+Ripple peak, P2 rms, 48 V, 1--2 m & \dlVpkFEPTwoR\ V & \dlTvsVbrMin\ V & \dlVvFEPTwoR \\
 O10: derated 2 s peak at 60 V against $\hat I_{on}$ (2.2 / 3.3 \textmu F bank) & \dlDerSixtyLo\ A & \dlIonSixty\ /
-\dlIonSixtyThree\ A & \bad; firmware limit above \dlVcross\ V \\
+\dlIonSixtyThree\ A & \bad; firmware cap at every bus voltage (table, \dec): \dlCapSixty\ A at a 60 V reading \\
+O10: present firmware cap (none up to 55 V, then 81 / 48 / 22 A) against $\hat I_{on}$ & up to \dlFwExcess\ A above & $\hat I_{on}$ & \bad \\
 Lead / bank resonance Q, one board (STUDY) & \dlStQnomMin--\dlStQnomMax\ nominal & 1.5 & \bad \\
 \multicolumn{4}{@{}l}{\emph{TVS and hot plug (sections \ref{s:tvs}, \ref{s:hp})}} \\
 Stand-off against the highest bus & \dlTvsVr\ V & \dlVmax\ V & \ok \\
@@ -86,29 +94,32 @@ Pre-charge ramp that meets 64 V and 2 V/\textmu s & $\ge$\dlPcTrMin\ \textmu s (
 \multicolumn{4}{@{}l}{\emph{Regenerated energy (section \ref{s:regen})}} \\
 All FETs off with the supply open: largest safe current, 100 $^\circ$C & \dlHzIsafeOpen\ A & \reqIpk\ / \reqIpkAmpRms\ A & \bad \\
 All FETs off, battery on a 2 m lead: largest safe current & \dlHzIsafeBatt\ A & \reqIpkAmpRms\ A (rms reading) & \bad \\
-Braking 5 A into a supply that cannot sink: time to TVS & \dlRegOnFive\ \textmu s & firmware latency \dlLagNew\ \textmu s & \bad \\
+Braking into a supply that cannot sink: largest current the firmware catches & \dlIcatchMax\ A & --- & \bad \\
+Braking 5 A into a supply that cannot sink: time to TVS & \dlRegOnFive\ \textmu s & firmware latency \dlLat\ \textmu s & \bad \\
 \multicolumn{4}{@{}l}{\emph{VBUS sense (section \ref{s:sense})}} \\
-PA3 at the TVS clamp (96.8 V), board R2 = \dlRtwo\ k$\Omega$ & \dlPinVcOld\ V & \dlPinAbs\ V (abs.\ max) & \bad \\
-PA3 at \dlVDesign\ V, worst tolerance, proposed R2 = \dlRtwoNew\ k$\Omega$ & \dlPinHotNew\ V & \dlPinAbs\ V & \ok \\
+PA3 at the TVS clamp (96.8 V), R2 = \dlRtwo\ k$\Omega$ (before 11 Dec 2026) & \dlPinVcOld\ V & \dlPinAbs\ V (abs.\ max) & \bad, replaced \\
+PA3 at \dlVDesign\ V, worst tolerance, fitted R2 = \dlRtwoNew\ k$\Omega$ & \dlPinHotNew\ V & \dlPinAbs\ V & \ok \\
 Divider ratio error, 1 \% parts over \dlDtR\ K & $\pm$\dlErrNew\ \% ($\pm$\dlErrSixtyNew\ V at 60 V) & OV window \dlOvLo--\dlOvHi\ V & \marg \\
 ADC charge-sharing error with C4 & \dlKickLsbNew\ LSB & --- & \ok \\
 R1 voltage at 60 V / at \dlVDesign\ V & \dlVroneSixty\ / \dlVroneClamp\ V & \dlCrcwUmax\ V cont.\ / \dlCrcwOvl\ V short-term & \ok \\
 \multicolumn{4}{@{}l}{\emph{Small VBUS parts (section \ref{s:small})}} \\
-C5, C6, C42, C22, C26, C30: working voltage / rated & \dlWorkRatio\ \% & 100 \% & \ok \\
+C5, C2, C6, C42, C22, C26, C30: working voltage / rated & \dlWorkRatio\ \% & 100 \% & \ok \\
 Same, worst hot plug without pre-charge & \dlHotRatio\ \% & 100 \% & \bad \\
-Bank part stock (DigiKey, 11 Dec 2026) & \dlStockAB & --- & \bad \\
+Fitted bank part (AE) stock (DigiKey, 11 Dec 2026) & \dlStockAE & --- & \ok \\
 \bottomrule
 \end{longtable}}
 
 The verdicts that set the design: \textbf{(1)} with the TDK part's real voltage-dependent capacitance, a hot plug onto
 48 or 60 V through any plausible lead drives the bus past 100 V. Pre-charge (O7) must be a system requirement; section
-\ref{s:hp} gives the numbers. \textbf{(2)} The divider puts 4.7 V on a 4.0 V pin while D1 clamps; R2 must drop to
-\dlRtwoNew\ k$\Omega$. \textbf{(3)} Turning all six FETs off while the windings carry current dumps their energy into
-the bus; the firmware's over-voltage reaction must short the windings instead. \textbf{(4)} At 60 V, bus ripple, not
-the parts' ratings, limits phase current: the peak reaches the TVS at about \dlIonSixty\ A amplitude in the STUDY's
-worst 1--2 m network. The derated 2 s peak (\dlDerSixtyLo--\dlDerSixtyHi\ A at 60 V) is above that, and so is the
-\dlIonSixtyThree\ A a 3.3 \textmu F bank would give, so O10 needs a firmware amplitude limit above \dlVcross\ V
-(section \ref{s:vrip}).
+\ref{s:hp} gives the numbers. \textbf{(2)} The divider with the earlier R2 = \dlRtwo\ k$\Omega$ put 4.7 V on a 4.0 V
+pin while D1 clamps; R2 is now \dlRtwoNew\ k$\Omega$ (applied). \textbf{(3)} Turning all six FETs off while the
+windings carry current dumps their energy into the bus; the firmware's over-voltage reaction must short the windings
+instead. \textbf{(4)} Above about 50 V, bus ripple, not the parts' ratings, limits phase current: the peak reaches the
+TVS at about \dlIonSixty\ A amplitude at 60 V in the STUDY's worst 1--2 m network (least damped, low-corner bank).
+The derated 2 s peak (\dlDerSixtyLo--\dlDerSixtyHi\ A at 60 V) is above that, and so is the \dlIonSixtyThree\ A a
+3.3 \textmu F bank would give, so O10 needs a firmware amplitude cap that applies at every bus voltage; section
+\ref{s:vrip} gives the table. \textbf{(5)} The connector's 10 A rms is a limit on the rms current, and the cable
+carries ripple on top of the DC: the firmware must hold the DC input current to \dlIinLim\ A (section \ref{s:conn}).
 
 \section*{Inputs}
 
@@ -125,16 +136,17 @@ P2 duration, rest & \reqtpk\ s; \dlTrestA\ s (amp) / \dlTrestR\ s (rms) & \calc 
 Derated 2 s peak (board rating) & \dlDerFortyEightLo--\dlDerFortyEightHi\ A at 48 V, \dlDerSixtyLo--\dlDerSixtyHi\ A at
 60 V, locked-rotor leg (amplitude) & \calc{} / \dec & block 01 (via arrays, from 40 $^\circ$C); 00\_requirements R2 \\
 PWM frequency & \reqfpwmkHz\ kHz & \study & 00\_requirements R4 \\
-Largest modulation index & $M_{max}$ = \dlMmax & \asm & 0.95 of $2/\sqrt3$, 00\_requirements R4 \\
+Largest modulation index & $M_{max} = m \times 2/\sqrt3$ = \dlMmax, $m$ = \dlMuse\ \% & \calc & 00\_requirements R4 (\texttt{m\_svpwm\_usable} in requirements.json) \\
 Example motors, $R_{LL}$, $L_{LL}$ & table R7 & \ds & cubemars.com via 00\_requirements R7 \\
-TDK C3216X7S2A225K160AB: C against DC bias, 14 points & 2.2 \textmu F at 0 V \ldots\ 0.312 \textmu F at 100 V & \ds & TDK Product Center, characteristic data (read 11 Dec 2026) \\
+TDK C3216X7S2A225K160AB: C against DC bias, 14 points (the same for the fitted AE part) & 2.2 \textmu F at 0 V \ldots\ 0.312 \textmu F at 100 V & \ds & TDK Product Center, characteristic data (read 11 Dec 2026) \\
 Same: tolerance, rated voltage, range & $\pm$10 \%, 100 V, $-55$ to 125 $^\circ$C & \ds & same, product page \\
 Same: C against temperature at 50 V bias & factor \dlKtMin\ ($-55$ $^\circ$C) to \dlKtMax\ (125 $^\circ$C) & \ds & same, characteristic data \\
 Same: ESR at 40 / 50 / 100 kHz & \dlEsrFortyK\ / \dlEsrFsw\ / \dlEsrHundred\ m$\Omega$ & \ds & same, ESR curve (0 V bias) \\
 Same: ripple temperature rise & 5.51 K at 1.00 A, 100 kHz; curve ends at 19.6 K, 1.89 A & \ds & same, ``Ripple Temperature Rising'' \\
 Same: voltage proof & 2.5 $\times$ rated, 1 s & \ds & TDK delivery spec.\ GC11010030 (Sep 2026), table 1 item 3, p.7 \\
 TDK C3216X7S2A335K160AB (alternate) & 1.039 / 0.613 \textmu F at 50 / 75 V; ESR 12.9 m$\Omega$ at 47.9 kHz & \ds & TDK Product Center (read 11 Dec 2026) \\
-TDK C3216X7S2A225K160AE (alternate) & DC-bias data identical to AB; ESR 25.7 m$\Omega$ at 47.9 kHz & \ds & same \\
+TDK C3216X7S2A225K160AE (fitted) & DC-bias data identical to AB; ESR \dlEsrAeFortyEight\ m$\Omega$ at 47.9 kHz (AB: \dlEsrAbFortyEight) & \ds & same \\
+AE ESR curve = AB curve $\times$ \dlKae\ (their ratio at 47.9 kHz) & \dlEsrFswFit\ m$\Omega$ at \reqfpwmkHz\ kHz & \asm & TDK gives the AE at one point only \\
 Murata GRM188R72A104KA35D: C change & $-$\dlMurDropFE\ \% at 48 V, $-$\dlMurDropSixty\ \% at 60 V & \ds & Murata SimSurfing C--DC bias, 25 $^\circ$C, traced from the vector chart \\
 Littelfuse 5.0SMDJ60A: $V_R$, $V_{BR}$ at 1 mA & \dlTvsVr\ V; \dlTvsVbrMin--\dlTvsVbrMax\ V & \ds & Littelfuse 5.0SMDJ Series, rev.\ GK 07/02/26 v.4, p.2 \\
 Same: $V_C$ at $I_{PP}$ (10/1000 \textmu s) & \dlTvsVc\ V at \dlTvsIpp\ A & \ds & same, p.2 \\
@@ -162,7 +174,11 @@ MLCC self-heating limit & \dlRiseLim\ K & \asm & TDK's curves end at 20 K \\
 1206 body: density, specific heat & 5.9 g/cm$^3$, 0.45 J/(g K) & \asm & BaTiO$_3$ with Ni electrodes \\
 TVS junction = local board temperature & up to \dlTshut\ $^\circ$C & \asm & MAB's FET shutdown, 00\_requirements R3 \\
 Resistor temperature swing from calibration & \dlDtR\ K & \asm & 25 to 85 $^\circ$C \\
-Firmware reaction latency & filter lag + \dlLatPeriods\ PWM periods & \asm & detect in the next sample, act in the period after \\
+Firmware reaction latency & filter lag + \dlLatPeriodsTyp--\dlLatPeriods\ PWM periods & \brd & firmware/src @ c8ca438: VBUS read one interrupt after its conversion starts (control/motor.c), 2 readings over 63 V to trip (protection.c \texttt{OV\_SAMPLES}), every 64th slot is the die sensor; not measured \\
+Firmware amplitude clamp & \dlIclampFw\ A & \brd & firmware/src/config/params.h \texttt{P\_I\_CLAMP\_A} @ c8ca438 \\
+Ripple-cap basis & least damped, low-corner bank, VBUS reading error; board derated at 60 V & \dec & owner, 13 Dec 2026 (section \ref{s:vrip}) \\
+VDRAIN filter R82 / C76 & \dlRvd\ $\Omega$ / \dlCvd\ nF C0G & \dec & owner, 13 Dec 2026; block 02 \\
+Bus ripple at 50 kHz, connector current & see sections \ref{s:conn}, \ref{s:vrip} & \study & runs of sim/bus\_ripple.py and sim/inverter\_ripple.py, 13 Dec 2026 (not in sim/out) \\
 \bottomrule
 \end{longtable}}
 
@@ -178,7 +194,9 @@ C_{part}(12\unit{V}) = \dlCpartTwelve\unit{\mu F}.
 docs/simulation.md quotes 0.80 and 0.62 \textmu F; these agree within \dlSimCheckFE\ \% and \dlSimCheckSixty\ \%.
 \textbf{Confirmed.} The Murata 100 nF parts keep \dlCmurFortyEight\ and \dlCmurSixty\ nF.
 
-The bank is $C_{bank}(V) = 25\,C_{part}(V) + 5\,C_{100n}(V)$:
+The bank is $C_{bank}(V) = \dlNtdk\,C_{part}(V) + \dlNmur\,C_{100n}(V)$ (\dlNbank\ row parts and C5; C2, C6, C22,
+C26, C30, C42). This is the fitted bank: \dlCbankSixty\ \textmu F at 60 V, or \dlCbankSixtyThree\ \textmu F only if
+the 3.3 \textmu F option (not fitted) were used.
 \[
 C_{bank}(48\unit{V}) = \dlCbankFortyEight\unit{\mu F}, \quad C_{bank}(60\unit{V}) = \dlCbankSixty\unit{\mu F}, \quad
 C_{bank}(0) = \dlCbankZero\unit{\mu F}.
@@ -218,7 +236,9 @@ $\sqrt3/4\pi = \dlKA$ and $\sqrt3/\pi = \dlKB$. The note's switched SVPWM model 
 \dlMstar$, giving $I_{C,rms} = \dlGstar\,I_{ph,rms}$. At $\cos\varphi = 0$ it rises to $\dlGzero\,I_{ph,rms}$ at
 $M_{max}$. A stalled motor carries DC: one leg at $\hat I$, two at $-\hat I/2$, and one active state of duty $D$ carries
 $\hat I$, so $I_{C,rms} = \hat I\sqrt{D(1-D)} \le \dlIcHalfLr\,\hat I$. The connector limit (10 A, R1) caps the average
-bus current $I_{bus} = \tfrac34 M \hat I \cos\varphi$ (power balance) and, at stall, $D\hat I$. The note takes the
+bus current $I_{bus} = \tfrac34 M \hat I \cos\varphi$ (power balance) and, at stall, $D\hat I$. (Here the 10 A is
+applied to the DC part only. That admits more operating points than the rms limit would, so for the capacitors it is
+conservative; the connector itself is checked in section \ref{s:conn}.) The note takes the
 largest of both cases over $M \le M_{max}$ and all $\varphi$:
 
 \begin{center}
@@ -251,8 +271,10 @@ part's ESR at that frequency gives one thermal resistance:
 \[
 R_{th} = \frac{\Delta T}{I^2\,ESR(f)} = \frac{\dlKHundred\unit{K/A^2}}{\dlEsrHundred\unit{m\Omega}} = \dlRth\unit{K/W}
 \]
-(spread \dlRthSpread\ \% over the three frequencies). The note uses the ESR at $f_{pwm}$, \dlEsrFsw\ m$\Omega$, for the
-whole spectrum. That is conservative: the switched model puts all of $I_C^2$ at $f_{pwm}$ and above, and the
+(spread \dlRthSpread\ \% over the three frequencies). These data are for the AB part. The fitted AE part has the same
+body, so the same $R_{th}$, and \dlKae\ times the ESR at 47.9 kHz (\dlEsrAeFortyEight\ against \dlEsrAbFortyEight\
+m$\Omega$); the note scales the AB curve by that ratio. The note uses the AE's ESR at $f_{pwm}$,
+\dlEsrFsw\ $\times$ \dlKae\ = \dlEsrFswFit\ m$\Omega$, for the whole spectrum. That is conservative: the switched model puts all of $I_C^2$ at $f_{pwm}$ and above, and the
 spectrum-weighted ESR is \dlEsrEff\ m$\Omega$. The rise is $\Delta T = R_{th}\,ESR\,(k_{res} I_C/\dlNbank)^2$; at the
 limit of \dlRiseLim\ K a part may carry $\sqrt{20/(R_{th}ESR)} = \dlIripLimFsw$ A rms.
 
@@ -277,6 +299,45 @@ lead fails even at P1, which confirms the STUDY's wiring rule (``do not feed one
 a stiff low-ESR supply''). docs/simulation.md's 0.2--1.6 A per part at the example motors' rated currents is consistent:
 those motors' rated currents are 3.8--10.6 A, far under P1.
 
+\section{Connector current}\label{s:conn}
+
+J1's 10 A is an rms rating (MAB, R1): it heats the contacts. The lead carries the DC input current and, on top, the
+part of the bridge's ripple current that the bank does not take. The two add in power:
+\[
+I_{conn,rms} = \sqrt{I_{DC}^2 + I_{ac,cable}^2}.
+\]
+\textbf{A check point} (from the review, reproduced with sim/bus\_ripple.py and sim/inverter\_ripple.py, 13 Dec 2026):
+60 V, 50 kHz, AK70-9 at 12.8 A amplitude and $M$ = 1.0, PDS source, 1 m lead at 0.70 \textmu H/m, bank
+\dlConnCbank\ \textmu F. The DC input is $I_{DC}$ = \dlConnIdc\ A, just under 10 A. The cable ripple is
+\dlConnIacNom\ A rms with nominal damping and \dlConnIacLeast\ A least damped, so
+\[
+I_{conn,rms} = \sqrt{\dlConnIdc^2 + \dlConnIacLeast^2} = \dlConnTotLeast\unit{A} \quad (\dlConnTotNom\ \text{A nominal}).
+\]
+\textbf{Over} 10 A by up to \dlConnOverPct\ \%, with the DC part under the limit.
+
+\textbf{The limit the firmware needs.} The network is linear: for a given motor, $M$, lead and source, $I_{DC}$ and
+$I_{ac,cable}$ both scale with the phase amplitude. Write $a = I_{DC}/\hat I$ and $b = I_{ac,cable}/\hat I$. If the
+firmware holds $I_{DC} \le I_{lim}$, the connector carries at most $I_{lim}\sqrt{1 + (b/a)^2}$, or
+$\hat I_{max}\sqrt{a^2+b^2}$ when the amplitude clamp $\hat I_{max}$ (\dlIclampFw\ A) binds first. Keeping it at
+10 A in every case needs
+\[
+I_{lim} = \min_{\text{cases where } \hat I_{max}\sqrt{a^2+b^2} > 10\,\mathrm A} \frac{10\unit{A}}{\sqrt{1 + (b/a)^2}}.
+\]
+The same 50 kHz runs as in section \ref{s:vrip} (four motors, $M$ = 0.5 to \dlMmax, 48 and 60 V, nominal and
+low-corner bank, PDS, battery and bench sources on 1 and 2 m, $L'$ 0.50--1.30 \textmu H/m) give, least damped, at
+most $b/a$ = \dlConnRatio\ at \dlConnRatioCase\ ($a$ = \dlConnA). That sets
+\[
+I_{lim} = \frac{10\unit{A}}{\sqrt{1 + \dlConnRatio^2}} = \dlIinLimExact\unit{A}\ \text{DC, rounded down to \dlIinLim\ A}
+\]
+(\dlIinLimNom\ A with nominal damping). In that case the DC limit is reached at $\hat I = I_{lim}/a$ =
+\dlConnAmpAtLim\ A, under the \dlIclampFw\ A clamp, so the input limit, not the clamp, is what binds.
+\textbf{The firmware must estimate the DC input current (input power over bus voltage) and hold it to \dlIinLim\ A};
+today no firmware path limits it. With boards daisy-chained, J1 of the first board carries the sum, so the system
+must budget the chain against the same \dlIin\ A rms. The runs use the example motors' own power factor at 200 Hz
+electrical; mostly reactive current (field weakening) draws little DC but still ripples the cable, up to
+\dlConnBmax\ A rms per A of amplitude in these runs, which alone would reach 10 A at about \dlConnAmpReactive\ A.
+That case is not covered.
+
 \section{Bus voltage ripple}\label{s:vrip}
 
 \textbf{Hand bound.} Over one PWM period the bank gives up the charge the bridge draws above the average. In the
@@ -292,9 +353,19 @@ The switched model reaches \dlVsReactive\ of that at $M_{max}$, $\cos\varphi = 0
 form as a bound; it is one only at unity power factor. Its ``about 1.0 V'' for the bank alone at 40 kHz is
 \dlDocBoundCheck\ V at the AK10-9's 10.6 A.
 
-\textbf{With the lead.} The STUDY solved the bus through the lead network. Its largest bus ripple per amp of phase
-amplitude at 48 kHz is \dlVpaLong\ V/A on 1--2 m leads and \dlVpaShort\ V/A on 0.3 m. The network is linear, so the
-note scales it to the board's currents, and to 60 V by $C_{bank}(48)/C_{bank}(60)$ (approximate: the mode shifts too).
+\textbf{With the lead.} The STUDY (sim/out/bus\_sweep.json) solved the bus through the lead network at
+48 V and 48 kHz. Its largest bus ripple per amp of phase amplitude is \dlVpaLong\ V/A on 1--2 m leads
+with nominal damping, \dlVpaLongLeast\ V/A least damped, and \dlVpaShort\ V/A on 0.3 m. Each run modelled its own
+bank, 24 parts of 0.62, 0.80 or 0.90 \textmu F; the worst runs used 0.62 \textmu F, a \dlCrowStudy\ \textmu F bank.
+The network is linear and the bank sets the ripple, so the ripple scales as $1/C$ from the bank the run used:
+\[
+\frac{\Delta V_{pp}}{\hat I}(V) = \frac{q}{C_{bank,lo}(V)}, \qquad q = \max_{\text{runs}}\frac{\Delta V_{pp}}{\hat I}\,C_{run}.
+\]
+On 1--2 m leads $q$ = \dlQLong\ V\,\textmu F/A least damped (\dlQLongNom\ nominal); on 0.3 m, \dlQShort\ (\dlQShortNom).
+The note uses the least-damped value and the low-corner bank, so $\Delta V_{pp}/\hat I$ = \dlVpaDesFE\ V/A at 48 V and
+\dlVpaDesSixty\ V/A at 60 V (approximate: the mode shifts with $C$ too; the 50 kHz check below covers that). An
+earlier version of this note scaled \dlVpaLong\ V/A by $C_{bank}(48)/C_{bank}(V)$ with the nominal bank and nominal
+damping; that counted the bank's bias loss twice and left out the least-damped runs and the low corner.
 
 \begin{center}
 \small
@@ -323,16 +394,72 @@ above. Read as rms (O1) it would be \dlDerSixtyRmsLo\,A amplitude, worse still.
 \frac{\hat I_{2\,\mathrm s}(60\,\mathrm V)}{\hat I_{on}(60\,\mathrm V)} = \frac{\dlDerSixtyLo}{\dlIonSixty} =
 \dlDerOverIon \;>\; 1 .
 \]
-\textbf{The derating does not keep the board under 66.7\,V at 60\,V.} With $\hat I_{on}(V) = 2(66.7 - V)/(\Delta
-V_{pp}/\hat I \cdot C_{48}/C(V))$ from the table's scaling, the TVS threshold is the lower bound above a
-\dlVcross\,V bus (\dlVcrossHi\,V against the duty-0.5 limit); below it the 2\,s thermal limit governs. The 3.3\,\textmu F
-option (section \ref{s:changes}) does not close the gap either: its bank is \dlCbankSixtyThree\,\textmu F at 60\,V
-against \dlCbankSixty\,\textmu F, so $\hat I_{on}(60)$ rises to \dlIonSixtyThree\,A, still under \dlDerSixtyLo\,A, and
-the crossover only moves to \dlVcrossThree\,V. Reaching \dlDerSixtyLo\,A at 60\,V needs about \dlCbankNeed\,\textmu F
-(\dlCbankNeedRatio$\times$ today), which 25 parts in 1206 do not give. \textbf{O10 resolution proposed:} firmware limits
-the phase amplitude to $\min(\hat I_{2\,\mathrm s}, \hat I_{on}(V_{bus}))$. That only bites above \dlVcross\,V, and
-falls to \dlIonSixty\,A at 60\,V. The bank stays 2.2\,\textmu F. The firmware limit is the owner's to confirm (it
-belongs with the other derating rules in docs/firmware.md).
+\textbf{The derating does not keep the board under 66.7\,V at 60\,V.} The peak is $V + \hat I q/(2C_{bank,lo}(V))$,
+so it reaches $V_{BR,min}$ at
+\[
+\hat I_{on}(V) = \frac{2\,(66.7\unit{V} - V)\,C_{bank,lo}(V)}{q}.
+\]
+The TVS threshold is the lower bound above a \dlVcross\,V bus (\dlVcrossHi\,V against the duty-0.5 limit); below it
+the 2\,s thermal limit governs. The 3.3\,\textmu F option (section \ref{s:changes}) does not close the gap either: its
+bank is \dlCbankSixtyThree\,\textmu F at 60\,V against \dlCbankSixty\,\textmu F (nominal), so $\hat I_{on}(60)$ rises
+to \dlIonSixtyThree\,A, still under \dlDerSixtyLo\,A, and the crossover only moves to \dlVcrossThree\,V. Reaching
+\dlDerSixtyLo\,A at 60\,V needs about \dlCbankNeed\,\textmu F at the low corner (\dlCbankNeedRatio$\times$ today),
+which 25 parts in 1206 do not give. The bank stays 2.2\,\textmu F.
+
+\textbf{How the corners move $\hat I_{on}$} (A, 1--2 m leads):
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+& 48 V & 54 V & 60 V \\
+\midrule
+nominal damping, nominal bank ($q$ = \dlQLongNom) & \dlIonNomCFortyEight & \dlIonNomCFiftyFour & \dlIonNomCSixty \\
+nominal damping, low corner & \dlIonNomFortyEight & \dlIonNomFiftyFour & \dlIonNomSixty \\
+least damped ($q$ = \dlQLong), nominal bank & \dlIonLeastNomCFortyEight & \dlIonLeastNomCFiftyFour & \dlIonLeastNomCSixty \\
+\textbf{least damped, low corner (design)} & \dlIonFortyEight & \dlIonFiftyFour & \dlIonSixty \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{At 50 kHz.} The STUDY ran 48 kHz only. The same scripts were run at the board's 50 kHz (13 Dec 2026, not
+saved in sim/out): the four example motors at $M$ = 0.5, 0.8, 1.0 and \dlMmax; 48 and 60 V with the bank at its
+nominal and low-corner value at that voltage (\dlNtdk\ TDK and \dlNmur\ Murata parts, the curves above); PDS, battery
+and bench sources on 1 and 2 m; $L'$ from 0.50 to 1.30 \textmu H/m in 0.05 steps; both dampings. The largest
+$q = (\Delta V_{pp}/\hat I)\,C$ is \dlQfiftyLeast\ V\,\textmu F/A least damped and \dlQfiftyNom\ nominal, against
+\dlQLong\ and \dlQLongNom\ from the 48 kHz runs. \dlQfiftyVerdict
+
+\textbf{Where the cap must start.} The firmware clamps every amplitude command at \dlIclampFw\ A
+(\texttt{P\_I\_CLAMP\_A}) and adds the ripple cap only above 55 V (\texttt{P\_RIPPLE\_CAP\_ON\_V}); its table is the
+earlier version of this note's 81 / 48 / 22 A at 48 / 54 / 60 V. With that earlier scaling ($C_{48}$ =
+\dlCbankFortyEightX\ \textmu F, $C_{55}$ = \dlCbankFiftyFive\ \textmu F nominal, \dlVpaLong\ V/A):
+$55 + \dlVpaLong \times 51/2 \times \dlCbankFortyEightX/\dlCbankFiftyFive = \dlVoldFiftyFive$ V at a 55 V bus, and
+$\hat I_{on}$ falls below \dlIclampFw\ A at \dlVfiftyOneOld\ V, not 55 V (the review's figure, kept here only for comparison). With the
+design case above it falls below \dlIclampFw\ A at \dlVfiftyOne\ V. So \textbf{the cap must apply at every bus
+voltage}; at low bus it is above the clamp and costs nothing.
+
+\textbf{The table the firmware follows (O10).} \dec, owner, 13 Dec 2026. The owner chose the design case: least
+damped, low-corner bank, $1/C$ scaling, VBUS reading error included. \textbf{The board is derated at 60 V
+accordingly}: \dlCapSixty\ A amplitude at a 60 V reading, against 22 A in the earlier firmware table. The firmware sees a VBUS reading, and the divider's uncalibrated
+ratio error (section \ref{s:sense}, $\pm$\dlEdivPct\ \%) means the true bus can be up to $V_{read}/(1-\delta_k)$. The
+cap is therefore $\hat I_{on}(V_{read}/(1-\delta_k))$. The firmware interpolates linearly between points, and the curve
+bends upward, so a straight line between two points on it lies above it; each point is lowered in 0.5 A steps until
+every segment stays at or under the curve (smallest gap \dlCapMargin\ A). Below the first point hold its value; at and
+above \dlVzeroRead\ V the cap is 0.
+\begin{center}
+\small
+\begin{tabular}{rrrrl}
+\toprule
+VBUS reading (V) & true bus up to (V) & $\hat I_{on}$ there (A) & table (A) & firmware now (A) \\
+\midrule
+\dlCapRows
+\bottomrule
+\end{tabular}
+\end{center}
+The present firmware is above the curve by up to \dlFwExcess\ A between 48 and 60 V (\bad\ rows). The table falls under
+the \dlIclampFw\ A clamp above a \dlVfiftyOneRead\ V reading and gives \dlCapSixty\ A at a 60 V reading. A one-point
+divider calibration at 25 $^\circ$C (section \ref{s:sense}) would narrow $\delta_k$ and raise the table, and nominal
+damping would raise it further (table above); the owner did not take either. The firmware cap never sits above the
+curve it is built from. \textbf{O10 resolution} (\dec, 13 Dec 2026): firmware limits the phase amplitude to
+$\min(\hat I_{2\,\mathrm s}, \text{this table})$ at every bus voltage; the bank stays 2.2 \textmu F.
 
 \section{Resonance with the lead}\label{s:res}
 
@@ -557,26 +684,34 @@ half-cycle of the lead resonance; it keeps the bus under 100 V up to \dlHzIsafeB
 
 A diode-isolated or bench supply blocks reverse current. The braking current $I$ then charges the bank, and the time
 to a voltage is the charge between the two over $I$ (TDK curve, low corner): $Q(60\to63\unit{V})$ and
-$Q(60\to\dlTvsVbrMin\unit{V}) = \dlQheadOn$ \textmu C. The firmware sees VBUS through the divider's filter (time
-constant $\tau$, section \ref{s:sense}) and acts \dlLatPeriods\ PWM periods later, a latency of $\tau + 2T =
-\dlLagNew$ \textmu s with the proposed R2.
+$Q(60\to\dlTvsVbrMin\unit{V}) = \dlQheadOn$ \textmu C. The firmware cannot react before the bus reaches its 63 V trip.
+It sees VBUS through the divider's filter, which lags a ramp by its time constant $\tau$ (section \ref{s:sense}). The
+firmware reads each VBUS conversion one PWM interrupt after starting it and trips on two readings in a row above
+63 V. Every 64th slot converts the die sensor instead. So after the filtered value crosses 63 V the zero vector comes
+\dlLatPeriodsTyp\ periods later, or \dlLatPeriods\ when the sensor slot falls in between. The latency is
+$\tau + 4T = \dlLat$ \textmu s ($\tau + 3T$ = \dlLatTyp\ \textmu s), from the firmware source, not measured. The
+firmware is in time only if the bus takes longer than that to go from 63 V to \dlTvsVbrMin\ V:
+$Q(63\to\dlTvsVbrMin\unit{V})/I = \dlQtripOn\unit{\mu C}/I > \tau + 4T$.
 \begin{center}
 \small
-\begin{tabular}{rrrlrrl}
+\begin{tabular}{rrrrlrrl}
 \toprule
-$I$ (A) & to 63 V (\textmu s) & to \dlTvsVbrMin\ V (\textmu s) & firmware in time & TVS (V) & TVS (W) & TVS survives \\
+$I$ (A) & to 63 V & to \dlTvsVbrMin\ V & 63 to \dlTvsVbrMin\ V & firmware in time & TVS (V) & TVS (W) & TVS survives \\
+& (\textmu s) & (\textmu s) & (\textmu s) & & & & \\
 \midrule
 \dlRegRows
 \bottomrule
 \end{tabular}
 \end{center}
-Above about 1 A the bus reaches D1 before the firmware can react, and D1 then carries the full braking current.
-The STUDY's figures (\dlStRgFive\ V at 5 A with the old SMBJ60A, \dlStRgTwentySmdj\ V at 20 A with the 5.0SMDJ60A)
-agree in kind. To give the firmware time, a supply that cannot sink needs external capacitance
+Above \dlIcatchMax\ A (\dlIcatchTyp\ A without the sensor slot) the bus reaches D1 before the firmware can react, and
+D1 then carries the full braking current. The STUDY's figures (\dlStRgFive\ V at 5 A with the old SMBJ60A,
+\dlStRgTwentySmdj\ V at 20 A with the 5.0SMDJ60A) agree in kind. To give the firmware time, a supply that cannot sink
+needs external capacitance
 \[
-C_{ext} \ge I\,\frac{\tau + 2T}{\dlTvsVbrMin - 63\unit{V}} = \dlCperA\unit{\mu F/A}\times I, \quad \text{e.g.\ } \dlCtwentyA\unit{\mu F}\ \text{at 20 A}
+C_{ext} \ge I\,\frac{\tau + 4T}{\dlTvsVbrMin - 63\unit{V}} = \dlCperA\unit{\mu F/A}\times I, \quad \text{e.g.\ } \dlCtwentyA\unit{\mu F}\ \text{at 20 A}
 \]
-which confirms the STUDY's operating rule of 470 \textmu F for 20 A.
+(\dlCtwentyATyp\ \textmu F with $\tau + 3T$). The STUDY's operating rule of 470 \textmu F for 20 A is \dlStudyCapShort\ \%
+short of this; an earlier version of this note counted 2 periods from the moment the bus left 60 V and confirmed it.
 
 \subsection{The fault reaction this forces on firmware}
 
@@ -600,7 +735,9 @@ external bus capacitance meets $C_{ext}$ above. The thresholds alone cannot prot
 
 \section{VBUS sense}\label{s:sense}
 
-\textbf{Divider.} $k = R_2/(R_1+R_2)$. With R1 = \dlRone\ k$\Omega$, R2 = \dlRtwo\ k$\Omega$: $1/k = \dlKdivOld$. PA3
+\textbf{Divider.} $k = R_2/(R_1+R_2)$. R2 is now \dlRtwoNew\ k$\Omega$ (design.py line 92), the value this section
+derives. The paragraph below is the check of the earlier R2 = \dlRtwo\ k$\Omega$ that the second check reviewed.
+With R1 = \dlRone\ k$\Omega$, R2 = \dlRtwo\ k$\Omega$: $1/k = \dlKdivOld$. PA3
 reaches the 3.3 V ADC full scale at $3.3/k = \dlVfsOld$ V and the 4.0 V abs.\ max at $4.0/k = \dlVabsOld$ V
 (\dlVabsWOld\ V with R1 $-$\dlDelta\ \%, R2 +\dlDelta\ \%: 1 \% tolerance plus 100 ppm/K over \dlDtR\ K). At D1's guaranteed clamp
 96.8 V the pin sits at $96.8k = \dlPinVcOld$ V, and \dlPinHotOld\ V at \dlVDesign\ V. The pin is a TT\_a pin: 4.0 V is
@@ -612,12 +749,12 @@ $V_{pin} \le 4.0$ V there with R1 at its low and R2 at its high limit ($\delta =
 \[
 R_2 \le \frac{4.0\,R_1(1-\delta)}{(V_{des} - 4.0)(1+\delta)} = \dlRtwoMaxAllowed\unit{k\Omega}.
 \]
-The note picks the E96 value \dlRtwoNew\ k$\Omega$, which leaves room above $V_{des}$:
+The note picked the E96 value \dlRtwoNew\ k$\Omega$, which leaves room above $V_{des}$; it is fitted:
 \begin{center}
 \small
 \begin{tabular}{lrrr}
 \toprule
-& R2 = \dlRtwo\ k$\Omega$ (board) & 4.3 k$\Omega$ (review) & \dlRtwoNew\ k$\Omega$ (this note) \\
+& R2 = \dlRtwo\ k$\Omega$ (before 11 Dec) & 4.3 k$\Omega$ (review) & \dlRtwoNew\ k$\Omega$ (fitted) \\
 \midrule
 division $1/k$ & \dlKdivOld & \dlKdivRev & \dlKdivNew \\
 bus at 3.3 V full scale (V) & \dlVfsOld & \dlVfsRev & \dlVfsNew \\
@@ -653,13 +790,14 @@ it draws gives at most $C_{ADC}f R_{th} \times 3.3\unit{V} = \dlRepErrNew$ mV (\
 time is therefore not critical. \textbf{Pass.} The corner, \dlFcNew\ kHz, removes the PWM ripple (section
 \ref{s:vrip}) from the reading, so the firmware sees the average bus, not its peaks; ripple peaks are D1's to handle.
 
-\textbf{R1.} At 60 V it sees \dlVroneSixty\ V and \dlProneSixty\ mW, under the CRCW0603's \dlCrcwUmax\ V and
+\textbf{R1.} At 60 V it sees $V_{R1} = 60\,R_1/(R_1+R_2) = \dlVroneSixty$ V and $V_{R1}^2/R_1 = \dlProneSixty$ mW
+(the whole divider takes $60^2/(R_1+R_2) = \dlPdivSixty$ mW), under the CRCW0603's \dlCrcwUmax\ V and
 \dlCrcwPseventy\ mW. At \dlVDesign\ V it sees \dlVroneClamp\ V for microseconds; Vishay tests short-term overload and
 10/700 \textmu s pulses at up to $2U_{max}$ = \dlCrcwOvl\ V. \textbf{Pass.} R2 sees under 4 V.
 
 \section{Small parts on VBUS}\label{s:small}
 
-C5 (TDK, X7S), C6, C42, C22, C26, C30 (Murata, X7R) are 100 V class II parts. At 60 V they work at \dlWorkRatio\ \% of
+C5 (TDK, X7S), C2, C6, C42, C22, C26, C30 (Murata, X7R) are 100 V class II parts. At 60 V they work at \dlWorkRatio\ \% of
 rating and keep \dlCpartRatioSixty\ \% (TDK) and \dlCmurSixty\ nF of 100 nF (Murata) of their capacitance. That is
 enough for HF bypass; C5 gives the LM5017 \dlCpartSixty\ \textmu F at 60 V (block 05 sizes its input ripple). The
 dielectric is right for the job; a C0G part of this value and voltage would not fit 0603/1206.
@@ -668,9 +806,10 @@ Without pre-charge a hot plug reaches \dlHotRatio\ \% of their rating for about 
 2.5$\times$ rating (\dlVproofTdk\ V) for 1 s, so this is not an immediate failure, but it is outside the rating;
 Murata's test voltage was not checked. The pre-charge requirement removes it.
 
-Layout (BOARD, part origins in the board file, for block 05): C5 is \dlDistCFive\ mm from U1's VIN pin, C6
-\dlDistCSix\ mm, C42 \dlDistCFortyTwo\ mm. design.py calls C42
-``at U1's input'', but it sits by D1. The review's finding that no 100 nF sits directly across U1 VIN/RTN stands.
+Layout (BOARD, board file @ c8ca438, for block 05; distances are pad centre to pad centre, each capacitor's VBUS pad
+to U1 pad 2, VIN): C2 \dlDistCTwo\ mm (and its GND pad \dlDistCTwoRtn\ mm from U1 pad 1, RTN), C5 \dlDistCFive\ mm,
+C6 \dlDistCSix\ mm, C42 \dlDistCFortyTwo\ mm. C2 is the 100 nF directly across U1 VIN/RTN, so the review's finding
+that none sits there is closed. C6 and C42 sit by the bus input J1 / D1, as design.py now says.
 
 \section*{Second-check findings in this block}
 
@@ -687,7 +826,7 @@ Minor: margin gone at about 85 $^\circ$C & corrected & at $I_{PP}$ it is gone at
 Minor: pre-charge becomes mandatory & confirmed & requirement with numbers, section \ref{s:hp} \\
 1: hot plug reaches about 10 V/\textmu s; pre-charge for the 2 V/\textmu s VDRAIN limit & confirmed, larger & \dlHpDvdt\ V/\textmu s at the bus; the requirement covers it. The VDRAIN filter itself is block 02's \\
 Minor: vias in bottom bus-cap pads C116 (2), C119 (1), C120 (1) & confirmed & counted in the board file; filled and capped vias (fab README) are needed or the via setup must say so \\
-5: no 100 nF directly across U1 VIN/RTN & stands & C6 \dlDistCSix\ mm and C42 \dlDistCFortyTwo\ mm from pin 2; block 05 \\
+5: no 100 nF directly across U1 VIN/RTN & closed & C2 added there: \dlDistCTwo\ mm to pin 2, \dlDistCTwoRtn\ mm to pin 1 (pad centres); C6 and C42 are \dlDistCSix\ and \dlDistCFortyTwo\ mm away \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -695,18 +834,25 @@ Minor: vias in bottom bus-cap pads C116 (2), C119 (1), C120 (1) & confirmed & co
 \section*{Changes this note calls for}\label{s:changes}
 
 \begin{enumerate}
-\item \textbf{R2: \dlRtwo\ k$\Omega$ $\to$ \dlRtwoNew\ k$\Omega$}, 0402, 1 \%, 100 ppm/K, Panasonic ERJ-2RKF3651X.
-DigiKey stock \dlStockRtwo\ (11 Dec 2026). Set by $R_2 \le 4.0R_1(1-\delta)/((V_{des}-4)(1+\delta))$, section
-\ref{s:sense}. Firmware scales VBUS by \dlKdivNew\ instead of \dlKdivOld.
+\item \textbf{R2: \dlRtwo\ k$\Omega$ $\to$ \dlRtwoNew\ k$\Omega$} (applied), 0402, 1 \%, 100 ppm/K, Panasonic
+ERJ-2RKF3651X. DigiKey stock \dlStockRtwo\ (11 Dec 2026). Set by $R_2 \le 4.0R_1(1-\delta)/((V_{des}-4)(1+\delta))$,
+section \ref{s:sense}. Firmware scales VBUS by \dlKdivNew\ instead of \dlKdivOld.
 \item \textbf{System requirement, closes O7:} pre-charge so that each board's bus peaks at $\le\dlPreLim$ V and rises at
 $\le\dlDrvSlew$ V/\textmu s; a 0--60 V ramp of $\ge\dlPcTrMin$ \textmu s or $\ge\dlPrMin$ $\Omega$ in series per board
 meets both (section \ref{s:hp}). Until then: no hot plug above \dlHpVsafe\ V.
 \item \textbf{Firmware (docs/firmware.md lines 82--85):} OV reaction = zero vector (all low sides on), not ``disable
 bridge''; regen soft limit from 56 V to $\ge\dlOvLo$ V; OV trip $\le\dlOvHi$ V; net braking only on a supply declared
 able to sink it or with $\ge\dlCperA$ \textmu F per amp of braking current on the bus.
-\item \textbf{Bank part, stock:} C3216X7S2A225K160AB shows \dlStockAB\ at DigiKey (11 Dec 2026). The soft-termination
-C3216X7S2A225K160AE has the same DC-bias data and \dlAltAeEsrRatio$\times$ the ESR (heating scales with it), 1.9 mm
-maximum height (bottom envelope 2.3 mm); stock \dlStockAE. Use it for C100--C123, C5 and C76 if the AB part stays out.
+\item \textbf{Firmware, O10 (owner decision, 13 Dec 2026):} the ripple cap applies at every bus voltage and follows
+the table in section \ref{s:vrip}, never above it (today it starts at 55 V and sits up to \dlFwExcess\ A above the
+curve). The board is derated to \dlCapSixty\ A amplitude at a 60 V reading.
+\item \textbf{Firmware, connector:} hold the DC input current to \dlIinLim\ A so that the connector's rms current, cable
+ripple included, stays at \dlIin\ A (section \ref{s:conn}).
+\item \textbf{Bank part, stock (applied):} C3216X7S2A225K160AB showed \dlStockAB\ at DigiKey (11 Dec 2026). The
+soft-termination C3216X7S2A225K160AE has the same DC-bias data and \dlAltAeEsrRatio$\times$ the ESR (the heating
+in section \ref{s:ripple} uses it), 1.9 mm maximum height (bottom envelope 2.3 mm); stock \dlStockAE. It is fitted
+for C100--C123 and C5. C76 is no longer a bank part: it is a \dlCvd\ nF C0G part behind R82 = \dlRvd\ $\Omega$
+(block 02; owner, 13 Dec 2026; it was 2.2 \textmu F behind 22 $\Omega$, then 47 nF behind 1 $\Omega$).
 \item \textbf{00\_requirements R7:} winding energy is $0.75\,L_{ph}\hat I^2$, not $1.5\,L_{ph}\hat I^2$.
 \item \textbf{docs/simulation.md:} the 96 V hot-plug result and the $\hat I/(8Cf)$ ``bound'' are superseded by sections
 \ref{s:hp} and \ref{s:vrip}.
@@ -721,7 +867,8 @@ re-run. With it $\hat I_{on}(60)$ is \dlIonSixtyThree\ A, still under the derate
 (section \ref{s:vrip}), so it does not close O10. DigiKey stock (API, 11 Dec 2026): \dlStockThree\ (commercial),
 \dlStockThreeCga\ (automotive CGA5L3X7S2A335K160AB), against \dlNbankParts\ per board. The bank stays on the
 2.2 \textmu F AE part; O10 is closed by the firmware amplitude limit $\min(\hat I_{2\,\mathrm s}, \hat I_{on}(V_{bus}))$
-(\dlIonFortyEight\ A at 48 V, \dlIonFiftyFour\ A at 54 V, \dlIonSixty\ A at 60 V; it governs above \dlVcross\ V).
+(\dlIonFortyEight\ A at 48 V, \dlIonFiftyFour\ A at 54 V, \dlIonSixty\ A at 60 V true bus; the thermal limit governs
+below \dlVcross\ V), applied at every bus voltage through the table in section \ref{s:vrip}.
 
 \section*{Not covered}
 
@@ -735,6 +882,7 @@ quantified.
 \item The back-EMF of a spinning motor during an all-off event; the short-circuit current of the zero-vector reaction
 beyond the estimate given.
 \item Chained boards in a hot plug; the external pre-charge circuit itself.
+\item Connector rms current at low power factor (field weakening), section \ref{s:conn}.
 \item Board temperature near D1 and the bus capacitors: taken as up to 100 $^\circ$C, not computed (O3).
 \end{itemize}
 

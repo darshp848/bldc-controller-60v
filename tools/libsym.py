@@ -140,7 +140,7 @@ def custom_library():
                ("23", "SOA", "output"), ("22", "SOB", "output"), ("21", "SOC", "output")],
         value="DRV8353SRTAR",
         footprint="Package_DFN_QFN:Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm",
-        datasheet="https://www.ti.com/lit/ds/symlink/drv8353.pdf",
+        datasheet="https://www.ti.com/lit/ds/symlink/drv8353f.pdf",
         description="100V three-phase smart gate driver, 3 CSAs, SPI, WQFN-40 6x6 (RTA)")
     # TPS2552 SOT-23-6 (TI SLVS841, Table 5-1): 1 IN, 2 GND, 3 EN (active low), 4 FAULT, 5 ILIM, 6 OUT
     lim = make_ic(

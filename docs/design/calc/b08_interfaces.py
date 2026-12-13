@@ -12,6 +12,7 @@ the comments as document number, page and table; the note repeats them.
 import json
 import math
 import os
+import re
 
 import numpy as np
 import matplotlib
@@ -327,11 +328,19 @@ put("Vddlo", 3.0, "%.1f", "V VDD3V3 min, 3.3 V mode")
 put("Vddhi", 3.6, "%.1f", "V max")
 put("Idd", 15, "%.0f", "mA IDD max")
 put("Tencmax", 125, "%.0f", "C 3.3 V mode NOISESET=0")
-put("Dcseven", 14.9, "%.1f", "mm U7.11 to C72 (BOARD)")
-put("Dcseventhree", 18.6, "%.1f", "mm U7.11 to C73")
-put("Dcsevone", 3.3, "%.1f", "mm U7.11 to C71 (U6's VIO cap)")
-put("Dcsevoneu", 18.5, "%.1f", "mm U6.5 to C71")
-put("Dcseventyu", 1.1, "%.1f", "mm U6.3 to C70")
+# as found (BOARD at 85cb311)
+put("Dcseven", 14.9, "%.1f", "mm U7.11 to C72 (BOARD, as found)")
+put("Dcseventhree", 18.6, "%.1f", "mm U7.11 to C73, as found")
+put("Dcsevone", 3.3, "%.1f", "mm U7.11 to C71 (U6's VIO cap), as found")
+put("Dcsevoneu", 18.5, "%.1f", "mm U6.5 to C71, as found")
+put("Dcseventyu", 1.1, "%.1f", "mm U6.3 to C70, as found")
+# the board now (change list sec. 11 moved C72 to U7, C71 to U6 and C73 to U8; KiCad pad centres, read-only,
+# 13 Dec 2026; review N5)
+put("Dcsevennow", 2.589, "%.2f", "mm U7.11 to C72.1 now")
+put("Dcsevonenow", 14.953, "%.2f", "mm U7.11 to C71.1 now")
+put("Dcseventhreenow", 21.022, "%.2f", "mm U7.11 to C73.1 now")
+put("Dcsevoneunow", 1.852, "%.2f", "mm U6.5 to C71.1 now")
+put("Dcseventhreeunow", 2.892, "%.2f", "mm U8.1 to C73.1 now")
 TCLK_MIN = put("Tclkmin", 100, "%.0f", "ns tclk min")
 TMISO = put("Tmiso", 51, "%.0f", "ns tMISO max")
 TSU = put("Tsu", 4, "%.0f", "ns STM32 tsu(MI) (DS13122 Table 83)")
@@ -517,9 +526,23 @@ put("Rilimmax", (25230 / I_LIM_MIN_REQ) ** (1 / 1.016) / 1.01, "%.0f", "kohm lar
 put("Rdsls", 135, "%.0f", "mohm rDS(on) max")
 put("Vdropls", 0.135 * I_LOAD_AUX, "%.0f", "mV drop at the AUX load")
 put("Pshortls", V5_HI * I_OS_MAX / 1e3, "%.2f", "W in the switch, output shorted")
-put("Ifiverate", 1.0, "%.1f", "A TPS62163 rating")
-put("Iinternal", 399 - 150, "%.0f", "mA +5V internal load (block 06 design current less AUX)")
-put("Iheadroom", 1000 - 249 - I_OS_MAX, "%.0f", "mA left on +5V with AUX at current limit")
+# U2 is the TPS62932 now (block 06, owner decision D3), rated 2 A; the +5V design current is block 06's. Both are read
+# from calc/out/06_numbers.tex (build.sh runs block 06 first). Until 13 Dec 2026 this used the TPS62163's 1 A and an
+# older 399 mA (review N4).
+_B6 = dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^{}]*)\}",
+                      open(os.path.join(OUTD, "06_numbers.tex"), encoding="utf-8").read()))
+I_U2 = put("Ifiverate", float(_B6["rlTpsIout"]), "%.0f", "A TPS62932 rating (block 06)")
+put("Ifiveratema", I_U2 * 1e3, "%.0f", "mA same")
+I5_B6 = put("Ifivesix", float(_B6["rlIfive"]), "%.0f", "mA +5V design current (block 06)")
+I_AUX_B6 = put("Iauxsix", float(_B6["rlIaux"]), "%.0f", "mA AUX share of it (block 06)")
+I_INT = put("Iinternal", I5_B6 - I_AUX_B6, "%.0f", "mA +5V internal load (block 06 design current less AUX)")
+put("Iheadroom", I_U2 * 1e3 - I_INT - I_OS_MAX, "%.0f", "mA left on +5V with AUX at current limit")
+put("CbypW", float(_B6["rlCbypFiveW"]), "%.0f", "nF C79 effective at 5.17 V worst (block 06 table)")
+put("Cbyp", float(_B6["rlCbypFive"]), "%.1f", "nF C79 at 5.17 V, 25 C")
+put("Dcsevnine", 1.862, "%.2f", "mm U9.1 to C79.1 (BOARD now)")
+put("Dcthirteen", 31.707, "%.1f", "mm U9.1 to C13.1 (BOARD now)")
+put("Dctwentyone", 33.536, "%.1f", "mm U9.1 to C21.1 (BOARD now)")
+put("Lcsevenfive", 10.54, "%.1f", "mm of track PB1 to C75.1 through R80 (BOARD now, layout review F5)")
 
 # =========================================================================== thermistors
 section("thermistors")
@@ -656,6 +679,29 @@ put("Clrbtwo", RD["clr_B2_mm"], "%.1f", "mm IPC B2")
 put("Clrbfour", RD["clr_B4_mm"], "%.2f", "mm IPC B4")
 put("Lcanh", 51.3, "%.1f", "mm CANH on In2")
 put("Lcanl", 57.8, "%.1f", "mm CANL on In3")
+# ---- CAN layout, the board now (hardware/better-md80.kicad_pcb after change list sec. 11 and the 13 Dec 2026 fixes;
+# KiCad python, read-only, 13 Dec 2026). The CANL via at (137.9, 103.5) and the CANL run on In3 above are as found;
+# neither exists now. CANH and CANL run together on In2, 0.20 mm wide, between In1 GND and In3 GND.
+put("Clrbone", RD["clr_B1_mm"], "%.1f", "mm IPC B1 (inner layers)")
+put("Viaclrnowout", 1.537, "%.2f", "mm CANL via (133.4, 97.3) to VBUS copper, outer layers")
+put("Viaclrnowin", 0.200, "%.2f", "mm same via to the In4 VBUS pour")
+put("Viaclrnowtwo", 11.07, "%.1f", "mm CANL via (157.75, 85.235) to VBUS copper, all layers")
+put("Lcanhnow", 56.74, "%.1f", "mm CANH on In2 (plus 11.68 on B.Cu)")
+put("Lcanlnow", 58.17, "%.1f", "mm CANL on In2 (plus 10.77 on B.Cu)")
+# differential impedance of the In2 pair, IPC-2141 asymmetric stripline (layout review S7.3): w 0.20, t 0.07 (2 oz),
+# H1 0.20 mm to In1, H2 0.36 mm to In3, er 4.5 (tools/stackup.py); Zdiff = 2 Z0 (1 - 0.374 exp(-2.9 s / B)), with B the
+# plane spacing H1 + t + H2. Accuracy of the formulas about +/-15 % (ASSUMED). s: the pair's edge gaps on In2.
+W_C, T_C, H1_C, H2_C, ER_C = 0.20, 0.07, 0.20, 0.36, 4.5
+put("Wcan", W_C, "%.2f", "mm CAN track width"); put("Hcanone", H1_C, "%.2f", "mm In2 to In1")
+put("Hcantwo", H2_C, "%.2f", "mm In2 to In3")
+Z0_C = put("Zocan", 80 / math.sqrt(ER_C) * math.log(1.9 * (2 * H1_C + T_C) / (0.8 * W_C + T_C)) * (1 - H1_C / (4 * H2_C)),
+           "%.0f", "ohm single-ended, In2")
+for s_, nm in ((0.45, "Wide"), (0.25, "Narrow")):
+    put("Zdiff" + nm, 2 * Z0_C * (1 - 0.374 * math.exp(-2.9 * s_ / (H1_C + T_C + H2_C))), "%.0f",
+        "ohm differential at s = %.2f mm" % s_)
+put("Tdcan", 58.17 * math.sqrt(ER_C) / 299.792458, "%.2f", "ns delay of the In2 run (er 4.5)")
+put("Konexnow", 133.4, "%.1f", "K1 x on the board now (B.Cu)")
+put("Koneynow", 91.8, "%.1f", "K1 y")
 
 # NTC plot
 ts = np.linspace(-40, 150, 191)

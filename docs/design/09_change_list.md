@@ -294,3 +294,48 @@ changed. Owner's go-ahead: 12 Dec 2026.
 - Right angles: none of the 19 places is a bare 90° corner; 13 sit inside a pad or via, 3 are T or Y branches.
 - SPI3 branches over the In4 GND / +5V boundary near (152.4–153.5, 83.3–85.9): real, but the branches feed only the
   AUX series resistors, so they carry at most about 7 mA (3.3 V / 470 Ω). Left as is.
+
+## 13. Second independent review (GPT 6.3 Astra, 13 Dec 2026)
+
+Four read-only reviews of commit c8ca438 (schematic and parts; power stage and grounding; placement, routing, vias
+and pours; firmware). Every finding was checked against the files by a separate checker before anything changed; none
+was wrong, many were rated lower. Owner's go-ahead for the must-fix and should-fix items: 13 Dec 2026. Firmware items
+are fixed in the firmware session; this section lists the board and record changes.
+
+**Board changes (no part value changed)**
+
+| Item | Was | Now | Why |
+|---|---|---|---|
+| CANL at J1.4 (B.Cu) | track end overlapped the pad by 7 µm | runs to the pad centre (45° entry) | the only path from the CAN ESD diode D70 to CANL; a 7 µm joint can etch open (F1) |
+| CPL at C43.2 (F.Cu) | 0.04 mm overlap at the pad's rounded corner | runs to the pad centre | an open joint leaves U4 with no charge pump (F2) |
+| J2 courtyard, F.Cu and B.Cu | VBUS pour 0.2 mm from the GND fill | pour-only keep-outs hold the GND fill 0.62 mm off the VBUS pours | J2 is masked from the coating, so D5's 0.6 mm applies (F3a) |
+| J10–J12, J5 (outer layers) | GND fill 0.20 mm from the phase-wire pads; PHC pour 0.43 mm from J5 | rule "60 V uncoated: phase pads and J5 (D5)" in rules.kicad_dru: 0.6 mm | the same, for the other masked parts (F3b, F3c) |
+| C27.2 | — | GND via in the pad (152.9, 125.775) | the 0.6 mm rings around J11 / J12 cut C27's GND pad off the B.Cu fill |
+| R31 | x 152.4 | x 152.45 | pad 1 touched a tab via by a 0.06 mm sliver |
+| C3 | (139.45, 89.2), 2.25 mm from U1.6 | (139.35, 88.8), 1.84 mm | block 05 asks for 2 mm (F8) |
+| corners over 45° | 9 exposed (CANL, PHA, VBUS, GND, +3V3 ×2, HSE_IN, HSE_OUT_X, GLA_G) | all 45° | owner's rule (F9) |
+| UVLO12 | 0.7 mm of doubled track | one track | F10 |
+| min_connection | 0 (not checked) | 0.15 mm, error | so a sliver joint like F1 / F2 fails DRC |
+
+DRC after the changes: 0 unconnected, parity 0, 1 error (the known MECH1 / J3 courtyard overlap). The netlist is
+unchanged (120 nets, 170 parts, 0 differences).
+
+**Record corrections** are in each block (dated 13 Dec 2026): block 01 (regulator heat from blocks 05 / 06: the board
+now has no free-air continuous rating at 40 °C), 02 (VDRAIN ripple and copper drop in the VDS margin), 03 (connector
+current as rms, ripple-cap onset, braking latency, the fitted bank), 04 (stack-up, the SOx filter), 05–08 (tolerances,
+fitted capacitances, measured placements, CAN impedance), 00_requirements (modulation 90.8 %, the 80 A wording),
+docs/thermal_layout.md.
+
+**Owner decisions (13 Dec 2026)**
+
+- **VDRAIN filter (block 02):** with block 03's corrected bus ripple the DRV8353's VDS trip margin at the 0.5 V code
+  was −31 %; R82 × C76 must be ≤ 8.4 ns (it was 50 ns). R82 1 Ω → 1.8 Ω (Rohm ESR03EZPF1R80, same 0603), C76
+  47 nF → 2.2 nF C0G 100 V (KEMET C1206C222J1GACTU, same 1206). Same footprints; no layout change.
+- **60 V ripple cap (block 03):** the firmware follows the complete worst case: the cap starts at a 51.4 V reading and
+  is 12.5 A at 60 V (the review's scaling gave 53.4 V and about 22 A). The board is derated at 60 V accordingly.
+- **U7 pin 9:** a PHC via sits 0.425 mm from U7's unused pin 9 and cannot move without re-routing U4's fan-out. U7's
+  west pad row (pins 8–10, unused outputs) stays coated; hardware/fab/README.md step 5 says so.
+
+**Still open**
+
+- **Free-air rating (block 01):** zero at 40 °C until a heat path exists (O3).

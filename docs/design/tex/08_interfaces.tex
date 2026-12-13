@@ -74,8 +74,8 @@ U8, C74, R76 & MAX3490EESA+ full-duplex RS-422 at 3.3 V; 120 $\Omega$ across the
 J4, R77, R78 & AUX2 (PicoBlade 8): +5V, GND, two GPIOs through 100 $\Omega$ (PB6, PB7), RS-422 Y/Z/A/B (l.331--335). \\
 TH1, R33, C32 & FET thermistor Murata NCP18XH103F03RB (10 k$\Omega$, B 3380 K) to GND, 10 k$\Omega$ pull-up to +3V3A,
 100 nF at the ADC pin PB0 (l.189--192). \\
-J5, R79, R80, C75 & Motor thermistor pads, 10 k$\Omega$ pull-up to +3V3A, 1 k$\Omega$ series, 100 nF at PB1
-(l.336--340). \\
+J5, R79, R80, C75 & Motor thermistor pads, 10 k$\Omega$ pull-up to +3V3A, 1 k$\Omega$ series, 100 nF at R80
+(l.336--340; $\ioLcsevenfive\unit{mm}$ of track from PB1, section \ref{s:ntc}). \\
 \bottomrule
 \end{longtable}
 \end{center}
@@ -120,7 +120,7 @@ Temperature grade & $\ioTrshi$ \textdegree C & board temperature at U8 (O2, O3) 
 AksIM-2 supply with its line load & $\ioAksimtot\unit{mA}$ & $\ioIaux\unit{mA}$ (R5) & \marg \\
 \multicolumn{4}{@{}l}{\emph{Encoder U7 (section \ref{s:enc})}} \\
 3.3 V mode wiring & VDD = VDD3V3 & datasheet Fig.~3 & \ok \\
-Nearest decoupling to VDD (pin 11) & $\ioDcsevone\unit{mm}$ (C71); C72 at $\ioDcseven\unit{mm}$ & 100 nF at the pin & \marg \\
+Nearest decoupling to VDD (pin 11), board now & C72 at $\ioDcsevennow\unit{mm}$ (as found: C71 at $\ioDcsevone$, C72 at $\ioDcseven\unit{mm}$) & 100 nF within about 2 mm & \marg{} (closest spot free, change list \S 11) \\
 SPI clock, mode 1, read budget & needs $\ge\ioTclkreq\unit{ns}$ period & 10 MHz planned & \bad \\
 SPI at $\ioFfive\unit{MHz}$ & margin $\ioMfive\unit{ns}$ & $>0$ & \ok \\
 Magnet field, reference magnet, gap $\ioGap\pm\ioGaptol\unit{mm}$ & $\ioBzfarhot$--$\ioBznearcold\unit{mT}$ & $\ioBzmin$--$\ioBzmax\unit{mT}$ & \ok\ (\asm) \\
@@ -147,9 +147,9 @@ ADC error from sampling, $\le$1 kHz & $\ioDvavglsbOne$ LSB & & \ok \\
 Open / shorted motor NTC detectable & codes 4095 / 0 & $\ioCCold$ / $\ioCFourty$ & \ok \\
 TH1 part status & Not For New Designs & active & \bad \\
 \multicolumn{4}{@{}l}{\emph{Layout (section \ref{s:review})}} \\
-CANL via to VBUS copper, F.Cu & $\ioViaclr\unit{mm}$ & $\ioClrbtwo\unit{mm}$ (uncoated) & \bad \\
+CANL via to VBUS copper, board now: outer / In4 & $\ioViaclrnowout$ / $\ioViaclrnowin\unit{mm}$ (as found: $\ioViaclr\unit{mm}$, \bad) & $\ioClrbtwo$ (B2) / $\ioClrbone\unit{mm}$ (B1) & \ok \\
 TEMP\_FET coupling from phase copper & $\ioDvtflsb$ LSB per edge & & \ok \\
-CANH/CANL on different layers & $\ioVclcoup\unit{V}$ per V/ns & $\ioVitmin\unit{V}$ & \ok\ (note) \\
+CANH/CANL, board now: together on In2; $Z_{diff}$ & $\ioZdiffNarrow$--$\ioZdiffWide\unit{\Omega}$ (IPC-2141, $\pm$15 \%) & 120 $\Omega$ cable; $\ioTdcan\unit{ns}$ long & \ok\ (note) \\
 \bottomrule
 \end{longtable}
 \end{center}
@@ -466,7 +466,7 @@ typ, $\ioRonn\unit{\Omega}$ max, close to the CPC1017N, so R71 stays near 110 $\
 $\ioCoffn\unit{pF}$ max. Leakage $\le\ioIleakn\unit{nA}$. 100 mA continuous. $-40$ to $+110$ \textdegree C. DigiKey:
 Active, $\ioSkone$ in stock (11 Dec 2026).
 \item The G3VM-101UR is a VSON-4, $2.45\times 1.45\times 1.3\unit{mm}$. It needs a new footprint; its height is well
-inside the 2.3 mm envelope under the board (K1 sits on B.Cu at (138.7, 92.0)). Pins: 1 anode, 2 cathode, 3 and 4
+inside the 2.3 mm envelope under the board (K1 sits on B.Cu at ($\ioKonexnow$, $\ioKoneynow$) on the board now). Pins: 1 anode, 2 cathode, 3 and 4
 the switch, the same functions as the CPC1017N pins in BOARD l.301.
 \end{itemize}
 
@@ -575,14 +575,19 @@ to $\ioTencmax$ \textdegree C with NOISESET = 0. AS Fig.~3 asks for 100 nF on VD
 the LDO output in 5 V mode only). R81 is a 0 $\Omega$ link; it keeps the option of 5 V mode, which would need R81 removed,
 VDD on +5V and 1 \textmu F on pin 12.
 
-The decoupling is on the board, but not at U7. KiCad measurement:
+As found (board at 85cb311) the decoupling was on the board, but not at U7. KiCad measurement:
 \begin{itemize}
-\item C72 (100 nF, U7's in design.py) is $\ioDcseven\unit{mm}$ from pin 11; C73 (1 \textmu F) $\ioDcseventhree\unit{mm}$.
-\item The nearest +3V3 capacitor to U7 is C71, $\ioDcsevone\unit{mm}$ away, which design.py gives to U6's VIO. U6's VIO
-pin is then $\ioDcsevoneu\unit{mm}$ from C71. (C70 is $\ioDcseventyu\unit{mm}$ from U6 VCC, as it should be.)
+\item C72 (100 nF, U7's in design.py) was $\ioDcseven\unit{mm}$ from pin 11; C73 (1 \textmu F) $\ioDcseventhree\unit{mm}$.
+\item The nearest +3V3 capacitor to U7 was C71, $\ioDcsevone\unit{mm}$ away, which design.py gives to U6's VIO. U6's VIO
+pin was then $\ioDcsevoneu\unit{mm}$ from C71. (C70 is $\ioDcseventyu\unit{mm}$ from U6 VCC, as it should be.)
 \end{itemize}
 U7 draws $\le\ioIdd\unit{mA}$; VIO draws $\le 0.3\unit{mA}$. Neither is likely to misbehave, but both should have their
 100 nF within about 2 mm. Layout change, no part change.
+
+\textbf{On the board now} (change list \S 11; pad centres, 13 Dec 2026): C72 is $\ioDcsevennow\unit{mm}$ from U7 pin 11,
+the closest free spot. C71 went to U6: $\ioDcsevoneunow\unit{mm}$ from U6 pin 5, and now $\ioDcsevonenow\unit{mm}$
+from U7. C73 went to U8: $\ioDcseventhreeunow\unit{mm}$ from U8 pin 1, $\ioDcseventhreenow\unit{mm}$ from U7. So U7's only
+local capacitor is C72 (100 nF), which is what AS Fig.~3 asks for in 3.3 V mode.
 
 \subsection{SPI timing}
 
@@ -763,11 +768,18 @@ I_{OS,min} = \frac{25230}{R_{ILIM}^{1.016}},\quad I_{OS,max} = \frac{22980}{R_{I
 $R_{ILIM}$ must be $\le\ioRilimmax\unit{k\Omega}$. With $\ioRilim\unit{k\Omega}$ $\pm$1 \%: $I_{OS}$ =
 $\ioIosmin$--$\ioIosmax\unit{mA}$ ($\ioIosnom\unit{mA}$ nominal). $R_{DS(on)}\le\ioRdsls\unit{m\Omega}$ drops
 $\ioVdropls\unit{mV}$ at the load. Into a short it holds $\le\ioIosmax\unit{mA}$ and dissipates $\ioPshortls\unit{W}$
-until its thermal shutdown cycles it; +5V stays up with $\ioIheadroom\unit{mA}$ left of U2's 1 A after block 06's
-$\ioIinternal\unit{mA}$ of internal load.
+until its thermal shutdown cycles it. +5V stays up: U2, now the TPS62932 rated $\ioIfiverate\unit{A}$ (block 06),
+keeps
+\[
+I_{U2} - (I_{5V} - I_{AUX}) - I_{OS,max} = \ioIfiveratema - (\ioIfivesix - \ioIauxsix) - \ioIosmax = \ioIheadroom\unit{mA}
+\]
+in hand, with block 06's $\ioIfivesix\unit{mA}$ +5V design current of which $\ioIauxsix\unit{mA}$ is the AUX share.
+(Until 13 Dec 2026 this line used the TPS62163's 1 A.)
 \item Parts: TPS2552DBVR (DigiKey Active, $\ioSltwo$ in stock; the active-high TPS2553DBVR had none), ERJ-2RKF1003X
-100 k$\Omega$ ($\ioSrilim$), 100 nF at IN (TPS p.4 asks $\ge$0.1 \textmu F), 1 \textmu F at OUT. FAULT may stay
-unconnected (no free MCU pin).
+100 k$\Omega$ ($\ioSrilim$), C79 100 nF at IN, 1 \textmu F (C80) at OUT. TPS p.4 asks for a 0.1 \textmu F ceramic at IN;
+TI's values are nominal by convention, and C79 is 100 nF nominal. It keeps $\ioCbyp\unit{nF}$ at 5.17 V and about
+$\ioCbypW\unit{nF}$ worst ($\times0.9\times0.85\times0.95$, block 06). It sits $\ioDcsevnine\unit{mm}$ from U9 pin 1; C13
+and C21 are $\ioDcthirteen$ and $\ioDctwentyone\unit{mm}$ away. FAULT may stay unconnected (no free MCU pin).
 \end{itemize}
 
 \section{Thermistors}\label{s:ntc}
@@ -828,7 +840,9 @@ R_{th} + R_{80} \le \ioRthmmax\unit{\Omega}\ \text{(motor)}
 \begin{itemize}
 \item At 100 \textdegree C: $\ioRthHundred\unit{\Omega}$ (FET), $\ioRthmHundred\unit{\Omega}$ (motor). At 140
 \textdegree C: $\ioRthFourty$ / $\ioRthmFourty\unit{\Omega}$. All below the ADC's $R_{AIN}\le\ioRain\unit{k\Omega}$.
-\item C32/C75 = 100 nF at the pins. Corner $1/(2\pi R_{th}C)$ = $\ioFcmin\unit{Hz}$ at worst ($\tau = \ioTauf\unit{ms}$),
+\item C32/C75 = 100 nF. C75 sits at R80, not at PB1: $\ioLcsevenfive\unit{mm}$ of track (BOARD, layout review F5).
+That does no harm here: the 1 k$\Omega$ / 100 nF filter sits on a slow temperature input, and the track on the
+capacitor side is driven from the 100 nF, so it picks up next to nothing. Corner $1/(2\pi R_{th}C)$ = $\ioFcmin\unit{Hz}$ at worst ($\tau = \ioTauf\unit{ms}$),
 $\ioFcHundred\unit{Hz}$ at 100 \textdegree C. PWM pickup at 50 kHz is attenuated by at least $\ioAttfifty\unit{dB}$
 relative to its level at the source.
 \item Each sample takes its charge from the 100 nF: the step is $3.3\unit{V}\times\ioCadc\unit{pF}/100\unit{nF} =
@@ -869,10 +883,13 @@ about 17 s from the FET junctions, REVIEW item 3) belongs to block 01.
 \toprule
 \textbf{REVIEW finding} & \textbf{Verdict} & \textbf{Evidence} \\ \midrule
 \endhead
-4/7: CANL via inside the VBUS\_D1 pour, 0.150 mm & confirmed & KiCad: the CANL via at (137.9, 103.5), 0.45 mm pad, is
-$\ioViaclr\unit{mm}$ from VBUS copper on F.Cu and on In4. On uncoated outer copper IPC-2221B B2 needs
-$\ioClrbtwo\unit{mm}$ (B4 coated $\ioClrbfour\unit{mm}$). A breakdown here is exactly the 60 V-on-CAN fault of section
-\ref{s:fault}. Move the via out of the pour. \\
+4/7: CANL via inside the VBUS\_D1 pour, 0.150 mm & confirmed as found; gone now & As found, KiCad put a CANL via
+(0.45 mm pad) $\ioViaclr\unit{mm}$ from VBUS copper on F.Cu and on In4, where uncoated outer copper needs
+$\ioClrbtwo\unit{mm}$ (IPC-2221B B2; B4 coated $\ioClrbfour\unit{mm}$). A breakdown there is the 60 V-on-CAN fault of
+section \ref{s:fault}. \textbf{Board now:} that via no longer exists. The CANL vias are at (133.4, 97.3) and
+(157.75, 85.235). The first is $\ioViaclrnowout\unit{mm}$ from VBUS copper on the outer layers and $\ioViaclrnowin\unit{mm}$
+from the In4 VBUS pour (B1, inner layers: $\ioClrbone\unit{mm}$); the second is $\ioViaclrnowtwo\unit{mm}$ from any VBUS
+copper. Met. \\
 8: CAN ESD diode 24 V & confirmed & section \ref{s:esd}; also fails the capacitance limit and is NFND with no stock. \\
 12: K1 end of life; R70 gives 2.6--2.9 mA & confirmed & section \ref{s:term}: $\ioIfcminroom$--$\ioIfcminhot\unit{mA}$
 worst case, $\ioIfctyp\unit{mA}$ typ. The review's 390 $\Omega$ is right for the CPC1017N; for the replacement R70 is
@@ -880,10 +897,15 @@ $\ioRseventynew\unit{\Omega}$. \\
 14: TEMP\_FET runs about 17 mm over phase copper & confirmed, harmless & KiCad: 18.8 mm on In3 over PHA/PHB/PHC on In4,
 0.2 mm apart: $\approx\ioCtf\unit{pF}$ (\asm\ $\varepsilon_r$, fringe $\times 2$). A 60 V phase edge moves the 100 nF
 node by $\ioDvtf\unit{mV}$ ($\ioDvtflsb$ LSB, $\ioDvtfk\unit{K}$ at 100 \textdegree C), and alternate edges cancel. \\
-14: CAN pair split between In2 and In3 & confirmed, minor & CANH $\ioLcanh\unit{mm}$ on In2 (over In1 GND); CANL
-$\ioLcanl\unit{mm}$ on In3, of which $\ioLclvbus\unit{mm}$ over VBUS copper: $\approx\ioCcl\unit{pF}$ to VBUS, CANL only. A VBUS slew of
-1 V/ns couples $\approx\ioVclcoup\unit{V}$ onto CANL against a $\ioVitmin\unit{V}$ minimum receiver threshold. Not a
-failure; route the pair together on one layer at the next revision for EMC. \\
+14: CAN pair split between In2 and In3 & confirmed as found; fixed now & As found: CANH $\ioLcanh\unit{mm}$ on In2,
+CANL $\ioLcanl\unit{mm}$ on In3 with $\ioLclvbus\unit{mm}$ over VBUS copper ($\approx\ioCcl\unit{pF}$; a 1 V/ns VBUS slew
+coupled $\approx\ioVclcoup\unit{V}$ onto CANL against a $\ioVitmin\unit{V}$ receiver threshold). \textbf{Board now}
+(change list \S 11): both run together on In2, $\ioWcan\unit{mm}$ wide, between In1 GND ($\ioHcanone\unit{mm}$ above) and In3 GND
+($\ioHcantwo\unit{mm}$ below): CANH $\ioLcanhnow\unit{mm}$, CANL $\ioLcanlnow\unit{mm}$, the rest on B.Cu at the connectors. No CANL copper
+lies over VBUS. IPC-2141 asymmetric stripline ($\varepsilon_r$ 4.5) gives $Z_0\approx\ioZocan\unit{\Omega}$ and
+$Z_{diff}\approx\ioZdiffNarrow$--$\ioZdiffWide\unit{\Omega}$ for edge gaps of 0.25--0.45 mm (formulas about $\pm$15 \%),
+not the 120 $\Omega$ of the cable. That does not matter at this length: the In2 run is about $\ioTdcan\unit{ns}$, far
+shorter than CAN-FD edges of several ns, so the board section acts as a small lumped load, not a line. \\
 14: INHB runs 16 mm under CAN\_TERM\_EN & confirmed, harmless & $\approx\ioCinhb\unit{pF}$; a 3.3 V/2 ns INHB edge puts
 $\approx\ioVterm\unit{V}$ for a few ns on the PB12-driven line. The PhotoMOS needs mA for 0.1--0.5 ms to change state. \\
 15: ground pads with no nearby via & confirmed, low impact & KiCad nearest GND via: U6.2 $\ioGusixtwo$, U6.8 (STB, no
@@ -925,11 +947,11 @@ TH1 & NCP18XH103\-F03RB & Murata NCU18XH103F60RB, 0603 & $\ioSthone$ & NFND; sam
 
 Layout:
 \begin{itemize}
-\item Move the CANL via at (137.9, 103.5) out of the VBUS\_D1 pour, $\ge\ioClrbtwo\unit{mm}$ from VBUS on the outer
-layers unless the area is coated (O6).
+\item CANL via $\ge\ioClrbtwo\unit{mm}$ from VBUS on the outer layers unless the area is coated (O6). Done on the board
+now (section \ref{s:review}).
 \item Put a 100 nF within about 2 mm of U7 pin 11 (move C72) and of U6 pin 5 (move C71); GND vias at U6.2, C70.2, U8.4,
-C75.2.
-\item Next revision: CANH and CANL together on one layer, over GND.
+C75.2. The capacitors are moved on the board now (C72 $\ioDcsevennow\unit{mm}$, C71 $\ioDcsevoneunow\unit{mm}$).
+\item CANH and CANL together on one layer, over GND: done on the board now (In2).
 \end{itemize}
 
 Firmware (for docs/firmware.md):

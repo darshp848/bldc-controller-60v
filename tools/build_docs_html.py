@@ -61,6 +61,8 @@ BLOCKS = [
                                          "budget"),
     ("07_mcu", "MCU", "STM32G491 supply and decoupling, clock, reset and boot, ADC channels and sampling, LEDs"),
     ("08_interfaces", "Interfaces", "CAN-FD, termination and protection, RS-422, encoder, AUX ports, thermistors"),
+    ("10_field_weakening", "Field weakening, MTPA", "Speed range above base speed, the back-EMF limit, the fault "
+                                                    "response, the DC link at low power factor, what MTPA would take"),
 ]
 
 

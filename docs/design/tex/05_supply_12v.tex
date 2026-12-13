@@ -113,8 +113,9 @@ buck cannot) \\
 VM at the 12\,V bus, worst / typical (+5V \bkIfive\,mA, block 06) & \bkVtwelvewR\,V / \bkVtwelvetR\,V & DRV8353 VM $\ge$ 9.0\,V & \marg \\
 Same, AksIM-2 on AUX (+5V \bkIfiveaks\,mA, D9) & \bkVtwelvewAks\,V / \bkVtwelvetAks\,V & rising UVLO $\le$ \bkVmUvRiseMax\,V & \bad\ worst (start-up risk, D8) \\
 Same, CAN fault and AUX at the limiter (+5V \bkIfiveworst\,mA) & \bkVtwelvewFault\,V / \bkVtwelvetFault\,V & falling UVLO $\le$ \bkVmUvFallMax\,V & \bad\ worst (the driver may stop) \\
-On-time at 60\,V, shortest & \bktonsixtyR\,ns & $\ge$ 100\,ns & \ok \\
-On-time at the \bkVtvs\,V clamp, shortest & \bktontvsR\,ns & $\ge$ 100\,ns & \marg \\
+On-time at 60\,V, shortest (R5 $-$\bkRfiveTol\,\%) & \bktonsixtyRlo\,ns & $\ge$ 100\,ns & \ok \\
+On-time at the \bkVtvs\,V clamp, shortest (R5 $-$\bkRfiveTol\,\%) & \bktontvsRlo\,ns (\bktontvsRx\,ns at nominal R5) &
+$\ge$ 100\,ns recommended & \marg{} (\bktontvsshort\,\% short, transient only; note) \\
 Switching frequency range & \bkfminR--\bkfmaxR\,kHz & none in the DS & note \\
 FB ripple, lowest (bus \bkVinokR\,V) & \bkdfbminR\,mV & $\ge$ 25\,mV & \ok \\
 FB ripple, highest (60\,V) / FB peak & \bkdfbmaxR\,mV / \bkfbpkR\,V & FB OV 1.62\,V & \ok \\
@@ -177,6 +178,7 @@ On-time test points (min/typ/max) & 32\,V, 100\,k: 270/350/460\,ns; 48\,V, 100\,
 250/370/500\,ns; 10\,V, 250\,k: 1880/3200/4425\,ns & \ds{} Table 6.6 p.5 \\
 Minimum off-time & 144\,ns (one value); 200\,ns used by TI in eq.~10 & \ds{} Table 6.6 p.6; p.16 \\
 Minimum on-time at max VIN & 100\,ns & \ds{} pin table p.3, Sec.~7.3.5 \\
+R5 tolerance (ERJ-3EKF1303V) & $\pm$\bkRfiveTol\,\% & \ds{} Panasonic part-number code, letter F \\
 Minimum FB ripple & 25\,mV & \ds{} Sec.~7.3.1 p.10, Table 7-1 \\
 Current limit; response time & 0.70 / 1.02 / 1.30\,A; 150\,ns & \ds{} Table 6.5 p.5 \\
 Forced off-time after a limit trip & $0.07\,V_{IN}/(V_{FB}+0.2)\us$ & \ds{} eq.~4 p.11 \\
@@ -254,7 +256,7 @@ the new rail's lowest regulated value, \bkItpsT\,mA at today's, \bkItpstwelve\,m
 Rail load bound used throughout: $I = I_{VM} + P_5/(\eta V) + V/(R_6+R_7)$ = \bkIallR\,mA at \bkVloR\,V
 (\bkIallT\,mA today). The original design.py note says ``about 0.2\,A''; the bound agrees.
 
-\subsection{On-time and frequency (R5)}
+\subsection{On-time and frequency (R5)}\label{sec:ron}
 
 The datasheet gives $t_{ON} = K\,R_{ON}/V_{IN}$ with $K = 1\times10^{-10}$ (eq.~3) and the frequency
 $f_{SW} = V_{OUT}/(K\,R_{ON})$ with $K = 9\times10^{-11}$ (eq.~1). Its own timing table (Table 6.6) spans more:
@@ -277,11 +279,23 @@ This note uses the table, interpolated linearly in $V_{IN}$ (at 60\,V: \bkKsixty
 the largest E96 value whose worst-case 60\,V peak stays at or below 95\,\% of the 0.70\,A minimum limit. With the
 100\,$\mu$H L1 that constraint is loose. R5 = 178\,k$\Omega$ would give a peak of \bkIpknewoneseventyeight\,A, a
 12\,V-bus rail of \bkVtwnewoneseventyeight\,V instead of \bkVtwnewonethirty\,V, and at most
-\bkfmaxnewoneseventyeight\,kHz. That would also need R6 and R8 re-derived, so it is noted, not proposed. Then:
+\bkfmaxnewoneseventyeight\,kHz. That would also need R6 and R8 re-derived, so it is noted, not proposed. Then, with
+R5 at its nominal value:
 \[
 t_{ON,min}(60\unit{V}) = \frac{K_{min}R_{ON}}{V_{IN}} = \frac{\bkKsixtymin\times10^{-10}\times\bkRonNew\unit{k\Omega}}{60}
-= \bktonsixtyR\unit{ns} \ \ge 100\unit{ns};\qquad \text{at \bkVtvs\,V: } \bktontvsR\unit{ns}
+= \bktonsixtyR\unit{ns} \ \ge 100\unit{ns};\qquad \text{at \bkVtvs\,V: } \bktontvsRx\unit{ns}
 \]
+The shortest on-time also takes R5 at its low limit (ERJ-3EKF, $\pm$\bkRfiveTol\,\%). Above the 75\,V test point the
+table gives no $K$, so $K_{min}$ is held at its 75\,V value, \bkKtvsmin$\times10^{-10}$ (an extrapolation):
+\[
+t_{ON,min} = \frac{K_{min}R_{ON}(1-0.01)}{V_{IN}}:\quad
+\frac{\bkKsixtymin\times10^{-10}\times\bkRonNew\unit{k\Omega}\times0.99}{60} = \bktonsixtyRlo\unit{ns};\qquad
+\frac{\bkKtvsmin\times10^{-10}\times\bkRonNew\unit{k\Omega}\times0.99}{\bkVtvs} = \bktontvsRlo\unit{ns}
+\]
+At 60\,V that is \bktonsixtymarg\,\% above the 100\,ns recommended minimum. At the \bkVtvs\,V clamp it is
+\bktontvsshort\,\% short; a nominal R5 of at least $100\unit{ns}\times\bkVtvs/(\bkKtvsmin\times10^{-10}\times0.99)$ =
+\bkRonNeedTvs\,k$\Omega$ would meet it. This is the 25\,\textdegree C clamp, a surge transient, not an operating point,
+and the limit is a recommended value on an extrapolated $K$. It is recorded as a note; no part change is proposed.
 \[
 f_{SW} = \frac{V_{OUT}}{K R_{ON}}:\quad \bkfnomR\unit{kHz}\ \text{typ at 48\,V}\ (\text{eq.~1 with } 9\times10^{-11}:
 \bkfeqR\unit{kHz}),\quad \text{range } \bkfminR\text{--}\bkfmaxR\unit{kHz}
@@ -586,9 +600,18 @@ Without a soft-start the limit always trips at start-up, because the converter c
 cycle-by-cycle model in the script covers:
 \begin{itemize}
 \item the on-timer, the 144\,ns minimum off-time, and the limit with 150\,ns response and eq.~4;
-\item $L(I)$ for each inductor and \bkCsim\,$\mu$F of effective rail capacitance;
+\item $L(I)$ for each inductor and \bkCsim\,$\mu$F of effective rail capacitance (below);
 \item U2 as a constant-power load from a 2.9\,V rail, so the load arrives early and in full.
 \end{itemize}
+The rail capacitance is that of the parts fitted on \texttt{+16V}: C10, C11 and C12 at 8\,V, the middle of the ramp
+(Samsung curves, proxies for C11 and C12), and C40, C77, C78 (Murata GRM31CD71H106KE11) at \bkCVMsixteen\,$\mu$F each,
+their 16.64\,V, 25\,\textdegree C value from block 02. No 8\,V value is recorded for those three, and DC bias only
+lowers $C$, so the sum is a lower bound; C18 and C41 (2$\times$100\,nF) are left out:
+\[
+C_{SIM} = \bksimCten + \bksimCeleven + \bksimCtwelve + 3\times\bkCVMsixteen = \bkCsim\unit{\mu F}
+\]
+Until 13 Dec 2026 the model used \bkCsimold\,$\mu$F (C12 and the old 0805 C40 counted as 20\,$\mu$F of 0805), which
+gave \bksrBoldworst{} / \bksrBoldtyp{} (worst / typical) for the fitted design.
 At a 60\,V bus it gives:
 
 \begin{center}
@@ -615,7 +638,12 @@ the setpoint. The model is \calc, not measured. The 82 and 68\,$\mu$H cases use 
 \end{figure}
 
 With 100\,$\mu$H the rail starts in every corner, whichever way the switch behaves, so the open question of the first
-issue no longer decides the design. With block 06's \bkIfive\,mA +5V load, 82 and 68\,$\mu$H stall in the worst
+issue no longer decides the design. More capacitance only makes the ramp longer: with C40, C77, C78 at their 10\,$\mu$F
+nominal and C18, C41 added (\bkCsimhi\,$\mu$F, more than the rail can hold at 8\,V) design B reaches 95\,\% in
+\bksrBhionworst{} worst and \bksrBhiontyp{} typical, with the switch on or as a diode
+(\bksrBhidioworst{} / \bksrBhidiotyp). The conclusion holds over \bkCsim--\bkCsimhi\,$\mu$F. The 82 and 68\,$\mu$H cases
+stall at the same rail voltage as with \bkCsimold\,$\mu$F: the stall is a balance of the forced off-time against the
+load, not a matter of capacitance. With block 06's \bkIfive\,mA +5V load, 82 and 68\,$\mu$H stall in the worst
 corner (with the first issue's 370\,mA, 82\,$\mu$H still started). A bench start-up at a
 60\,V bus with U2 loaded remains the first test on the first board.
 
@@ -765,7 +793,8 @@ gives \bkCfdcR\,$\mu$F effective (\bkCfdcT\,$\mu$F today). The review's DC-bias 
 
 DS eq.~17 with TI's 0.5\,V input ripple: $C_{IN} \ge I_{OUT}/(4 f_{SW}\Delta V_{IN}) = \bkCinreq$\,$\mu$F at the lowest
 frequency. At 60\,V, C5 keeps \bkCfive\,$\mu$F ($-$\bkCfivedcPct\,\% DC bias, Samsung CL31B225KCHSNN as proxy). Each
-100\,nF 0603 keeps \bkChundred\,nF ($-$\bkChunddcPct\,\%, CL10B104KC8NNN). Total near U1: \bkCin\,$\mu$F. Enough.
+100\,nF 0603 keeps \bkChundred\,nF ($-$\bkChunddcPct\,\%, CL10B104KC8NNN). Total near U1 as found (C5, C6, C42):
+\bkCin\,$\mu$F; on the board now (C5 and C2, below): \bkCinnow\,$\mu$F. Enough either way.
 
 \textbf{Placement (review finding 5, confirmed).} The datasheet (10.1 item 1, 8.2.1.2.8) asks for 0.1 or 0.47\,$\mu$F
 directly across VIN and RTN, pins 2 and 1. On the board, measured centre to centre from U1 pin 2:
@@ -777,6 +806,13 @@ directly across VIN and RTN, pins 2 and 1. On the board, measured centre to cent
 \textbf{Add a 100\,nF 100\,V X7R 0603, Murata GRM188R72A104KA35D} (the C6/C42 part; \bkstockByp\ in stock). Place it
 across the tips of pins 2 and 1, with two GND vias at its RTN pad. At 60\,V it holds \bkChundred\,nF. Moving C6 there
 instead gives the same result.
+
+\textbf{On the board now} (13 Dec 2026, c8ca438 plus that day's fixes; pad centres from U1 pin 2): the added part is C2, at \bknowCtwoU\,mm; C5 is
+at \bknowCfiveU\,mm. C6 and C42 moved in the re-layouts and now sit together on the bottom by the bus input, at
+\bknowCsixU{} and \bknowCfortytwoU\,mm from U1 (C42 is \bknowCfortytwoCsix\,mm from C6, \bknowCfortytwoJone\,mm from J1
+and \bknowCfortytwoDone\,mm from D1). They bypass the bus where it enters, not U1's input; design.py's note on C42 said
+``at U1's input'' and now gives this role (review N5, 13 Dec 2026). The distances above (\bkgeoCsixU{} and
+\bkgeoCfortytwoU\,mm) are as found at 85cb311.
 
 \subsection{VCC (C3) and the VCC diode}
 
@@ -794,11 +830,15 @@ difference and save about \bkPvccSave\,mW at 60\,V. It is not proposed: the junc
 
 \textbf{C3:} 1\,$\mu$F 25\,V, the datasheet value (it recommends 1\,$\mu$F). At 7.6\,V it keeps \bkCthreeeff\,$\mu$F
 (CL10B105KA8NN proxy). Its GND pad is \bkgeoCthreeGnd\,mm from the nearest GND via (review finding 5,
-\textbf{confirmed}). Add a GND via at C3 pad 2. C3 is on the bottom, \bkgeoCthreeU\,mm from pin 6.
+\textbf{confirmed}). Add a GND via at C3 pad 2. On the board now (C3 moved 13 Dec 2026, layout review F8) C3 is on the
+bottom at (139.35, 88.80), pad 1 \bknowCthreeU\,mm from pin 6, within the 2\,mm of the layout rule below; its GND pad
+is \bknowCthreeGnd\,mm from a GND via. (The record gave \bkgeoCthreeU\,mm before the move; the board then had
+\bkCthreeUbefore\,mm, which missed the rule.)
 
 \subsection{Bootstrap C7}
 10\,nF 50\,V: the datasheet value (pin table p.3, 8.2.1.2.7). It sees VCC less a diode, at most 8.55\,V. Pass. It is on
-the bottom, \bkgeoCsevenU\,mm from pin 7, with one via.
+the bottom, \bkgeoCsevenU\,mm from pin 7 as found, with one via; on the board now pad 1 is \bknowCsevenU\,mm from
+pin 7.
 
 \subsection{UVLO (R3, R4)}
 DS eqs.~18--19, with the 1\,\% resistors and the threshold and hysteresis-current spread:
@@ -844,14 +884,16 @@ VIN \bkVtvs\,V against 100\,V: marginal (block 03 owns the clamp and its tempera
 \item C5, C6, C42 and the new bypass are 100\,V parts.
 \item L1 sees \bkVltvs\,V (\bkVltvshot\,V with D1 at 100\,\textdegree C) against Panasonic's 80\,V$_{0-p}$: the
 accepted exception of section~\ref{sec:L}.
-\item The on-time is \bktontvsR\,ns.
+\item The on-time is \bktontvsRlo\,ns with R5 at $-$\bkRfiveTol\,\% (\bktontvsRx\,ns nominal), against the 100\,ns
+recommended minimum (section~\ref{sec:ron}).
 \end{itemize}
 
 \subsection{Layout requirements (DS Sec.~10.1)}
 \begin{enumerate}
 \item \textbf{Input loop:} add the 100\,nF across pins 2 and 1, as close as the pads allow, with two GND vias at its
 RTN end. Rotate C5 so its GND pad faces pin 1 and its VBUS pad faces pin 2.
-\item \textbf{VCC and BST:} add a GND via at C3 pad 2. Keep C3 and C7 within 2\,mm of pins 6 and 7.
+\item \textbf{VCC and BST:} add a GND via at C3 pad 2. Keep C3 and C7 within 2\,mm of pins 6 and 7 (now
+\bknowCthreeU{} and \bknowCsevenU\,mm: met).
 \item \textbf{L1 (10.7$\times$10.0\,mm):} pad 1 as close to U1 pin 8 (SW) as the body allows, and C10 at pad 2.
 Footprint from Panasonic's land pattern with its F.Cu keep-out: no F.Cu copper of other nets and no vias under the body
 (section~\ref{sec:Lrep}); tracks land on the pads' outer ends. Applied 11 Dec 2026 (same section).

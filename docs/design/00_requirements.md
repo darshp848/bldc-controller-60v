@@ -96,7 +96,11 @@ heat sink is designed later.
 
 So **80 A for 2 s stays the MD80 benchmark, not a board requirement**:
 - **The board's peak rating** is the 2 s limit block 01 derives with the via arrays.
-- **Firmware enforces it** with a junction-temperature estimate. The FET thermistor is too slow to see a 2 s event.
+- **Firmware must enforce it** with a junction-temperature estimate (docs/firmware.md, "Peak current"). The FET
+  thermistor is too slow to see a 2 s event. The estimator is not implemented yet (review 13 Dec 2026, F09 / M1).
+  Until it is, the firmware clamps the peak to block 01's duty-0.9 2 s limit with the via arrays, 45.0 A at a 48 V
+  bus falling linearly to 42.4 A at 60 V, and a 2 s timer then holds the command to a continuous level (owner,
+  13 Dec 2026; docs/firmware.md "Peak current").
 - **O1 matters less:** a derated peak sits well under both readings.
 
 **Locked rotor.** With the motor stalled the currents stop alternating. At the worst rotor angle one leg carries the
@@ -153,15 +157,23 @@ cannot prove the board meets it.
 | PWM frequency | 50 kHz | STUDY: docs/simulation.md, "DC-bus resonance and PWM frequency" (bus ripple and current ripple for the CubeMars examples) |
 | Torque loop rate | 40 kHz | PUBLISHED |
 | Torque bandwidth | 50 Hz to 2.5 kHz, adjustable | PUBLISHED |
-| Usable modulation | 90.8 % of the SVPWM linear limit on phases A and C | STUDY: block 04 duty cap with two low-side shunts at G = 20 (O12 closed 11 Dec 2026; was 95 % ASSUMED) |
+| Shortest low-side window on phases A and C | 1843 ns | STUDY: block 04 (`\cswinFw`), the time the two low-side shunts need to give a settled sample, late trigger, G = 20 |
+| Usable modulation | 90.8 % of the SVPWM linear limit on phases A and C | CALC from the window: block 04's duty cap (O12 closed 11 Dec 2026; was 95 % ASSUMED) |
 
-The largest phase-voltage amplitude available is
+Each PWM period must leave the low-side FETs of phases A and C on for the 1843 ns window, so the usable fraction of
+the SVPWM linear limit is
 
-$$V_{ph} = \frac{V_{bus}}{\sqrt{3}} \times 0.95$$
+$$m = 1 - t_{win} f_{pwm} = 1 - 1843\ \text{ns} \times 50\ \text{kHz} = 0.908$$
 
-- **6.6 V** at 12 V
-- **26.3 V** at 48 V
-- **32.9 V** at 60 V
+and the largest phase-voltage amplitude available is
+
+$$V_{ph} = \frac{V_{bus}}{\sqrt{3}} \times m$$
+
+- **6.3 V** at 12 V
+- **25.2 V** at 48 V
+- **31.4 V** at 60 V
+
+Until 13 Dec 2026 this equation still used 0.95 (6.6 / 26.3 / 32.9 V) while the table above said 90.8 %.
 
 At 12 V the board can only run a motor slowly or lightly. That is a property of the bus, not of the board.
 
@@ -205,8 +217,8 @@ How these rows are worked:
   $1.5\,\hat{I}^2$ at every instant, so $E = 0.75\, L_{ph} \hat{I}^2$. The first version of this table used 1.5, twice
   too high; block 03 caught it.
 
-These motors' own peak ratings (11–30 A) are far below 80 A. The 80 A rating is the board's, carried over from the
-MD80.
+These motors' own peak ratings (11–30 A) are far below 80 A. 80 A is the MD80's rating and stays only a benchmark
+(R2); the board's own peak rating is the derated 2 s limit from block 01.
 
 ### R8 Insulation and fabrication
 
@@ -245,7 +257,7 @@ directly on the clearance fix.
 | O7 | Is a 60 V pre-charge / inrush limiter part of the system? | TVS margin, DRV8353 VDRAIN slew limit | closed: the PDS provides it (≤ 64 V, ≤ 2 V/µs per board; ≥ 2.0 Ω or a ≥ 200 µs ramp), DECISION 11 Dec 2026 (D7) |
 | O8 | Does the DRV8353's 2 V/µs VDRAIN slew rating apply to switching ringing? (ask TI) | the VDRAIN filter R82/C76 | read as hot-plug only, ASSUMED (02) |
 | O9 | SHx − VDRAIN at low-side turn-off, 60 V / 80 A | driver abs-max margin | measure on the first board; limit 10 V for 200 ns (02) |
-| O10 | At 60 V, derate phase current with bus voltage, or add bus capacitance? | TVS conduction from bus ripple at high-speed, reactive-current corners | closed: firmware caps the current amplitude at the TVS-threshold amplitude above a 55 V bus (22 A at 60 V in the worst lead network); more capacitance needs 29.4 µF vs 21.9 µF fitted, the 3.3 µF swap gives only 31 A (03) |
+| O10 | At 60 V, derate phase current with bus voltage, or add bus capacitance? | TVS conduction from bus ripple at high-speed, reactive-current corners | closed in the record: firmware caps the current amplitude at the TVS-threshold amplitude (22 A at 60 V in the worst lead network). The cap must apply at every bus voltage: it falls below the 51 A clamp at 53.4 V, not 55 V as first set (review 13 Dec 2026, P2; firmware fix pending). More capacitance needs 29.4 µF vs 15.6 µF fitted (21.9 µF with the 3.3 µF part), and the 3.3 µF swap gives only 31 A (03) |
 | O11 | Current-measurement accuracy requirement | calibration, shunt and CSA choice | closed: ±(1.7 A + 2.0 % of reading) after zero- and gain-cal, ±(1.7 A + 6.5 %) after zero-cal only, DECISION 11 Dec 2026 (04) |
 | O12 | Usable modulation: R4 (was 95 %) vs the A/C duty cap of two low-side shunts | top speed at a given bus | closed: 90.8 %, R4 updated (04) |
 | O13 | Firmware undervoltage trip | bridge shutdown at low bus | closed: trip 11.2 V, restart 11.7 V, 1 ms debounce, with a one-point VBUS calibration; a worst-case board is covered by D8 (02) |

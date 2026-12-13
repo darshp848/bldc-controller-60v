@@ -120,8 +120,15 @@ ROUTE = [  # pin, net, cap, direct mm, routed mm, vias
     (21, "VDDA", "C17", 4.76, 4.48, 0),
     (21, "VDDA", "C65", 4.85, 5.48, 0),
     (20, "VREF+", "C66", 4.97, 6.48, 0),
-    (7, "NRST", "C67", 18.67, 23.32, 4),
+    # C67: the board now (C67 moved next to pin 7 as this note asked; KiCad pad centres, route 1.1375 F.Cu + 0.3536 +
+    # 1.48 + 0.2404 mm through one via; layout review F11, re-measured 13 Dec 2026). As found: C67_AS_FOUND below.
+    (7, "NRST", "C67", 2.031, 3.211, 1),
 ]
+C67_AS_FOUND = (18.67, 23.32, 4)   # BOARD at 85cb311: C67 by J6, direct mm, routed mm, vias
+put("DirAFCSixSeven", C67_AS_FOUND[0], "%.2f", "mm U5.7-C67 as found")
+put("RtAFCSixSeven", C67_AS_FOUND[1], "%.2f", "mm routed as found")
+put("NvAFCSixSeven", C67_AS_FOUND[2], "%d", "vias as found")
+put("DirPinSevenJSix", 16.23, "%.1f", "mm U5.7 to J6.3 (NRST), straight line, board now")
 # microstrip over In1 GND: F.Cu to In1 is 0.2 mm FR4 (er 4.5) in the board stack-up
 H = 0.2e-3
 ER = 4.5
@@ -175,7 +182,7 @@ GV = {19: 1.61, 23: 1.82, 35: 2.18, 47: 2.45}
 for k, v in GV.items():
     put("GndVia%d" % k, v, "%.2f", "mm U5.%d to nearest GND via" % k)
 for cap, v in (("C61", 0.67), ("C60", 1.46), ("C17", 0.74), ("C62", 0.68), ("C66", 0.78), ("C65", 1.10),
-               ("C67", 0.88)):
+               ("C67", 2.20)):        # C67: board now, after the move (0.88 mm as found by J6)
     put("CapVia" + cap, v, "%.2f", "mm %s GND pad to nearest GND via" % cap)
 
 # impedance plot: 100 nF + ESL alone vs with the C61 track
@@ -338,7 +345,15 @@ put("BootVil", 0.3 * VDD_MIN, "%.2f", "V VIL 0.3 VDD")
 # --------------------------------------------------------------------------- 6. GPIO currents
 print("=== LEDs and PC13-PC15")
 RTOL = 0.01
-R61, R62 = si(val("R61")), si(val("R62"))
+R61 = si(val("R61"))
+# R62: the LED rows and the 3 mA sum are worked "as found" with R62 = 1 k (BOARD at 85cb311), the value this note
+# changed; design.py now holds the 1.5 k it asked for (R62N below). Until 13 Dec 2026 this line read design.py, so the
+# "as found" rows silently showed the 1.5 k currents (review N4).
+R62 = 1e3
+R62N = si(val("R62"))
+assert R62N == 1.5e3, R62N
+put("RSixTwoAF", R62 / 1e3, "%.0f", "kohm R62 as found")
+put("RSixTwoNow", R62N / 1e3, "%.1f", "kohm R62 in design.py")
 RON = 0.4 / 8e-3             # pin NMOS, from VOL <= 0.4 V at 8 mA (DS13122 Table 54)
 VF = {"G": (2.2, 2.65, 3.1), "R": (1.5, 1.75, 2.1)}    # Kingbright, at 2 mA, 25 C
 put("Ron", RON, "%.0f", "ohm pin, max, from VOL 0.4 V at 8 mA")
@@ -371,7 +386,6 @@ SUM_TYP = g[1] + rr[1] + I_PC15
 put("SumMax", SUM_MAX * 1e3, "%.2f", "mA PC13+PC14+PC15 worst")
 put("SumTyp", SUM_TYP * 1e3, "%.2f", "mA typ")
 put("SwLim", 3.0, "%.0f", "mA power switch (DS13122 Table 12 note 2)")
-R62N = 1.5e3
 rn = led(VF["R"], R62N)
 put("RedNewMin", rn[0] * 1e3, "%.2f", "mA red with 1.5k")
 put("RedNewTyp", rn[1] * 1e3, "%.2f", "mA")

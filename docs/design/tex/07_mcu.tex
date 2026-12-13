@@ -63,7 +63,7 @@ Y1 & 8 MHz & ECS ECS-80-10-33-CGN-TR3 (\mcLnYOne) & HSE crystal, ECX-32, CL 10 p
 C68, C69 & 12 pF & Murata GRM1555C1H120JA01D, C0G $\pm$5\,\% (\mcLnCSixEight, \mcLnCSixNine) & crystal load capacitors \\
 J6 & TC2030-NL & footprint only (\mcLnJSix) & SWD: VCC, SWDIO, NRST, SWCLK, GND \\
 R61, D60 & 1 k\ensuremath{\Omega}, green & ERJ-2RKF1001X, Kingbright APTD1608LZGCK (\mcLnRSixOne, \mcLnDSixZero) & status LED, PC13 sinks \\
-R62, D61 & 1 k\ensuremath{\Omega}, red & ERJ-2RKF1001X, Kingbright APTD1608LSURCK (\mcLnRSixTwo, \mcLnDSixOne) & fault LED, PC14 sinks \\
+R62, D61 & 1 k\ensuremath{\Omega}\ as found (now 1.5 k\ensuremath{\Omega}, Changes), red & ERJ-2RKF1001X as found (now ERJ-2RKF1501X), Kingbright APTD1608LSURCK (\mcLnRSixTwo, \mcLnDSixOne) & fault LED, PC14 sinks \\
 \bottomrule
 \end{longtable}
 
@@ -81,7 +81,7 @@ Track U5.36 to C60 & \mcRtPinThreeSixCSixZero\,mm + 2 vias & as above & \marg \\
 Track U5.21 (VDDA) to C17 & \mcRtPinTwoOneCOneSeven\,mm, \mcLtPinTwoOneCOneSeven\,nH & as above & \marg \\
 Track U5.20 (VREF+) to C66 & \mcRtPinTwoZeroCSixSix\,mm & as above & \marg \\
 Track U5.48 to C62 & \mcRtPinFourEightCSixTwo\,mm & as above (at the limit; no change asked) & \marg \\
-C67 (NRST) placement & \mcDirPinSevenCSixSeven\,mm from pin 7, \mcRtPinSevenCSixSeven\,mm of track & ``as close as possible to the device'' (DS Fig.\ 27 note 3) & \bad \\
+C67 (NRST) placement, board now & \mcDirPinSevenCSixSeven\,mm from pin 7, \mcRtPinSevenCSixSeven\,mm of track, \mcNvPinSevenCSixSeven\ via (as found: \mcDirAFCSixSeven\,mm, \mcRtAFCSixSeven\,mm) & ``as close as possible to the device'' (DS Fig.\ 27 note 3) & \ok{} (moved) \\
 ADC reference VREF+ = \texttt{+3V3A} & $\pm$\mcRefErrFull\,\% & ratiometric channels: none; VBUS: block 03 & \ok \\
 Crystal load capacitance CL & \mcClMin--\mcClMax\,pF & 10 pF (ECX-32 part number) & \ok \\
 Crystal $g_{m,crit}$ & \mcGmcrit\,mA/V & $<$ 1.5 mA/V (DS Table 40) & \ok \\
@@ -90,7 +90,7 @@ Crystal drive level & \mcDlRail\,\textmu W if OSC\_IN swings rail to rail & 100 
 PLL: input, VCO, SYSCLK, FDCAN & \mcPllIn, \mcVco, \mcSysclk, \mcFdcan\,MHz & 2.66--16, 96--344, $\le$170, integer tq at 1--8 Mbit/s & \ok \\
 NRST release after power-up & \mcTriseMin--\mcTriseMax\,ms & none (reset held while low) & \ok \\
 BOOT0 level & \mcBootV\,mV & $<$ \mcBootVil\,V & \ok \\
-PC13+PC14+PC15 current & \mcSumMax\,mA worst, \mcSumTyp\,mA typ & 3 mA (DS Table 12 note 2) if read as a total & \marg \\
+PC13+PC14+PC15 current, R62 \mcRSixTwoNow\ k (now) / \mcRSixTwoAF\ k (as found) & \mcSumNewMax{} / \mcSumMax\,mA worst & 3 mA (DS Table 12 note 2) if read as a total & \ok{} / \bad{} \\
 Green LED current & \mcIGrnMin--\mcIGrnMax\,mA & visible; Vf up to 3.1 V on a 3.25 V rail & \ok \\
 PC15 high level into DRV ENABLE & $\ge$ \mcVohPc\,V at \mcIPcFifteen\,\textmu A & VIH 1.5 V (DRV8353F) & \ok \\
 ADC channels on the pins used & SOA ADC2\_IN1, SOC ADC1\_IN3 & dual simultaneous needs SOA, SOC on different ADCs & \ok \\
@@ -409,11 +409,13 @@ DS13122 does not give the NRST pull-down strength. This only matters to somethin
 the debug probe: the MCU resets itself either way. Setting option bit IRH\_EN = 1 (RM0440 FLASH\_OPTR bit 30) makes the
 MCU hold NRST low until the pin really is below VIL. Recommended.
 
-\textbf{Placement: \bad.} DS Figure 27 note 3 says ``the external capacitor on NRST must be placed as close as possible
-to the device''. C67 sits by J6 at the board edge: \mcDirPinSevenCSixSeven\,mm from pin 7, with
-\mcRtPinSevenCSixSeven\,mm of track and 4 vias, mostly on In2. That leaves a 23 mm track with only the 40 k\ensuremath{\Omega}\
-pull-up at the pin end. Move C67 next to pin 7. The track to J6 can stay as it is. This finding is new; the review did
-not report it.
+\textbf{Placement.} DS Figure 27 note 3 says ``the external capacitor on NRST must be placed as close as possible
+to the device''. As found, C67 sat by J6 at the board edge: \mcDirAFCSixSeven\,mm from pin 7, with
+\mcRtAFCSixSeven\,mm of track and \mcNvAFCSixSeven\ vias, mostly on In2. That left a long track with only the
+40 k\ensuremath{\Omega}\ pull-up at the pin end, so this note asked for C67 next to pin 7 (a finding the review had not
+reported). \textbf{On the board now} C67 is on the bottom at (156.35, 96.65): pad 1 is \mcDirPinSevenCSixSeven\,mm from
+pin 7, with \mcRtPinSevenCSixSeven\,mm of track through \mcNvPinSevenCSixSeven\ via ($L'\ell$ = \mcLtPinSevenCSixSeven\,nH).
+\ok. The track on to J6 stays.
 
 \textbf{BOOT0.} PB8-BOOT0 has R60 = 10 k\ensuremath{\Omega}\ to GND. RM0440 Table 5 (p.\ 91): with BOOT\_LOCK = 0, nBOOT1 = 1
 and nSWBOOT0 = 1 (BOOT0 from the pin), a low pin boots from main flash. These option bits are 1 as shipped.
@@ -440,9 +442,10 @@ The LED current is
 I = \frac{V_{DD}-V_F-V_{OL}}{R}.
 \]
 \begin{itemize}
-\item Largest current: $V_{DD}$ = \mcVddMax\,V, $V_F$ at its minimum, $V_{OL}=0$, $R$ = 990 \ensuremath{\Omega}\ (1\,\%).
-\item Smallest current: $V_{DD}$ = \mcVddMin\,V, $V_F$ at its maximum, and $R$ = 1010 \ensuremath{\Omega}\ plus the pin's
-\mcRon\,\ensuremath{\Omega}. The \mcRon\,\ensuremath{\Omega}\ comes from VOL $\le$ 0.4 V at 8 mA (DS Table 54).
+\item Largest current: $V_{DD}$ = \mcVddMax\,V, $V_F$ at its minimum, $V_{OL}=0$, $R$ at $-$1\,\% (990
+\ensuremath{\Omega}\ for 1 k, 1485 \ensuremath{\Omega}\ for 1.5 k).
+\item Smallest current: $V_{DD}$ = \mcVddMin\,V, $V_F$ at its maximum, and $R$ at +1\,\% (1010 or 1515
+\ensuremath{\Omega}) plus the pin's \mcRon\,\ensuremath{\Omega}. The \mcRon\,\ensuremath{\Omega}\ comes from VOL $\le$ 0.4 V at 8 mA (DS Table 54).
 \item $V_F$ is the Kingbright value at 2 mA and 25\,$^\circ$C. At lower currents it is lower, so the minimum is
 pessimistic.
 \end{itemize}
@@ -453,7 +456,8 @@ pessimistic.
 LED & $V_F$ (V) min/typ/max & $I_{min}$ (mA) & $I_{typ}$ (mA) & $I_{max}$ (mA) \\
 \midrule
 D60 green (R61 1 k) & 2.2 / 2.65 / 3.1 & \mcIGrnMin & \mcIGrnTyp & \mcIGrnMax \\
-D61 red (R62 1 k) & 1.5 / 1.75 / 2.1 & \mcIRedMin & \mcIRedTyp & \mcIRedMax \\
+D61 red, as found (R62 \mcRSixTwoAF\ k) & 1.5 / 1.75 / 2.1 & \mcIRedMin & \mcIRedTyp & \mcIRedMax \\
+D61 red, now (R62 \mcRSixTwoNow\ k, Changes) & 1.5 / 1.75 / 2.1 & \mcRedNewMin & \mcRedNewTyp & \mcRedNewMax \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -480,16 +484,17 @@ the ENABLE VIH of 1.5 V. ENABLE needs only slow edges, and its 8--40 \textmu s f
 \item \textbf{As ST describes it}, the 3 mA limit is the current the power switch can pass, which feeds the pins'
 output-high side. Sinking LED current goes to VSS and does not pass through the switch. Read this way, only PC15's
 \mcIPcFifteen\,\textmu A counts. \ok.
-\item \textbf{Read conservatively} as a total for the three pins:
+\item \textbf{Read conservatively} as a total for the three pins, as found (R62 = \mcRSixTwoAF\ k\ensuremath{\Omega}):
 \[
 I_{13}+I_{14}+I_{15} = \mcIGrnMax + \mcIRedMax + \mcIPcFifteenMa = \mcSumMax\unit{mA}\ \text{worst}\quad(\mcSumTyp\unit{mA}\ \text{typ})
 \]
-against 3 mA. \marg.
+against 3 mA. Over by a little: \bad{} as found.
 \end{itemize}
 
-Raising R62 to 1.5 k\ensuremath{\Omega}\ brings the worst case to \mcSumNewMax\,mA. The red LED then runs at
+Raising R62 to 1.5 k\ensuremath{\Omega}\ brings the worst case to
+$\mcIGrnMax + \mcRedNewMax + \mcIPcFifteenMa = \mcSumNewMax$\,mA. The red LED then runs at
 \mcRedNewMin--\mcRedNewMax\,mA (\mcRedNewTyp\,mA typ), still bright. This costs one resistor value, so the note
-proposes it (Changes).
+proposed it (Changes); design.py now has R62 = \mcRSixTwoNow\ k\ensuremath{\Omega}. \ok.
 
 \textbf{Firmware.} PC14 and PC15 double as the LSE oscillator pins. Firmware must not set LSEON or route RTC\_OUT or
 TAMP to PC13. The backup-domain registers survive a system reset (DS Table 12 note 3).
@@ -688,8 +693,8 @@ J6 pad & TC2030-CTX signal & Board net (U5 pin) \\
 \end{center}
 
 The pads match the TC2030-CTX table. After reset PA13 has an internal pull-up and PA14 a pull-down (DS Table 12 note 6),
-so no external resistors are needed (AN5093 sec.\ 6.4.2). NRST reaches J6 over the \mcRtPinSevenCSixSeven\,mm track,
-and the probe drives it open-drain. \ok.
+so no external resistors are needed (AN5093 sec.\ 6.4.2). NRST reaches J6 (pin 3, \mcDirPinSevenJSix\,mm from U5 pin 7 in a
+straight line) past C67, and the probe drives it open-drain. \ok.
 
 \section{Pin map against DS13122}
 
@@ -801,7 +806,7 @@ with INLA and the TIM1 TRGO2 trigger: the pulse width is $t_{loop}$, and its end
 Ref & Change & Why (section) & Part, stock \\
 \midrule
 \endhead
-C67 & move next to U5 pin 7 (same part) & DS Fig.\ 27 note 3; now \mcDirPinSevenCSixSeven\,mm away (Reset) & GRM155R71C104KA88J, unchanged \\
+C67 & move next to U5 pin 7 (same part) & DS Fig.\ 27 note 3; was \mcDirAFCSixSeven\,mm away (Reset). Applied: now \mcDirPinSevenCSixSeven\,mm & GRM155R71C104KA88J, unchanged \\
 C60 & route from pin 36 straight down; via at the pad & track \mcRtPinThreeSixCSixZero\,mm, \mcLtPinThreeSixCSixZero\,nH; limit \mcLenLim\,mm (Supply) & unchanged \\
 C61 & move beside pin 24 & track \mcRtPinTwoFourCSixOne\,mm (Supply) & unchanged \\
 C66 & move to pins 19--21 (VSSA/VREF+/VDDA) & no capacitor at the analogue pins; nearest \mcRtPinTwoOneCOneSeven\,mm (Supply) & unchanged \\

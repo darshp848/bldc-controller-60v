@@ -35,7 +35,7 @@ def gate_drive(B):
     B.trk("GND", [("C46", "2"), (142.35, 93.3), (142.5, 93.45)], 0.25)
 
     # ---- left column: charge pump on F to C43; pins 3-9 to the via columns
-    B.trk("CPL", [U4p(1), (141.62, 95.05), (139.75, 93.18)], WE)          # into C43.2
+    B.trk("CPL", [U4p(1), (141.62, 95.05), (139.37, 92.8)], WE)           # into C43.2's centre (F2, 13 Dec 2026)
     B.trk("CPH", [U4p(2), (140.8, 95.55), (138.1, 92.85)], WE)            # into C43.1
     XO, XI = 140.2, 140.9
     for n, net, x in ((3, "+16V", XI), (4, "VDRAIN", XO), (5, "VCP", XI), (6, "GHA", XO), (7, "PHA", XI),
@@ -63,8 +63,8 @@ def gate_drive(B):
     B.via("GND", 142.5, 93.45, **VS)                       # C78 return (between C45 / C46 and U4's top row)
     B.trk("GND", [("C78", "2"), (142.5, 93.45)], 0.4, "B.Cu")
     B.trk("VCP", [(XI, 97.05), ("C44", "1")], WE, "B.Cu")
-    # VDRAIN slew filter (B.Cu, west of the via columns): pin 4's via -> C44 (VCP cap) -> R82 (22 ohm to VBUS,
-    # whose VBUS end joins TVS D1's east via) and C76 (2.2 uF to GND); one GND via serves C76 and C40
+    # VDRAIN filter (B.Cu, west of the via columns): pin 4's via -> C44 (VCP cap) -> R82 (1 ohm to VBUS,
+    # whose VBUS end joins TVS D1's east via) and C76 (47 nF to GND); one GND via serves C76 and C40
     # (In3 under C41 / K1, then a via east of TVS D1's GND pad)
     B.trk("VDRAIN", [(XO, 96.55), (137.95, 96.2)], 0.2, "In3.Cu")
     B.via("VDRAIN", 137.95, 96.2, **VS)
@@ -86,7 +86,7 @@ def gate_drive(B):
     # via: the Kelvin pair encloses no more area than phase C's
     B.trk("SPA", [(XI, 99.05), (XI, 100.3), (143.2, 102.6), (143.2, 105.35), (143.73, 105.88), (143.73, 113.2),
                   (146.3, 113.2)], WK, "In2.Cu")
-    B.trk("PHA", [(XI, 98.05), (141.5, 98.65), (141.5, 101.0), (142.1, 101.6), (142.1, 116.8), (140.3, 117.36)],
+    B.trk("PHA", [(XI, 98.05), (141.5, 98.65), (141.5, 101.0), (142.1, 101.6), (142.1, 116.8), (141.54, 117.36), (140.3, 117.36)],
           WG, "In3.Cu")
     B.via("GHA", 142.82, 114.25, **VS)
     B.via("GLA", 142.82, 113.3, **VS)
@@ -97,7 +97,7 @@ def gate_drive(B):
     B.via("GHA_G", 142.75, 116.5, **VS)
     B.trk("GHA_G", [(142.75, 116.5), ("Q1", "4")], WG)
     B.trk("GLA", [(142.82, 113.3), ("R21", "1")], WG, "B.Cu")
-    B.trk("GLA_G", [("R21", "2"), (143.85, 116.9), (142.9, 117.4)], WG, "B.Cu")
+    B.trk("GLA_G", [("R21", "2"), (143.85, 116.45), (142.9, 117.4)], WG, "B.Cu")
     B.via("GLA_G", 142.9, 117.4, **VS)
     B.trk("GLA_G", [(142.9, 117.4), ("Q2", "4")], WG)
 

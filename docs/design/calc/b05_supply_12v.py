@@ -411,6 +411,10 @@ for ron, tag in [(130e3, "onethirty"), (178e3, "oneseventyeight")]:
                                                                               "%.0f")
 put("RonNew", RON / 1e3, "%.0f")
 put("ilimmargin", 95, "%.0f")
+# R5 tolerance: Panasonic ERJ-3EKF1303V, tolerance letter F = +/-1 % (DATASHEET, Panasonic part-number code; design.py
+# R5). The shortest on-time takes R5 at its low limit: tON = K_min R5 (1 - tol) / VIN (review S3, 13 Dec 2026).
+R5_TOL = 0.01
+put("RfiveTol", R5_TOL * 100, "%.0f")
 
 section("R6 and Rr for the recommended design (VM >= 14.0 V worst case)")
 VM_REQ = 15.0                  # block 02 contract (coordinator, 11 Dec 2026): VM 15.0-16.0 V at U4
@@ -492,6 +496,16 @@ for tag, d in CASES:
     put("dVout" + tag, d.dvout * 1e3, "%.0f"); put("capratio" + tag, d.cap_ratio, "%.2f")
     put("Ratingpct" + tag, d.vhi / 25 * 100, "%.0f")
     put("Cfdc" + tag, d.c40eff * 1e6, "%.1f")
+
+# shortest on-time with R5 at -1 % (review S3): at 60 V and at the TVS clamp, where K is held at the 75 V test point's
+# minimum (no table point above 75 V, so this is an extrapolation); and the nominal R5 that would give 100 ns there
+put("Ktvsmin", K(V_TVS, 0) * 1e10)
+put("tontvsRx", K(V_TVS, 0) * REC.ron / V_TVS * 1e9, "%.1f")
+put("tonsixtyRlo", K(VBUS_MAX, 0) * REC.ron * (1 - R5_TOL) / VBUS_MAX * 1e9, "%.0f")
+put("tontvsRlo", K(V_TVS, 0) * REC.ron * (1 - R5_TOL) / V_TVS * 1e9, "%.1f")
+put("tontvsshort", (1 - K(V_TVS, 0) * REC.ron * (1 - R5_TOL) / V_TVS / TON_MIN) * 100, "%.1f")
+put("RonNeedTvs", TON_MIN * V_TVS / K(V_TVS, 0) / (1 - R5_TOL) / 1e3, "%.2f")
+put("tonsixtymarg", (K(VBUS_MAX, 0) * REC.ron * (1 - R5_TOL) / VBUS_MAX / TON_MIN - 1) * 100, "%.0f")
 
 # ripple at the reviewer's 16 V point for today's parts, eq. 3 K and the table K
 put("dfbsixteeneq", dfb(16, 11.9, 1e-10, 178e3, 56.2e3, 3.3e-9) * 1e3, "%.1f")
@@ -666,6 +680,7 @@ c5 = 2.2e-6 * dcb("CL31B225KCHSNN", VBUS_MAX) * 0.9 * X7R_T
 c100n = 100e-9 * dcb("CL10B104KC8NNN", VBUS_MAX) * 0.9 * X7R_T
 put("Cinreq", c_in_req * 1e6, "%.2f"); put("Cfive", c5 * 1e6, "%.2f"); put("Chundred", c100n * 1e9, "%.0f")
 put("Cin", (c5 + 2 * c100n) * 1e6, "%.2f")
+put("Cinnow", (c5 + c100n) * 1e6, "%.2f")      # the board now: C5 and C2 at U1; C6 and C42 are at the bus input
 put("Cthreeeff", 1e-6 * dcb("CL10B105KA8NNN", 7.6) * 1e6, "%.2f")
 put("CtenRatingPct", REC.vhi / 35 * 100, "%.0f")
 put("Ifallratio", REC.ifall / ILIM[0], "%.1f")
@@ -805,8 +820,27 @@ def startup(vin, ron, kk, ind, lf, ilim, c, vset, p_in, v_en=TPS_UVLO_ON, ls_on=
     return np.array(ts_), np.array(vs_)
 
 
-C_SIM = 10e-6 * dcb("CL31B106KLHNNN", 8) + 1e-6 * dcb("CL10B105KA8NNN", 8) + 20e-6 * dcb("CL21B106KAYQNN", 8)
-put("Csim", C_SIM * 1e6, "%.1f")
+# Effective +16V capacitance in the start-up model, from the parts fitted on the rail (tools/design.py; review S4,
+# 13 Dec 2026): C10, C11, C12 at 8 V, the middle of the ramp (C11 and C12 by their Samsung proxies, as above);
+# C40, C77, C78 (Murata GRM31CD71H106KE11, 10 uF 50 V X7T 1206) at 5.42 uF each, their 16.64 V, 25 C value from
+# block 02 (Murata SimSurfing, retrieved 11 Dec 2026; read from 02_numbers.tex). No 8 V value is recorded for them and
+# DC bias only lowers C, so using the 16.64 V value makes this a lower bound. C18 and C41 (2 x 100 nF) are left out.
+# Until 13 Dec 2026 the model used 10 + 1 + 20 uF (C12 plus the old 0805 C40 at 8 V): C_SIM_OLD below.
+_B2 = dict(__import__("re").findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^{}]*)\}",
+                                    open(os.path.join(OUTD, "02_numbers.tex"), encoding="utf-8").read()))
+C_VM16 = float(_B2["gdCfortyNewTwentyFive"]) * 1e-6      # F per part at 16.64 V, 25 C
+C_SIM_PARTS = dict(Cten=10e-6 * dcb("CL31B106KLHNNN", 8), Celeven=1e-6 * dcb("CL10B105KA8NNN", 8),
+                   Ctwelve=10e-6 * dcb("CL21B106KAYQNN", 8), Cforty=3 * C_VM16)
+C_SIM = sum(C_SIM_PARTS.values())
+C_SIM_OLD = 10e-6 * dcb("CL31B106KLHNNN", 8) + 1e-6 * dcb("CL10B105KA8NNN", 8) + 20e-6 * dcb("CL21B106KAYQNN", 8)
+# upper check: C40, C77, C78 at their 10 uF nominal and C18, C41 at 100 nF (more than the rail can hold at 8 V)
+C_SIM_HI = C_SIM - C_SIM_PARTS["Cforty"] + 3 * 10e-6 + 2 * 100e-9
+for k_, v_ in C_SIM_PARTS.items():
+    put("sim" + k_, v_ * 1e6, "%.2f")
+put("CVMsixteen", C_VM16 * 1e6, "%.2f")
+put("Csim", C_SIM * 1e6, "%.1f"); put("Csimold", C_SIM_OLD * 1e6, "%.1f"); put("Csimhi", C_SIM_HI * 1e6, "%.1f")
+# STUDY: what this model gave for design B with C_SIM_OLD (calc/out/05_numbers.tex at commit c8ca438), worst / typ
+put("srBoldworst", "1.22 ms"); put("srBoldtyp", "0.42 ms")
 put("Lalt", ALT82["L"] * 1e6, "%.0f"); put("Ltest", L68["L"] * 1e6, "%.0f")
 CONFIGS = [
     ("A", "today: 22 uH, R5 178k", dict(ron=TOD.ron, vset=TOD.vnom48, ind=OLD)),
@@ -827,6 +861,17 @@ for cid, lab, kw in CONFIGS:
             put("su" + nm, vv[-1], "%.1f")
             put("sr" + nm, ("%.2f ms" % (tr * 1e3)) if ok else "stalls at %.1f V" % vv[-1])
             runs.append((cid, ls_on, corner, tt, vv))
+# the fitted design (B) again with the upper capacitance, to show the start-up result does not hang on C_SIM
+_kwB = CONFIGS[1][2]
+for ls_on in (True, False):
+    for corner, kk, lf, il in [("w", K(60, 2), 0.8, ILIM[0]), ("t", K(60, 1), 1.0, ILIM[1])]:
+        tt, vv = startup(VBUS_MAX, kk=kk, lf=lf, ilim=il, c=C_SIM_HI, p_in=P5IN, ls_on=ls_on, **_kwB)
+        ok = bool(np.any(vv >= 0.95 * _kwB["vset"]))
+        tr = tt[np.argmax(vv >= 0.95 * _kwB["vset"])] if ok else None
+        nm = "Bhi" + ("on" if ls_on else "dio") + ("worst" if corner == "w" else "typ")
+        print("  B at C_SIM_HI LS %-5s %s: 95 %% %s" % ("on" if ls_on else "diode", corner,
+                                                       "%.2f ms" % (tr * 1e3) if ok else "never"))
+        put("sr" + nm, ("%.2f ms" % (tr * 1e3)) if ok else "stalls at %.1f V" % vv[-1])
 fig, axs = plt.subplots(1, 4, figsize=(7.4, 2.7), sharey=True)
 for ax, (cid, lab, kw) in zip(axs, CONFIGS):
     for c2, ls_on, corner, tt, vv in runs:
@@ -846,6 +891,18 @@ GEOM = dict(CsixGnd=4.31, CthreeGnd=5.32, CfiveU=2.80, CsixU=4.34, CfortytwoU=7.
             SWlen=19.2, SWarea=5.48, SWbot=7.5, CtenGndVia=6.99)
 for k_, v_ in GEOM.items():
     put("geo" + k_, v_, "%.1f")
+# The board now (hardware/better-md80.kicad_pcb at c8ca438, KiCad pad centres, read-only script, 13 Dec 2026): U1 pin 2
+# to the VBUS pad of each input capacitor, and C42's neighbours. C2 is the 100 nF this note added across pins 2 / 1.
+# C6 and C42 sit together on the bottom by the bus input (C42.1 is 1.8 mm from C6.1, 4.4 mm from J1 pin 6, 5.5 mm from
+# D1 pin 1), so they are bus-entry bypasses, not U1's (review N5).
+# C3 was moved on 13 Dec 2026 (layout review F8) to (139.35, 88.80) on the bottom: C3.1 to U1 pin 6 and C3.2 to the
+# nearest GND via, measured after the move. C7.1 to U1 pin 7 on the same board. (The as-found 2.1 mm for C3, geoCthreeU,
+# matched neither the pad-centre 2.25 mm nor the part-centre distance of the board before the move.)
+GEOM_NOW = dict(CtwoU=1.905, CfiveU=3.902, CsixU=20.300, CfortytwoU=21.896, CfortytwoCsix=1.800, CfortytwoJone=4.418,
+                CfortytwoDone=5.548, CthreeU=1.840, CthreeGnd=1.076, CsevenU=1.637)
+for k_, v_ in GEOM_NOW.items():
+    put("now" + k_, v_, "%.2f" if k_ in ("CthreeU", "CsevenU") else "%.1f")
+put("CthreeUbefore", 2.250, "%.2f")      # C3.1 to U1 pin 6 just before the move (layout review F8, BOARD)
 
 # =====================================================================================================================
 section("DigiKey stock, 11 Dec 2026 (scratch script dk.py)")

@@ -76,6 +76,9 @@ T_DEAD = 100e-9; T_PD = 200e-9; T_HS_EXTRA = 200e-9   # p.10, p.9, p.31 (handsha
 TDRIVE_SET = 1000e-9
 VDS_CODES = [(0.2, 0.18, 0.22), (0.3, 0.27, 0.33), (0.4, 0.36, 0.44), (0.5, 0.45, 0.55), (0.6, 0.54, 0.66),
              (0.7, 0.63, 0.77), (0.8, 0.72, 0.88), (0.9, 0.81, 0.99), (1.0, 0.90, 1.10)]   # p.13
+VDS_BITS = {0.2: "0101b", 0.3: "0110b", 0.4: "0111b", 0.5: "1000b", 0.6: "1001b", 0.7: "1010b", 0.8: "1011b",
+            0.9: "1100b", 1.0: "1101b"}                # VDS_LVL register field, p.53
+VDS_SET = (0.5, 0.8)       # V, VDS_LVL the firmware sets today, normal bus / low-bus mode (docs/firmware.md)
 OCP_DEGS = [1e-6, 2e-6, 4e-6, 8e-6]
 I_SOFT = 0.100                                     # p.43-44: OCP soft shutdown uses the minimum IDRIVEN code
 I_OD_MAX, V_OL = 5e-3, 0.125                       # p.7 (IOD), p.9 (VOL at 5 mA)
@@ -114,8 +117,10 @@ PK = {  # (IDRIVEP, IDRIVEN) mA -> {"hs": (A,B,C) recovery spike, "ls": LS turn-
     (300, 600): {"hs": (75, 101, 84), "ls": (86, 79, 88), "ven": (99, 91, 101)},
 }
 PK_SLOW_B = (88, 98)                                  # 150/300, slow-recovery bracket, phase B HS spike
-RIPPLE_BUS_PP = 3.4                                   # V p-p, 48-50 kHz, worst 1-2 m network (simulation.md)
-RIPPLE_BUS_PP_SHORT = 5.6                             # 0.3 m lead to a stiff supply
+# Bus ripple: superseded input. simulation.md's PWM table (48 kHz) gives 3.4 V p-p (worst 1-2 m network) and 5.6 V p-p
+# (0.3 m lead), but for the example motors at their rated current (AK10-9, 10.6 A), far under the board's operating
+# points. Section 3 now uses block 03's ripple at its P1 point (read below, after macros()).
+RIPPLE_BUS_PP_SIM, RIPPLE_BUS_PP_SHORT_SIM = 3.4, 5.6
 C_BANK_PART = {48: 0.80e-6, 60: 0.62e-6}              # TDK C3216X7S2A225K160AB at bias (STUDY inputs table)
 N_BANK = 24
 L_CABLE = (0.5e-6, 2e-6)                              # hot-plug study leads
@@ -180,6 +185,24 @@ def macros(path):
     import re
     txt = open(path, encoding="utf-8").read()
     return dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^{}]*)\}", txt))
+
+
+# --- Bus ripple, the same waveform block 03 uses (review S1, 13 Dec 2026): CALC in block 03 from the STUDY bus sweep
+#     (sim/out/bus_sweep.json, 48 kHz): its design V p-p per A of phase amplitude x the P1 amplitude (20 A rms), 48 V bus
+DL = macros(os.path.join(OUT, "03_numbers.tex"))
+RIPPLE_BUS_PP = float(DL["dlVstLongPOne"])            # V p-p, 1-2 m leads (block 03 P1)
+RIPPLE_BUS_PP_SHORT = float(DL["dlVstShortPOne"])     # V p-p, 0.3 m lead to a stiff supply (block 03 P1)
+VPA_LONG = float(DL["dlVpaDesFE"])                    # V p-p per A of phase amplitude, 1-2 m leads, 48 V (block 03)
+
+# --- STUDY (design-record review, 13 Dec 2026): DC copper solve of hardware/better-md80.kicad_pcb at c8ca438, board
+#     loaded read-only with KiCad 10 python; square grid per layer (0.1 mm pickup, 0.05 mm SHx), 70 um copper at
+#     1.72e-8 ohm m and 20 C, via barrels with a 20 um wall. Top of each bracket (equipotential / uniform drain tab).
+# Transfer resistance from R82's VBUS pickup (via at 138.40, 101.70) to each high-side drain tab, DC bus current
+# entering at J1 (the worst source; J2 or J1+J2 give less):
+R_PICK = {"A": 0.195e-3, "B": 0.372e-3, "C": 0.556e-3}   # ohm, to Q1 / Q3 / Q5
+# High-side source pins to the SHx pickup via, high-side current flowing on to the motor pad:
+R_SHX = {"A": 0.093e-3, "B": 0.099e-3, "C": 0.088e-3}    # ohm, SHA / SHB / SHC
+ALPHA_CU = 0.00393                                       # 1/K, copper (handbook value, as block 01)
 
 
 def k_vgs(vgs):
@@ -306,6 +329,8 @@ put("TauOldFE", TAU48 * 1e6, "%.1f"); put("TauOldSZ", TAU60 * 1e6, "%.1f")
 put("FcOldFE", 1 / (2 * math.pi * TAU48) / 1e3, "%.1f"); put("FcOldSZ", 1 / (2 * math.pi * TAU60) / 1e3, "%.1f")
 A_RIP = RIPPLE_BUS_PP / 2
 put("RipPP", RIPPLE_BUS_PP, "%.1f"); put("RipA", A_RIP, "%.2f"); put("RipPPShort", RIPPLE_BUS_PP_SHORT, "%.1f")
+put("RipPPSim", RIPPLE_BUS_PP_SIM, "%.1f"); put("RipPPShortSim", RIPPLE_BUS_PP_SHORT_SIM, "%.1f")
+put("Vpa", VPA_LONG, "%.3f")
 
 
 def err(tau, f, a=A_RIP):
@@ -320,8 +345,11 @@ t_dip = (math.pi - 2 * math.asin(x_thr)) / (2 * math.pi) / F_PWM
 put("TdipOld", t_dip * 1e6, "%.1f")
 put("ShxContOld", A_RIP + R82 * I_VD_NOW_MAX, "%.1f")
 put("ShxContOldShort", RIPPLE_BUS_PP_SHORT / 2 + R82 * I_VD_NOW_MAX, "%.1f")
+put("ShxContOldOk", "\\ok" if RIPPLE_BUS_PP_SHORT / 2 + R82 * I_VD_NOW_MAX < SHX_CONT else "\\bad")
 put("VgshDipOld", h12[0] - A_RIP, "%.1f")
-put("kDipOld", k_vgs(h12[0] - A_RIP), "%.2f")
+# Diagram 8 starts at 5.5 V; below it the high side is close to its threshold and Rds(on) is not on the curve
+put("DipOldNote", ("Rds(on) $\\times$%.2f" % k_vgs(h12[0] - A_RIP)) if h12[0] - A_RIP >= D8_VGS[0] else
+    "below the %.1f\\,V start of FET Diagram 8, so the high side is close to off at each bus peak" % D8_VGS[0])
 # switching spike at LS turn-off: share of loop inductance above SHx
 spike = {}
 for ph in "ABC":
@@ -354,38 +382,79 @@ put("RpcDamp", 2 * math.sqrt(L_CABLE[1] / C_BUS60), "%.2f")
 # requirements for the new network
 put("ErrBudget", ERR_BUDGET * 1e3, "%.0f")
 R_MAXDC = 0.5 * ERR_BUDGET / I_VD_NEW_MAX
-R_NEW, C_NEW = 1.0, 47e-9
-xr = (ERR_BUDGET - R_NEW * 1.01 * I_VD_NEW_MAX) / A_RIP          # ripple share left after the DC offset of R_NEW
+# Fitted network, DECISION (owner, 13 Dec 2026, from section 7c's candidates): R82 Rohm ESR03EZPF1R80, 1.8 ohm 1 %
+# 0603, 1/3 W; C76 KEMET C1206C222J1GACTU, 2.2 nF 5 % 100 V C0G 1206 (tools/design.py). tau uses R +1 %, C +5 %.
+R_NEW, C_NEW = 1.8, 2.2e-9
+P_R82_RATED = 1 / 3        # W, ESR03 rated power (Rohm, 0603); its single-pulse curve was not read (not on disk)
+# Previous network, DECISION 11 Dec 2026: R82 Rohm ESR03EZPF1R00 1 ohm 1 %, C76 Murata GRM3195C2A473JA01D 47 nF 5 % C0G
+R_PREV, C_PREV = 1.0, 47e-9
+xr =(ERR_BUDGET - R_NEW * 1.01 * I_VD_NEW_MAX) / A_RIP          # ripple share left after the DC offset of R_NEW
 TAU_MAX = xr / math.sqrt(1 - xr * xr) / (2 * math.pi * F_RIP_HI)
 put("RmaxDc", R_MAXDC, "%.1f"); put("TauMax", TAU_MAX * 1e9, "%.0f"); put("FripHi", F_RIP_HI / 1e3, "%.0f")
 put("ErrRipLeft", xr * A_RIP * 1e3, "%.0f")
 put("CmaxNew", TAU_MAX / R_NEW * 1e9, "%.0f")
 put("SlewRegen", 3.0 / 12.4, "%.2f")      # sim/out/bus_surge.txt: 5 A regen, 60 -> 63 V in 12.4 us (STUDY)
 TAU_NEW = R_NEW * C_NEW * 1.05 * 1.01
-put("Rnew", R_NEW, "%.0f"); put("Cnew", C_NEW * 1e9, "%.0f"); put("TauNew", TAU_NEW * 1e9, "%.0f")
-put("FcNew", 1 / (2 * math.pi * R_NEW * C_NEW) / 1e6, "%.1f")
+put("Rnew", R_NEW, "%.1f"); put("Cnew", C_NEW * 1e9, "%.1f"); put("TauNew", TAU_NEW * 1e9, "%.1f")
+put("FcNew", 1 / (2 * math.pi * R_NEW * C_NEW) / 1e6, "%.0f")
 E_DC_NEW = R_NEW * 1.01 * I_VD_NEW_MAX
 E_RIP_NEW = err(TAU_NEW, F_RIP_HI)
 put("EdcNew", E_DC_NEW * 1e3, "%.0f"); put("EripNew", E_RIP_NEW * 1e3, "%.0f"); put("EtotNew", (E_DC_NEW + E_RIP_NEW) * 1e3, "%.0f")
 put("EripNewFifty", err(TAU_NEW, 50e3) * 1e3, "%.0f")
+put("EtotNewOk", "\\ok" if E_DC_NEW + E_RIP_NEW <= ERR_BUDGET else "\\bad")
+put("CnewOk", "\\ok" if TAU_NEW <= TAU_MAX else "\\bad")
+put("RnewOk", "\\ok" if R_NEW <= R_MAXDC else "\\bad")
+# the previous network (1 ohm / 47 nF) on the same ripple, for comparison
+TAU_PREV = R_PREV * C_PREV * 1.05 * 1.01
+E_DC_PREV = R_PREV * 1.01 * I_VD_NEW_MAX
+E_RIP_PREV = err(TAU_PREV, F_RIP_HI)
+put("Rprev", R_PREV, "%.0f"); put("Cprev", C_PREV * 1e9, "%.0f"); put("TauPrev", TAU_PREV * 1e9, "%.0f")
+put("EdcPrev", E_DC_PREV * 1e3, "%.0f"); put("EripPrev", E_RIP_PREV * 1e3, "%.0f")
+put("EripPrevFifty", err(TAU_PREV, 50e3) * 1e3, "%.0f"); put("EtotPrev", (E_DC_PREV + E_RIP_PREV) * 1e3, "%.0f")
+# the previous network against the earlier 3.4 V p-p ripple (what 47 nF was sized for)
+put("EripNewSim", err(TAU_PREV, F_RIP_HI, RIPPLE_BUS_PP_SIM / 2) * 1e3, "%.0f")
+put("TauMaxSim", (lambda x: x / math.sqrt(1 - x * x) / (2 * math.pi * F_RIP_HI))(
+    (ERR_BUDGET - R_PREV * 1.01 * I_VD_NEW_MAX) / (RIPPLE_BUS_PP_SIM / 2)) * 1e9, "%.0f")
+# SHx above VDRAIN, continuous, with the fitted network: the tracking error plus the DC offset
+put("ShxContNew", (E_RIP_NEW + E_DC_NEW), "%.2f")
+# the ripple at the derated peak itself: block 03's scaling (V p-p per A) at the largest command, 48 V bus
+_icmd_b4 = float(macros(os.path.join(OUT, "04_numbers.tex"))["csIcmd"])
+RIP_CMD_PP = VPA_LONG * _icmd_b4
+put("RipPPCmd", RIP_CMD_PP, "%.1f")
+put("EripCmdFifty", err(TAU_NEW, 50e3, RIP_CMD_PP / 2) * 1e3, "%.0f")
+put("EripCmd", err(TAU_NEW, F_RIP_HI, RIP_CMD_PP / 2) * 1e3, "%.0f")
 # review's proposal 10 ohm + 47 nF
 TAU_REV = 10 * 47e-9
 put("FcRev", 1 / (2 * math.pi * TAU_REV) / 1e3, "%.0f")
 put("EdcRev", 10 * I_VD_NEW_MAX * 1e3, "%.0f"); put("EripRev", err(TAU_REV, F_RIP_HI) * 1e3, "%.0f")
 put("EripRevFifty", err(TAU_REV, 50e3) * 1e3, "%.0f")
 put("PulseRev", 0.15 * 10, "%.1f")
-# gate-charge pulse through the new R
+# gate-charge pulse through the new R: each high-side turn-on draws IDRIVEP from VBUS through R82 for Qg/IDRIVEP
+# (C76 holds only C*dV, about 1 nC, against Qg ~ 100 nC). At 150 mA (the setting) and at the 1 A top code.
 put("PulseNew", 0.15 * R_NEW, "%.2f"); put("PulseNewMax", 1.0 * R_NEW, "%.1f")
+for nm, ip in (("", 0.150), ("Max", 1.0)):
+    put("Ppk" + nm, ip * ip * R_NEW, "%.3f" if ip < 0.5 else "%.2f")      # W during the pulse
+    put("Tpk" + nm, QG12 / ip * 1e9, "%.0f")                                 # ns
+    put("Epk" + nm, ip * QG12 * R_NEW * 1e9, "%.0f")                         # nJ per pulse = I R Qg
+    put("Pavg" + nm, 3 * F_PWM * ip * QG12 * R_NEW * 1e3, "%.1f")           # mW, three turn-ons per period
+put("Prated", P_R82_RATED * 1e3, "%.0f")
+put("PavgOk", "\\ok" if 3 * F_PWM * 1.0 * QG12 * R_NEW + I_VDRAIN[1] ** 2 * R_NEW < 0.5 * P_R82_RATED else "\\marg")
+# hot-plug: C76 charges through R82; the energy R82 takes is at most C V^2 / 2 (a step to 60 V)
+put("Ehp", 0.5 * C_NEW * V_BUS_MAX ** 2 * 1e6, "%.1f"); put("EhpPrev", 0.5 * C_PREV * V_BUS_MAX ** 2 * 1e6, "%.0f")
 # damping of the trace with C
 for nm, Lmm in (("Now", L_VDRAIN_MM), ("Kelvin", 25.0)):
     L = Lmm * L_TRACE_PER_MM
     z0 = math.sqrt(L / C_NEW)
     put("Ltr" + nm, L * 1e9, "%.0f"); put("Lmm" + nm, Lmm, "%.1f"); put("Zo" + nm, z0, "%.2f"); put("Qtr" + nm, z0 / R_NEW, "%.2f")
+    put("QtrPrev" + nm, math.sqrt(L / C_PREV) / R_PREV, "%.2f")
+put("QtrOk", "\\ok" if math.sqrt(L_VDRAIN_MM * L_TRACE_PER_MM / C_NEW) / R_NEW <= 1 else "\\marg")
 # slews with the new network (follows the bus)
 put("SlewRipFifty", math.pi * F_PWM * RIPPLE_BUS_PP / 1e6, "%.2f")
 put("SlewRipHundred", 2 * math.pi * F_RIP_HI * A_RIP / 1e6, "%.2f")
 put("SlewRipShort", 2 * math.pi * F_RIP_HI * RIPPLE_BUS_PP_SHORT / 2 / 1e6, "%.2f")
-put("SlewSpikeNew", DV_MAX / (TAU_NEW * 1e6), "%.0f")
+put("SlewRipShortFifty", math.pi * F_PWM * RIPPLE_BUS_PP_SHORT / 1e6, "%.2f")
+put("SlewRipOk", "\\ok" if 2 * math.pi * F_RIP_HI * RIPPLE_BUS_PP_SHORT / 2 <= DRV_SLEW * 1e6 else "open (O8)")
+put("SlewSpikeNew", DV_MAX / (TAU_NEW * 1e6), "%.0f"); put("SlewSpikePrev", DV_MAX / (TAU_PREV * 1e6), "%.0f")
 put("PrNew", (I_VD_NEW_MAX ** 2) * R_NEW * 1e3, "%.2f")
 
 # =====================================================================================================================
@@ -461,6 +530,7 @@ for nm, ipk in (("Amp", I_PK_AMP), ("Rms", I_PK_RMS)):
     code = next(c for c in VDS_CODES if c[1] > v_need)
     choice[nm] = code
     put("Code" + nm, code[0], "%.1f"); put("CodeMin" + nm, code[1], "%.2f"); put("CodeMax" + nm, code[2], "%.2f")
+    put("Bits" + nm, VDS_BITS[code[0]])
     put("Marg" + nm, 100 * (code[1] / v_need - 1), "%.0f")
     i_trip_max = (code[2] + E_DC_NEW) / R_COLD
     put("ItripMax" + nm, i_trip_max, "%.0f")
@@ -499,17 +569,80 @@ DI_LAG = V_BUS_MAX * T_PWM / L_LL_MIN
 put("DiLag", DI_LAG, "%.1f")
 I_VDS = I_TRIP_HI + I_RIP + DI_LAG           # instantaneous: highest missed sample + half ripple + lag rise
 put("Ivds", I_VDS, "%.1f")
-V_NEED_N = I_VDS * R_HOT_HS + E_RIP_NEW
-put("VneedN", V_NEED_N, "%.3f"); put("VneedNls", I_VDS * R_HOT_LS, "%.3f")
-CODE_N = next(c for c in VDS_CODES if c[1] > V_NEED_N)
+# Copper between the monitor's taps and the FET (STUDY R_PICK, R_SHX above), at the hot board. Both add to the
+# measured VDS: R82's pickup sits upstream of the drains while DC bus current flows from J1 to the bridge, and SHx is
+# tapped downstream of the high-side source pins.
+K_CU_HOT = 1 + ALPHA_CU * (T_BOARD_U4 - 20)  # copper resistance at the 100 C board (ASSUMED board temperature)
+I_DC_MAX = RI["I_in_max"]["value"]           # A, input current rating of the connector (PUBLISHED, 00 R1)
+M_USE = RI["m_svpwm_usable"]["value"]        # usable modulation (requirements.json)
+I_DC_CMD = math.sqrt(3) / 2 * M_USE * I_CMD  # A, DC current the largest command draws at full modulation, cos phi 1
+put("Kcu", K_CU_HOT, "%.4f"); put("AlphaCu", ALPHA_CU, "%.5f"); put("Idc", I_DC_MAX, "%.0f")
+put("Muse", M_USE, "%.2f"); put("IdcCmd", I_DC_CMD, "%.1f")
+
+
+def dv_cu(i_fet, i_dc):
+    """Copper drop added to the high-side VDS reading, per phase (V)."""
+    return {p: (R_PICK[p] * i_dc + R_SHX[p] * i_fet) * K_CU_HOT for p in "ABC"}
+
+
+for p in "ABC":
+    put("Rpick" + p, R_PICK[p] * 1e3, "%.3f"); put("Rshx" + p, R_SHX[p] * 1e3, "%.3f")
+    put("Dvpick" + p, R_PICK[p] * I_DC_MAX * K_CU_HOT * 1e3, "%.1f")
+    put("Dvshx" + p, R_SHX[p] * I_VDS * K_CU_HOT * 1e3, "%.1f")
+    put("Dvcu" + p, dv_cu(I_VDS, I_DC_MAX)[p] * 1e3, "%.1f")
+_dvc = dv_cu(I_VDS, I_DC_MAX)
+CU_PH = max(_dvc, key=_dvc.get)
+DV_CU = _dvc[CU_PH]
+DV_CU_CMD = max(dv_cu(I_VDS, I_DC_CMD).values())
+put("CuPhase", CU_PH); put("Dvcu", DV_CU * 1e3, "%.1f"); put("DvcuCmd", DV_CU_CMD * 1e3, "%.1f")
+V_FET = I_VDS * R_HOT_HS
+put("Vfet", V_FET, "%.3f")
+V_NEED_N = V_FET + E_RIP_NEW + DV_CU
+put("VneedN", V_NEED_N, "%.3f")
+put("VneedNfifty", V_FET + err(TAU_NEW, 50e3) + DV_CU, "%.3f")
+put("VneedNcmd", V_FET + E_RIP_NEW + DV_CU_CMD, "%.3f")
+put("VneedNold", V_FET + err(TAU_PREV, F_RIP_HI, RIPPLE_BUS_PP_SIM / 2), "%.3f")   # first version: 3.4 V p-p, no copper
+# low side: VDS read from SHx to SPx, the Kelvin tap at the shunt, so it includes the FET-to-shunt copper. Phase A is
+# the longer path: Q2 -> RS1 0.343 mOhm (STUDY, same solve, 0.1 mm grid, uniform injection, top of the bracket)
+R_LS_CU = 0.343e-3
+put("RlsCu", R_LS_CU * 1e3, "%.3f")
+V_NEED_LS = I_VDS * R_HOT_LS + R_LS_CU * I_VDS * K_CU_HOT
+put("VneedNls", V_NEED_LS, "%.3f")
+
+
+def icmd_max(vmin, e_rip=E_RIP_NEW, r_hot=R_HOT_HS, di_lag=DI_LAG):
+    """Largest command for which a code of minimum vmin holds: block 04's rule run backwards, no rounding."""
+    i_vds = min((vmin - e_rip - R_PICK[p] * I_DC_MAX * K_CU_HOT) / (r_hot + R_SHX[p] * K_CU_HOT) for p in "ABC")
+    i_hi = i_vds - I_RIP - di_lag
+    i_trip = i_hi * (1 - EG_RAW) - OFF_FW
+    i_true = (i_trip - OFF_FW) / (1 + EG_RAW)
+    return (i_true - I_RIP - I_NOISE) / (1 + K_OS)
+
+
+# the code the firmware sets today (docs/firmware.md): 0.5 V, 1000b
+CODE_SET = next(c for c in VDS_CODES if c[0] == VDS_SET[0])
+put("CodeSet", CODE_SET[0], "%.1f"); put("CodeSetMin", CODE_SET[1], "%.2f"); put("BitsSet", VDS_BITS[CODE_SET[0]])
+put("MargSet", 100 * (CODE_SET[1] / V_NEED_N - 1), "%.1f")
+put("MargSetFifty", 100 * (CODE_SET[1] / (V_FET + err(TAU_NEW, 50e3) + DV_CU) - 1), "%.1f")
+_m_cmd = 100 * (CODE_SET[1] / (V_FET + E_RIP_NEW + DV_CU_CMD) - 1)
+put("MargSetCmd", _m_cmd, "%.1f"); put("SetCmdOk", "\\ok" if _m_cmd > 0 else "\\bad")
+put("SetOk", "\\ok" if CODE_SET[1] > V_NEED_N else "\\bad")
+put("IcmdMaxSet", icmd_max(CODE_SET[1]), "%.1f")
+put("MargLs", 100 * (CODE_SET[1] / V_NEED_LS - 1), "%.0f")
+put("LsOk", "\\ok" if CODE_SET[1] > V_NEED_LS else "\\bad")
+put("ItripMinHotSet", CODE_SET[1] / R_HOT_HS, "%.0f")
+I_TRIPMAX_SET = (CODE_SET[2] + E_DC_NEW) / R_COLD
+put("ItripMaxSet", I_TRIPMAX_SET, "%.0f")
+for d, nm in zip(OCP_DEGS, ["One", "Two", "Four", "Eight"]):
+    put("IpkSet" + nm, I_TRIPMAX_SET + V_BUS_MAX / L_FAULT * (d + QG12 / I_SOFT), "%.0f")
+# the rule: the lowest code whose minimum is above V_need
+CODE_N = next((c for c in VDS_CODES if c[1] > V_NEED_N), VDS_CODES[-1])
 put("CodeN", CODE_N[0], "%.1f"); put("CodeNmin", CODE_N[1], "%.2f"); put("CodeNmax", CODE_N[2], "%.2f")
-put("MargN", 100 * (CODE_N[1] / V_NEED_N - 1), "%.0f")
-# sensitivity: the largest command for which this code still holds (block 04's rule run backwards, no rounding)
-_i_vds = (CODE_N[1] - E_RIP_NEW) / R_HOT_HS
-_i_hi = _i_vds - I_RIP - DI_LAG
-_i_trip = _i_hi * (1 - EG_RAW) - OFF_FW
-_i_true = (_i_trip - OFF_FW) / (1 + EG_RAW)
-put("IcmdMaxN", (_i_true - I_RIP - I_NOISE) / (1 + K_OS), "%.1f")
+put("BitsN", VDS_BITS[CODE_N[0]])
+MARG_N = 100 * (CODE_N[1] / V_NEED_N - 1)
+put("MargN", MARG_N, "%.1f")
+put("MargNok", "\\bad" if MARG_N <= 0 else ("\\marg" if MARG_N < 10 else "\\ok"))
+put("IcmdMaxN", icmd_max(CODE_N[1]), "%.1f")
 CODE_BELOW = VDS_CODES[VDS_CODES.index(CODE_N) - 1]
 put("CodeBelow", CODE_BELOW[0], "%.1f"); put("CodeBelowMin", CODE_BELOW[1], "%.2f")
 put("ItripMinHotN", CODE_N[1] / R_HOT_HS, "%.0f")            # lowest current it can trip at (hot HS, VGSH min)
@@ -519,7 +652,10 @@ put("ItripMaxN", I_TRIPMAX_N, "%.0f")
 put("ItripTypN", CODE_N[0] / (RDS_TYP10 * k_vgs(tri(VM_RANGE[0])[0][1])), "%.0f")   # typ code, 25 C, VGSH typ
 DIDT60 = V_BUS_MAX / L_FAULT
 for d, nm in zip(OCP_DEGS, ["One", "Two", "Four", "Eight"]):
-    put("IpkN" + nm, I_TRIPMAX_N + DIDT60 * (d + QG12 / I_SOFT), "%.0f")
+    ipk = I_TRIPMAX_N + DIDT60 * (d + QG12 / I_SOFT)
+    put("IpkN" + nm, ipk, "%.0f")
+    put("IpkNok" + nm, "\\ok" if ipk < 0.95 * ID_PULSE else ("\\marg" if ipk < ID_PULSE else "\\bad"))
+put("IpkNMargOne", 100 * (1 - (I_TRIPMAX_N + DIDT60 * (OCP_DEGS[0] + QG12 / I_SOFT)) / ID_PULSE), "%.1f")
 
 # VBUS measurement error (index 0: uncalibrated, 1: one-point calibrated at 25 C with VREFINT tracking)
 DL = macros(os.path.join(OUT, "03_numbers.tex"))
@@ -560,22 +696,87 @@ VB_LB_TRUE = (VLB_SW + VLB_HYS + E_VB_OFF[0]) / (1 - D_VB[0])   # highest true b
 DI_LAG_LB = VB_LB_TRUE / F_PWM_LB / L_LL_MIN
 put("VbLbTrue", VB_LB_TRUE, "%.1f"); put("DiLagLb", DI_LAG_LB, "%.1f")
 I_VDS_LB = I_TRIP_LB_HI + I_RIP + DI_LAG_LB
-V_NEED_LB = I_VDS_LB * R_HOT_LB + E_RIP_NEW
-put("IvdsLb", I_VDS_LB, "%.1f"); put("VneedLb", V_NEED_LB, "%.3f")
-put("VneedLbAtN", I_VDS_LB * R_HOT_LB + E_RIP_NEW, "%.3f")
-CODE_LB = next(c for c in VDS_CODES if c[1] > V_NEED_LB)
+DV_CU_LB = max(dv_cu(I_VDS_LB, I_DC_MAX).values())
+V_NEED_LB = I_VDS_LB * R_HOT_LB + E_RIP_NEW + DV_CU_LB
+put("IvdsLb", I_VDS_LB, "%.1f"); put("VneedLb", V_NEED_LB, "%.3f"); put("DvcuLb", DV_CU_LB * 1e3, "%.1f")
+put("VfetLb", I_VDS_LB * R_HOT_LB, "%.3f")
+put("VneedLbAtN", V_NEED_LB, "%.3f")
+CODE_LB_SET = next(c for c in VDS_CODES if c[0] == VDS_SET[1])
+put("CodeLbSet", CODE_LB_SET[0], "%.1f"); put("CodeLbSetMin", CODE_LB_SET[1], "%.2f")
+put("BitsLbSet", VDS_BITS[CODE_LB_SET[0]])
+put("MargLbSet", 100 * (CODE_LB_SET[1] / V_NEED_LB - 1), "%.1f")
+put("LbSetOk", "\\ok" if CODE_LB_SET[1] > V_NEED_LB else "\\bad")
+I_TRIPMAX_LB_SET = (CODE_LB_SET[2] + E_DC_NEW) / R_COLD
+for d, nm in zip(OCP_DEGS, ["One", "Two"]):
+    put("IpkLbSet" + nm, I_TRIPMAX_LB_SET + VB_LB_TRUE / L_FAULT * (d + QG12 / I_SOFT), "%.0f")
+CODE_LB = next((c for c in VDS_CODES if c[1] > V_NEED_LB), VDS_CODES[-1])
 put("CodeLb", CODE_LB[0], "%.1f"); put("CodeLbMin", CODE_LB[1], "%.2f"); put("CodeLbMax", CODE_LB[2], "%.2f")
-put("MargLb", 100 * (CODE_LB[1] / V_NEED_LB - 1), "%.0f")
-put("NcodeFailsLb", "\\bad" if CODE_N[1] <= V_NEED_LB else "\\ok")
-put("ItripNAtLb", CODE_N[1] / R_HOT_LB, "%.0f")
+put("BitsLb", VDS_BITS[CODE_LB[0]])
+MARG_LB = 100 * (CODE_LB[1] / V_NEED_LB - 1)
+put("MargLb", MARG_LB, "%.1f")
+put("MargLbok", "\\bad" if MARG_LB <= 0 else ("\\marg" if MARG_LB < 10 else "\\ok"))
+put("NcodeFailsLb", "\\bad" if CODE_SET[1] <= V_NEED_LB else "\\ok")      # today's normal-bus code at the low bus
+put("ItripNAtLb", CODE_SET[1] / R_HOT_LB, "%.0f")
 put("ItripMinHotLb", CODE_LB[1] / R_HOT_LB, "%.0f")
 I_TRIPMAX_LB = (CODE_LB[2] + E_DC_NEW) / R_COLD
 put("ItripMaxLb", I_TRIPMAX_LB, "%.0f")
 put("DidtLb", VB_LB_TRUE / L_FAULT / 1e6, "%.0f")
 for d, nm in zip(OCP_DEGS, ["One", "Two", "Four", "Eight"]):
-    put("IpkLb" + nm, I_TRIPMAX_LB + VB_LB_TRUE / L_FAULT * (d + QG12 / I_SOFT), "%.0f")
+    ipk = I_TRIPMAX_LB + VB_LB_TRUE / L_FAULT * (d + QG12 / I_SOFT)
+    put("IpkLb" + nm, ipk, "%.0f")
+    put("IpkLbok" + nm, "\\ok" if ipk < 0.95 * ID_PULSE else ("\\marg" if ipk < ID_PULSE else "\\bad"))
+put("IpkLbMargOne", 100 * (1 - (I_TRIPMAX_LB + VB_LB_TRUE / L_FAULT * (OCP_DEGS[0] + QG12 / I_SOFT)) / ID_PULSE),
+    "%.1f")
 # the low-bus code used at 60 V by mistake (fault peak), to show why it must not stay set above the knee
 put("IpkLbAtSixty", I_TRIPMAX_LB + DIDT60 * (OCP_DEGS[0] + QG12 / I_SOFT), "%.0f")
+
+# the same chain with the previous network (1 ohm / 47 nF), to show why it was replaced
+V_NEED_PREV = V_FET + E_RIP_PREV + DV_CU
+V_NEED_LB_PREV = I_VDS_LB * R_HOT_LB + E_RIP_PREV + DV_CU_LB
+put("VneedNprev", V_NEED_PREV, "%.3f"); put("VneedLbPrev", V_NEED_LB_PREV, "%.3f")
+put("MargSetPrev", 100 * (CODE_SET[1] / V_NEED_PREV - 1), "%.0f")
+put("MargSetFiftyPrev", 100 * (CODE_SET[1] / (V_FET + err(TAU_PREV, 50e3) + DV_CU) - 1), "%.0f")
+put("MargLbSetPrev", 100 * (CODE_LB_SET[1] / V_NEED_LB_PREV - 1), "%.0f")
+put("IcmdMaxSetPrev", icmd_max(CODE_SET[1], e_rip=E_RIP_PREV), "%.1f")
+_cn_p = next((c for c in VDS_CODES if c[1] > V_NEED_PREV), VDS_CODES[-1])
+_cl_p = next((c for c in VDS_CODES if c[1] > V_NEED_LB_PREV), VDS_CODES[-1])
+put("CodeNprev", _cn_p[0], "%.1f"); put("CodeLbPrev", _cl_p[0], "%.1f")
+put("MargLbPrev", 100 * (_cl_p[1] / V_NEED_LB_PREV - 1), "%.0f")
+put("IpkNOnePrev", (_cn_p[2] + E_DC_PREV) / R_COLD + DIDT60 * (OCP_DEGS[0] + QG12 / I_SOFT), "%.0f")
+put("IpkLbOnePrev", (_cl_p[2] + E_DC_PREV) / R_COLD + VB_LB_TRUE / L_FAULT * (OCP_DEGS[0] + QG12 / I_SOFT), "%.0f")
+
+# ---- 7c  VDRAIN time constant for today's VDS_LVL codes (candidates; the owner chose 2.2 nF / 1.8 ohm, 13 Dec 2026)
+sec("7c VDRAIN time constant for today's VDS_LVL codes")
+E_ALLOW = CODE_SET[1] - V_FET - DV_CU               # V, ripple error the 0.5 V code leaves at the derated peak
+X_AL = E_ALLOW / A_RIP
+TAU_ALLOW = X_AL / math.sqrt(1 - X_AL * X_AL) / (2 * math.pi * F_RIP_HI)
+put("Eallow", E_ALLOW * 1e3, "%.0f"); put("TauAllow", TAU_ALLOW * 1e9, "%.1f")
+E_ALLOW_LB = CODE_LB_SET[1] - I_VDS_LB * R_HOT_LB - DV_CU_LB    # same for the 0.8 V code in the low-bus mode
+put("EallowLb", E_ALLOW_LB * 1e3, "%.0f")
+# candidates: C0G 100 V values; R the E12 value at or above 1 ohm and at or above sqrt(L/C), so Q <= 1 on today's
+# 11.6 mm VDRAIN trace (same 0.6 nH/mm and 1 % / 5 % tolerances as section 3)
+L_TR_NOW = L_VDRAIN_MM * L_TRACE_PER_MM
+E12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7]
+prop_rows = []
+for c_p, nm in ((4.7e-9, "A"), (2.2e-9, "B"), (1.0e-9, "C")):
+    r_p = next(r for r in E12 if r >= max(R_PREV, math.sqrt(L_TR_NOW / c_p)))
+    tau_p = r_p * 1.01 * c_p * 1.05
+    e_p = err(tau_p, F_RIP_HI)
+    v_p = V_FET + e_p + DV_CU
+    v_lb = I_VDS_LB * R_HOT_LB + e_p + DV_CU_LB
+    m_p, m_lb = 100 * (CODE_SET[1] / v_p - 1), 100 * (CODE_LB_SET[1] / v_lb - 1)
+    q_now = math.sqrt(L_TR_NOW / c_p) / r_p
+    put("Cprop" + nm, c_p * 1e9, "%.1f"); put("Rprop" + nm, r_p, "%.1f"); put("TauProp" + nm, tau_p * 1e9, "%.1f")
+    put("EripProp" + nm, e_p * 1e3, "%.0f"); put("MargProp" + nm, m_p, "%.1f"); put("MargLbProp" + nm, m_lb, "%.1f")
+    put("IcmdMaxProp" + nm, icmd_max(CODE_SET[1], e_rip=e_p), "%.1f")
+    prop_rows.append(r"%.1f nF, %.1f $\Omega$ & %.1f & %.0f & %.0f & %.3f / %.1f & %.3f / %.1f & %.2f & %.2f \\"
+                     % (c_p * 1e9, r_p, tau_p * 1e9, e_p * 1e3, r_p * 1.01 * I_VD_NEW_MAX * 1e3, v_p, m_p, v_lb,
+                        m_lb, q_now, 0.15 * r_p))
+put("PropRows", "\n".join(prop_rows))
+# bound: no filter capacitor at all (VDRAIN = bus less the DC offset), as on TI's EVM
+V_NOC = V_FET + DV_CU
+put("VneedNoC", V_NOC, "%.3f"); put("MargNoC", 100 * (CODE_SET[1] / V_NOC - 1), "%.1f")
+TAU_P = TAU_ALLOW                                   # for the figure: the largest tau that keeps the 0.5 V code
 
 # =====================================================================================================================
 sec("8  logic pins and SPI")
@@ -722,14 +923,17 @@ fig.tight_layout(); fig.savefig(os.path.join(FIG, "02_vm.png"), dpi=150); plt.cl
 
 fig, ax = plt.subplots(figsize=(8, 4.2))
 f = np.logspace(3, 7, 400)
-for tau, lab, st in ((TAU60, "now: 22 ohm, 2.2 uF (0.62 uF at 60 V)", "r-"), (TAU_REV, "review: 10 ohm, 47 nF", "b--"),
-                     (TAU_NEW, "proposed: 1 ohm, 47 nF C0G", "g-")):
+for tau, lab, st in ((TAU60, "85cb311: 22 ohm, 2.2 uF (0.62 uF at 60 V)", "r-"), (TAU_REV, "review: 10 ohm, 47 nF", "b--"),
+                     (TAU_PREV, "previous: 1 ohm, 47 nF C0G", "g--"),
+                     (TAU_NEW, "fitted: 1.8 ohm, 2.2 nF C0G", "g-"),
+                     (TAU_P, "largest tau that keeps the 0.5 V code: %.1f ns" % (TAU_P * 1e9), "m-.")):
     ax.loglog(f, [err(tau, x) for x in f], st, label=lab)
 ax.axhline(0.5 * ERR_BUDGET, color="k", ls=":", lw=0.8); ax.text(1.2e3, 0.5 * ERR_BUDGET * 1.1, "ripple share of the error budget", fontsize=7)
 ax.axhline(0.45, color="k", ls="--", lw=0.8); ax.text(1.2e3, 0.49, "0.45 V: minimum trip of the 0.5 V code", fontsize=7)
 for x in (F_PWM, F_RIP_HI):
     ax.axvline(x, color="0.5", lw=0.6)
-ax.set_xlabel("bus ripple frequency (Hz)"); ax.set_ylabel("VDRAIN error (V), 1.7 V ripple amplitude")
+ax.set_xlabel("bus ripple frequency (Hz)")
+ax.set_ylabel("VDRAIN error (V), %.2f V ripple amplitude" % A_RIP)
 ax.set_ylim(1e-3, 3); ax.grid(alpha=0.3, which="both"); ax.legend(fontsize=7, loc="lower right")
 fig.tight_layout(); fig.savefig(os.path.join(FIG, "02_vdrain.png"), dpi=150); plt.close(fig)
 

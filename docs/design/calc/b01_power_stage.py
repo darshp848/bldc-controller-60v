@@ -186,7 +186,43 @@ C_PARTS = 2.0                           # ASSUMED J/K, parts on the board (conne
 A_STAGE = 30e-3 * 18e-3                 # ASSUMED node-1 area: x 135-165 mm, y 109.5-127.5 mm (BOARD outline of FETs)
 D_LR = (0.5, 0.9)                       # active-switch conduction fraction at locked rotor (see note)
 R_CU_PHASE = 0.25e-3                    # STUDY docs/simulation.md section 6, per phase, 20 C
-P_REG, P_CAPS = 0.5, 0.1                # ASSUMED, blocks 05/06 and 03
+P_CAPS = 0.1                            # ASSUMED, block 03
+P_REG_OLD = 0.5                         # the ASSUMED regulator allocation used until 13 Dec 2026, for the record
+# Regulator heat, CALC from the supply blocks' own loss numbers (review findings S2/P5, 13 Dec 2026; was P_REG_OLD).
+# Read from their outputs; build.sh runs block 01 before 05 and 06, so rerun block 01 after a change there.
+#   U1 LM5017 + L1, block 05 at its worst load (DRV8353 VM maximum, highest switching frequency):
+#     \bkPicff + \bkPlff at 48 V, \bkPicsx + \bkPlsx at 60 V (mW, 05_numbers.tex)
+#   U2 5 V buck, block 06 at its design load, from TI's efficiency curve (inductor included): \rlPdes (mW)
+#   U3 3.3 V LDO, block 06: \rlPUthree = (V5,hi - V3,lo)(I3 + I_gnd) (W)
+#   P_reg(V) = P_U1+L1(V) + P_U2 + P_U3. U2 and U3 run from the +16V rail and +5V, so they do not depend on the bus.
+#   Between 48 and 60 V P_U1+L1 is interpolated; below 48 V the 48 V value is kept. U1's loss rises with its input
+#   voltage (block 05 gives more at 60 V than at 48 V), so the 48 V value overstates it at 42 V.
+# All of it is heat on node 2 of the board model (U1, U2, U3 sit outside the power stage).
+
+
+def _macros(fn):
+    with open(os.path.join(OUT, fn), encoding="utf-8") as f:
+        return dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^{}]*)\}", f.read()))
+
+
+_B5, _B6 = _macros("05_numbers.tex"), _macros("06_numbers.tex")
+P_U1 = {48.0: (float(_B5["bkPicff"]) + float(_B5["bkPlff"])) * 1e-3,
+        60.0: (float(_B5["bkPicsx"]) + float(_B5["bkPlsx"])) * 1e-3}
+P_U2 = float(_B6["rlPdes"]) * 1e-3
+P_U3 = float(_B6["rlPUthree"])
+
+
+REG_OLD = False                         # True only to rerun the steady state with P_REG_OLD (section 8)
+
+
+def p_reg(v):
+    """Heat of U1 + L1, U2 and U3 at bus voltage v (W)."""
+    if REG_OLD:
+        return P_REG_OLD
+    w = min(1.0, max(0.0, (v - 48.0) / 12.0))
+    return (1 - w) * P_U1[48.0] + w * P_U1[60.0] + P_U2 + P_U3
+
+
 L_LOOP = (2.0e-9, 3.0e-9)               # STUDY docs/simulation.md, phase B and A estimates
 
 # =====================================================================================================================
@@ -489,15 +525,17 @@ def gate_power(v, c="typ"):
 
 
 def nonfet_run(irms, v=None, c="typ"):
+    v = V_MAX if v is None else v
     sh = 2 * 0.5 * irms ** 2 * R_SHUNT
     cu = 3 * irms ** 2 * R_CU_PHASE * (1 + ALPHA_CU * 80)
-    return sh, cu, gate_power(V_MAX if v is None else v, c), P_REG, P_CAPS
+    return sh, cu, gate_power(v, c), p_reg(v), P_CAPS
 
 
 def nonfet_lr(i, d, v=None, c="typ"):
+    v = V_MAX if v is None else v
     sh = 2 * d * (i / 2) ** 2 * R_SHUNT          # loaded leg = phase B (no shunt), A and C return I/2
     cu = 1.5 * i ** 2 * R_CU_PHASE * (1 + ALPHA_CU * 80)
-    return sh, cu, gate_power(V_MAX if v is None else v, c), P_REG, P_CAPS
+    return sh, cu, gate_power(v, c), p_reg(v), P_CAPS
 
 
 POINTS = []   # (key, label, kind, current, d)
@@ -563,7 +601,18 @@ put("PgateSixty", gate_power(V_MAX), "%.2f"); put("PgateMaxSixty", gate_power(V_
 put("PgateOld", 6 * QG[0] * 12.0 * F_PWM, "%.2f"); put("VmGate", VM_GATE, "%.0f")
 put("IvmTyp", I_VM_DRV[0] * 1e3, "%.1f"); put("IvmMax", I_VM_DRV[1] * 1e3, "%.0f")
 put("Icp", 3 * QG[0] * F_PWM * 1e3, "%.2f")
-put("Preg", P_REG, "%.1f"); put("Pcaps", P_CAPS, "%.1f")
+put("Pcaps", P_CAPS, "%.1f")
+put("PregOld", P_REG_OLD, "%.1f", "W, ASSUMED until 13 Dec 2026")
+put("PicFortyEight", float(_B5["bkPicff"]), "%.0f", "mW, U1 at 48 V (block 05 bkPicff)")
+put("PicSixty", float(_B5["bkPicsx"]), "%.0f", "mW, U1 at 60 V (block 05 bkPicsx)")
+put("PlFortyEight", float(_B5["bkPlff"]), "%.0f", "mW, L1 at 48 V (block 05 bkPlff)")
+put("PlSixty", float(_B5["bkPlsx"]), "%.0f", "mW, L1 at 60 V (block 05 bkPlsx)")
+put("PuOneFortyEight", P_U1[48.0] * 1e3, "%.0f", "mW, U1 + L1 at 48 V")
+put("PuOneSixty", P_U1[60.0] * 1e3, "%.0f", "mW, U1 + L1 at 60 V")
+put("PuTwo", P_U2 * 1e3, "%.0f", "mW, U2 at its design load (block 06 rlPdes)")
+put("PuThree", P_U3 * 1e3, "%.0f", "mW, U3 (block 06 rlPUthree)")
+put("PregFortyEight", p_reg(48.0), "%.2f", "W, U1 + L1 + U2 + U3 at 48 V")
+put("PregSixty", p_reg(60.0), "%.2f", "W, at 60 V")
 put("PoneFortyEightCond", r["fets"]["hot"][0], "%.2f"); put("PoneFortyEightSw", r["fets"]["hot"][1], "%.2f")
 put("PoneFortyEightDead", r["fets"]["hot"][2], "%.2f")
 put("PoneFortyEightSwShare", 100 * r["fets"]["hot"][1] / r["hot"], "%.0f")
@@ -883,8 +932,8 @@ for d, dn in ((0.5, "Half"), (0.9, "Nine")):
         put("PhotF" + fn_ + dn, d * 80 ** 2 * rds(10, 80, TJ_LIM) + fk * e_tot(V_MAX, 80.0, "typ"), "%.1f")
 # plot: Tj and TH1 copper over time for P3 80 A d 0.5 and 0.9, 60 V, both sheets, from 40 C
 fig, ax = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
-for a, sheet, title in ((ax[0], "built", "as built (no vias in the drain tabs)"),
-                        (ax[1], "vias", "with a via-in-pad array")):
+for a, sheet, title in ((ax[0], "built", "as built at the first issue (no vias in the drain tabs)"),
+                        (ax[1], "vias", "with the via-in-pad arrays (the board now)")):
     for d, ls in ((0.5, "-"), (0.9, "--")):
         t, Tj, Tth = transient(lr_powers(80.0, V_MAX, d), sheet, T_AMB, t_end=2.0, dt=4e-3)
         a.plot(t, Tj[2], ls, color="tab:red", label="Q3 junction (hard-switched), d = %.1f" % d)
@@ -1062,31 +1111,65 @@ put("RoutRthreeFortyEight", min(need[(V_NOM, I)] for I, _ in MAB_PTS), "%.1f")
 tf20, _ = board_sim(20.0, V_NOM, None, T_AMB_TEST, stop_th=T_OFF, t_end=900)
 put("TfreeTwenty", tf20, "%.0f")
 # steady state at 20 A, 40 C
+RO_TH = {}
 for v, vn in ((V_NOM, "FortyEight"), (V_MAX, "Sixty")):
     ro_tj = bisect_rout(lambda r: steady(20.0, v, r, T_AMB)[2] <= TJ_LIM, 0.01, 100)
     ro_th = bisect_rout(lambda r: steady(20.0, v, r, T_AMB)[0] < T_OFF, 0.01, 100)
+    RO_TH[v] = ro_th
     s = steady(20.0, v, ro_tj, T_AMB)
     put("RoutSsTj" + vn, ro_tj, "%.2f"); put("RoutSsTh" + vn, ro_th, "%.2f")
     put("SsPower" + vn, s[3], "%.1f"); put("SsTone" + vn, s[0], "%.0f"); put("SsPfet" + vn, s[4], "%.2f")
 # the same steady state with the free-air path alone
 s_free = steady(20.0, V_NOM, 1e6, T_AMB)
 put("SsFreeTone", s_free[0], "%.0f")
-# continuous current with TH1 < 100 C at 40 C for a set of R_out
-ROUTS = [None, 10.0, 5.0, 2.0, 1.0]
-rows = []
-for ro in ROUTS:
-    def ok(I, ro=ro):
-        return steady(I, V_NOM, ro if ro else 1e6, T_AMB)[0] < T_OFF
-    lo_, hi_ = 0.5, 60.0
+# continuous current with TH1 < 100 C at 40 C for a set of R_out (0 if the fixed losses alone reach 100 C)
+def cont_current(ro):
+    if steady(0.0, V_NOM, ro if ro else 1e6, T_AMB)[0] >= T_OFF:
+        return 0.0
+    lo_, hi_ = 0.0, 60.0
     for _ in range(25):
         mid = (lo_ + hi_) / 2
-        if ok(mid):
+        if steady(mid, V_NOM, ro if ro else 1e6, T_AMB)[0] < T_OFF:
             lo_ = mid
         else:
             hi_ = mid
-    rows.append((ro, lo_))
-    print("  continuous at 40 C, 48 V, TH1 < 100 C, R_out %s: %.1f A rms" % (ro, lo_))
-put_raw("TabCont", " \\\\\n".join("%s & %.1f" % ("free air only" if ro is None else "%.0f K/W" % ro, I) for ro, I in rows) + " \\\\")
+    return lo_
+
+
+ROUTS = [None, 10.0, 5.0, 2.0, 1.0]
+CONT = {}
+for ro in ROUTS:
+    CONT[ro] = cont_current(ro)
+    print("  continuous at 40 C, 48 V, TH1 < 100 C, R_out %s: %.1f A rms" % (ro, CONT[ro]))
+put_raw("TabCont", " \\\\\n".join("%s & %s" % ("free air only" if ro is None else "%.0f K/W" % ro,
+                                              "%.1f" % CONT[ro] if CONT[ro] > 0 else "0 (see text)")
+                                  for ro in ROUTS) + " \\\\")
+for ro, nm in ((None, "Free"), (10.0, "Ten"), (5.0, "Five"), (2.0, "Two"), (1.0, "One")):
+    put("Cont" + nm, CONT[ro], "%.1f", "A rms continuous, 48 V, 40 C, TH1 < 100 C")
+# no phase current: the fixed losses (gate drive, regulators, capacitors, FET output charge) and where node 1 settles
+put("PfixedFortyEight", sum(nonfet_run(0.0, V_NOM)), "%.2f", "W, gate drive + regulators + capacitors, 48 V")
+put("SsZeroFreeTone", steady(0.0, V_NOM, 1e6, T_AMB)[0], "%.1f", "C, 48 V, no phase current, free air")
+put("SsZeroFreeToneTest", steady(0.0, V_NOM, 1e6, T_AMB_TEST)[0], "%.0f", "C, the same from 25 C air")
+put("PfixedFetsFortyEight", 6 * sum(p_run_fet(0.0, V_NOM, TJ_LIM)), "%.2f",
+    "W, six FETs at no current (output-charge and dead-time terms), 48 V")
+
+# For the record: the same results with the regulator allocation used until 13 Dec 2026 (P_REG_OLD).
+REG_OLD = True
+for v, vn in ((V_NOM, "FortyEight"), (V_MAX, "Sixty")):
+    put("RoutSsThOld" + vn, bisect_rout(lambda r: steady(20.0, v, r, T_AMB)[0] < T_OFF, 0.01, 100), "%.2f",
+        "K/W with the old 0.5 W")
+    put("RoutSsTjOld" + vn, bisect_rout(lambda r: steady(20.0, v, r, T_AMB)[2] <= TJ_LIM, 0.01, 100), "%.2f")
+    put("PoneBoardOld" + vn, loss_row(POINTS[0], v)["board"], "%.1f", "W, P1 board loss, Table A basis")
+put("RoutRthreeOld", min(bisect_rout(lambda r: board_sim(I, V_MAB_TEST, r, T_AMB_TEST, stop_th=T_OFF,
+                                                         t_end=tm + 1)[0] >= tm, 0.05, 200) for I, tm in MAB_PTS),
+    "%.1f")
+put("RoutRthreeFortyEightOld", min(bisect_rout(lambda r: board_sim(I, V_NOM, r, T_AMB_TEST, stop_th=T_OFF,
+                                                                   t_end=tm + 1)[0] >= tm, 0.05, 200)
+                                   for I, tm in MAB_PTS), "%.1f")
+for ro, nm in ((None, "Free"), (10.0, "Ten"), (5.0, "Five")):
+    put("Cont" + nm + "Old", cont_current(ro), "%.1f")
+put("SsZeroFreeToneOld", steady(0.0, V_NOM, 1e6, T_AMB)[0], "%.1f")
+REG_OLD = False
 # derating curves: current vs time to TH1 = 100 C, from 25 C, 48 V
 fig, ax = plt.subplots(figsize=(7.2, 4.4))
 cur = np.array([12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 33, 36, 40, 45, 50, 55, 60, 70, 80])
@@ -1174,6 +1257,36 @@ for lab, w, t_c in NECKS:
 put_raw("TabNeck", "\n".join(rows))
 put("NeckEq", (3.2e-3) ** 2 / (math.pi ** 2 * K_CU / RHO_C_CU) * 1e3, "%.0f", "ms, neck thermal time constant")
 
+# Known layout limitation: phase A low-side copper (Q2 -> RS1) is worse than phase C's (Q6 -> RS3).
+# STUDY: DC copper solve of the board at c8ca438 (review check of 13 Dec 2026, finding P3): every layer on a 0.025 mm
+# grid, sheet resistance rho20 / 70 um, via barrels 20 um wall, saved zone fills; source = FET pins 1-3, sink = shunt
+# pad 1, 20 C. The two values bracket how the current enters the pins (all pins at one potential / injected evenly).
+# Geometry behind it (same check): source pad to shunt pad 5.92 mm on A, 4.75 mm on C; A has 6 transfer vias, C 4.
+R_LS_A = (0.299e-3, 0.328e-3)           # ohm, Q2 pins 1-3 -> RS1 pad 1
+R_LS_C = (0.182e-3, 0.218e-3)           # ohm, Q6 pins 1-3 -> RS3 pad 1
+LS_DIST_A, LS_DIST_C = 5.92, 4.75       # mm, source pad to shunt pad (same check)
+K_CU100 = 1 + ALPHA_CU * (100 - 20)     # copper at 100 C
+put("LsDistA", LS_DIST_A, "%.2f"); put("LsDistC", LS_DIST_C, "%.2f")
+put("RlsALo", R_LS_A[0] * 1e3, "%.3f"); put("RlsAHi", R_LS_A[1] * 1e3, "%.3f")
+put("RlsCLo", R_LS_C[0] * 1e3, "%.3f"); put("RlsCHi", R_LS_C[1] * 1e3, "%.3f")
+put("RlsRatioLo", min(a / c for a, c in zip(R_LS_A, R_LS_C)), "%.2f")
+put("RlsRatioHi", max(a / c for a, c in zip(R_LS_A, R_LS_C)), "%.2f")
+put("KcuHundred", K_CU100, "%.4f")
+# P = I^2 R k100 with the whole current on the path all the time (an upper bound: in running the low side conducts
+# only part of each period); the higher (uniform-injection) resistance of each bracket
+for I, nm in ((I_CONT, "Twenty"), (40.0, "Forty")):
+    pa, pc = I ** 2 * R_LS_A[1] * K_CU100, I ** 2 * R_LS_C[1] * K_CU100
+    put("PlsA" + nm, pa, "%.3f", "W, Q2 -> RS1 copper at %g A, 100 C" % I)
+    put("PlsC" + nm, pc, "%.3f", "W, Q6 -> RS3 copper")
+    put("PlsDiff" + nm, pa - pc, "%.2f", "W, phase A minus phase C")
+put("ElsDiffForty", 2.0 * 40.0 ** 2 * (R_LS_A[1] - R_LS_C[1]) * K_CU100, "%.2f", "J over a 2 s, 40 A event")
+# steady-state effect on node 1 at the R_out that holds TH1 under 100 C at 60 V: dT1/dP1 of the linear 2-node network
+dT1dP1 = 1 / (G1a + 1 / RO_TH[V_MAX] + G12 * G2a / (G12 + G2a))
+put("DtOneDpOne", dT1dP1, "%.2f", "K/W, node 1 per watt into node 1")
+put("DtLsDiffTwenty", (I_CONT ** 2 * (R_LS_A[1] - R_LS_C[1]) * K_CU100) * dT1dP1, "%.2f", "K on node 1 at 20 A")
+put("LsShareTwenty", 100 * I_CONT ** 2 * (R_LS_A[1] - R_LS_C[1]) * K_CU100 / LOSS[("A", "Pone", V_MAX)]["board"],
+    "%.1f", "% of the P1 board loss at 60 V")
+
 # =====================================================================================================================
 # 11. Snubbers
 # =====================================================================================================================
@@ -1234,6 +1347,12 @@ put("NeckLsEighty", rho_hot * (RD["I_pk_amp_if_amp"] / (ls_rows[0][1] * 1e-3 * t
     / (8 * K_CU), "%.0f")
 put("NeckLsHundredThirteen", rho_hot * (RD["I_pk_amp_if_rms"] / (ls_rows[0][1] * 1e-3 * t_ls)) ** 2
     * (ls_rows[0][1] * 1e-3) ** 2 / (8 * K_CU), "%.0f")
+# the same short-neck rise at the derated peak, the 2 s limits with the via arrays (lowest and highest case)
+put("NeckIlimLo", rho_hot * (min(ILIM[("vias", d, v)] for d in D_LR for v in (V_NOM, V_MAX)) / t_ls) ** 2
+    / (8 * K_CU), "%.1f", "K at the lowest 2 s limit")
+put("NeckIlimHi", rho_hot * (max(ILIM[("vias", d, v)] for d in D_LR for v in (V_NOM, V_MAX)) / t_ls) ** 2
+    / (8 * K_CU), "%.1f", "K at the highest 2 s limit")
+put("NeckTwenty", rho_hot * (I_CONT / t_ls) ** 2 / (8 * K_CU), "%.1f", "K at 20 A, 70 um")
 # the same necks on the 35 um inner copper of the first issue, for the record (O5)
 put("NeckLsEightyOld", rho_hot * (RD["I_pk_amp_if_amp"] / (35e-6)) ** 2 / (8 * K_CU), "%.0f")
 put("NeckLsHundredThirteenOld", rho_hot * (RD["I_pk_amp_if_rms"] / (35e-6)) ** 2 / (8 * K_CU), "%.0f")

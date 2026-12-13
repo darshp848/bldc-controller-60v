@@ -55,7 +55,7 @@ def placement():
         mv(c, x + 2.75, 122.71, 0, "B")
     # phase B: J11's lug pad sits close below the tab, so R31 goes to the east half of the tab and C27 stands
     # between the J11 and J12 lugs
-    mv("R31", 152.4, 121.15, 270, "B")
+    mv("R31", 152.45, 121.15, 270, "B")   # pad 1 clear of the tab via at (151.55, 120.5): no 0.06 mm sliver joint
     mv("C27", 152.9, 125.0, 270, "B")
     # FET temperature NTC under the phase A low-side source copper
     mv("TH1", 144.9, 120.8, 90, "B")
@@ -76,8 +76,8 @@ def placement():
     mv("C45", 142.0, 91.2, 0, "F")       # VGLS, pin 40
     mv("C44", 138.3, 97.05, 180, "B")    # VCP/VBUS, pins 5/4 through vias
     mv("C41", 138.9, 95.3, 270, "B")     # VM 100 nF, pin 3 through a via (pad 1 +12V on top)
-    mv("R82", 138.45, 99.9, 180, "B")    # VDRAIN slew filter: 22 ohm from VBUS (pad 1 east) ...
-    mv("C76", 135.65, 100.35, 90, "B")   # ... and 2.2 uF to GND (VDRAIN pad 1 south)
+    mv("R82", 138.45, 99.9, 180, "B")    # VDRAIN filter: 1 ohm from VBUS (pad 1 east) ...
+    mv("C76", 135.65, 100.35, 90, "B")   # ... and 47 nF to GND (VDRAIN pad 1 south); values in tools/design.py
     # VM bulk C40 / C77 / C78 (three 1206, block 02) are placed in r_pwr.place
     # MCU support on the bottom side under/around U5 (MD80 keeps its MCU caps there too)
     mv("Y1", 155.0, 94.0, 90, "B")       # 8 MHz crystal under HSE pins 5/6
@@ -214,6 +214,18 @@ def power_stage():
     # ---- B.Cu: VBUS strip under the second capacitor row and to the J2 VBUS pins
     B.zone("VBUS", "B.Cu", [(125.5, 107.85), (171.5, 107.85), (171.5, 109.95), (125.5, 109.95)],
            priority=3, thermal=False, name="VBUS_B")
+    # D5 at J2 (review 13 Dec 2026, F3a): J2 is masked from the coating, and inside its courtyard the VBUS pours sat
+    # 0.2 mm from the GND fills. A clearance rule cannot single out this stretch (each pour is one object), so these
+    # pour-only keep-outs (tracks and vias allowed) hold the GND fill 0.62 mm off the VBUS_FA / VBUS_B outlines there.
+    # The north strips reach y 108.56, into the VBUS outlines: J2's GND pins (y 107.0) stick into them, the 0.6 mm
+    # rule moats the VBUS fill off those pins to y 108.54, and without the keep-out the GND fill filled that moat
+    # and sat 0.2 mm from VBUS again. The pins still reach the GND fill north of the strip and the inner planes.
+    B.keepout("F.Cu", [(126.58, 107.28), (132.91, 107.28), (132.91, 108.56), (127.2, 108.56), (127.2, 111.8),
+                       (130.0, 111.8), (132.5, 112.6), (132.91, 112.6), (132.91, 113.22), (132.3, 113.22),
+                       (129.9, 112.42), (126.58, 112.42)], tracks=False, vias=False, pours=True)
+    for y0, y1 in ((107.23, 108.56), (109.95, 110.57)):
+        B.keepout("B.Cu", [(126.21, y0), (132.84, y0), (132.84, y1), (126.21, y1)], tracks=False, vias=False,
+                  pours=True)
     # ---- via arrays (0.8/0.4): VBUS F <-> In4 <-> B, phase F <-> In4, ground ends -> In1
     V8 = dict(d=0.8, drill=0.4)
     # VBUS row under the HS tabs; gaps left at x 140.3-148.6, 152.4-155 and 157.6-159.6 for the gate lanes

@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "hardware/better-md80.kicad_sch")
-		(date "2026-12-12T22:30:22")
+		(date "2026-12-13T15:20:53")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -11,7 +11,7 @@
 			(title_block
 				(title "better-md80 - 60 V MD80-compatible motor controller")
 				(company "better-md80")
-				(rev "A")
+				(rev "C")
 				(date "2026-09-28")
 				(source "better-md80.kicad_sch")
 				(comment
@@ -59,7 +59,7 @@
 			(title_block
 				(title "Power input, protection, bulk capacitance")
 				(company "better-md80")
-				(rev "A")
+				(rev "C")
 				(date "2026-12-12")
 				(source "power_input.kicad_sch")
 				(comment
@@ -107,7 +107,7 @@
 			(title_block
 				(title "Auxiliary supplies: 60V->16V->5V->3.3V")
 				(company "better-md80")
-				(rev "A")
+				(rev "C")
 				(date "2026-12-12")
 				(source "regulators.kicad_sch")
 				(comment
@@ -155,7 +155,7 @@
 			(title_block
 				(title "Three-phase bridge, shunts, motor pads")
 				(company "better-md80")
-				(rev "A")
+				(rev "C")
 				(date "2026-12-12")
 				(source "power_stage.kicad_sch")
 				(comment
@@ -203,7 +203,7 @@
 			(title_block
 				(title "DRV8353S gate driver and current-sense amplifiers")
 				(company "better-md80")
-				(rev "A")
+				(rev "C")
 				(date "2026-12-12")
 				(source "gate_driver.kicad_sch")
 				(comment
@@ -251,7 +251,7 @@
 			(title_block
 				(title "STM32G491 MCU, clock, debug, status LEDs")
 				(company "better-md80")
-				(rev "A")
+				(rev "C")
 				(date "2026-12-12")
 				(source "mcu.kicad_sch")
 				(comment
@@ -299,7 +299,7 @@
 			(title_block
 				(title "CAN-FD, onboard encoder, AUX encoder ports, motor thermistor")
 				(company "better-md80")
-				(rev "A")
+				(rev "C")
 				(date "2026-12-12")
 				(source "comms_sensors.kicad_sch")
 				(comment
@@ -6660,7 +6660,7 @@
 				(field
 					(name "MPN") "Murata GRM188R72A104KA35D")
 				(field
-					(name "Note") "VBUS HF bypass at U1's input")
+					(name "Note") "VBUS HF bypass on the bottom beside C6, near the bus input J1 / D1 (block 05). U1's input capacitor is C2")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -6680,7 +6680,7 @@
 			)
 			(property
 				(name "Note")
-				(value "VBUS HF bypass at U1's input")
+				(value "VBUS HF bypass on the bottom beside C6, near the bus input J1 / D1 (block 05). U1's input capacitor is C2")
 			)
 			(property
 				(name "Sheetname")
@@ -7038,7 +7038,7 @@
 				(field
 					(name "MPN") "Murata GRM1555C1H471JA01D")
 				(field
-					(name "Note") "CSA output filter at U5 pin 8, behind R43 (block 04 SOx filter)")
+					(name "Note") "CSA output filter at U5 pin 8 (2.34 mm, pad to pin centre), behind R43 (block 04 SOx filter)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -7058,7 +7058,7 @@
 			)
 			(property
 				(name "Note")
-				(value "CSA output filter at U5 pin 8, behind R43 (block 04 SOx filter)")
+				(value "CSA output filter at U5 pin 8 (2.34 mm, pad to pin centre), behind R43 (block 04 SOx filter)")
 			)
 			(property
 				(name "Sheetname")
@@ -7104,7 +7104,7 @@
 				(field
 					(name "MPN") "Murata GRM1555C1H471JA01D")
 				(field
-					(name "Note") "At U5 pin 9, behind R44 (block 04)")
+					(name "Note") "At U5 pin 9 (4.97 mm), behind R44 (block 04)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -7124,7 +7124,7 @@
 			)
 			(property
 				(name "Note")
-				(value "At U5 pin 9, behind R44 (block 04)")
+				(value "At U5 pin 9 (4.97 mm), behind R44 (block 04)")
 			)
 			(property
 				(name "Sheetname")
@@ -7170,7 +7170,7 @@
 				(field
 					(name "MPN") "Murata GRM1555C1H471JA01D")
 				(field
-					(name "Note") "At U5 pin 10, behind R45 (block 04)")
+					(name "Note") "At U5 pin 10 (3.88 mm), behind R45 (block 04); move closer on the next layout pass")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -7190,7 +7190,7 @@
 			)
 			(property
 				(name "Note")
-				(value "At U5 pin 10, behind R45 (block 04)")
+				(value "At U5 pin 10 (3.88 mm), behind R45 (block 04); move closer on the next layout pass")
 			)
 			(property
 				(name "Sheetname")
@@ -7229,14 +7229,14 @@
 		)
 		(comp
 			(ref "C76")
-			(value "47n 100V")
+			(value "2.2n 100V")
 			(footprint "Capacitor_SMD:C_1206_3216Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Murata GRM3195C2A473JA01D")
+					(name "MPN") "KEMET C1206C222J1GACTU")
 				(field
-					(name "Note") "Block 02 VDRAIN: C0G")
+					(name "Note") "Block 02 VDRAIN: C0G; owner 13 Dec 2026, was 47 nF")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -7252,11 +7252,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Murata GRM3195C2A473JA01D")
+				(value "KEMET C1206C222J1GACTU")
 			)
 			(property
 				(name "Note")
-				(value "Block 02 VDRAIN: C0G")
+				(value "Block 02 VDRAIN: C0G; owner 13 Dec 2026, was 47 nF")
 			)
 			(property
 				(name "Sheetname")
@@ -7811,14 +7811,14 @@
 		)
 		(comp
 			(ref "R82")
-			(value "1")
+			(value "1.8")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(description "Resistor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Rohm ESR03EZPF1R00")
+					(name "MPN") "Rohm ESR03EZPF1R80")
 				(field
-					(name "Note") "Block 02 VDRAIN: tau 47 ns with C76")
+					(name "Note") "Block 02 VDRAIN: tau about 4 ns with C76 (needs <= 8.4 ns to track bus ripple); owner 13 Dec 2026, was 1 ohm / 47 nF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -7834,11 +7834,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Rohm ESR03EZPF1R00")
+				(value "Rohm ESR03EZPF1R80")
 			)
 			(property
 				(name "Note")
-				(value "Block 02 VDRAIN: tau 47 ns with C76")
+				(value "Block 02 VDRAIN: tau about 4 ns with C76 (needs <= 8.4 ns to track bus ripple); owner 13 Dec 2026, was 1 ohm / 47 nF")
 			)
 			(property
 				(name "Sheetname")
@@ -7879,7 +7879,7 @@
 			(ref "U4")
 			(value "DRV8353FSRTAR")
 			(footprint "Package_DFN_QFN:Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm")
-			(datasheet "https://www.ti.com/lit/ds/symlink/drv8353.pdf")
+			(datasheet "https://www.ti.com/lit/ds/symlink/drv8353f.pdf")
 			(description "100V three-phase smart gate driver, 3 CSAs, SPI, WQFN-40 6x6 (RTA)")
 			(fields
 				(field
@@ -7889,7 +7889,7 @@
 				(field
 					(name "Footprint") "Package_DFN_QFN:Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm")
 				(field
-					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/drv8353.pdf")
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/drv8353f.pdf")
 				(field
 					(name "Description") "100V three-phase smart gate driver, 3 CSAs, SPI, WQFN-40 6x6 (RTA)")
 			)
@@ -9763,7 +9763,7 @@
 				(field
 					(name "MPN") "Murata GRM155R71C104KA88J")
 				(field
-					(name "Note") "Block 08: TPS2552 IN bypass, >= 0.1 uF at the pins")
+					(name "Note") "Block 08: TPS2552 IN bypass at the pins, 100 nF nominal (TI asks 0.1 uF); about 70 nF effective at 5.17 V worst")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -9783,7 +9783,7 @@
 			)
 			(property
 				(name "Note")
-				(value "Block 08: TPS2552 IN bypass, >= 0.1 uF at the pins")
+				(value "Block 08: TPS2552 IN bypass at the pins, 100 nF nominal (TI asks 0.1 uF); about 70 nF effective at 5.17 V worst")
 			)
 			(property
 				(name "Sheetname")
@@ -13020,7 +13020,7 @@
 			(lib "better_md80")
 			(part "DRV8353SRTA")
 			(description "100V three-phase smart gate driver, 3 CSAs, SPI, WQFN-40 6x6 (RTA)")
-			(docs "https://www.ti.com/lit/ds/symlink/drv8353.pdf")
+			(docs "https://www.ti.com/lit/ds/symlink/drv8353f.pdf")
 			(fields
 				(field
 					(name "Reference") "U")
@@ -13029,7 +13029,7 @@
 				(field
 					(name "Footprint") "Package_DFN_QFN:Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm")
 				(field
-					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/drv8353.pdf")
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/drv8353f.pdf")
 				(field
 					(name "Description") "100V three-phase smart gate driver, 3 CSAs, SPI, WQFN-40 6x6 (RTA)")
 			)

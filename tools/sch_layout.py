@@ -224,7 +224,8 @@ def regulators(L):
     L.PWR((320.04, rail), net="+3V3A")
     L.P("#FLG05", 322.58, rail)
     L.T(245.11, 184.15, "+3V3A feeds VDDA / VREF+, the DRV8353 VREF and the thermistor dividers.")
-    L.T(245.11, 187.96, "R13 + C1 damp the FB1 / capacitor resonance (Q 9.2 -> 1.3). Block 06 sec. 10-13.")
+    L.T(245.11, 187.96, "R13 + C1 damp the FB1 / capacitor resonance (Q 9.2; peak Zout 11.1 -> 1.3 ohm). "
+                        "Block 06 sec. 10-13.")
 
 
 def power_stage(L):

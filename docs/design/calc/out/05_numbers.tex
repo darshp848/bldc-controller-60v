@@ -69,6 +69,7 @@
 \newcommand{\bkfmaxnewoneseventyeight}{1204}
 \newcommand{\bkRonNew}{130}
 \newcommand{\bkilimmargin}{95}
+\newcommand{\bkRfiveTol}{1}
 \newcommand{\bkVMreq}{15.0}
 \newcommand{\bkVMceil}{16.0}
 \newcommand{\bkRsixNew}{576}
@@ -273,6 +274,13 @@
 \newcommand{\bkcapratioR}{0.05}
 \newcommand{\bkRatingpctR}{67}
 \newcommand{\bkCfdcR}{1.3}
+\newcommand{\bkKtvsmin}{0.75}
+\newcommand{\bktontvsRx}{100.7}
+\newcommand{\bktonsixtyRlo}{179}
+\newcommand{\bktontvsRlo}{99.7}
+\newcommand{\bktontvsshort}{0.3}
+\newcommand{\bkRonNeedTvs}{130.37}
+\newcommand{\bktonsixtymarg}{79}
 \newcommand{\bkdfbsixteeneq}{24.6}
 \newcommand{\bkdfbsixteentyp}{30.4}
 \newcommand{\bkdfbsixteenmin}{19.2}
@@ -359,6 +367,7 @@
 \newcommand{\bkCfive}{0.48}
 \newcommand{\bkChundred}{25}
 \newcommand{\bkCin}{0.53}
+\newcommand{\bkCinnow}{0.51}
 \newcommand{\bkCthreeeff}{0.68}
 \newcommand{\bkCtenRatingPct}{48}
 \newcommand{\bkIfallratio}{0.9}
@@ -417,7 +426,16 @@
 \newcommand{\bkRp}{45.9}
 \newcommand{\bkImaxCOT}{0.604}
 \newcommand{\bkImaxCOTToday}{-0.006}
-\newcommand{\bkCsim}{15.4}
+\newcommand{\bksimCten}{6.52}
+\newcommand{\bksimCeleven}{0.66}
+\newcommand{\bksimCtwelve}{4.12}
+\newcommand{\bksimCforty}{16.26}
+\newcommand{\bkCVMsixteen}{5.42}
+\newcommand{\bkCsim}{27.6}
+\newcommand{\bkCsimold}{15.4}
+\newcommand{\bkCsimhi}{41.5}
+\newcommand{\bksrBoldworst}{1.22 ms}
+\newcommand{\bksrBoldtyp}{0.42 ms}
 \newcommand{\bkLalt}{82}
 \newcommand{\bkLtest}{68}
 \newcommand{\bksuAonworst}{2.9}
@@ -427,31 +445,35 @@
 \newcommand{\bksuAdioworst}{2.9}
 \newcommand{\bksrAdioworst}{stalls at 2.9 V}
 \newcommand{\bksuAdiotyp}{12.0}
-\newcommand{\bksrAdiotyp}{0.65 ms}
-\newcommand{\bksuBonworst}{15.7}
-\newcommand{\bksrBonworst}{1.22 ms}
+\newcommand{\bksrAdiotyp}{1.16 ms}
+\newcommand{\bksuBonworst}{16.0}
+\newcommand{\bksrBonworst}{2.20 ms}
 \newcommand{\bksuBontyp}{16.0}
-\newcommand{\bksrBontyp}{0.42 ms}
+\newcommand{\bksrBontyp}{0.73 ms}
 \newcommand{\bksuBdioworst}{16.0}
-\newcommand{\bksrBdioworst}{1.22 ms}
+\newcommand{\bksrBdioworst}{2.20 ms}
 \newcommand{\bksuBdiotyp}{16.0}
-\newcommand{\bksrBdiotyp}{0.42 ms}
+\newcommand{\bksrBdiotyp}{0.73 ms}
 \newcommand{\bksuConworst}{3.8}
 \newcommand{\bksrConworst}{stalls at 3.8 V}
 \newcommand{\bksuContyp}{16.0}
-\newcommand{\bksrContyp}{0.46 ms}
+\newcommand{\bksrContyp}{0.81 ms}
 \newcommand{\bksuCdioworst}{3.8}
 \newcommand{\bksrCdioworst}{stalls at 3.8 V}
 \newcommand{\bksuCdiotyp}{16.0}
-\newcommand{\bksrCdiotyp}{0.46 ms}
+\newcommand{\bksrCdiotyp}{0.81 ms}
 \newcommand{\bksuDonworst}{3.7}
 \newcommand{\bksrDonworst}{stalls at 3.7 V}
-\newcommand{\bksuDontyp}{16.0}
-\newcommand{\bksrDontyp}{0.52 ms}
+\newcommand{\bksuDontyp}{15.9}
+\newcommand{\bksrDontyp}{0.91 ms}
 \newcommand{\bksuDdioworst}{3.7}
 \newcommand{\bksrDdioworst}{stalls at 3.7 V}
 \newcommand{\bksuDdiotyp}{16.0}
-\newcommand{\bksrDdiotyp}{0.52 ms}
+\newcommand{\bksrDdiotyp}{0.91 ms}
+\newcommand{\bksrBhionworst}{3.31 ms}
+\newcommand{\bksrBhiontyp}{1.10 ms}
+\newcommand{\bksrBhidioworst}{3.31 ms}
+\newcommand{\bksrBhidiotyp}{1.10 ms}
 \newcommand{\bkgeoCsixGnd}{4.3}
 \newcommand{\bkgeoCthreeGnd}{5.3}
 \newcommand{\bkgeoCfiveU}{2.8}
@@ -463,6 +485,17 @@
 \newcommand{\bkgeoSWarea}{5.5}
 \newcommand{\bkgeoSWbot}{7.5}
 \newcommand{\bkgeoCtenGndVia}{7.0}
+\newcommand{\bknowCtwoU}{1.9}
+\newcommand{\bknowCfiveU}{3.9}
+\newcommand{\bknowCsixU}{20.3}
+\newcommand{\bknowCfortytwoU}{21.9}
+\newcommand{\bknowCfortytwoCsix}{1.8}
+\newcommand{\bknowCfortytwoJone}{4.4}
+\newcommand{\bknowCfortytwoDone}{5.5}
+\newcommand{\bknowCthreeU}{1.84}
+\newcommand{\bknowCthreeGnd}{1.1}
+\newcommand{\bknowCsevenU}{1.64}
+\newcommand{\bkCthreeUbefore}{2.25}
 \newcommand{\bkstockCLten}{543,582}
 \newcommand{\bkstockRonnew}{33,725}
 \newcommand{\bkstockByp}{3,034,748}

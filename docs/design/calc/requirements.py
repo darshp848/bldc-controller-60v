@@ -71,7 +71,15 @@ MAB_42V = inp("mab_42V_no_cooling", {"18 A": "86 C at 120 s, still rising", "22 
 F_PWM = inp("f_pwm", 50e3, "Hz", "STUDY", "docs/simulation.md 'DC-bus resonance and PWM frequency' and docs/firmware.md: 50 kHz")
 F_TORQUE = inp("f_torque_loop", 40e3, "Hz", "PUBLISHED", MAB + ": torque control execution frequency 40 kHz")
 BW_TORQUE = inp("torque_bw_max", 2.5e3, "Hz", "PUBLISHED", MAB + ": torque bandwidth 50 Hz - 2.5 kHz")
-M_MAX = inp("m_svpwm_usable", 0.95, "", "ASSUMED", "fraction of the SVPWM linear limit used; 5 % kept for dead time and the 2 us current-sampling window")
+# Usable modulation (O12, closed 11 Dec 2026). Phases A and C are measured by low-side shunts, so each PWM period must
+# leave the low-side FET on for at least the window block 04 needs to sample settled current. Block 04 runs after this
+# script and reads M_MAX back, so the window is copied here by hand: update it if block 04's \cswinFw changes.
+T_WIN_LS = inp("t_ls_window_min", 1843e-9, "s", "STUDY",
+               "block 04, calc/out/04_numbers.tex \\cswinFw = 1843 ns: shortest low-side window that still samples "
+               "settled current, late trigger, G = 20 (also firmware params.h P_LS_WINDOW_MIN_NS)")
+# m = 1 - t_win x f_pwm = 1 - 1843 ns x 50 kHz = 0.90785, block 04's A/C duty cap (\cscapFw = 90.8 %). Was 0.95 ASSUMED.
+M_MAX = inp("m_svpwm_usable", 1 - T_WIN_LS * F_PWM, "", "CALC",
+            "m = 1 - t_win f_pwm = 1 - 1843 ns x 50 kHz: block 04's duty cap on phases A and C (O12; was 0.95 ASSUMED)")
 
 # ---------------- R5 interfaces ----------------
 inp("can_fd_rate", 8e6, "bit/s", "PUBLISHED", MAB + ": FDCAN 1/2/5/8 Mbps")
@@ -115,10 +123,12 @@ R["I_leg_lr_if_rms"] = I_PK * SQ2
 R["I_leg_lr_cont"] = R["I_cont_amp"]
 
 # Largest phase voltage (fundamental amplitude) an SVPWM inverter can make: V_dc / sqrt(3); usable fraction M_MAX
+#   V_ph = V_bus / sqrt(3) x 0.90785: 6.29 V at 12 V, 25.16 V at 48 V, 31.45 V at 60 V
 for v, k in ((V_MIN, "min"), (V_NOM, "nom"), (V_MAX, "max")):
     R["V_ph_amp_" + k] = v / SQ3 * M_MAX
 
-# Power the connector allows: P = V_bus x I_in (DC input current; the connector is rated rms, DC is the worst case)
+# Power the connector allows: P = V_bus x I_in (DC input current). The connector is rated rms: the lead's ripple
+# current adds in rms, I_rms = sqrt(I_DC^2 + I_ac^2), so DC is not the worst case (block 03; review 13 Dec 2026, M2)
 for v, k in ((V_MIN, "min"), (V_NOM, "nom"), (V_MAX, "max")):
     R["P_in_max_" + k] = v * I_IN
 

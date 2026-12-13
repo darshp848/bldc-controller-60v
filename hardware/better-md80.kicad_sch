@@ -7,7 +7,7 @@
 	(title_block
 		(title "better-md80 - 60 V MD80-compatible motor controller")
 		(date "2026-09-28")
-		(rev "A")
+		(rev "C")
 		(company "better-md80")
 	)
 	(lib_symbols)

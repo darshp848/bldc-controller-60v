@@ -33,7 +33,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/drv8353.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/drv8353f.pdf"
 			(at 0 -38.1 0)
 			(effects
 				(font
