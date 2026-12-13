@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>better-md80 docs</title>
+<meta name="claude:search" content="Local documentation for a 60 V MD80-compatible BLDC motor controller board, in a plain light documentation style with a left sidebar. It has an overview with ratings and status, a sheet-by-sheet schematic viewer, a reader for the typeset design-record notes, the fab notes, the Markdown design notes and the bill of materials.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--ink:#1f2328;--mute:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 -apple-system,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:30px;line-height:1.25;margin:0 0 8px;font-weight:600}
+h2{font-size:22px;line-height:1.3;margin:32px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);font-weight:600}
+h3{font-size:18px;margin:24px 0 8px;font-weight:600}h4{font-size:16px;margin:20px 0 6px}
+code{font:85% Consolas,"Cascadia Mono",monospace;background:var(--soft);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:12px 14px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+/* sidebar */
+aside{position:fixed;top:0;bottom:0;left:0;width:250px;overflow-y:auto;background:var(--soft);border-right:1px solid var(--line);padding:20px 12px}
+aside .name{font-weight:600;font-size:17px;padding:0 10px 2px}aside .sub{color:var(--mute);font-size:13px;padding:0 10px 14px}
+aside a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);font-size:14.5px}
+aside a:hover{background:#eaeef2;text-decoration:none}aside a.on{background:#ddf4ff;color:#0550ae;font-weight:600}
+aside .grp{color:var(--mute);font-size:12.5px;font-weight:600;padding:14px 10px 4px}
+main{margin-left:250px;padding:28px 40px 80px}
+.page{max-width:1100px}.prose{max-width:860px}
+.src{color:var(--mute);font-size:14px;margin:0 0 20px}
+[hidden]{display:none!important}
+/* tables */
+.tw{overflow-x:auto;margin:12px 0 18px}
+table{border-collapse:collapse;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+.prose img{max-width:100%;height:auto}
+/* overview */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
+.intro img{width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+.intro p{margin-top:0}
+.ok{color:#1a7f37;font-weight:600}.wait{color:#9a6700;font-weight:600}
+dl.docs{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0}
+dl.docs dt{font-weight:600}dl.docs dd{margin:0;color:var(--mute)}
+/* viewers */
+.viewer{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}
+.list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.list button{all:unset;cursor:pointer;display:block;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14.5px}
+.list button:last-child{border-bottom:0}.list button:hover{background:var(--soft)}
+.list button:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+.list button span{display:block;color:var(--mute);font-size:12.5px}
+.list button.on{background:#ddf4ff;color:#0550ae;font-weight:600}.list button.on span{color:#0550ae;font-weight:400}
+.frame{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.frame iframe{display:block;width:100%;height:calc(100vh - 170px);min-height:520px;border:0}
+.bar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:8px}.bar b{font-size:17px}
+.desc{color:var(--mute);font-size:14px;margin:0 0 10px}
+/* board, bom */
+.renders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 16px;max-width:860px}
+.renders figure{margin:0}.renders img{width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+.renders figcaption{font-size:13.5px;color:var(--mute)}
+ul.files{margin:0 0 20px}
+.bom small{display:block;color:var(--mute);font-size:13px;line-height:1.45;margin-top:2px;max-width:70ch}
+.dnp{font-size:12.5px;color:#9a6700}
+@media(max-width:900px){aside{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px;padding:10px}
+aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;padding:20px 16px 60px}
+.intro{grid-template-columns:minmax(0,1fr)}.viewer{grid-template-columns:minmax(0,1fr)}
+.list{flex-direction:row;overflow-x:auto}.list button{flex:none;border-bottom:0;border-right:1px solid var(--line)}
+.frame iframe{height:75vh}.renders{grid-template-columns:minmax(0,1fr)}}
+@media print{aside{display:none}main{margin:0}.page[hidden]{display:block!important}}
+</style></head>
+<body>
+<aside><div class="name">better-md80</div><div class="sub">60 V MD80-compatible BLDC controller</div>{{NAV}}</aside>
+<main>
+
+<section id="home" class="page">
+<h1>better-md80</h1>
+<p class="src">48 V nominal / 60 V max BLDC motor controller in the MAB MD80 v3.0 form factor</p>
+<div class="intro">
+<div>
+<p>The board fits wherever an MD80 v3.0 fits: same outline, mounting holes, Micro-Fit and AUX connectors, phase-wire holes and encoder position. The parts that limit the original to 48 V (gate driver, bus capacitors, regulators, TVS) are replaced with 100 V-class parts.</p>
+<p>No board has been built and nothing has been measured. Every figure in these documents is a calculation or a simulation.</p>
+<div class="tw"><table>
+<tr><th>Rating</th><th>Value</th><th>Note</th></tr>
+<tr><td>Bus voltage</td><td>48 V nominal, 60 V max</td><td>100 V FETs, gate driver and buck</td></tr>
+<tr><td>Continuous phase current</td><td>20 A</td><td>needs a separate heat sink, still to be designed (Thermal and layout)</td></tr>
+<tr><td>Peak phase current</td><td>about 40 A for 2 s</td><td>derated from the MD80's 80 A (design record block 01)</td></tr>
+<tr><td>PCB</td><td>6 layers, 2 oz copper, 1.6 mm</td><td>JLCPCB bare boards and stencil, hand assembly</td></tr>
+</table></div>
+</div>
+<img src="img/pcb_3d_top.png" alt="3D render of the board, top side">
+</div>
+
+<h2>Status</h2>
+<div class="tw"><table>
+<tr><th>Item</th><th>State</th><th></th></tr>
+<tr><td>Design record</td><td class="ok">done</td><td>requirements and block hand calculations, every number written by a script</td></tr>
+<tr><td>Schematic</td><td class="ok">done</td><td>6 sheets, ERC 0 errors 0 warnings, netlist matches the routed board</td></tr>
+<tr><td>PCB rev C</td><td class="ok">routed</td><td>DRC 0 unconnected, parity 0; one MD80-inherent courtyard overlap</td></tr>
+<tr><td>Fab package</td><td class="ok">ready</td><td>Gerbers, stencil, hand BOM, placement drawings</td></tr>
+<tr><td>Firmware</td><td class="wait">compiled</td><td>bring-up stages A-E and MAB CANdle protocol; host tests pass, not run on hardware</td></tr>
+<tr><td>Heat sink, bench validation</td><td class="wait">open</td><td>nothing built or measured</td></tr>
+</table></div>
+
+<h2>Documents</h2>
+<dl class="docs">
+<dt><a href="#schematic">Schematic</a></dt><dd>all sheets in a zoomable viewer</dd>
+<dt><a href="#record">Design record</a></dt><dd>eight typeset block notes: circuit, result table, inputs, derivation, changes</dd>
+<dt><a href="#requirements">Requirements</a></dt><dd>what the board must do, operating points, open items</dd>
+<dt><a href="#changes">Change list</a></dt><dd>every board change the notes call for</dd>
+<dt><a href="#board">Board and fabrication</a></dt><dd>renders, JLCPCB order settings, sourcing notes</dd>
+<dt><a href="#bom">Bill of materials</a></dt><dd>{{NBOM}} grouped lines with MPNs</dd>
+</dl>
+</section>
+
+<section id="schematic" class="page" hidden>
+<h1>Schematic</h1>
+<p class="src">KiCad 10, generated from <code>tools/design.py</code> (connectivity) and <code>tools/sch_layout.py</code> (placement). Zoom in the viewer, or <a href="schematic.pdf" target="_blank">open the PDF in its own tab</a>.</p>
+<div class="viewer"><div class="list" id="sheets"></div>
+<div class="frame"><iframe id="schf" title="Schematic sheet"></iframe></div></div>
+</section>
+
+<section id="record" class="page" hidden>
+<h1>Design record</h1>
+<p class="src">Each note is typeset from <code>docs/design/tex/</code> with the numbers its script in <code>docs/design/calc/</code> computed. Nothing here has been measured.</p>
+<div class="viewer"><div class="list" id="blocks"></div>
+<div><div class="bar"><b id="bt"></b><a id="bo" target="_blank">open in its own tab</a></div><p class="desc" id="bd"></p>
+<div class="frame"><iframe id="recf" title="Design note"></iframe></div></div></div>
+</section>
+
+<section id="board" class="page" hidden>
+<h1>Board and fabrication</h1>
+<div class="renders">
+<figure><img src="img/pcb_3d_top.png" alt="Top side render"><figcaption>Top</figcaption></figure>
+<figure><img src="img/pcb_3d_bottom.png" alt="Bottom side render"><figcaption>Bottom</figcaption></figure>
+</div>
+<ul class="files">
+<li><a href="../hardware/fab/assembly_top.pdf" target="_blank">Assembly drawing, top</a> and <a href="../hardware/fab/assembly_bottom.pdf" target="_blank">bottom</a></li>
+<li><a href="../hardware/fab/better-md80_hand_bom.csv">Hand BOM (csv)</a>, <a href="../hardware/fab/better-md80_pos.csv">placement (csv)</a>, <a href="../hardware/fab/better-md80_jlc_gerbers.zip">Gerbers (zip)</a></li>
+</ul>
+<article class="prose">{{FAB}}</article>
+</section>
+
+{{PAGES}}
+
+<section id="bom" class="page" hidden>
+<h1>Bill of materials</h1>
+<p class="src">{{NBOM}} lines grouped by value, footprint and MPN, from the schematic (<a href="bom.csv">bom.csv</a>). The hand-assembly BOM with top and bottom designators is on the Board page.</p>
+{{BOM}}
+</section>
+
+</main>
+<script>{
+const blocks={{BLOCKS}}, sheets={{SHEETS}};
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=0, sh=1;
+function pickBlock(i){cur=i;const b=blocks[i];$('#recf').src=b.f+'#view=FitH&navpanes=0&pagemode=none';
+ $('#bt').textContent=b.n+' '+b.t;$('#bd').textContent=b.d+' ('+b.p+' pages)';$('#bo').href=b.f;
+ document.querySelectorAll('#blocks button').forEach((e,k)=>e.classList.toggle('on',k===i))}
+function pickSheet(i){sh=i;const s=sheets[i];$('#schf').src='about:blank';
+ setTimeout(()=>{$('#schf').src='schematic.pdf#page='+s.p+'&view=FitH&navpanes=0&pagemode=none'},30);
+ document.querySelectorAll('#sheets button').forEach((e,k)=>e.classList.toggle('on',k===i))}
+$('#blocks').innerHTML=blocks.map((b,i)=>`<button id="blk${b.n}" data-i="${i}">${esc(b.n+' '+b.t)}<span>${b.p} pages</span></button>`).join('');
+$('#sheets').innerHTML=sheets.map((s,i)=>`<button id="sht${i}" data-i="${i}">${esc(s.t)}<span>page ${s.p}</span></button>`).join('');
+$('#blocks').onclick=e=>{const b=e.target.closest('button');if(b)pickBlock(+b.dataset.i)};
+$('#sheets').onclick=e=>{const b=e.target.closest('button');if(b)pickSheet(+b.dataset.i)};
+function route(){const r=(location.hash||'#home').slice(1);const el=document.getElementById(r);
+ const t=el&&el.classList.contains('page')?r:'home';
+ document.querySelectorAll('section.page').forEach(s=>s.hidden=s.id!==t);
+ document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('on',a.dataset.r===t));
+ if(t==='record'&&!$('#recf').getAttribute('src'))pickBlock(cur);
+ if(t==='schematic'&&!$('#schf').getAttribute('src'))pickSheet(sh);
+ window.scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+}</script>
+</body></html>

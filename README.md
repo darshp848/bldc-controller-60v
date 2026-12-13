@@ -37,7 +37,7 @@ docs/
   firmware.md        pin map, clocks, DRV8353 settings, protection thresholds
   simulation.md      FastHenry / LTspice / MATLAB results and the changes they call for
   bom.csv            grouped BOM with MPNs
-  schematic.pdf      all sheets (sch/ holds one SVG per sheet for index.html)
+  schematic.pdf      all sheets
 mech/                geometry extracted from MAB's MD80_V3.0_simplified.step
 sim/                 simulation scripts (outputs in sim/out)
 tools/               generators (design.py is the source of truth for the schematic)
