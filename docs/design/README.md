@@ -13,7 +13,6 @@ This folder is the full chain from requirement to component value, written so ev
 | `06_supply_5v_3v3.pdf` | TPS62932 5 V buck (replaces the TPS62163), TLV757 3.3 V LDO, the analogue 3.3 V filter, the load budget |
 | `07_mcu.pdf` | STM32G491 supply and decoupling, clock, reset and boot, ADC channels and sampling, LEDs |
 | `08_interfaces.pdf` | CAN-FD and its termination and protection, RS-422, encoder, AUX ports, thermistors |
-| `10_field_weakening.pdf` | field weakening for the firmware: speed above base speed per example motor, the back-EMF limit after an all-off fault, the fault response (active short), the DC link at low power factor, and what MTPA would take |
 | `09_change_list.md` | every board change the notes call for, with the note that derives it, and the owner's decisions behind them |
 
 ## How a block note is built

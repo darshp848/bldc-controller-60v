@@ -20,3 +20,5 @@ sim/out/sens_*/
 sim/out/_aborted/
 docs/design/tex/build/
 docs/design/calc/out/*.log
+# the firmware lives in its own private repository
+firmware/

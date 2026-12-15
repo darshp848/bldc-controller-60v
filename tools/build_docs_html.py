@@ -42,7 +42,6 @@ PAGES = [
     ("thermal", "Thermal and layout", "docs/thermal_layout.md"),
     ("simulation", "Simulation", "docs/simulation.md"),
     ("mechanical", "Mechanical", "docs/mechanical.md"),
-    ("firmware", "Firmware", "docs/firmware.md"),
 ]
 FAB = "hardware/fab/README.md"
 # design record: block file stem, title, what it covers (docs/design/README.md)
@@ -61,8 +60,6 @@ BLOCKS = [
                                          "budget"),
     ("07_mcu", "MCU", "STM32G491 supply and decoupling, clock, reset and boot, ADC channels and sampling, LEDs"),
     ("08_interfaces", "Interfaces", "CAN-FD, termination and protection, RS-422, encoder, AUX ports, thermistors"),
-    ("10_field_weakening", "Field weakening, MTPA", "Speed range above base speed, the back-EMF limit, the fault "
-                                                    "response, the DC link at low power factor, what MTPA would take"),
 ]
 
 
@@ -135,8 +132,7 @@ def main():
         for route, label, src in PAGES)
     label = {r: l for r, l, _s in PAGES}
     groups = [("", ["home"]), ("Hardware", ["schematic", "board", "bom"]),
-              ("Design", ["requirements", "architecture", "record", "changes", "thermal", "simulation", "mechanical"]),
-              ("Software", ["firmware"])]
+              ("Design", ["requirements", "architecture", "record", "changes", "thermal", "simulation", "mechanical"])]
     label.update({"home": "Overview", "schematic": "Schematic", "board": "Board and fabrication",
                   "bom": "Bill of materials", "record": "Design record"})
     nav_html = ""
