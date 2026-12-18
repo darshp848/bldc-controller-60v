@@ -1,7 +1,8 @@
 # Simulation report
 
-The design record in `docs/design/` (11 Dec 2026) re-checked several results below by hand. Where it
-supersedes one, a dated note at the top of the section says so; the original text is kept as it was.
+The design record in `docs/design/` (11 Dec 2026, corrected 12 and 13 Dec 2026) re-checked several results below by
+hand. Where it supersedes one, a dated note at the top of the section says so; the original text is kept as it was.
+References to docs/firmware.md mean the firmware notes, kept in a separate private repository.
 
 ## Layout rev C (current board): switching loop and ringing
 
@@ -342,8 +343,12 @@ use a 1206 or 2x 0805 if the snubbers stay.
 > **Note, 11 Dec 2026.** The hot-plug rows below are superseded by block 03 of the design record: with the
 > bank's real capacitance against DC bias, a 60 V hot plug reaches 98-133 V whatever the TVS (see the note
 > under "Layout rev B"). Block 03 reproduces this section's fixed-20 uF case (96.9 V against 96.4 V here).
-> The regen results agree in kind with block 03, which confirms the 470 uF rule: 20.3 uF per amp of braking
-> current, 407 uF at 20 A.
+> The regen results agree in kind with block 03.
+>
+> **Corrected 13 Dec 2026.** The 470 uF rule below is 25 % short. The firmware's real reaction time is the divider
+> filter plus four PWM periods (115.2 us), not two periods, so a supply that cannot sink current needs 31.1 uF of
+> external capacitance per amp of braking current, 623 uF at 20 A. Without it the firmware only catches braking
+> currents up to about 0.39 A before the TVS conducts (block 03).
 
 Bus: 24x 2.2 uF 100 V X7S, about 20 uF left at 60 V bias.
 
@@ -378,7 +383,7 @@ Findings that change the design or its operating rules:
 
 > **Note, 11 Dec 2026.** The sampling remark at the end of this section is superseded by blocks 04 and 07:
 > the board has two shunts, the all-low-side state sits at the counter peak in PWM mode 1, and the CSA at
-> gain 20 needs 1699 ns to settle, which caps the A/C duty at 90.6 % with a late trigger (83.0 % centred) at
+> gain 20 needs 1668 ns to settle, which caps the A/C duty at 90.8 % with a late trigger (83.3 % centred) at
 > 50 kHz. The +/-165 A here is the ADC full scale; the amplifier's linear range is +/-140 A nominal,
 > +/-125 A worst case (block 04).
 
@@ -408,9 +413,9 @@ modulation at 92 % duty; above that, reconstruct the third phase from the other 
 
 ## 6. Copper loss in the power path (by calculation)
 
-> **Note, 11 Dec 2026.** The "~9 W semiconductor loss" this section compares against is superseded: block 01
-> puts the six FETs at 15.5 W and the board at 17.8 W (20 A rms, 48 V, 50 kHz, Tj 150 C). Block 01 counts the
-> phase copper at 0.39 W at that point.
+> **Note, 11 Dec 2026, updated 13 Dec.** The "~9 W semiconductor loss" this section compares against is
+> superseded: block 01 puts the six FETs at 15.5 W and the board at 18.6 W (20 A rms, 48 V, 50 kHz, Tj 150 C).
+> Block 01 counts the phase copper at 0.39 W at that point. All six layers are now 2 oz.
 
 Sheet resistance: 2 oz outer 0.25 mOhm/sq, 1 oz inner 0.49 mOhm/sq.
 

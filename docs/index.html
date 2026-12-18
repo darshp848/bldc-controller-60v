@@ -78,8 +78,10 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <div class="tw"><table>
 <tr><th>Rating</th><th>Value</th><th>Note</th></tr>
 <tr><td>Bus voltage</td><td>48 V nominal, 60 V max</td><td>100 V FETs, gate driver and buck</td></tr>
-<tr><td>Continuous phase current</td><td>20 A</td><td>needs a separate heat sink, still to be designed (Thermal and layout)</td></tr>
-<tr><td>Peak phase current</td><td>about 40 A for 2 s</td><td>derated from the MD80's 80 A (design record block 01)</td></tr>
+<tr><td>Continuous phase current</td><td>20 A rms with a heat sink</td><td>the heat sink is still to be designed; without one there is no continuous rating at 40 &deg;C (Thermal and layout)</td></tr>
+<tr><td>Peak phase current</td><td>42&ndash;45 A for 2 s</td><td>derated from the MD80's 80 A (design record block 01)</td></tr>
+<tr><td>Limit near 60 V</td><td>29.5 A at 55 V, 12.5 A at 60 V</td><td>amplitude; keeps bus ripple under the TVS (design record block 03)</td></tr>
+<tr><td>Input current</td><td>8.4 A DC</td><td>with cable ripple this is the connector's 10 A rms (block 03)</td></tr>
 <tr><td>PCB</td><td>6 layers, 2 oz copper, 1.6 mm</td><td>JLCPCB bare boards and stencil, hand assembly</td></tr>
 </table></div>
 </div>
@@ -89,12 +91,13 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <h2>Status</h2>
 <div class="tw"><table>
 <tr><th>Item</th><th>State</th><th></th></tr>
-<tr><td>Design record</td><td class="ok">done</td><td>requirements and block hand calculations, every number written by a script</td></tr>
+<tr><td>Design record</td><td class="ok">done</td><td>requirements and block hand calculations, every number written by a script; two independent reviews applied (12 and 13 Dec 2026)</td></tr>
 <tr><td>Schematic</td><td class="ok">done</td><td>6 sheets, ERC 0 errors 0 warnings, netlist matches the routed board</td></tr>
 <tr><td>PCB rev C</td><td class="ok">routed</td><td>DRC 0 unconnected, parity 0; one MD80-inherent courtyard overlap</td></tr>
 <tr><td>Fab package</td><td class="ok">ready</td><td>Gerbers, stencil, hand BOM, placement drawings</td></tr>
-<tr><td>Firmware</td><td class="wait">compiled</td><td>bring-up stages A-E and MAB CANdle protocol; host tests pass, not run on hardware</td></tr>
-<tr><td>Heat sink, bench validation</td><td class="wait">open</td><td>nothing built or measured</td></tr>
+<tr><td>Heat sink</td><td class="wait">open</td><td>3.75 K/W or less needed for 20 A rms at 60 V</td></tr>
+<tr><td>Bench validation</td><td class="wait">open</td><td>nothing built or measured</td></tr>
+<tr><td>Firmware</td><td></td><td>kept in a separate private repository</td></tr>
 </table></div>
 
 <h2>Documents</h2>
@@ -241,8 +244,8 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <tr>
 <td>C76</td>
 <td>TDK C3216X7S2A225K160AB (2.2 uF)</td>
-<td>Murata GRM3195C2A473JA01D (47 nF 100 V C0G 1206)</td>
-<td>not recorded</td>
+<td>Murata GRM3195C2A473JA01D (47 nF); replaced again on 13 Dec, below</td>
+<td></td>
 </tr>
 <tr>
 <td>C40, C77, C78</td>
@@ -307,6 +310,49 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 </tbody>
 </table></div>
 <p>The other resistor and capacitor changes in the change list are passives with the MPNs it names; they are in <code>better-md80_hand_bom.csv</code>.</p>
+<p>Parts changed on 12 and 13 Dec 2026 after the two independent reviews (DigiKey stock on the day of the change):</p>
+<div class='tw'><table>
+<thead>
+<tr>
+<th>Ref</th>
+<th>Was</th>
+<th>Now</th>
+<th>DigiKey stock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C9, C41</td>
+<td>Murata GRM155R71E104KE14J (25 V, no stock)</td>
+<td>Murata GRM155R71H104KE14J (100 nF 50 V X7R 0402)</td>
+<td>not recorded</td>
+</tr>
+<tr>
+<td>R71</td>
+<td>ERJ-3EKF1070V (0603)</td>
+<td>Panasonic ERJ-6ENF1070V (107 Ohm 0805)</td>
+<td>83,776</td>
+</tr>
+<tr>
+<td>R72, R74, R75, R77, R78</td>
+<td>ERJ-2RKF2700X (270 Ohm)</td>
+<td>Panasonic ERJ-2RKF4700X (470 Ohm, as R73)</td>
+<td>not recorded</td>
+</tr>
+<tr>
+<td>R82</td>
+<td>Rohm ESR03EZPF1R00 (1 Ohm)</td>
+<td>Rohm ESR03EZPF1R80 (1.8 Ohm 0603)</td>
+<td>4,165</td>
+</tr>
+<tr>
+<td>C76</td>
+<td>Murata GRM3195C2A473JA01D (47 nF)</td>
+<td>KEMET C1206C222J1GACTU (2.2 nF 100 V C0G 1206)</td>
+<td>38,510</td>
+</tr>
+</tbody>
+</table></div>
 <p>Parts changed on 5 Dec 2026 because the earlier choice had no authorized stock (DigiKey / Mouser stock on that day):</p>
 <div class='tw'><table>
 <thead>
@@ -386,7 +432,7 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <li>Through-hole last: J1 / J2 Micro-Fit, J3 / J4 PicoBlade. The GND and VBUS pins sit on 2 oz planes; preheat the board and use a large tip.</li>
 <li>Inspect the QFN and LQFP pins under a microscope, then check every rail for shorts with a meter before power.</li>
 <li>Conformal coating is required over the power stage and gate drive. The 60 V nets there are at 0.2 mm spacing, which IPC-2221B allows only on coated boards (<code>hardware/better-md80.kicad_dru</code>). The 16 V buck, the TVS D1 and J1 keep 0.6 mm on the outer layers and need no coating. Mask the connectors, the encoder (U7), J6 and the phase pads, but leave U7's west pad row (pins 8-10, unused UVW outputs) coated: a PHC via sits 0.425 mm from pin 9, which needs coating at 60 V (owner, 13 Dec 2026).</li>
-<li>First power: low voltage on a current-limited supply. Gate drive starts at IDRIVE 150/300 mA (<code>docs/firmware.md</code>).</li>
+<li>First power: low voltage on a current-limited supply, no motor. Do not hot plug above 41 V: without the power distribution system's pre-charge a 60 V hot plug reaches 98-133 V at the board (block 03). Gate drive starts at IDRIVE 150/300 mA (block 02).</li>
 </ol>
 </article>
 </section>
@@ -595,7 +641,7 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <p>So <strong>80 A for 2 s stays the MD80 benchmark, not a board requirement</strong>:</p>
 <ul>
 <li><strong>The board's peak rating</strong> is the 2 s limit block 01 derives with the via arrays.</li>
-<li><strong>Firmware must enforce it</strong> with a junction-temperature estimate (docs/firmware.md, "Peak current"). The FET thermistor is too slow to see a 2 s event. The estimator is not implemented yet (review 13 Dec 2026, F09 / M1). Until it is, the firmware clamps the peak to block 01's duty-0.9 2 s limit with the via arrays, 45.0 A at a 48 V bus falling linearly to 42.4 A at 60 V, and a 2 s timer then holds the command to a continuous level (owner, 13 Dec 2026; docs/firmware.md "Peak current").</li>
+<li><strong>Firmware must enforce it</strong> with a junction-temperature estimate. The FET thermistor is too slow to see a 2 s event. The estimator is not implemented yet (review 13 Dec 2026, F09 / M1). Until it is, the firmware clamps the peak to block 01's duty-0.9 2 s limit with the via arrays, 45.0 A at a 48 V bus falling linearly to 42.4 A at 60 V, and a 2 s timer then holds the command to a continuous level (owner, 13 Dec 2026).</li>
 <li><strong>O1 matters less:</strong> a derated peak sits well under both readings.</li>
 </ul>
 <p><strong>Locked rotor.</strong> With the motor stalled the currents stop alternating. At the worst rotor angle one leg carries the full amplitude as DC and the other two carry half of it each, returning through the first.</p>
@@ -983,7 +1029,7 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <td>O3</td>
 <td>The separate heat sink: pad, housing, K/W</td>
 <td>the derated peak and continuous ratings</td>
-<td>DECISION 11 Dec: designed later; the board is rated in free air until then</td>
+<td>DECISION 11 Dec: designed later. Until then the board has no continuous rating at 40 °C: block 01 (corrected 13 Dec 2026) gives 0 A rms in free air. Needed: ≤ 3.75 K/W for 20 A rms at 60 V</td>
 </tr>
 <tr>
 <td>O4</td>
@@ -1025,7 +1071,7 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <td>O10</td>
 <td>At 60 V, derate phase current with bus voltage, or add bus capacitance?</td>
 <td>TVS conduction from bus ripple at high-speed, reactive-current corners</td>
-<td>closed in the record: firmware caps the current amplitude at the TVS-threshold amplitude (22 A at 60 V in the worst lead network). The cap must apply at every bus voltage: it falls below the 51 A clamp at 53.4 V, not 55 V as first set (review 13 Dec 2026, P2; firmware fix pending). More capacitance needs 29.4 µF vs 15.6 µF fitted (21.9 µF with the 3.3 µF part), and the 3.3 µF swap gives only 31 A (03)</td>
+<td>closed, DECISION 13 Dec 2026: firmware caps the current amplitude at every bus voltage, from block 03's complete worst case. The cap falls below the 51 A clamp at a 49.7 V reading; 29.5 A at 55 V, 12.5 A at 60 V. 20 A rms is therefore available up to about a 55 V reading. (First closed on 11 Dec with 22 A at 60 V above 55 V only.) More capacitance needs 29.4 µF vs 15.6 µF fitted (21.9 µF with the 3.3 µF part), and the 3.3 µF swap gives only 31 A (03)</td>
 </tr>
 <tr>
 <td>O11</td>
@@ -1061,7 +1107,7 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 </ul>
 </article></section><section class='page band' id='architecture' hidden><h1>Architecture</h1><p class='src'>Source: <code>docs/architecture.md</code></p><article class='prose'>
 <p>A drop-in replacement for the MAB Robotics MD80 v3.0 BLDC controller that runs from a <strong>48 V nominal bus (60 V maximum)</strong> while keeping the MD80's board outline, mounting, connectors and encoder position. The MD80's 20 A continuous / 80 A peak phase current is the benchmark; the board's own peak rating is derated (see below).</p>
-<p>The values for this design are derived in the design record, <code>docs/design/</code> (11 Dec 2026): requirements in <code>00_requirements.md</code>, one hand-calculation note per circuit block (<code>01_power_stage.pdf</code> to <code>08_interfaces.pdf</code>), and the resulting board changes in <code>09_change_list.md</code>. The parts below are those of the change list. Until a row there is marked applied, the board files may still carry the old part.</p>
+<p>The values for this design are derived in the design record, <code>docs/design/</code> (11 Dec 2026, corrected 12 and 13 Dec 2026): requirements in <code>00_requirements.md</code>, one hand-calculation note per circuit block (<code>01_power_stage.pdf</code> to <code>08_interfaces.pdf</code>), and the resulting board changes in <code>09_change_list.md</code>. The parts below are the ones on the current board (rev C); every row of the change list is applied.</p>
 <h2 id="architecture-target-specification">Target specification</h2>
 <div class='tw'><table>
 <thead>
@@ -1095,19 +1141,25 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <td>Continuous phase current (no cooling)</td>
 <td>20 A</td>
 <td>12 A</td>
-<td>20 A rms needs the separate heat sink, at most 3.99 K/W from the power stage at 60 V (block 01). In free air the board holds 1.8 A rms (48 V, 40 C ambient, FET thermistor under 100 C)</td>
+<td>20 A rms needs the separate heat sink, at most 3.75 K/W from the power stage at 60 V, 4.30 K/W at 48 V (block 01). In free air at 40 C there is no continuous rating: the board's own 3.4 W already holds the FET thermistor at its 100 C shutdown</td>
 </tr>
 <tr>
 <td>Peak phase current (2 s)</td>
 <td>80 A</td>
 <td>40 A</td>
-<td>derated: 42-51 A locked rotor with via-in-pad arrays under the FETs (block 01), held by a firmware junction-temperature limit at about 40 A or less (docs/firmware.md)</td>
+<td>derated: 42-51 A locked rotor with the via-in-pad arrays under the FETs (block 01). The firmware clamps to the duty-0.9 case, 45.0 A at 48 V falling to 42.4 A at 60 V, with a 2 s timer</td>
+</tr>
+<tr>
+<td>Phase current near the top of the bus range</td>
+<td>not published</td>
+<td>not published</td>
+<td>capped so the bus-ripple peaks stay under the TVS's 66.7 V breakdown: 59 A amplitude at a 48 V reading (no limit in practice), 29.5 A at 55 V, 12.5 A at 60 V (block 03, owner decision 13 Dec 2026). 20 A rms (28.3 A amplitude) is therefore available up to about a 55 V reading</td>
 </tr>
 <tr>
 <td>Max input current (connector)</td>
 <td>10 A RMS</td>
 <td>10 A RMS</td>
-<td>10 A RMS (same connector)</td>
+<td>10 A RMS (same connector). The cable's ripple current adds in rms, so the DC input current is held to 8.4 A (block 03)</td>
 </tr>
 <tr>
 <td>Outline / holes / connectors</td>
@@ -1138,9 +1190,9 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <p>Sources: MAB documentation pages for <a href="https://mabrobotics.github.io/MD80-x-CANdle-Documentation/MD/MD80.html">MD80</a> and <a href="https://mabrobotics.github.io/MD80-x-CANdle-Documentation/MD/MD80HV.html">MD80 60V</a>, and MAB's <code>MD80_V3.0_simplified.step</code> from their public 3D-model folder.</p>
 <p>MAB's own 60 V variant already exists, but it halves the current rating. Keeping 80 A peak at 60 V in the same 55 mm board was the original goal of this design. Block 01 shows the board cannot do it:</p>
 <ul>
-<li>At 80 A locked rotor and 60 V the hottest FET passes 150 C in 0.14 s from 40 C. Running at 80 A amplitude it lasts 0.54 s at 60 V and 0.62 s at 48 V.</li>
-<li>The 2 s limit is 34-41 A as built and 42-51 A with via-in-pad arrays.</li>
-<li>Holding 80 A for 2 s would need the board side under each FET at 3.05 K/W or less at 2 s, against 9.08 K/W as built and 6.42 K/W with the vias. No via arrangement in a 1.6 mm board closes that.</li>
+<li>At 80 A locked rotor and 60 V the hottest FET passes 150 C in 0.14 s from 40 C without the via arrays. Running at 80 A amplitude at 60 V it lasts 0.55 s without them and 1.00 s with them.</li>
+<li>The 2 s limit was 34-41 A without the via-in-pad arrays and is 42-51 A with them (the board now).</li>
+<li>Holding 80 A for 2 s would need the board side under each FET at 3.05 K/W or less at 2 s, against 8.66 K/W without the vias and 6.16 K/W with them. No via arrangement in a 1.6 mm board closes that.</li>
 </ul>
 <p>The owner's decision (11 Dec 2026): the target motors have poor cooling too and will not run the MD80 peak, so the peak is derated and a separate heat sink is designed later (open item O3). Matching 80 A for 2 s would take lower loss per FET, parallel FETs, or a package cooled from the top into the housing.</p>
 <h2 id="architecture-what-limits-the-original-to-48-v">What limits the original to 48 V</h2>
@@ -1273,10 +1325,10 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <li>The old 11.58 V rail left the high side at 7.19 V minimum, with R_DS(on) 1.44 times its 10 V value.</li>
 <li>The owner chose a 16 V nominal rail (11 Dec 2026). Block 05 shows 15.16-16.64 V over the tolerance stack, so every part on +16V is rated 25 V or more. That retired the TPS62163.</li>
 </ul>
-<p>The driver dissipates 1.65 W at VM 15.5 V and VDRAIN 60 V, a 114 C junction on a 100 C board (block 02). The cost is one 100 V buck (LM5017), which is needed anyway for the logic rails.</p>
+<p>The driver dissipates 1.70 W at VM 16.64 V and VDRAIN 60 V, a 114 C junction on a 100 C board (block 02). The cost is one 100 V buck (LM5017), which is needed anyway for the logic rails.</p>
 <h2 id="architecture-power-tree">Power tree</h2>
 <pre><code>VBUS 12-60 V --+-- 6x ISC022N10NM6 half-bridges -- motor
-               +-- DRV8353 VDRAIN via R82 1 Ohm / C76 47 nF (HS drain sense + charge-pump reference)
+               +-- DRV8353 VDRAIN via R82 1.8 Ohm / C76 2.2 nF (HS drain sense + charge-pump reference)
                +-- 5.0SMDJ60A, 24x 2.2 uF/100 V, 100k/3.65k VBUS sense
                +-- LM5017 (723-1576 kHz, UVLO 10.87 V on, 8.87 V off) --&gt; +16V (15.16-16.64 V above a 21.8 V bus)
                         +-- DRV8353 VM (gate drive)
@@ -1296,10 +1348,11 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 </ol>
 <p>Nets are connected with global labels on every pin, so a net has the same name on every sheet. The schematic is generated from <code>tools/design.py</code>; edit that file and run <code>bash tools/build.sh</code> rather than hand-editing the <code>.kicad_sch</code> files, or switch to editing in KiCad and stop using the generator. Pick one; mixing them loses edits.</p>
 <h2 id="architecture-bom">BOM</h2>
-<p><code>docs/bom.csv</code> is exported from the schematic (grouped, with MPN and notes, DNP marked). Every fitted part has an MPN except the board features (holes, wire pads, Tag-Connect). Every line was re-checked on 5 Dec 2026 against DigiKey (API) and Mouser / Arrow (findchips); each was in stock at one of the three. On 11 Dec 2026 the block notes re-read DigiKey: the TDK bus capacitor (AB), the TLV75533 and the PESD2CAN had no stock, the CPC1017N was obsolete, and TH1 and the old C10 were Not For New Designs. Their replacements are in the table above and in <code>docs/design/09_change_list.md</code>; <code>bom.csv</code> carries them once the schematic does. Re-read stock on the order day. Small passives are X7R or C0G; see <code>hardware/fab/README.md</code> for sourcing notes.</p>
+<p><code>docs/bom.csv</code> is exported from the schematic (grouped, with MPN and notes, DNP marked). Every fitted part has an MPN except the board features (holes, wire pads, Tag-Connect). Every line was re-checked on 5 Dec 2026 against DigiKey (API) and Mouser / Arrow (findchips); each was in stock at one of the three. On 11 Dec 2026 the block notes re-read DigiKey: the TDK bus capacitor (AB), the TLV75533 and the PESD2CAN had no stock, the CPC1017N was obsolete, and TH1 and the old C10 were Not For New Designs. Their replacements, and the later ones of 12 and 13 Dec (R71, R72, R74, R75, R77, R78, C9, C41, R82, C76), are in <code>bom.csv</code>, the hand BOM and <code>docs/design/09_change_list.md</code>. Re-read stock on the order day. Small passives are X7R or C0G; see <code>hardware/fab/README.md</code> for sourcing notes.</p>
 <ul>
 <li>Shunts RS1/RS3: Bourns CSS2H-2512R-L500FE (0.5 mOhm, 6 W), on Bourns' recommended pad layout (1.80 x 3.40 mm pads, 3.40 mm gap) with the Kelvin taps on the pads' inner edges. The Vishay WSK2512 the earlier layout used had no authorized-distributor stock. The 3D model is a generic 2512 stand-in.</li>
-<li>C40 (VM bulk) is 10 uF 25 V X7R 0805. At the new 16.64 V rail top it keeps 1.3 uF effective against the DRV8353's 10 uF; it is to be re-sized in the block 05 revision (change list section 1).</li>
+<li>The VM bulk is three 10 uF 50 V X7T 1206 (C40, C77, C78, Murata GRM31CD71H106KE11L): 4.26 uF worst case each at 16.64 V over -40 to 125 C, 12.8 uF together against the DRV8353's 10 uF (block 02).</li>
+<li>R82 / C76 filter the DRV8353's VDRAIN pin. They are 1.8 Ohm (Rohm ESR03EZPF1R80) and 2.2 nF C0G 100 V (KEMET C1206C222J1GACTU), about 4 ns, so VDRAIN follows the bus ripple and the driver's VDS over-current trip keeps a 4.8 % margin (3.6 % in the low-bus mode). The earlier 1 Ohm / 47 nF left it at -31 % (block 02, 13 Dec 2026).</li>
 <li>L1 is a Panasonic ETQ-P4M101KVC (100 uH +/-20 %, Isat 3.5 A at -30 %, 266 mOhm max, 80 V peak rated, 10.7 x 10.0 x 4.0 mm, shielded, AEC-Q200) in place of the 22 uH Wurth 74438356220, whose worst-case peak at 60 V (0.959 A) was over the LM5017's 0.70 A minimum current limit. With 100 uH the worst-case peak is 0.316 A and the 60 V start-up works in every corner of block 05's model. Nothing of 82-150 uH with enough Isat fits 6 x 6 mm. The first 100 uH pick, Eaton SDCHA1V8040-101-R, failed its own datasheet (20 V rated, Isat reached in current limit). The Panasonic part sees 44.8 V at a 60 V bus and 49.4 V at the 64.6 V over-voltage trip; only the TVS clamp case exceeds it (81.6 V with D1 at 25 C, 89.1 V at 100 C, 1.6-9.1 V over its rating), an owner-accepted exception (change list D12; at the hot clamp the FETs and U1 are past 100 V too). In current limit at 60 V the peak is 1.42 A against 3.5 A Isat. Footprint <code>better_md80:L_Panasonic_PCC-M1040M-LP_ETQP4M</code> from Panasonic AGL0000C63 p.11, with an 11.7 x 11.0 mm keep-out (no tracks, vias or pours) under the body on the top layer. To fit it, U5 and its parts moved 2.75 mm east and the RS-422 group was re-placed beside J4. C10 becomes a 10 uF 35 V X7R 1206 (Samsung CL31B106KLHNNNE, 1.8 mm).</li>
 <li>Y1 is an ECS ECS-80-10-33-CGN-TR3 (ECX-32, 8 MHz, CL 10 pF, ESR 400 ohm max, C0 5 pF max) with 12 pF load caps; gm_crit 0.91 mA/V against the STM32G491 HSE Gm(crit)max of 1.5 mA/V (DS13122).</li>
 </ul>
@@ -1394,7 +1447,7 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <tr>
 <td>R82</td>
 <td>22 Ω 0603</td>
-<td>1 Ω 0603</td>
+<td>1 Ω 0603; <strong>1.8 Ω since 13 Dec, ESR03EZPF1R80 (§13)</strong></td>
 <td>Rohm ESR03EZPF1R00</td>
 <td>02 VDRAIN</td>
 <td>The charge-pump current flows through it. At 22 Ω it puts 0.27–0.41 V on the high-side VDS monitor, against a 100 mV budget</td>
@@ -1402,7 +1455,7 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <tr>
 <td>C76</td>
 <td>2.2 µF 100 V X7S 1206</td>
-<td>47 nF 100 V C0G 1206</td>
+<td>47 nF 100 V C0G 1206; <strong>2.2 nF since 13 Dec, C1206C222J1GACTU (§13)</strong></td>
 <td>Murata GRM3195C2A473JA01D</td>
 <td>02 VDRAIN</td>
 <td>τ ≤ 75 ns so VDRAIN tracks the bus ripple (±1.66 V error today)</td>
@@ -1885,12 +1938,15 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 </tr>
 </tbody>
 </table></div>
-<h2 id="changes-9-firmware-and-system-no-board-change-recorded-in-docsfirmwaremd">9. Firmware and system (no board change; recorded in docs/firmware.md)</h2>
+<h2 id="changes-9-firmware-and-system-no-board-change">9. Firmware and system (no board change)</h2>
+<p>The firmware notes (docs/firmware.md) carry these and have moved to a separate private repository (15 Dec 2026). Values below that changed on 13 Dec 2026 are marked; §13 gives the reason.</p>
 <ul>
 <li><strong>Pre-charge / inrush limiting at 60 V</strong> (O7): blocks 02 and 03 both require it. Peak ≤ 64 V and ≤ 2 V/µs at each board: a ramp of at least 200 µs, or at least 2.0 Ω in series per board (see §10, item 1). Without it, a 2 m hot plug at 60 V reaches 98–133 V depending on loop resistance. <strong>Provided by the PDS (D7).</strong></li>
 <li><strong>Low bus:</strong> low-bus mode below a 23 V VBUS reading (back above 24 V): current limit × 0.62 (worst, VM 9.00 V at a 12 V bus; 0.94 typical), firmware trip 42 A, PWM ≤ 38 kHz, VDS_LVL 0.8 V (02, 05; values of 12 Dec 2026, §12).</li>
 <li><strong>Undervoltage (O13):</strong> trip at an 11.2 V VBUS reading, restart above 11.7 V, 1 ms debounce, with the one-point VBUS calibration (02).</li>
-<li><strong>Bus capacitance at 60 V (O10):</strong> above a 55 V bus, firmware caps the current amplitude at the TVS-threshold amplitude from block 03 (22 A at 60 V in the worst lead network and operating point), so the bus ripple stays under D1's 66.7 V breakdown (03).</li>
+<li><strong>Bus capacitance at 60 V (O10):</strong> firmware caps the current amplitude at the TVS-threshold amplitude from block 03, so the bus ripple stays under D1's 66.7 V breakdown (03). <strong>Changed 13 Dec:</strong> at every bus voltage, not only above 55 V, and from the complete worst case: 29.5 A at a 55 V reading, 12.5 A at 60 V (was 22 A).</li>
+<li><strong>Input current (new, 13 Dec):</strong> DC input current held to 8.4 A, so that it and the cable's ripple current stay within the connector's 10 A rms (03).</li>
+<li><strong>Braking (new, 13 Dec):</strong> into a supply that cannot sink current, firmware catches at most about 0.39 A; such a supply needs 31.1 µF of external capacitance per amp, 623 µF at 20 A (03).</li>
 <li><strong>Current loop (O14):</strong> one iteration per PWM period, 50 kHz; 7.0 µs budgeted (35 % CPU); measure with a GPIO toggle and DWT_CYCCNT on hardware (07).</li>
 <li><strong>Over-voltage reaction:</strong> all three low sides on, never all-off. Regen soft limit ≥ 61.9 V; over-voltage trip ≤ 64.6 V (03).</li>
 <li><strong>Current sampling:</strong>
@@ -1901,9 +1957,9 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 </ul></li>
 <li><strong>CSA gain 20</strong> confirmed for the derated peak: range ≥ 1.2 × 71.2 A = 85 A is met at gains 5, 10 and 20; 40 gives only 60 A. 81 mA per LSB (04).</li>
 <li><strong>Firmware over-current trip 65 A</strong> (was 96 A): ceil((51 A × 1.10 loop overshoot + 1.77 A half ripple + 1 A noise) × 1.0645 + 1.64 A zero-cal error); a true current of 59.5–71.2 A trips it (04).</li>
-<li><strong>VDS_LVL 0.5 V</strong> (needs 0.445 V: 83.6 A hot at VGSH 9.0 V; 1 % margin, holds for commands up to 52.4 A); 0.8 V in low-bus mode. OCP_DEG 1 µs: fault peaks 721 A (60 V) and 853 A (low bus) against the FETs' 920 A pulse rating. TDRIVE 2000 ns; SPI1 at 5 MHz (02).</li>
+<li><strong>VDS_LVL 0.5 V</strong>; 0.8 V in low-bus mode. <strong>Changed 13 Dec</strong> with the new VDRAIN filter: needs 0.429 V (83.6 A hot at VGSH 9.0 V, worst ripple and pickup copper) against 0.45 V, 4.8 % margin, holds for commands up to 55.0 A; low bus 3.6 %. It assumes the input-current limit above. OCP_DEG 1 µs: fault peaks 734 A (60 V) and 866 A (low bus) against the FETs' 920 A pulse rating. TDRIVE 2000 ns; SPI1 at 5 MHz (02).</li>
 <li><strong>Current accuracy (O11, DECISION):</strong> ±(1.7 A + 2.0 % of reading) after zero- and gain-cal; ±(1.7 A + 6.5 %) after zero-cal only (04).</li>
-<li><strong>Peak current:</strong> the board's 2 s rating is block 01's limit with the via arrays, 42–51 A from 40 °C, depending on the case. Firmware enforces it with a junction-temperature estimate, not with the thermistor (01; 00_requirements R2).</li>
+<li><strong>Peak current:</strong> the board's 2 s rating is block 01's limit with the via arrays, 42–51 A from 40 °C, depending on the case. The thermistor is too slow to enforce it (01; 00_requirements R2). <strong>Changed 13 Dec:</strong> until a junction-temperature estimate exists, firmware clamps to 45.0 A at 48 V falling to 42.4 A at 60 V, with a 2 s timer.</li>
 <li><strong>MCU housekeeping:</strong> UCPD1_DBDIS before PWM; IRH_EN = 1; no LSE/RTC output on PC13–15; stop the bridge at 100 °C die temperature (07).</li>
 <li><strong>CAN and SPI3:</strong> CAN-FD TDC on with TDCO = 7; SPI3 at 5 MHz with DAEC on; thermistors sampled at ≤ 1 kHz, open/short detected at code &gt; 4000 / &lt; 30 (08).</li>
 </ul>
@@ -2040,8 +2096,8 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <li>SPI3 branches over the In4 GND / +5V boundary near (152.4–153.5, 83.3–85.9): real, but the branches feed only the AUX series resistors, so they carry at most about 7 mA (3.3 V / 470 Ω). Left as is.</li>
 </ul>
 <h2 id="changes-13-second-independent-review-gpt-63-astra-13-dec-2026">13. Second independent review (GPT 6.3 Astra, 13 Dec 2026)</h2>
-<p>Four read-only reviews of commit c8ca438 (schematic and parts; power stage and grounding; placement, routing, vias and pours; firmware). Every finding was checked against the files by a separate checker before anything changed; none was wrong, many were rated lower. Owner's go-ahead for the must-fix and should-fix items: 13 Dec 2026. Firmware items are fixed in the firmware session; this section lists the board and record changes.</p>
-<p><strong>Board changes (no part value changed)</strong></p>
+<p>Four read-only reviews of commit c8ca438 (schematic and parts; power stage and grounding; placement, routing, vias and pours; firmware). Every finding was checked against the files by a separate checker before anything changed; none was wrong, many were rated lower. Owner's go-ahead for the must-fix and should-fix items: 13 Dec 2026. This section lists the board and record changes; the firmware's are kept with the firmware, in its own repository.</p>
+<p><strong>Board changes</strong> (layout only; the two part values changed afterwards are under "Owner decisions" below)</p>
 <div class='tw'><table>
 <thead>
 <tr>
@@ -2114,17 +2170,18 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 </tr>
 </tbody>
 </table></div>
-<p>DRC after the changes: 0 unconnected, parity 0, 1 error (the known MECH1 / J3 courtyard overlap). The netlist is unchanged (120 nets, 170 parts, 0 differences).</p>
+<p>DRC after the changes: 0 unconnected, parity 0, 1 error (the known MECH1 / J3 courtyard overlap). The connections are unchanged (120 nets, 170 parts); the only netlist differences are the values of R82 and C76.</p>
 <p><strong>Record corrections</strong> are in each block (dated 13 Dec 2026): block 01 (regulator heat from blocks 05 / 06: the board now has no free-air continuous rating at 40 °C), 02 (VDRAIN ripple and copper drop in the VDS margin), 03 (connector current as rms, ripple-cap onset, braking latency, the fitted bank), 04 (stack-up, the SOx filter), 05–08 (tolerances, fitted capacitances, measured placements, CAN impedance), 00_requirements (modulation 90.8 %, the 80 A wording), docs/thermal_layout.md.</p>
 <p><strong>Owner decisions (13 Dec 2026)</strong></p>
 <ul>
 <li><strong>VDRAIN filter (block 02):</strong> with block 03's corrected bus ripple the DRV8353's VDS trip margin at the 0.5 V code was −31 %; R82 × C76 must be ≤ 8.4 ns (it was 50 ns). R82 1 Ω → 1.8 Ω (Rohm ESR03EZPF1R80, same 0603), C76 47 nF → 2.2 nF C0G 100 V (KEMET C1206C222J1GACTU, same 1206). Same footprints; no layout change.</li>
-<li><strong>60 V ripple cap (block 03):</strong> the firmware follows the complete worst case: the cap starts at a 51.4 V reading and is 12.5 A at 60 V (the review's scaling gave 53.4 V and about 22 A). The board is derated at 60 V accordingly.</li>
+<li><strong>60 V ripple cap (block 03):</strong> the firmware follows the complete worst case: the cap falls below the 51 A clamp at a true 51.4 V bus (a 49.7 V reading, allowing for the divider's 3.13 % error) and is 12.5 A at a 60 V reading (the review's scaling gave 53.4 V and about 22 A). The board is derated at 60 V accordingly.</li>
 <li><strong>U7 pin 9:</strong> a PHC via sits 0.425 mm from U7's unused pin 9 and cannot move without re-routing U4's fan-out. U7's west pad row (pins 8–10, unused outputs) stays coated; hardware/fab/README.md step 5 says so.</li>
 </ul>
 <p><strong>Still open</strong></p>
 <ul>
-<li><strong>Free-air rating (block 01):</strong> zero at 40 °C until a heat path exists (O3).</li>
+<li><strong>Heat path (O3):</strong> zero free-air continuous rating at 40 °C (block 01) until one exists. It includes the tab-net copper lands on B.Cu under the FETs, which need C109–C111 and R30–R32 moved (deferred by the owner, 13 Dec 2026).</li>
+<li><strong>First-board measurements:</strong> O8 (VDRAIN slew), O9 (SHx − VDRAIN), the CSA settling behind the 90.8 % duty cap (04).</li>
 </ul>
 </article></section><section class='page band' id='thermal' hidden><h1>Thermal and layout</h1><p class='src'>Source: <code>docs/thermal_layout.md</code></p><article class='prose'>
 <p>Every number here is from block 01 of the design record, <code>docs/design/01_power_stage.pdf</code> (issue of 13 Dec 2026), quoted from its outputs in <code>docs/design/calc/out/01_numbers.tex</code> (macro names in brackets where it helps), unless another note is named. Nothing has been measured. If block 01 changes, these tables must be updated from that file.</p>
@@ -2288,7 +2345,8 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <li>The earlier budget here (about 9 W per board) used 40 kHz and IDRIVE 300/600 mA. Those settings give 11.1 W for the six FETs at 150 C (<code>\psPoneFortyEightBoardFetsFast</code>); at 50 kHz and 150/300 mA the six FETs take 15.5 W (<code>\psPoneFortyEightBoardFets</code>).</li>
 </ul>
 <h2 id="thermal-peak-current-derated">Peak current: derated</h2>
-<p>The board cannot carry the MD80's 80 A for 2 s (owner decision D2, 11 Dec 2026: the peak is derated and a separate heat sink is designed later). The derated peak is to be enforced in firmware by a junction-temperature estimate (docs/firmware.md, "Peak current"). That estimate is not implemented yet (firmware/README.md, "Not done yet"); until it is, nothing in the firmware holds the current to these limits.</p>
+<p>The board cannot carry the MD80's 80 A for 2 s (owner decision D2, 11 Dec 2026: the peak is derated and a separate heat sink is designed later). The firmware holds the current to these limits with a clamp, not yet with a junction-temperature estimate: 45.0 A at a 48 V bus falling to 42.4 A at 60 V (the duty-0.9 column below, with the via arrays), and after 2 s above the continuous level it holds the command to that level (owner, 13 Dec 2026).</p>
+<p>A second limit applies near the top of the bus range and is lower there: the bus-ripple cap of block 03, 29.5 A amplitude at a 55 V reading and 12.5 A at 60 V.</p>
 <p>Largest locked-rotor current with Tj &lt;= 150 C at 2 s, from 40 C (bisected on block 01's thermal model, <code>\psIlimBuilt...</code> and <code>\psIlimVias...</code>):</p>
 <div class='tw'><table>
 <thead>
@@ -2454,11 +2512,11 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <ol type="1">
 <li><strong>Commutation loop first.</strong> Each half-bridge's HS drain, LS source/shunt and the DC-link capacitors form the smallest loop the MD80 outline allows: HS FETs directly under the top capacitor row, shunts on the top side next to the low-side sources, shunt ground ends via'd straight into In1 beside the DC-link row.</li>
 <li><strong>Kelvin sensing.</strong> SPA/SNA and SPC/SNC run from taps on the shunt pads' inner edges (pads 2 and 3 of the CSS2H-2512 Kelvin footprint) to the DRV8353, each pair stacked or side by side on In2 / In3. CSA B's inputs are tied to GND (two-shunt sensing). Phase A's stacked run encloses 2.5 mm2; phase C's side-by-side run encloses 10.4 mm2. Route SPC/SNC stacked on adjacent layers like phase A (block 04, low priority).</li>
-<li><strong>Gate loops.</strong> GHx and SHx run as a pair; target under ~15 mm. The low-side gates are not all paired with their return: the DRV8353 returns low-side gate current to SPx, and phase B has no shunt, so GLB returns through the ground system; GLC runs beside SPC for only part of its route. The routed lanes are 22.7-33.6 mm (block 02). R20-R25 become 2.2 Ohm: at 0 Ohm the gate loops ring with Q 2.5-3.4; 2.2 Ohm brings every extracted loop under Q = 1 (blocks 01, 02).</li>
-<li><strong>Snubbers.</strong> R30-R32 / C23, C27, C31 stay DNP; C23, C27, C31 get an MPN (TDK C1608C0G2A222J080AA, 2.2 nF 100 V C0G) so they can be fitted. At IDRIVE 150/300 mA they do not lower the governing low-side turn-off peak (78 V with and without), and fitted they dissipate 0.40 W per phase at 60 V, 1.19 W per board, in a 1206 resistor good for about 0.49 W on a 100 C board (block 01). Block 02 and docs/simulation.md advise fitting them on the first boards for the double-pulse measurement.</li>
+<li><strong>Gate loops.</strong> GHx and SHx run as a pair; target under ~15 mm. The low-side gates are not all paired with their return: the DRV8353 returns low-side gate current to SPx, and phase B has no shunt, so GLB returns through the ground system; GLC runs beside SPC for only part of its route. The routed lanes are 22.7-33.6 mm (block 02). R20-R25 are 2.2 Ohm: at 0 Ohm the gate loops ring with Q 2.5-3.4; 2.2 Ohm brings every extracted loop under Q = 1 (blocks 01, 02).</li>
+<li><strong>Snubbers.</strong> R30-R32 / C23, C27, C31 stay DNP; C23, C27, C31 have an MPN (TDK C1608C0G2A222J080AA, 2.2 nF 100 V C0G) so they can be fitted. At IDRIVE 150/300 mA they do not lower the governing low-side turn-off peak (78 V with and without), and fitted they dissipate 0.40 W per phase at 60 V, 1.19 W per board, in a 1206 resistor good for about 0.49 W on a 100 C board (block 01). Block 02 and docs/simulation.md advise fitting them on the first boards for the double-pulse measurement.</li>
 <li><strong>60 V clearance.</strong> Net class <code>HV_60V</code> (VBUS, phase nets, high-side gate nets, charge pump, LM5017 switch node, snubbers) is routed at 0.2 mm, with 0.15 mm allowed only in fine-pitch fan-out areas and at MOSFET pins. That meets IPC-2221B B4 (external, coated: 0.13 mm for 51-100 V) but not B2 (uncoated: 0.6 mm). Owner decision D5 (11 Dec 2026): conformal coating stays on the power stage and gate-drive area only, and every 60 V gap in the 12 V-buck and TVS area, which is not coated, widens to 0.6 mm (change list section 8; open item O6). Since 13 Dec 2026 J2, J10-J12 and J5 also keep 0.6 mm between 60 V copper and other nets on the outer layers (pour keep-outs at J2, a rule for J10-J12 and J5).</li>
 <li><strong>CAN next to 60 V.</strong> The Micro-Fit puts CAN H one pin from VBUS. CANH/CANL run as a pair on In2, away from VBUS, with the TCAN1044 and D70 close to the connector. The pair is not 120 Ohm: 0.20 mm tracks on In2 between In1 and In3 ground give about 78-84 Ohm differential (IPC-2141 offset-stripline estimate, 0.25-0.45 mm spacing, 13 Dec 2026 layout review). That is acceptable: the 44 mm route is about 0.3 ns of delay against CAN FD edges of several ns, so it is not re-routed. The TCAN1044A survives +/-58 V bus faults, not 60 V. D70 becomes a PESD2CANFD60LT-QR: 60 V working voltage, so it survives a CAN line on the bus, but its 77 V clamp is above the transceiver's 58 V, so it no longer limits what U6 sees (block 08). The CANL via that sat 0.150 mm from VBUS copper at (137.9, 103.5) is gone (done); the CANL vias are now at (133.4, 97.3) and (157.75, 85.235).</li>
-<li><strong>Encoder.</strong> No vias or tracks carrying phase or bus current within 3 mm of U7, and no phase or VBUS pours directly under the magnet. Gate-current vias are inside the 3 mm: the SPC via at 1.90 mm and the GLC via at 2.69 mm. A vertical via makes a horizontal field, B = mu0 I / (2 pi r): 32 uT at 0.3 A (the starting IDRIVE) and 210 uT at the 2 A strong pull-down, for about 100 ns, against the 35-70 mT axial field the AS5147P reads. Accepted (13 Dec 2026 layout review); GLC and SPC must not be moved apart, since that grows their loop. Open: U7 pin 9 still has a PHC via 0.425 mm away (owner decision).</li>
+<li><strong>Encoder.</strong> No vias or tracks carrying phase or bus current within 3 mm of U7, and no phase or VBUS pours directly under the magnet. Gate-current vias are inside the 3 mm: the SPC via at 1.90 mm and the GLC via at 2.69 mm. A vertical via makes a horizontal field, B = mu0 I / (2 pi r): 32 uT at 0.3 A (the starting IDRIVE) and 210 uT at the 2 A strong pull-down, for about 100 ns, against the 35-70 mT axial field the AS5147P reads. Accepted (13 Dec 2026 layout review); GLC and SPC must not be moved apart, since that grows their loop. A PHC via sits 0.425 mm from U7's unused pin 9, so U7's west pad row (pins 8-10) stays coated (owner, 13 Dec 2026).</li>
 <li><strong>Buck layout.</strong> A new 100 nF 100 V 0603 sits directly across U1 pin 2 (VIN) and pin 1 (RTN); C5 is 3.902 mm from VIN (pad centre to pad centre) and rotates so its GND pad faces pin 1 (blocks 03, 05). C3 (VCC) sits 1.84 mm from U1 pin 6. Keep the SW node (SW12) small: move R8 to the SW pin, which removes the 7.5 mm SW12 track on B.Cu. Keep R6, R7 and C9 on the FB side of U1, and FB away from L1 and SW. L1 is now the Panasonic ETQ-P4M101KVC, 10.7 x 10.0 x 4.0 mm at (148.88, 86.15), with an 11.7 x 11.0 mm keep-out for top copper and vias under the body; the U1 area, U5 and the RS-422 group were re-placed for it (block 05, change list D12 and section 11).</li>
 <li><strong>Screw keep-outs.</strong> Silkscreen rings mark the 4.8 mm standoff / screw-head area at every mounting hole. No copper other than GND inside them (the MD80 docs warn about screw heads shorting to planes).</li>
 </ol>
@@ -2475,7 +2533,7 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <p>Rev B power stage: high-side FETs at y = -13.5 mm, low-side FETs at y = -20.1 mm, the phase A and C Kelvin shunts standing on the top side in the gaps between the high-side FETs (their ground ends via straight into In1 next to the DC-link row), phase B's low side straight to GND. The 5.0SMDJ60A sits next to the Micro-Fits. Commutation loop about 3 nH (docs/simulation.md).</p>
 <p>Known weaknesses: gate traces 22.7-33.6 mm (block 02), and 52 reference designators hidden for lack of room (they stay on the fab layer). The 8 MHz crystal traces were shortened in rev C (docs/simulation.md, section 5).</p>
 </article></section><section class='page band' id='simulation' hidden><h1>Simulation</h1><p class='src'>Source: <code>docs/simulation.md</code></p><article class='prose'>
-<p>The design record in <code>docs/design/</code> (11 Dec 2026) re-checked several results below by hand. Where it supersedes one, a dated note at the top of the section says so; the original text is kept as it was.</p>
+<p>The design record in <code>docs/design/</code> (11 Dec 2026, corrected 12 and 13 Dec 2026) re-checked several results below by hand. Where it supersedes one, a dated note at the top of the section says so; the original text is kept as it was. References to docs/firmware.md mean the firmware notes, kept in a separate private repository.</p>
 <h2 id="simulation-layout-rev-c-current-board-switching-loop-and-ringing">Layout rev C (current board): switching loop and ringing</h2>
 <blockquote>
 <p><strong>Note, 12 Dec 2026.</strong> These extractions used the stack-up of the time: 35 um copper on In1-In3 and the older layer heights. The board is now 70 um on all six layers with a thinner middle prepreg (<code>tools/stackup.py</code>), and the power stage has been re-routed since rev C. <code>sim/loop_revc.py</code> now takes its copper heights and thicknesses from <code>tools/stackup.py</code>; the loop and gate inductances below have not been re-extracted with it. Treat the 2-3 nH figures as rev C values until they are rerun.</p>
@@ -2991,7 +3049,8 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <p><img src="../sim/out/double_pulse.png" alt="double pulse" /></p>
 <h2 id="simulation-3-dc-bus-transients-ltspice">3. DC-bus transients (LTspice)</h2>
 <blockquote>
-<p><strong>Note, 11 Dec 2026.</strong> The hot-plug rows below are superseded by block 03 of the design record: with the bank's real capacitance against DC bias, a 60 V hot plug reaches 98-133 V whatever the TVS (see the note under "Layout rev B"). Block 03 reproduces this section's fixed-20 uF case (96.9 V against 96.4 V here). The regen results agree in kind with block 03, which confirms the 470 uF rule: 20.3 uF per amp of braking current, 407 uF at 20 A.</p>
+<p><strong>Note, 11 Dec 2026.</strong> The hot-plug rows below are superseded by block 03 of the design record: with the bank's real capacitance against DC bias, a 60 V hot plug reaches 98-133 V whatever the TVS (see the note under "Layout rev B"). Block 03 reproduces this section's fixed-20 uF case (96.9 V against 96.4 V here). The regen results agree in kind with block 03.</p>
+<p><strong>Corrected 13 Dec 2026.</strong> The 470 uF rule below is 25 % short. The firmware's real reaction time is the divider filter plus four PWM periods (115.2 us), not two periods, so a supply that cannot sink current needs 31.1 uF of external capacitance per amp of braking current, 623 uF at 20 A. Without it the firmware only catches braking currents up to about 0.39 A before the TVS conducts (block 03).</p>
 </blockquote>
 <p>Bus: 24x 2.2 uF 100 V X7S, about 20 uF left at 60 V bias.</p>
 <div class='tw'><table>
@@ -3052,7 +3111,7 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <p><img src="../sim/out/bus_surge.png" alt="bus surge" /></p>
 <h2 id="simulation-4-current-loop-matlab">4. Current loop (MATLAB)</h2>
 <blockquote>
-<p><strong>Note, 11 Dec 2026.</strong> The sampling remark at the end of this section is superseded by blocks 04 and 07: the board has two shunts, the all-low-side state sits at the counter peak in PWM mode 1, and the CSA at gain 20 needs 1699 ns to settle, which caps the A/C duty at 90.6 % with a late trigger (83.0 % centred) at 50 kHz. The +/-165 A here is the ADC full scale; the amplifier's linear range is +/-140 A nominal, +/-125 A worst case (block 04).</p>
+<p><strong>Note, 11 Dec 2026.</strong> The sampling remark at the end of this section is superseded by blocks 04 and 07: the board has two shunts, the all-low-side state sits at the counter peak in PWM mode 1, and the CSA at gain 20 needs 1668 ns to settle, which caps the A/C duty at 90.8 % with a late trigger (83.3 % centred) at 50 kHz. The +/-165 A here is the ADC full scale; the amplifier's linear range is +/-140 A nominal, +/-125 A worst case (block 04).</p>
 </blockquote>
 <p>Discrete PI at 40 kHz, 1.5-sample delay, 0.5 mOhm shunt, CSA gain 20, 12-bit ADC (80.6 mA/LSB, +/-165 A), 50 mA rms analog noise, SVPWM voltage limit at 48 V. Motor R = 0.20 Ohm, L = 90 uH (assumed 8108-class actuator motor; replace with measured values).</p>
 <div class='tw'><table>
@@ -3118,7 +3177,7 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 </table></div>
 <h2 id="simulation-6-copper-loss-in-the-power-path-by-calculation">6. Copper loss in the power path (by calculation)</h2>
 <blockquote>
-<p><strong>Note, 11 Dec 2026.</strong> The "~9 W semiconductor loss" this section compares against is superseded: block 01 puts the six FETs at 15.5 W and the board at 17.8 W (20 A rms, 48 V, 50 kHz, Tj 150 C). Block 01 counts the phase copper at 0.39 W at that point.</p>
+<p><strong>Note, 11 Dec 2026, updated 13 Dec.</strong> The "~9 W semiconductor loss" this section compares against is superseded: block 01 puts the six FETs at 15.5 W and the board at 18.6 W (20 A rms, 48 V, 50 kHz, Tj 150 C). Block 01 counts the phase copper at 0.39 W at that point. All six layers are now 2 oz.</p>
 </blockquote>
 <p>Sheet resistance: 2 oz outer 0.25 mOhm/sq, 1 oz inner 0.49 mOhm/sq.</p>
 <div class='tw'><table>
@@ -3271,9 +3330,9 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <li><strong>Bus capacitors</strong> C108-C123, TDK C3216X7S2A225K160AE, 1.9 mm maximum (block 03).</li>
 <li><strong>SOIC-8</strong> (U6 TCAN1044, U8 MAX3490), 1.75 mm.</li>
 <li><strong>K1</strong>, Omron G3VM-101UR (VSON-4), 1.3 mm (block 08). The CPC1017N SOP-4 it replaces was 2.1 mm.</li>
-<li><strong>C76</strong>, 47 nF C0G 1206, 0.95 mm (block 02).</li>
+<li><strong>C76</strong>, KEMET C1206C222J1GACTU (2.2 nF C0G 1206), 1.2 mm maximum by DigiKey's listing.</li>
 </ul>
-<p>The notes do not list the heights of U2 (TPS62932, SOT-583-8) or the TPS2552 (SOT-23-6); check them when they are placed.</p>
+<p>The notes do not list the heights of U2 (TPS62932, SOT-583-8) or U9 (TPS2552, SOT-23-6). Check both datasheets against the envelope before ordering.</p>
 <h2 id="mechanical-things-to-verify-before-the-first-build">Things to verify before the first build</h2>
 <ol type="1">
 <li><strong>Micro-Fit pin assignment.</strong> MAB's diagram shows columns CAN / GND / VCC with CAN H on the row nearest the board, but the picture does not say which way round it is drawn. The board uses: edge row (x = -21.98) CAN H / GND / VBUS at y = +10 / +7 / +4, rear row CAN L / GND / VBUS. Check continuity against a genuine MD80 or a MAB cable before power-up; getting this wrong puts 60 V on CAN. The mapping is one line (<code>MICROFIT_PINS</code> in <code>tools/design.py</code>). The CAN side does not tolerate a short to a 60 V bus: the TCAN1044A is rated +/-58 V on the bus pins. The new ESD diode D70 (PESD2CANFD60LT-QR, 60 V working) and termination switch K1 (G3VM-101UR, 100 V) do survive it while K1 is off. If K1 is on, R71 takes about 26 W and opens (block 08). Whether to claim "CAN survives a short up to 58 V" or move to a higher-rated transceiver is an open owner decision (block 08).</li>

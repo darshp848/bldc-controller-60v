@@ -26,6 +26,15 @@ This folder is the full chain from requirement to component value, written so ev
 
 Rebuild everything with `bash docs/design/build.sh`, or one block with `bash docs/design/build.sh 05`.
 
+**Order.** `build.sh` runs the blocks by number, but some read another block's numbers, and four of them form a loop:
+01 reads the supply losses from 05 and 06; 03 and 04 read 01's current limits; 02 reads 03, 04 and 05; 05 reads 02,
+03 and 06; 07 reads 04; 08 reads 06. After a change, run `build.sh` twice and check with `git diff` that the second
+pass changes no number in `calc/out/`.
+
+**Firmware references.** The notes cite `docs/firmware.md`, `firmware.md` and `firmware/src/...`. Those files moved to
+a separate private repository on 15 Dec 2026; the values the notes took from them are written in the notes.
+Field weakening and MTPA (block 10) moved with them.
+
 Each note has the same parts:
 1. **The circuit:** the schematic of the block and what each part does.
 2. **Result:** one table of every check, its value, its limit, and pass or fail.

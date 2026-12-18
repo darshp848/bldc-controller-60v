@@ -46,7 +46,7 @@ recorded" means the note gives no number, so read it on the order day):
 | Ref | Was | Now | DigiKey stock |
 |---|---|---|---|
 | C5, C100-C123 | TDK C3216X7S2A225K160AB (0 stock) | TDK C3216X7S2A225K160AE (soft termination, same value) | 14,863 |
-| C76 | TDK C3216X7S2A225K160AB (2.2 uF) | Murata GRM3195C2A473JA01D (47 nF 100 V C0G 1206) | not recorded |
+| C76 | TDK C3216X7S2A225K160AB (2.2 uF) | Murata GRM3195C2A473JA01D (47 nF); replaced again on 13 Dec, below | |
 | C40, C77, C78 | one Cal-Chip GMC21X7R106K25NT (10 uF 25 V 0805) | three Murata GRM31CD71H106KE11L (10 uF 50 V X7T 1206) | not recorded |
 | L1 | 22 uH WE-MAPI 4020 | Panasonic ETQ-P4M101KVC (100 uH, 10.7 x 10.0 x 4.0 mm) on Panasonic's land pattern (AGL0000C63 p.11), footprint better_md80:L_Panasonic_PCC-M1040M-LP_ETQP4M | 1,208 |
 | U2 | TI TPS62163DSGT | TI TPS62932DRLR (SOT-583-8) | 42,023 |
@@ -60,6 +60,16 @@ recorded" means the note gives no number, so read it on the order day):
 
 The other resistor and capacitor changes in the change list are passives with the MPNs it names; they are in
 `better-md80_hand_bom.csv`.
+
+Parts changed on 12 and 13 Dec 2026 after the two independent reviews (DigiKey stock on the day of the change):
+
+| Ref | Was | Now | DigiKey stock |
+|---|---|---|---|
+| C9, C41 | Murata GRM155R71E104KE14J (25 V, no stock) | Murata GRM155R71H104KE14J (100 nF 50 V X7R 0402) | not recorded |
+| R71 | ERJ-3EKF1070V (0603) | Panasonic ERJ-6ENF1070V (107 Ohm 0805) | 83,776 |
+| R72, R74, R75, R77, R78 | ERJ-2RKF2700X (270 Ohm) | Panasonic ERJ-2RKF4700X (470 Ohm, as R73) | not recorded |
+| R82 | Rohm ESR03EZPF1R00 (1 Ohm) | Rohm ESR03EZPF1R80 (1.8 Ohm 0603) | 4,165 |
+| C76 | Murata GRM3195C2A473JA01D (47 nF) | KEMET C1206C222J1GACTU (2.2 nF 100 V C0G 1206) | 38,510 |
 
 Parts changed on 5 Dec 2026 because the earlier choice had no authorized stock (DigiKey / Mouser stock on that day):
 
@@ -94,4 +104,6 @@ Parts changed on 5 Dec 2026 because the earlier choice had no authorized stock (
    keep 0.6 mm on the outer layers and need no coating. Mask the connectors, the encoder (U7), J6 and the phase pads,
    but leave U7's west pad row (pins 8-10, unused UVW outputs) coated: a PHC via sits 0.425 mm from pin 9, which
    needs coating at 60 V (owner, 13 Dec 2026).
-6. First power: low voltage on a current-limited supply. Gate drive starts at IDRIVE 150/300 mA (`docs/firmware.md`).
+6. First power: low voltage on a current-limited supply, no motor. Do not hot plug above 41 V: without the power
+   distribution system's pre-charge a 60 V hot plug reaches 98-133 V at the board (block 03). Gate drive starts at
+   IDRIVE 150/300 mA (block 02).

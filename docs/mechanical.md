@@ -50,10 +50,10 @@ Bottom side, tallest parts:
 - **Bus capacitors** C108-C123, TDK C3216X7S2A225K160AE, 1.9 mm maximum (block 03).
 - **SOIC-8** (U6 TCAN1044, U8 MAX3490), 1.75 mm.
 - **K1**, Omron G3VM-101UR (VSON-4), 1.3 mm (block 08). The CPC1017N SOP-4 it replaces was 2.1 mm.
-- **C76**, 47 nF C0G 1206, 0.95 mm (block 02).
+- **C76**, KEMET C1206C222J1GACTU (2.2 nF C0G 1206), 1.2 mm maximum by DigiKey's listing.
 
-The notes do not list the heights of U2 (TPS62932, SOT-583-8) or the TPS2552 (SOT-23-6); check them when they
-are placed.
+The notes do not list the heights of U2 (TPS62932, SOT-583-8) or U9 (TPS2552, SOT-23-6). Check both datasheets
+against the envelope before ordering.
 
 ## Things to verify before the first build
 

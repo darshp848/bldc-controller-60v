@@ -1,5 +1,10 @@
 # Rev C hand-routing plan and status
 
+> Working notes from the rev C routing, 2-5 Dec 2026, kept as history. Positions, values and the stack-up have changed
+> since (L1 re-layout of 11 Dec, reviews of 12 and 13 Dec): for example K1 is at (133.4, 91.8), R82 / C76 are 1.8 ohm /
+> 2.2 nF, C67 sits beside U5 and all six layers are 2 oz. `tools/make_pcb.py` and the board file are the authority;
+> `docs/design/09_change_list.md` lists every change.
+
 Board script: `tools/make_pcb.py` (sections: placement, power, gate, ..., planes). Base: `hardware/base/revB_parts.kicad_pcb`.
 Check loop: `bash tools/check.sh` (rebuild, kicad-cli DRC with refill and parity, summary). Pad lookup:
 `tools/pads_of.py`, `tools/net_pads.py`. Final gates: vibe-pcb `vibe_pcb.py hardware pcb review`, neck checks.

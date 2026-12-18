@@ -28,8 +28,8 @@ becomes **applied** with the commit. All rows are applied, except where §11 say
 
 | Ref | Old | New | MPN | Note | Why |
 |---|---|---|---|---|---|
-| R82 | 22 Ω 0603 | 1 Ω 0603 | Rohm ESR03EZPF1R00 | 02 VDRAIN | The charge-pump current flows through it. At 22 Ω it puts 0.27–0.41 V on the high-side VDS monitor, against a 100 mV budget |
-| C76 | 2.2 µF 100 V X7S 1206 | 47 nF 100 V C0G 1206 | Murata GRM3195C2A473JA01D | 02 VDRAIN | τ ≤ 75 ns so VDRAIN tracks the bus ripple (±1.66 V error today) |
+| R82 | 22 Ω 0603 | 1 Ω 0603; **1.8 Ω since 13 Dec, ESR03EZPF1R80 (§13)** | Rohm ESR03EZPF1R00 | 02 VDRAIN | The charge-pump current flows through it. At 22 Ω it puts 0.27–0.41 V on the high-side VDS monitor, against a 100 mV budget |
+| C76 | 2.2 µF 100 V X7S 1206 | 47 nF 100 V C0G 1206; **2.2 nF since 13 Dec, C1206C222J1GACTU (§13)** | Murata GRM3195C2A473JA01D | 02 VDRAIN | τ ≤ 75 ns so VDRAIN tracks the bus ripple (±1.66 V error today) |
 | R20–R25 | 0 Ω | 2.2 Ω 1 % 0402 | Vishay CRCW04022R20FKED | 01, 02 gate loop | Gate-loop Q 2.5–3.4, against ≤ 1 (≥ 1.43 Ω needed) |
 | R41 | 10 kΩ | 1.0 kΩ 0402 | Panasonic ERJ-2RKF1001X | 02 logic pins | The SDO open-drain rise limits SPI to 2.3 MHz. 1 k allows 5 MHz |
 | C46 (DVDD) | 1 µF 10 V 0402 | 1 µF 25 V 0603 | Yageo CC0603KRX7R8BB105 | 02 | DC-bias margin (optional in the note; applied) |
@@ -142,7 +142,10 @@ No VCC diode. At a 16 V rail it would put VCC over its 13 V absolute maximum (05
 | Sense lanes | Route SPC/SNC stacked like phase A; route CANH/CANL together | 04, 08 (low priority) |
 | J1/J2 pins | Rule "60 V uncoated: J1 / J2 pins (D5)": outer-layer 60 V copper ≥ 0.6 mm from J1/J2 other-net pads, and J1/J2 60 V pads ≥ 0.6 mm from other nets; scoped by footprint, not area, so the VBUS pours pull back only around the pins. Smallest real gap before the rule: 1.0 mm | 00 R8; D5 |
 
-## 9. Firmware and system (no board change; recorded in docs/firmware.md)
+## 9. Firmware and system (no board change)
+
+The firmware notes (docs/firmware.md) carry these and have moved to a separate private repository (15 Dec 2026).
+Values below that changed on 13 Dec 2026 are marked; §13 gives the reason.
 
 - **Pre-charge / inrush limiting at 60 V** (O7): blocks 02 and 03 both require it. Peak ≤ 64 V and ≤ 2 V/µs at each
   board: a ramp of at least 200 µs, or at least 2.0 Ω in series per board (see §10, item 1). Without it, a 2 m hot
@@ -151,9 +154,13 @@ No VCC diode. At a 16 V rail it would put VCC over its 13 V absolute maximum (05
   a 12 V bus; 0.94 typical), firmware trip 42 A, PWM ≤ 38 kHz, VDS_LVL 0.8 V (02, 05; values of 12 Dec 2026, §12).
 - **Undervoltage (O13):** trip at an 11.2 V VBUS reading, restart above 11.7 V, 1 ms debounce, with the one-point
   VBUS calibration (02).
-- **Bus capacitance at 60 V (O10):** above a 55 V bus, firmware caps the current amplitude at the TVS-threshold
-  amplitude from block 03 (22 A at 60 V in the worst lead network and operating point), so the bus ripple stays
-  under D1's 66.7 V breakdown (03).
+- **Bus capacitance at 60 V (O10):** firmware caps the current amplitude at the TVS-threshold amplitude from block 03,
+  so the bus ripple stays under D1's 66.7 V breakdown (03). **Changed 13 Dec:** at every bus voltage, not only above
+  55 V, and from the complete worst case: 29.5 A at a 55 V reading, 12.5 A at 60 V (was 22 A).
+- **Input current (new, 13 Dec):** DC input current held to 8.4 A, so that it and the cable's ripple current stay
+  within the connector's 10 A rms (03).
+- **Braking (new, 13 Dec):** into a supply that cannot sink current, firmware catches at most about 0.39 A; such a
+  supply needs 31.1 µF of external capacitance per amp, 623 µF at 20 A (03).
 - **Current loop (O14):** one iteration per PWM period, 50 kHz; 7.0 µs budgeted (35 % CPU); measure with a GPIO
   toggle and DWT_CYCCNT on hardware (07).
 - **Over-voltage reaction:** all three low sides on, never all-off. Regen soft limit ≥ 61.9 V; over-voltage trip
@@ -167,14 +174,15 @@ No VCC diode. At a 16 V rail it would put VCC over its 13 V absolute maximum (05
   only 60 A. 81 mA per LSB (04).
 - **Firmware over-current trip 65 A** (was 96 A): ceil((51 A × 1.10 loop overshoot + 1.77 A half ripple + 1 A noise)
   × 1.0645 + 1.64 A zero-cal error); a true current of 59.5–71.2 A trips it (04).
-- **VDS_LVL 0.5 V** (needs 0.445 V: 83.6 A hot at VGSH 9.0 V; 1 % margin, holds for commands up to 52.4 A); 0.8 V in
-  low-bus mode. OCP_DEG 1 µs: fault peaks 721 A (60 V) and 853 A (low bus) against the FETs' 920 A pulse rating.
-  TDRIVE 2000 ns; SPI1 at 5 MHz (02).
+- **VDS_LVL 0.5 V**; 0.8 V in low-bus mode. **Changed 13 Dec** with the new VDRAIN filter: needs 0.429 V (83.6 A hot at
+  VGSH 9.0 V, worst ripple and pickup copper) against 0.45 V, 4.8 % margin, holds for commands up to 55.0 A; low bus
+  3.6 %. It assumes the input-current limit above. OCP_DEG 1 µs: fault peaks 734 A (60 V) and 866 A (low bus) against
+  the FETs' 920 A pulse rating. TDRIVE 2000 ns; SPI1 at 5 MHz (02).
 - **Current accuracy (O11, DECISION):** ±(1.7 A + 2.0 % of reading) after zero- and gain-cal; ±(1.7 A + 6.5 %) after
   zero-cal only (04).
 - **Peak current:** the board's 2 s rating is block 01's limit with the via arrays, 42–51 A from 40 °C, depending on
-  the case. Firmware enforces it with a junction-temperature estimate, not with the thermistor (01; 00_requirements
-  R2).
+  the case. The thermistor is too slow to enforce it (01; 00_requirements R2). **Changed 13 Dec:** until a
+  junction-temperature estimate exists, firmware clamps to 45.0 A at 48 V falling to 42.4 A at 60 V, with a 2 s timer.
 - **MCU housekeeping:** UCPD1_DBDIS before PWM; IRH_EN = 1; no LSE/RTC output on PC13–15; stop the bridge at
   100 °C die temperature (07).
 - **CAN and SPI3:** CAN-FD TDC on with TDCO = 7; SPI3 at 5 MHz with DAEC on; thermistors sampled at ≤ 1 kHz,
@@ -299,10 +307,10 @@ changed. Owner's go-ahead: 12 Dec 2026.
 
 Four read-only reviews of commit c8ca438 (schematic and parts; power stage and grounding; placement, routing, vias
 and pours; firmware). Every finding was checked against the files by a separate checker before anything changed; none
-was wrong, many were rated lower. Owner's go-ahead for the must-fix and should-fix items: 13 Dec 2026. Firmware items
-are fixed in the firmware session; this section lists the board and record changes.
+was wrong, many were rated lower. Owner's go-ahead for the must-fix and should-fix items: 13 Dec 2026. This section
+lists the board and record changes; the firmware's are kept with the firmware, in its own repository.
 
-**Board changes (no part value changed)**
+**Board changes** (layout only; the two part values changed afterwards are under "Owner decisions" below)
 
 | Item | Was | Now | Why |
 |---|---|---|---|
@@ -317,8 +325,8 @@ are fixed in the firmware session; this section lists the board and record chang
 | UVLO12 | 0.7 mm of doubled track | one track | F10 |
 | min_connection | 0 (not checked) | 0.15 mm, error | so a sliver joint like F1 / F2 fails DRC |
 
-DRC after the changes: 0 unconnected, parity 0, 1 error (the known MECH1 / J3 courtyard overlap). The netlist is
-unchanged (120 nets, 170 parts, 0 differences).
+DRC after the changes: 0 unconnected, parity 0, 1 error (the known MECH1 / J3 courtyard overlap). The connections are
+unchanged (120 nets, 170 parts); the only netlist differences are the values of R82 and C76.
 
 **Record corrections** are in each block (dated 13 Dec 2026): block 01 (regulator heat from blocks 05 / 06: the board
 now has no free-air continuous rating at 40 °C), 02 (VDRAIN ripple and copper drop in the VDS margin), 03 (connector
@@ -331,11 +339,13 @@ docs/thermal_layout.md.
 - **VDRAIN filter (block 02):** with block 03's corrected bus ripple the DRV8353's VDS trip margin at the 0.5 V code
   was −31 %; R82 × C76 must be ≤ 8.4 ns (it was 50 ns). R82 1 Ω → 1.8 Ω (Rohm ESR03EZPF1R80, same 0603), C76
   47 nF → 2.2 nF C0G 100 V (KEMET C1206C222J1GACTU, same 1206). Same footprints; no layout change.
-- **60 V ripple cap (block 03):** the firmware follows the complete worst case: the cap starts at a 51.4 V reading and
-  is 12.5 A at 60 V (the review's scaling gave 53.4 V and about 22 A). The board is derated at 60 V accordingly.
+- **60 V ripple cap (block 03):** the firmware follows the complete worst case: the cap falls below the 51 A clamp at a
+  true 51.4 V bus (a 49.7 V reading, allowing for the divider's 3.13 % error) and is 12.5 A at a 60 V reading (the review's scaling gave 53.4 V and about 22 A). The board is derated at 60 V accordingly.
 - **U7 pin 9:** a PHC via sits 0.425 mm from U7's unused pin 9 and cannot move without re-routing U4's fan-out. U7's
   west pad row (pins 8–10, unused outputs) stays coated; hardware/fab/README.md step 5 says so.
 
 **Still open**
 
-- **Free-air rating (block 01):** zero at 40 °C until a heat path exists (O3).
+- **Heat path (O3):** zero free-air continuous rating at 40 °C (block 01) until one exists. It includes the tab-net
+  copper lands on B.Cu under the FETs, which need C109–C111 and R30–R32 moved (deferred by the owner, 13 Dec 2026).
+- **First-board measurements:** O8 (VDRAIN slew), O9 (SHx − VDRAIN), the CSA settling behind the 90.8 % duty cap (04).

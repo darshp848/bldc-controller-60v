@@ -5,10 +5,10 @@ A drop-in replacement for the MAB Robotics MD80 v3.0 BLDC controller that runs f
 connectors and encoder position. The MD80's 20 A continuous / 80 A peak phase current is the benchmark; the
 board's own peak rating is derated (see below).
 
-The values for this design are derived in the design record, `docs/design/` (11 Dec 2026): requirements in
-`00_requirements.md`, one hand-calculation note per circuit block (`01_power_stage.pdf` to
-`08_interfaces.pdf`), and the resulting board changes in `09_change_list.md`. The parts below are those of the
-change list. Until a row there is marked applied, the board files may still carry the old part.
+The values for this design are derived in the design record, `docs/design/` (11 Dec 2026, corrected 12 and 13 Dec
+2026): requirements in `00_requirements.md`, one hand-calculation note per circuit block (`01_power_stage.pdf` to
+`08_interfaces.pdf`), and the resulting board changes in `09_change_list.md`. The parts below are the ones on the
+current board (rev C); every row of the change list is applied.
 
 ## Target specification
 
@@ -17,9 +17,10 @@ change list. Until a row there is marked applied, the board files may still carr
 | Nominal input | 24-42 V | 48 V | 48 V (12S-13S Li-ion) |
 | Operating range | 10-48 V | 12-60 V | 12-60 V (00_requirements R1) |
 | Transient withstand | not published | not published | 100 V parts. TVS 5.0SMDJ60A clamps at 96.8 V at 51.7 A (25 C), 104.3 V at 100 C. A hot plug onto 60 V reaches 98-133 V (block 03), so **pre-charge is required**: bus peak at most 64 V and at most 2 V/us at each board, e.g. a 0-60 V ramp of at least 200 us or at least 2.0 Ohm in series per board. The power distribution system provides it (owner decision, 11 Dec 2026); without it, no hot plug above 41 V |
-| Continuous phase current (no cooling) | 20 A | 12 A | 20 A rms needs the separate heat sink, at most 3.99 K/W from the power stage at 60 V (block 01). In free air the board holds 1.8 A rms (48 V, 40 C ambient, FET thermistor under 100 C) |
-| Peak phase current (2 s) | 80 A | 40 A | derated: 42-51 A locked rotor with via-in-pad arrays under the FETs (block 01), held by a firmware junction-temperature limit at about 40 A or less (docs/firmware.md) |
-| Max input current (connector) | 10 A RMS | 10 A RMS | 10 A RMS (same connector) |
+| Continuous phase current (no cooling) | 20 A | 12 A | 20 A rms needs the separate heat sink, at most 3.75 K/W from the power stage at 60 V, 4.30 K/W at 48 V (block 01). In free air at 40 C there is no continuous rating: the board's own 3.4 W already holds the FET thermistor at its 100 C shutdown |
+| Peak phase current (2 s) | 80 A | 40 A | derated: 42-51 A locked rotor with the via-in-pad arrays under the FETs (block 01). The firmware clamps to the duty-0.9 case, 45.0 A at 48 V falling to 42.4 A at 60 V, with a 2 s timer |
+| Phase current near the top of the bus range | not published | not published | capped so the bus-ripple peaks stay under the TVS's 66.7 V breakdown: 59 A amplitude at a 48 V reading (no limit in practice), 29.5 A at 55 V, 12.5 A at 60 V (block 03, owner decision 13 Dec 2026). 20 A rms (28.3 A amplitude) is therefore available up to about a 55 V reading |
+| Max input current (connector) | 10 A RMS | 10 A RMS | 10 A RMS (same connector). The cable's ripple current adds in rms, so the DC input current is held to 8.4 A (block 03) |
 | Outline / holes / connectors | 55 mm, 7 holes | same | identical, checked to 0.000 mm against MAB's STEP |
 | Encoder | 14-bit on-axis | same | AS5147P (AEC-Q100 AS5047P), 14-bit, same TSSOP-14 height |
 | Bus | CAN-FD 1/2/5/8 Mbit/s | same | CAN-FD up to 8 Mbit/s, switchable 120 Ohm termination |
@@ -32,11 +33,11 @@ and [MD80 60V](https://mabrobotics.github.io/MD80-x-CANdle-Documentation/MD/MD80
 MAB's own 60 V variant already exists, but it halves the current rating. Keeping 80 A peak
 at 60 V in the same 55 mm board was the original goal of this design. Block 01 shows the board cannot do it:
 
-- At 80 A locked rotor and 60 V the hottest FET passes 150 C in 0.14 s from 40 C. Running at 80 A amplitude it
-  lasts 0.54 s at 60 V and 0.62 s at 48 V.
-- The 2 s limit is 34-41 A as built and 42-51 A with via-in-pad arrays.
-- Holding 80 A for 2 s would need the board side under each FET at 3.05 K/W or less at 2 s, against 9.08 K/W
-  as built and 6.42 K/W with the vias. No via arrangement in a 1.6 mm board closes that.
+- At 80 A locked rotor and 60 V the hottest FET passes 150 C in 0.14 s from 40 C without the via arrays. Running at
+  80 A amplitude at 60 V it lasts 0.55 s without them and 1.00 s with them.
+- The 2 s limit was 34-41 A without the via-in-pad arrays and is 42-51 A with them (the board now).
+- Holding 80 A for 2 s would need the board side under each FET at 3.05 K/W or less at 2 s, against 8.66 K/W
+  without the vias and 6.16 K/W with them. No via arrangement in a 1.6 mm board closes that.
 
 The owner's decision (11 Dec 2026): the target motors have poor cooling too and will not run the MD80 peak,
 so the peak is derated and a separate heat sink is designed later (open item O3). Matching 80 A for 2 s would
@@ -89,14 +90,14 @@ absolute, below the 96.8 V TVS clamp (block 02). The rail is set by the gate vol
 - The owner chose a 16 V nominal rail (11 Dec 2026). Block 05 shows 15.16-16.64 V over the tolerance
   stack, so every part on +16V is rated 25 V or more. That retired the TPS62163.
 
-The driver dissipates 1.65 W at VM 15.5 V and VDRAIN 60 V, a 114 C junction on a 100 C board (block 02).
+The driver dissipates 1.70 W at VM 16.64 V and VDRAIN 60 V, a 114 C junction on a 100 C board (block 02).
 The cost is one 100 V buck (LM5017), which is needed anyway for the logic rails.
 
 ## Power tree
 
 ```
 VBUS 12-60 V --+-- 6x ISC022N10NM6 half-bridges -- motor
-               +-- DRV8353 VDRAIN via R82 1 Ohm / C76 47 nF (HS drain sense + charge-pump reference)
+               +-- DRV8353 VDRAIN via R82 1.8 Ohm / C76 2.2 nF (HS drain sense + charge-pump reference)
                +-- 5.0SMDJ60A, 24x 2.2 uF/100 V, 100k/3.65k VBUS sense
                +-- LM5017 (723-1576 kHz, UVLO 10.87 V on, 8.87 V off) --> +16V (15.16-16.64 V above a 21.8 V bus)
                         +-- DRV8353 VM (gate drive)
@@ -128,15 +129,19 @@ in KiCad and stop using the generator. Pick one; mixing them loses edits.
 Every fitted part has an MPN except the board features (holes, wire pads, Tag-Connect). Every line was re-checked
 on 5 Dec 2026 against DigiKey (API) and Mouser / Arrow (findchips); each was in stock at one of the three. On
 11 Dec 2026 the block notes re-read DigiKey: the TDK bus capacitor (AB), the TLV75533 and the PESD2CAN had no
-stock, the CPC1017N was obsolete, and TH1 and the old C10 were Not For New Designs. Their replacements are in
-the table above and in `docs/design/09_change_list.md`; `bom.csv` carries them once the schematic does. Re-read
-stock on the order day. Small passives are X7R or C0G; see `hardware/fab/README.md` for sourcing notes.
+stock, the CPC1017N was obsolete, and TH1 and the old C10 were Not For New Designs. Their replacements, and the
+later ones of 12 and 13 Dec (R71, R72, R74, R75, R77, R78, C9, C41, R82, C76), are in `bom.csv`, the hand BOM and
+`docs/design/09_change_list.md`. Re-read stock on the order day. Small passives are X7R or C0G; see
+`hardware/fab/README.md` for sourcing notes.
 
 - Shunts RS1/RS3: Bourns CSS2H-2512R-L500FE (0.5 mOhm, 6 W), on Bourns' recommended pad layout (1.80 x 3.40 mm pads,
   3.40 mm gap) with the Kelvin taps on the pads' inner edges. The Vishay WSK2512 the earlier layout used had no
   authorized-distributor stock. The 3D model is a generic 2512 stand-in.
-- C40 (VM bulk) is 10 uF 25 V X7R 0805. At the new 16.64 V rail top it keeps 1.3 uF effective against the
-  DRV8353's 10 uF; it is to be re-sized in the block 05 revision (change list section 1).
+- The VM bulk is three 10 uF 50 V X7T 1206 (C40, C77, C78, Murata GRM31CD71H106KE11L): 4.26 uF worst case each at
+  16.64 V over -40 to 125 C, 12.8 uF together against the DRV8353's 10 uF (block 02).
+- R82 / C76 filter the DRV8353's VDRAIN pin. They are 1.8 Ohm (Rohm ESR03EZPF1R80) and 2.2 nF C0G 100 V (KEMET
+  C1206C222J1GACTU), about 4 ns, so VDRAIN follows the bus ripple and the driver's VDS over-current trip keeps a
+  4.8 % margin (3.6 % in the low-bus mode). The earlier 1 Ohm / 47 nF left it at -31 % (block 02, 13 Dec 2026).
 - L1 is a Panasonic ETQ-P4M101KVC (100 uH +/-20 %, Isat 3.5 A at -30 %, 266 mOhm max, 80 V peak rated,
   10.7 x 10.0 x 4.0 mm, shielded, AEC-Q200) in place of the 22 uH Wurth 74438356220, whose worst-case peak at
   60 V (0.959 A) was over the LM5017's 0.70 A minimum current limit. With 100 uH the worst-case peak is 0.316 A

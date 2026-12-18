@@ -55,9 +55,12 @@ typical switching charges. Scope of each column:
 ## Peak current: derated
 
 The board cannot carry the MD80's 80 A for 2 s (owner decision D2, 11 Dec 2026: the peak is derated and a
-separate heat sink is designed later). The derated peak is to be enforced in firmware by a junction-temperature
-estimate (docs/firmware.md, "Peak current"). That estimate is not implemented yet (firmware/README.md, "Not done
-yet"); until it is, nothing in the firmware holds the current to these limits.
+separate heat sink is designed later). The firmware holds the current to these limits with a clamp, not yet with a
+junction-temperature estimate: 45.0 A at a 48 V bus falling to 42.4 A at 60 V (the duty-0.9 column below, with the via
+arrays), and after 2 s above the continuous level it holds the command to that level (owner, 13 Dec 2026).
+
+A second limit applies near the top of the bus range and is lower there: the bus-ripple cap of block 03, 29.5 A
+amplitude at a 55 V reading and 12.5 A at 60 V.
 
 Largest locked-rotor current with Tj <= 150 C at 2 s, from 40 C (bisected on block 01's thermal model,
 `\psIlimBuilt...` and `\psIlimVias...`):
@@ -209,9 +212,9 @@ autorouter necked down at pads); HV_60V class 0.4 mm tracks, 0.6/0.3 mm vias, 0.
 3. **Gate loops.** GHx and SHx run as a pair; target under ~15 mm. The low-side gates are not all paired with
    their return: the DRV8353 returns low-side gate current to SPx, and phase B has no shunt, so GLB returns
    through the ground system; GLC runs beside SPC for only part of its route. The routed lanes are 22.7-33.6 mm
-   (block 02). R20-R25 become 2.2 Ohm: at 0 Ohm the gate
+   (block 02). R20-R25 are 2.2 Ohm: at 0 Ohm the gate
    loops ring with Q 2.5-3.4; 2.2 Ohm brings every extracted loop under Q = 1 (blocks 01, 02).
-4. **Snubbers.** R30-R32 / C23, C27, C31 stay DNP; C23, C27, C31 get an MPN (TDK C1608C0G2A222J080AA,
+4. **Snubbers.** R30-R32 / C23, C27, C31 stay DNP; C23, C27, C31 have an MPN (TDK C1608C0G2A222J080AA,
    2.2 nF 100 V C0G) so they can be fitted. At IDRIVE 150/300 mA they do not lower the governing low-side
    turn-off peak (78 V with and without), and fitted they dissipate 0.40 W per phase at 60 V, 1.19 W per
    board, in a 1206 resistor good for about 0.49 W on a 100 C board (block 01). Block 02 and
@@ -236,8 +239,8 @@ autorouter necked down at pads); HV_60V class 0.4 mm tracks, 0.6/0.3 mm vias, 0.
    directly under the magnet. Gate-current vias are inside the 3 mm: the SPC via at 1.90 mm and the GLC via at
    2.69 mm. A vertical via makes a horizontal field, B = mu0 I / (2 pi r): 32 uT at 0.3 A (the starting IDRIVE)
    and 210 uT at the 2 A strong pull-down, for about 100 ns, against the 35-70 mT axial field the AS5147P reads.
-   Accepted (13 Dec 2026 layout review); GLC and SPC must not be moved apart, since that grows their loop. Open:
-   U7 pin 9 still has a PHC via 0.425 mm away (owner decision).
+   Accepted (13 Dec 2026 layout review); GLC and SPC must not be moved apart, since that grows their loop. A PHC via
+   sits 0.425 mm from U7's unused pin 9, so U7's west pad row (pins 8-10) stays coated (owner, 13 Dec 2026).
 8. **Buck layout.** A new 100 nF 100 V 0603 sits directly across U1 pin 2 (VIN) and pin 1 (RTN); C5 is
    3.902 mm from VIN (pad centre to pad centre) and rotates so its GND pad faces pin 1 (blocks 03, 05). C3 (VCC)
    sits 1.84 mm from U1 pin 6. Keep the SW node (SW12) small: move

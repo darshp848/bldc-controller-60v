@@ -246,8 +246,8 @@ sheet("gate_driver", "DRV8353S gate driver and current-sense amplifiers", [
     C("C43", "47n 100V", "CPH", "CPL", "0603", "Yageo CC0603KRX7R0BB473"),
     C("C44", "1u 25V", "VCP", "VDRAIN", "0603", MLCC_1U_25V),
     # VDRAIN (block 02 VDRAIN): the charge-pump current flows through R82, so it stays small (22 ohm put 0.27-0.41 V
-    # on the high-side VDS monitor, against a 100 mV budget). tau = R82 C76 is 50 ns; block 02 now needs <= 8.4 ns
-    # for VDRAIN to track the bus ripple (13 Dec 2026 review S1/P7; part change proposed, open). The 2 V/us VDRAIN
+    # on the high-side VDS monitor, against a 100 mV budget). tau = R82 C76 is 4 ns; block 02 needs <= 8.4 ns
+    # for VDRAIN to track the bus ripple (13 Dec 2026 review S1/P7; was 50 ns). The 2 V/us VDRAIN
     # slew limit is met by the system pre-charge requirement, not by this filter.
     R("R82", "1.8", "VBUS", "VDRAIN", "0603", "Rohm ESR03EZPF1R80",
       note="Block 02 VDRAIN: tau about 4 ns with C76 (needs <= 8.4 ns to track bus ripple); owner 13 Dec 2026, "

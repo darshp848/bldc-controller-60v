@@ -78,8 +78,10 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <div class="tw"><table>
 <tr><th>Rating</th><th>Value</th><th>Note</th></tr>
 <tr><td>Bus voltage</td><td>48 V nominal, 60 V max</td><td>100 V FETs, gate driver and buck</td></tr>
-<tr><td>Continuous phase current</td><td>20 A</td><td>needs a separate heat sink, still to be designed (Thermal and layout)</td></tr>
-<tr><td>Peak phase current</td><td>about 40 A for 2 s</td><td>derated from the MD80's 80 A (design record block 01)</td></tr>
+<tr><td>Continuous phase current</td><td>20 A rms with a heat sink</td><td>the heat sink is still to be designed; without one there is no continuous rating at 40 &deg;C (Thermal and layout)</td></tr>
+<tr><td>Peak phase current</td><td>42&ndash;45 A for 2 s</td><td>derated from the MD80's 80 A (design record block 01)</td></tr>
+<tr><td>Limit near 60 V</td><td>29.5 A at 55 V, 12.5 A at 60 V</td><td>amplitude; keeps bus ripple under the TVS (design record block 03)</td></tr>
+<tr><td>Input current</td><td>8.4 A DC</td><td>with cable ripple this is the connector's 10 A rms (block 03)</td></tr>
 <tr><td>PCB</td><td>6 layers, 2 oz copper, 1.6 mm</td><td>JLCPCB bare boards and stencil, hand assembly</td></tr>
 </table></div>
 </div>
@@ -89,12 +91,13 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <h2>Status</h2>
 <div class="tw"><table>
 <tr><th>Item</th><th>State</th><th></th></tr>
-<tr><td>Design record</td><td class="ok">done</td><td>requirements and block hand calculations, every number written by a script</td></tr>
+<tr><td>Design record</td><td class="ok">done</td><td>requirements and block hand calculations, every number written by a script; two independent reviews applied (12 and 13 Dec 2026)</td></tr>
 <tr><td>Schematic</td><td class="ok">done</td><td>6 sheets, ERC 0 errors 0 warnings, netlist matches the routed board</td></tr>
 <tr><td>PCB rev C</td><td class="ok">routed</td><td>DRC 0 unconnected, parity 0; one MD80-inherent courtyard overlap</td></tr>
 <tr><td>Fab package</td><td class="ok">ready</td><td>Gerbers, stencil, hand BOM, placement drawings</td></tr>
-<tr><td>Firmware</td><td class="wait">compiled</td><td>bring-up stages A-E and MAB CANdle protocol; host tests pass, not run on hardware</td></tr>
-<tr><td>Heat sink, bench validation</td><td class="wait">open</td><td>nothing built or measured</td></tr>
+<tr><td>Heat sink</td><td class="wait">open</td><td>3.75 K/W or less needed for 20 A rms at 60 V</td></tr>
+<tr><td>Bench validation</td><td class="wait">open</td><td>nothing built or measured</td></tr>
+<tr><td>Firmware</td><td></td><td>kept in a separate private repository</td></tr>
 </table></div>
 
 <h2>Documents</h2>
