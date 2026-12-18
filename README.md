@@ -75,5 +75,7 @@ Its schematic figures are cut from `docs/schematic.pdf` by `python -X utf8 tools
 `tools/build.sh`, before the design record).
 
 `python -X utf8 tools/build_docs_html.py` then collates everything into `docs/index.html` (needs pandoc).
+With the firmware repository checked out beside this one, the same page also shows the firmware documents on that
+machine; they are written to `docs/local/`, which git ignores.
 
 The KiCad files keep their original `better-md80` working name.

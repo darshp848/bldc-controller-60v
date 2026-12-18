@@ -22,3 +22,5 @@ docs/design/tex/build/
 docs/design/calc/out/*.log
 # the firmware lives in its own private repository
 firmware/
+# private pages that tools/build_docs_html.py adds to the local docs page
+docs/local/

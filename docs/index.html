@@ -16,11 +16,11 @@ pre{background:var(--soft);padding:12px 14px;border-radius:6px;overflow-x:auto}p
 /* sidebar */
 aside{position:fixed;top:0;bottom:0;left:0;width:250px;overflow-y:auto;background:var(--soft);border-right:1px solid var(--line);padding:20px 12px}
 aside .name{font-weight:600;font-size:17px;padding:0 10px 2px}aside .sub{color:var(--mute);font-size:13px;padding:0 10px 14px}
-aside a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);font-size:14.5px}
+aside a{display:block;padding:3px 10px;border-radius:6px;color:var(--ink);font-size:14.5px}
 aside a:hover{background:#eaeef2;text-decoration:none}aside a.on{background:#ddf4ff;color:#0550ae;font-weight:600}
-aside .grp{color:var(--mute);font-size:12.5px;font-weight:600;padding:14px 10px 4px}
+aside .grp{color:var(--mute);font-size:12.5px;font-weight:600;padding:12px 10px 3px}
 main{margin-left:250px;padding:28px 40px 80px}
-.page{max-width:1100px}.prose{max-width:860px}
+.page{max-width:1100px;scroll-margin-top:60px}.prose{max-width:860px}
 .src{color:var(--mute);font-size:14px;margin:0 0 20px}
 [hidden]{display:none!important}
 /* tables */
@@ -97,11 +97,11 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 <tr><td>Fab package</td><td class="ok">ready</td><td>Gerbers, stencil, hand BOM, placement drawings</td></tr>
 <tr><td>Heat sink</td><td class="wait">open</td><td>3.75 K/W or less needed for 20 A rms at 60 V</td></tr>
 <tr><td>Bench validation</td><td class="wait">open</td><td>nothing built or measured</td></tr>
-<tr><td>Firmware</td><td></td><td>kept in a separate private repository</td></tr>
+<tr id="fwrow"><td>Firmware</td><td></td><td>kept in a separate private repository</td></tr>
 </table></div>
 
 <h2>Documents</h2>
-<dl class="docs">
+<dl class="docs" id="doclist">
 <dt><a href="#schematic">Schematic</a></dt><dd>all sheets in a zoomable viewer</dd>
 <dt><a href="#record">Design record</a></dt><dd>eight typeset block notes: circuit, result table, inputs, derivation, changes</dd>
 <dt><a href="#requirements">Requirements</a></dt><dd>what the board must do, operating points, open items</dd>
@@ -3349,10 +3349,16 @@ aside .sub,aside .grp{display:none}aside .name{width:100%}main{margin-left:0;pad
 </section>
 
 </main>
+<!-- private pages, present only in a checkout that has the firmware repository beside it (tools/build_docs_html.py) -->
+<script src="local/firmware.js"></script>
 <script>{
 const blocks=[{"f": "design/01_power_stage.pdf", "n": "01", "t": "Power stage", "d": "FET voltage class, loss at each operating point, junction temperature over the 2 s peak, the thermal resistance the board needs", "p": 21}, {"f": "design/02_gate_drive.pdf", "n": "02", "t": "Gate drive", "d": "DRV8353 supply, charge pump, VDRAIN, IDRIVE and dead time, gate resistors, over-current monitor, SPI and logic pins", "p": 30}, {"f": "design/03_dc_link.pdf", "n": "03", "t": "DC link", "d": "Bus capacitors (ripple, DC bias, resonance), TVS and surge, regenerated energy, bus-voltage sense", "p": 21}, {"f": "design/04_current_sense.pdf", "n": "04", "t": "Current sense", "d": "Shunts, amplifier gain, range, resolution, offset and drift, settling, output filter, ADC", "p": 18}, {"f": "design/05_supply_12v.pdf", "n": "05", "t": "+16V supply", "d": "LM5017 buck: output voltage, on-time and frequency, ripple injection, inductor, capacitors, UVLO, start-up", "p": 24}, {"f": "design/06_supply_5v_3v3.pdf", "n": "06", "t": "+5V and +3V3", "d": "TPS62932 5 V buck, TLV757 3.3 V LDO, the analogue 3.3 V filter, the load budget", "p": 15}, {"f": "design/07_mcu.pdf", "n": "07", "t": "MCU", "d": "STM32G491 supply and decoupling, clock, reset and boot, ADC channels and sampling, LEDs", "p": 22}, {"f": "design/08_interfaces.pdf", "n": "08", "t": "Interfaces", "d": "CAN-FD, termination and protection, RS-422, encoder, AUX ports, thermistors", "p": 23}], sheets=[{"t": "Root sheet", "p": 1}, {"t": "Power input, protection, bulk capacitance", "p": 2}, {"t": "Auxiliary supplies: 60V->16V->5V->3.3V", "p": 3}, {"t": "Three-phase bridge, shunts, motor pads", "p": 4}, {"t": "DRV8353S gate driver and current-sense amplifiers", "p": 5}, {"t": "STM32G491 MCU, clock, debug, status LEDs", "p": 6}, {"t": "CAN-FD, onboard encoder, AUX encoder ports, motor thermistor", "p": 7}];
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cur=0, sh=1;
+if(window.localDocs){const d=window.localDocs;
+ $('aside').insertAdjacentHTML('beforeend',d.nav);$('main').insertAdjacentHTML('beforeend',d.pages);
+ $('#fwrow').innerHTML='<td>Firmware</td><td class="wait">untested</td><td>'+d.status+'</td>';
+ $('#doclist').insertAdjacentHTML('beforeend','<dt><a href="#'+d.first+'">Firmware</a></dt><dd>'+d.doc+'</dd>')}
 function pickBlock(i){cur=i;const b=blocks[i];$('#recf').src=b.f+'#view=FitH&navpanes=0&pagemode=none';
  $('#bt').textContent=b.n+' '+b.t;$('#bd').textContent=b.d+' ('+b.p+' pages)';$('#bo').href=b.f;
  document.querySelectorAll('#blocks button').forEach((e,k)=>e.classList.toggle('on',k===i))}
@@ -3367,8 +3373,10 @@ function route(){const r=(location.hash||'#home').slice(1);const el=document.get
  const t=el&&el.classList.contains('page')?r:'home';
  document.querySelectorAll('section.page').forEach(s=>s.hidden=s.id!==t);
  document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('on',a.dataset.r===t));
+ document.querySelector('aside a.on').scrollIntoView({block:'nearest'});
  if(t==='record'&&!$('#recf').getAttribute('src'))pickBlock(cur);
  if(t==='schematic'&&!$('#schf').getAttribute('src'))pickSheet(sh);
+ document.querySelectorAll('#'+t+' iframe[data-src]').forEach(f=>{if(!f.getAttribute('src'))f.src=f.dataset.src});
  window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 }</script>

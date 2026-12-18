@@ -5,6 +5,10 @@ an embedded viewer, so every table, equation and drawing is exactly what was bui
 text pages (pandoc). Open the file from a checkout; nothing is fetched except the two web fonts (system fonts are
 used offline).
 
+The firmware documents are in a private repository, and docs/index.html is committed to this public one. So their
+pages are never written into index.html: when that repository is beside this one (or at FIRMWARE_REPO) they go to
+docs/local/, which git ignores, and index.html loads them from there if they exist.
+
     python -X utf8 tools/build_docs_html.py     (after tools/build.sh and docs/design/build.sh)
 """
 import csv
@@ -44,6 +48,8 @@ PAGES = [
     ("mechanical", "Mechanical", "docs/mechanical.md"),
 ]
 FAB = "hardware/fab/README.md"
+FIRMWARE = os.environ.get("FIRMWARE_REPO") or os.path.join(os.path.dirname(ROOT), "bldc-controller-60v-firmware")
+LOCAL_OUT = os.path.join(DOCS, "local")      # git-ignored: private pages only
 # design record: block file stem, title, what it covers (docs/design/README.md)
 BLOCKS = [
     ("01_power_stage", "Power stage", "FET voltage class, loss at each operating point, junction temperature over "
@@ -63,18 +69,18 @@ BLOCKS = [
 ]
 
 
-def md_to_html(src, prefix, anchors):
-    out = subprocess.run([PANDOC, os.path.join(ROOT, src), "-f", "gfm+tex_math_dollars", "-t", "html5",
+def md_to_html(src, prefix, anchors, root=ROOT):
+    out = subprocess.run([PANDOC, os.path.join(root, src), "-f", "gfm+tex_math_dollars", "-t", "html5",
                           "--math-method=mathml", "--wrap=none",
                           "--id-prefix=%s-" % prefix], capture_output=True, text=True, encoding="utf8")
     if out.returncode:
         raise SystemExit("pandoc failed on %s: %s" % (src, out.stderr))
     frag = re.sub(r"^\s*<h1[^>]*>.*?</h1>", "", out.stdout, count=1, flags=re.S)   # the page title replaces it
     frag = re.sub(r"<table>", "<div class='tw'><table>", frag).replace("</table>", "</table></div>")
-    return fix_paths(frag, os.path.dirname(os.path.join(ROOT, src)), anchors)
+    return fix_paths(frag, os.path.dirname(os.path.join(root, src)), anchors, root)
 
 
-def fix_paths(frag, src_dir, anchors):
+def fix_paths(frag, src_dir, anchors, root=ROOT):
     """src/href relative to docs/; links to a page of this site become routes."""
     def repl(m):
         attr, url = m.group(1), html.unescape(m.group(2))
@@ -82,9 +88,9 @@ def fix_paths(frag, src_dir, anchors):
             return m.group(0)
         path, _, frag_id = url.partition("#")
         full = os.path.normpath(os.path.join(src_dir, path))
-        if not os.path.exists(full) and os.path.exists(os.path.join(ROOT, path)):
-            full = os.path.normpath(os.path.join(ROOT, path))
-        rel_repo = os.path.relpath(full, ROOT).replace("\\", "/")
+        if not os.path.exists(full) and os.path.exists(os.path.join(root, path)):
+            full = os.path.normpath(os.path.join(root, path))
+        rel_repo = os.path.relpath(full, root).replace("\\", "/")
         if attr == "href" and rel_repo in anchors:
             return '%s="#%s"' % (attr, anchors[rel_repo])
         rel = os.path.relpath(full, DOCS).replace("\\", "/")
@@ -114,6 +120,71 @@ def bom_table():
     return h + "</tbody></table></div>", len(body)
 
 
+def page_section(route, label, src_line, body):
+    return ("<section class='page band' id='%s' hidden><h1>%s</h1><p class='src'>%s</p>%s</section>"
+            % (route, html.escape(label), src_line, body))
+
+
+def split_h2(frag):
+    """(text before the first h2, {h2 text: its section}) of a page."""
+    parts = re.split(r"(?=<h2[ >])", frag)
+    title = re.compile(r"<h2[^>]*>(.*?)</h2>", re.S)
+    return parts[0], {html.unescape(re.sub(r"<[^>]+>", "", title.match(p).group(1))): p for p in parts[1:]}
+
+
+def local_pages():
+    """Write docs/local/firmware.js from the firmware repository's docs/pages.json; remove it if there is none."""
+    shutil.rmtree(LOCAL_OUT, ignore_errors=True)
+    spec_path = os.path.join(FIRMWARE, "docs", "pages.json")
+    if not os.path.exists(spec_path):
+        return 0
+    ignored = subprocess.run(["git", "-C", ROOT, "check-ignore", "-q", "docs/local/firmware.js"]).returncode == 0
+    if not ignored:
+        raise SystemExit("docs/local/ is not git-ignored: refusing to write private pages there")
+    with open(spec_path, encoding="utf8") as f:
+        spec = json.load(f)
+    os.makedirs(LOCAL_OUT)
+    anchors = {}
+    for p in spec["pages"]:
+        anchors.setdefault(p.get("src") or p["pdf"], p["route"])
+    nav, sections, used = "<div class='grp'>Firmware</div>", "", {}
+    for p in spec["pages"]:
+        route, src = p["route"], p.get("src")
+        nav += "<a href='#%s' data-r='%s'>%s</a>" % (route, route, html.escape(p["label"]))
+        if "pdf" in p:
+            name = os.path.basename(p["pdf"])
+            shutil.copyfile(os.path.join(FIRMWARE, p["pdf"]), os.path.join(LOCAL_OUT, name))
+            line = "%s <a href='local/%s' target='_blank'>Open the PDF in its own tab</a>." % (html.escape(p["desc"]), name)
+            body = ("<div class='frame'><iframe data-src='local/%s#view=FitH&amp;navpanes=0&amp;pagemode=none' "
+                    "title='%s'></iframe></div>" % (name, html.escape(p["label"])))
+            sections += page_section(route, p["label"], line, body)
+            continue
+        frag = md_to_html(src, route, anchors, FIRMWARE)
+        for path, r in anchors.items():      # a file name in the text opens that file's page
+            if path != src:
+                frag = frag.replace("<code>%s</code>" % path, "<a href='#%s'><code>%s</code></a>" % (r, path))
+        if "sections" in p:
+            intro, parts = split_h2(frag)
+            frag = intro if p.get("intro") else ""
+            seen = used.setdefault(src, [set(parts), bool(intro.strip())])
+            for s in p["sections"]:
+                if s not in parts:
+                    raise SystemExit("%s has no section '%s' (docs/pages.json)" % (src, s))
+                seen[0].discard(s)
+                # a page that is one section already has its title
+                frag += parts[s] if len(p["sections"]) > 1 else re.sub(r"^<h2.*?</h2>", "", parts[s], flags=re.S)
+        sections += page_section(route, p["label"], "Firmware repository, <code>%s</code>" % src,
+                                 "<article class='prose'>%s</article>" % frag)
+    for src, (left, _intro) in used.items():
+        if left:
+            raise SystemExit("%s sections on no page (docs/pages.json): %s" % (src, sorted(left)))
+    data = {"nav": nav, "pages": sections, "status": spec["home_status"], "doc": spec["home_doc"],
+            "first": spec["pages"][0]["route"]}
+    with open(os.path.join(LOCAL_OUT, "firmware.js"), "w", encoding="utf8", newline="\n") as f:
+        f.write("window.localDocs=%s;\n" % json.dumps(data, ensure_ascii=False))
+    return len(spec["pages"])
+
+
 def main():
     anchors = {src: route for route, _l, src in PAGES}
     anchors.update({"docs/design/%s.pdf" % stem: "record" for stem, _t, _d in BLOCKS})
@@ -126,10 +197,9 @@ def main():
     sheets = [{"t": "Root sheet", "p": 1}] + [{"t": sh["title"], "p": i + 2} for i, sh in enumerate(design.SHEETS)]
     bom, nbom = bom_table()
 
-    pages_html = "".join(
-        "<section class='page band' id='%s' hidden><h1>%s</h1><p class='src'>Source: <code>%s</code></p>"
-        "<article class='prose'>%s</article></section>" % (route, html.escape(label), src, md[route])
-        for route, label, src in PAGES)
+    pages_html = "".join(page_section(route, label, "Source: <code>%s</code>" % src,
+                                      "<article class='prose'>%s</article>" % md[route])
+                         for route, label, src in PAGES)
     label = {r: l for r, l, _s in PAGES}
     groups = [("", ["home"]), ("Hardware", ["schematic", "board", "bom"]),
               ("Design", ["requirements", "architecture", "record", "changes", "thermal", "simulation", "mechanical"])]
@@ -149,6 +219,9 @@ def main():
         f.write(page)
     print("wrote", os.path.relpath(OUT, ROOT), "(%d kB): %d blocks, %d sheets, %d pages, %d BOM lines"
           % (len(page) // 1024, len(blocks), len(sheets), len(PAGES), nbom))
+    n = local_pages()
+    print("firmware: %d pages in docs/local/ (git-ignored)" % n if n else "firmware: repository not found, left out")
+
 
 if __name__ == "__main__":
     main()
