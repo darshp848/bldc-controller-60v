@@ -97,7 +97,8 @@ def gate_drive(B):
     B.via("GHA_G", 142.75, 116.5, **VS)
     B.trk("GHA_G", [(142.75, 116.5), ("Q1", "4")], WG)
     B.trk("GLA", [(142.82, 113.3), ("R21", "1")], WG, "B.Cu")
-    B.trk("GLA_G", [("R21", "2"), (143.85, 116.45), (142.9, 117.4)], WG, "B.Cu")
+    # (GLA_G keeps 0.2 mm west of the LSA via below RS1 at (144.25, 116.56))
+    B.trk("GLA_G", [("R21", "2"), (143.85, 114.93), (143.5, 115.28), (143.5, 116.8), (142.9, 117.4)], WG, "B.Cu")
     B.via("GLA_G", 142.9, 117.4, **VS)
     B.trk("GLA_G", [(142.9, 117.4), ("Q2", "4")], WG)
 
@@ -113,17 +114,19 @@ def gate_drive(B):
             ("GHB", 144.75, 104.1, [(152.85, 104.1), (152.85, 113.6)], WG),
             # GHC and SHC run east of Q5's drain-tab via array (between the DC-link GND via at x 162.0 and the VBUS
             # via at x 164.0), GHC inside: SHC turns down east of GHC's column, so they do not cross
-            ("GHC", 145.25, 103.55, [(162.75, 103.55), (162.75, 113.45), (162.6, 113.6)], WG),
+            ("GHC", 145.25, 103.55, [(162.75, 103.55), (162.75, 113.49), (162.64, 113.6)], WG),
             # SHC lands on the row via beside Q5's source pin 3, like SHA and SHB, not out in the phase pour
-            ("PHC", 145.75, 103.0, [(163.25, 103.0), (163.25, 117.9), (161.8, 117.9), (161.25, 117.36)], WG)):
+            # (from y 114.2, below GHC's end, it runs at x 163.14: 0.61 mm from the wall of the (165.5, 115.5) hole)
+            ("PHC", 145.75, 103.0, [(163.25, 103.0), (163.25, 114.09), (163.14, 114.2), (163.14, 117.9), (161.8, 117.9),
+                                    (161.25, 117.36)], WG)):
         y0 = 101.2 if net in ("GLB", "GHB", "PHC") else 101.9
         B.trk(net, [(x, y0), (x, y - 0.3)], WE, "In2.Cu")
         B.trk(net, [(x, y - 0.3), (x, y)] + rest, w, "In2.Cu")
-    # In3: SHB to a phase-B via beside the high-side source pins
+    # In3: SHB to the row via beside Q3's source pin 3, like SHA and SHC (22 Dec 2026: its own via at (151.0, 116.2) lay
+    # partly under the wider PG-TSON-8 source pad)
     # (stepping west round GHB's gate-resistor via at 152.85 / 113.6, 0.25 mm east of Q3's drain-tab via array)
     B.trk("PHB", [(144.25, 101.9), (144.25, 103.0), (152.85, 103.0), (152.85, 112.25), (152.2, 112.9),
-                  (152.2, 115.6), (151.6, 116.2), (151.0, 116.2)], WG, "In3.Cu")
-    B.via("PHB", 151.0, 116.2, **VS)
+                  (152.2, 116.76), (151.6, 117.36)], WG, "In3.Cu")
 
     # ---- pins 18-20 on F.Cu: GLC and SPC to In3 vias, SNC straight to the RS3 Kelvin pad
     B.trk("GLC", [U4p(18), (146.25, 102.3), (148.6, 102.3)], WE)
@@ -143,13 +146,17 @@ def gate_drive(B):
     B.trk("SPC", [(149.4, 101.8), (153.9, 101.8), (153.9, 113.2), (156.3, 113.2)], WK, "In3.Cu")
 
     # ---- FET ends: lane via -> gate resistor (B.Cu) -> via at the gate pin -> F.Cu to the pin
+    # (R24 sits 0.72 mm west of its lane via, which clears Q5's drain pad by 0.21 mm, and 0.62 mm west of its
+    # gate via, clear of the (165.5, 115.5) screw: one 45-degree bend each side. The gate via's edge is 3.01 mm from the screw's centre.)
+    bends = {"R24": ([(162.64, 114.02)], [(161.92, 116.18)])}
     for lane, res, gvia, fet, net in (((152.85, 113.6), "R22", (152.85, 116.5), "Q3", "GHB"),
-                                      ((162.6, 113.6), "R24", (162.55, 116.75), "Q5", "GHC"),
+                                      ((162.64, 113.6), "R24", (162.54, 116.8), "Q5", "GHC"),
                                       ((154.45, 118.4), "R25", (156.0, 122.15), "Q6", "GLC"),
                                       ((147.45, 122.9), "R23", (146.1, 122.9), "Q4", "GLB")):
+        pre, post = bends.get(res, ([], []))
         B.via(net, *lane, **VS)
-        B.trk(net, [lane, (res, "1")], WG, "B.Cu")
-        B.trk(net + "_G", [(res, "2"), gvia], WG, "B.Cu")
+        B.trk(net, [lane, *pre, (res, "1")], WG, "B.Cu")
+        B.trk(net + "_G", [(res, "2"), *post, gvia], WG, "B.Cu")
         B.via(net + "_G", *gvia, **VS)
         B.trk(net + "_G", [gvia, (fet, "4")], WG)
     B.via("SPC", 156.3, 113.2, **VS)

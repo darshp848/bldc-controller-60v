@@ -52,6 +52,10 @@ PASSIVES = {"R5": ("VBUS", "RON12"), "R3": ("VBUS", "UVLO12"), "R4": ("UVLO12", 
             "R63": ("HSE_OUT", "HSE_OUT_X"), "C69": ("HSE_OUT_X", "GND"),
             "R83": ("RS422_A", "+3V3"), "R84": ("RS422_B", "GND"),
             "R13": ("+3V3A", "DAMP3V3A"), "C1": ("DAMP3V3A", "GND"),
+            # pulls for MAX3490 DI and AS5147P CLK / MOSI while the MCU drives neither (22 Dec 2026)
+            "R86": ("+3V3", "RS422_TX"), "R87": ("SPI3_SCK", "GND"), "R88": ("SPI3_MOSI", "GND"),
+            # D36 (24 Dec 2026): VBUS to the low-side source, before the shunt (RS1 / RS3 pad 1), through 47 mohm
+            "C25": ("VBUS", "DMPA"), "R34": ("DMPA", "LSA"), "C33": ("VBUS", "DMPC"), "R36": ("DMPC", "LSC"),
             # LEDs sink into PC13 / PC14, anodes on +3V3
             "R61": ("LED_GREEN", "LED_G_K"), "D60": ("LED_G_K", "+3V3"),
             "R62": ("LED_RED", "LED_R_K"), "D61": ("LED_R_K", "+3V3")}

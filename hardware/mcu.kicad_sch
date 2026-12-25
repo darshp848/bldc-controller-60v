@@ -2820,7 +2820,7 @@
 		)
 		(uuid "78a8bde1-732d-5326-965e-5f747d173bfb")
 	)
-	(text "PC13-PC15 may sink at most 3 mA and must not source (DS13122): 1.3 mA and 1.0 mA here."
+	(text "PC13-PC15 may sink at most 3 mA and must not source (DS13122): about 0.65 mA and 1.0 mA here."
 		(exclude_from_sim no)
 		(at 17.78 201.93 0)
 		(effects
@@ -5568,6 +5568,17 @@
 				)
 			)
 		)
+		(property "Note" "Cable: Tag-Connect TC2030-CTX-NL. Pin 1 senses +3V3 only; the probe must not supply it."
+			(at 33.02 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "4d6c3766-4f64-5ff0-b68f-5b7d46bc0826")
 		)
@@ -6349,7 +6360,7 @@
 				)
 			)
 		)
-		(property "Note" "170 MHz M4F, 256 KB flash, FDCAN, CORDIC / FMAC, ADC1-3; uses TIM1, TIM4, ADC1 / ADC2, FDCAN1, SPI1, SPI3, USART3"
+		(property "Note" "170 MHz M4F, 256 KB flash, FDCAN, CORDIC / FMAC; uses TIM1, ADC1-3, FDCAN1, SPI1, SPI3, USART3"
 			(at 203.2 127 0)
 			(hide yes)
 			(show_name no)
@@ -7185,7 +7196,7 @@
 				)
 			)
 		)
-		(property "Note" "Active low: PC13 sinks"
+		(property "Note" "Active low: PC13 sinks about 0.65 mA (forward voltage 2.65 V typical at 2 mA)"
 			(at 33.02 172.72 0)
 			(hide yes)
 			(show_name no)

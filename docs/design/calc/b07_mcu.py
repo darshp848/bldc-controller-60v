@@ -565,88 +565,100 @@ for i in range(half):
 OUT["mcPinRows"] = "\n".join(tab)
 print("pin table: 48 rows; all U5 pins present in design.py")
 
-# --------------------------------------------------------------------------- O14: current-loop CPU budget
-print("\n== current-loop CPU budget (O14)")
+# --------------------------------------------------------------------------- O14: interrupt rates and run time
+# Changed 23 Dec 2026. Until then this section was a hand count of one FOC iteration in every PWM period.
+print("\n== interrupt rates and run time (O14)")
 CS = dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^{}]*)\}",
                      open(os.path.join(OUTD, "04_numbers.tex"), encoding="utf-8").read()))
 F_LOOP_MD80 = RI["f_torque_loop"]["value"]       # 40 kHz, PUBLISHED (MAB)
 F_BW = RI["torque_bw_max"]["value"]               # 2.5 kHz, PUBLISHED (MAB)
-# Cortex-M4F cycle costs (Arm Cortex-M4 TRM, instruction and FPU timing tables; ASSUMED here, not re-read):
-C_F1, C_FMA, C_DIV, C_MEM, C_BR = 1, 3, 14, 2, 3  # VADD/VMUL/VCVT/VCMP/VMRS/VABS; VMLA; VDIV/VSQRT; LDR/STR; branch
-C_PER = 4                                         # peripheral register access over the bus bridge (ASSUMED)
-C_CORDIC = 79                                     # sin+cos, float in/out, ST AN5325 Rev 9 Table 2 (speed-optimised)
-# step: (name, 1-cycle FPU ops, VMLA, VDIV/VSQRT, memory, peripheral, branches, other cycles, note)
-STEPS = [
-    ("isr", 0, 0, 0, 0, 0, 0, 12 + 10 + 2 * 17, "entry 12 + exit 10 + lazy FP stacking of 17 words each way"),
-    ("adc", 8, 0, 0, 4, 3, 0, 0, "read ADC1/ADC2 JDR1, clear flag; 2 VCVT, offset and gain per phase, ib"),
-    ("oc", 9, 0, 0, 1, 0, 3, 0, "3 x (VABS, VCMP, VMRS) against the trip"),
-    ("vbus", 2, 1, 1, 2, 1, 0, 0, "read, scale, low-pass (VMLA), 1/Vbus"),
-    ("angle", 6, 1, 0, 2, 0, 1, 10, "encoder word from the DMA buffer, parity 10, scale, theta + omega dt, x pole pairs, wrap"),
-    ("cordic", 0, 0, 0, 0, 0, 0, C_CORDIC, "sin and cos, AN5325 Table 2, float conversion included"),
-    ("clarke", 1, 1, 0, 0, 0, 0, 0, "i_beta = (i_a + 2 i_b) / sqrt 3"),
-    ("park", 2, 2, 0, 0, 0, 0, 0, "i_d, i_q"),
-    ("pi", 14, 2, 0, 8, 0, 4, 0, "two PI loops: error, P, integrator (VMLA), clamp, sum; gains and states"),
-    ("ff", 2, 3, 0, 3, 0, 0, 0, "decoupling feed-forward omega L i, omega psi"),
-    ("vlim", 5, 1, 2, 1, 0, 1, 0, "|v|^2 against v_max^2; worst case: VSQRT and VDIV to scale"),
-    ("ipark", 2, 2, 0, 0, 0, 0, 0, "v_alpha, v_beta"),
-    ("svpwm", 24, 2, 0, 2, 3, 6, 0, "inverse Clarke, min/max (VCMP/VMRS), offset, scale, A/C cap, 3 VCVT, CCR1-3"),
-    ("trig", 3, 0, 0, 1, 1, 0, 0, "late ADC trigger (CCR4) from the A/C duty"),
-    ("tj", 8, 10, 0, 10, 0, 1, 0, "junction-temperature estimate: I^2 R(T) losses, 4-node RC update, limit"),
-    ("misc", 0, 0, 0, 0, 0, 0, 60, "state machine, fault flags, a log sample (ASSUMED)"),
-]
-cyc = []
-for s in STEPS:
-    c = s[1] * C_F1 + s[2] * C_FMA + s[3] * C_DIV + s[4] * C_MEM + s[5] * C_PER + s[6] * C_BR + s[7]
-    cyc.append((s[0], c, s[8]))
-    put("Cy" + s[0].capitalize(), c, "%d", s[8])
-C_SUM = sum(c for _, c, _ in cyc)
-K_C = 2.0                                          # compiler, register spills, stalls, call overhead (ASSUMED)
-C_LOOP = K_C * C_SUM
-T_LOOP = C_LOOP / sys_
-put("CySum", C_SUM, "%d", "cycles, counted")
-put("Kc", K_C, "%.0f", "x overhead factor")
-put("CyLoop", C_LOOP, "%.0f", "cycles budgeted")
-put("Tloop", T_LOOP * 1e6, "%.1f", "us per iteration at SYSCLK")
+T_PWM = 1 / FPWM
+put("FloopMD", F_LOOP_MD80 / 1e3, "%.0f", "kHz MD80")
+put("Fbw", F_BW / 1e3, "%.1f", "kHz MD80 top torque bandwidth")
 put("CyPeriod", sys_ / FPWM, "%.0f", "cycles per PWM period")
-put("LoadFifty", 100 * T_LOOP * FPWM, "%.0f", "% CPU at 50 kHz")
-put("LoadForty", 100 * T_LOOP * F_LOOP_MD80, "%.0f", "% CPU at 40 kHz")
-# deadline: the sample ends after the late trigger plus conversion; CCR preload loads at the next underflow (T/2
-# after the counter peak) when RCR = 0 (update at both peak and underflow). The late trigger sits t_pre after the
-# low-side window opens, and the window is centred on the counter peak.
-T_PRE = float(CS["cstpreFw"]) * 1e-9
-CAP = float(CS["cscapFw"]) / 100
-T_WIN = (1 - CAP) / FPWM
-T_CONV = (float(CS["cstlat"]) + float(CS["csts"])) * 1e-9
-T_SAMPLE_END = -T_WIN / 2 + T_PRE + T_CONV         # after the counter peak
-T_DEAD_LINE = 0.5 / FPWM - T_SAMPLE_END
-put("TwinCap", T_WIN * 1e9, "%.0f", "ns low-side window at the cap")
-put("TsampEnd", T_SAMPLE_END * 1e9, "%.0f", "ns after the counter peak, conversion done")
-put("Tdeadline", T_DEAD_LINE * 1e6, "%.2f", "us from end of conversion to the next underflow")
-put("CyDeadline", T_DEAD_LINE * sys_, "%.0f", "cycles in the deadline")
-put("UseDeadline", 100 * T_LOOP / T_DEAD_LINE, "%.0f", "% of the deadline")
-put("CyMaxCount", T_DEAD_LINE * sys_ / K_C, "%.0f", "counted cycles that would fill the deadline")
-# loop delay and phase at the top torque bandwidth
-for f, nm in ((FPWM, "Fifty"), (F_LOOP_MD80, "Forty")):
-    ts = 1 / f
-    put("DelayHalf" + nm, 1.0 * ts * 1e6, "%.0f", "us delay: half-period update + PWM hold")
-    put("PhaseHalf" + nm, 360 * F_BW * 1.0 * ts, "%.1f", "deg at the top bandwidth")
-    put("DelayFull" + nm, 1.5 * ts * 1e6, "%.1f", "us delay: next-period update + PWM hold")
-    put("PhaseFull" + nm, 360 * F_BW * 1.5 * ts, "%.1f", "deg")
-put("FloopMD", F_LOOP_MD80 / 1e3, "%.0f", "kHz MD80"); put("Fbw", F_BW / 1e3, "%.1f", "kHz MD80 top torque bandwidth")
-put("Ccordic", C_CORDIC, "%d", "AN5325")
-put("CsinfF", 416, "%d", "AN5325 Table 2: math.h sinf + cosf, speed-optimised")
-put("CyRatioFw", C_LOOP / (sys_ / FPWM) * 100, "%.0f", "% of a full period")
-ROWS_O14 = []
-for (n, c, note), s in zip(cyc, STEPS):
-    ops = []
-    for k, lab in ((1, "1-cycle FPU"), (2, "VMLA"), (3, "VDIV/VSQRT"), (4, "load/store"), (5, "peripheral"),
-                   (6, "branch")):
-        if s[k]:
-            ops.append("%d %s" % (s[k], lab))
-    if s[7]:
-        ops.append("%d other" % s[7])
-    ROWS_O14.append("%s & %s & %d \\\\" % (note.replace("^2", "$^2$").replace("_", "\\_"), ", ".join(ops), c))
-OUT["mcOfourteenRows"] = "\n".join(ROWS_O14)
+# The first plan of 11 Dec 2026: 556 cycles counted by hand for one FOC iteration, times an assumed factor of 2.
+put("CyHand", 556 * 2, "%.0f", "cycles, first plan (withdrawn)")
+put("Thand", 556 * 2 / sys_ * 1e6, "%.1f", "us, first plan (withdrawn)")
+# COUNT = instruction by instruction on the compiled firmware with ST's and Arm's cycle rules; not measured.
+put("CyOneLo", 8671, "%d", "COUNT: closed loop, all work in one interrupt, least")
+put("CyOneHi", 9305, "%d", "COUNT: the same, most")
+# rates of the split
+N_CTL, N_SLOW = 2, 6                              # PWM periods per control step, control steps per slow step
+put("Fctl", FPWM / N_CTL / 1e3, "%.0f", "kHz control step")
+put("Tctl", N_CTL * T_PWM * 1e6, "%.0f", "us control step")
+put("Fslow", FPWM / N_CTL / N_SLOW / 1e3, "%.2f", "kHz slow step")
+put("Tslow", N_CTL * N_SLOW * T_PWM * 1e6, "%.0f", "us slow step")
+ARR_LB = 2106                                     # timer top in the low-bus mode (firmware)
+put("ArrLb", ARR_LB, "%d", "TIM1 ARR in the low-bus mode")
+put("FpwmLb", sys_ / (2 * ARR_LB) / 1e3, "%.2f", "kHz PWM in the low-bus mode")
+# Deadline. All in timer counts = CPU cycles. The low-side window at the duty cap opens half its length before the
+# counter peak, the ADC trigger comes t_pre later (block 04), and the conversion takes 27.5 ADC clocks.
+# D37: both counts come from block 04 as adopted (\cshalfCnt, \cstrigCnt), no longer from rounded percentages; before D37 trigger = settled time.
+N_HALF = int(CS["cshalfCnt"])
+N_PRE = int(CS["cstrigCnt"])
+N_CONV = 27.5 * sys_ / FADC
+N_REQ = N_PRE - N_HALF + N_CONV
+put("Nhalf", N_HALF, "%d", "counts, half the low-side window at the cap")
+put("Npre", N_PRE, "%d", "counts, window start to trigger")
+put("Nconv", N_CONV, "%.0f", "counts, conversion")
+put("Nreq", N_REQ, "%.0f", "counts from the counter peak to the interrupt request, latest")
+DEAD_ONE = ARR - N_REQ
+DEAD = 2 * ARR + DEAD_ONE
+DEAD_LB = 3 * ARR_LB - N_REQ
+put("CyDeadOne", DEAD_ONE, "%.0f", "cycles to the first underflow after the sample")
+put("CyDeadline", DEAD, "%.0f", "cycles to the second underflow after the sample")
+put("Tdeadline", DEAD / sys_ * 1e6, "%.2f", "us")
+put("CyDeadLb", DEAD_LB, "%.0f", "cycles, low-bus mode")
+N_ENTRY = 120                                     # firmware: taken off for the way into the interrupt
+put("Nentry", N_ENTRY, "%d", "cycles taken off for the way into the interrupt")
+put("CyGuard", DEAD - N_ENTRY, "%.0f", "cycles, limit the firmware checks itself against")
+put("CyGuardLb", DEAD_LB - N_ENTRY, "%.0f", "cycles, the same in the low-bus mode")
+# COUNT, final firmware
+put("Tfoc", 15, "%d", "us, COUNT: control step in ordinary FOC")
+CY_OFF, CY_EXP, CY_CUT, CY_HIGH = 2953, 3198, 3602, 4461   # field weakening off; allowed; allowed and cut into; high bound: cycles from the interrupt request, counted (firmware notes of 24 Dec 2026)
+LATE_EXP, LATE_HIGH = 71, 104                      # cycles from the request to the start of the firmware's own clock, counted
+CY_OFF_HIGH = 4139                                 # high bound with field weakening off
+assert CY_OFF < CY_EXP < 2 * ARR < CY_CUT                   # the second fast interrupt comes one PWM period after the first
+put("CyOff", CY_OFF, "%d", "cycles, COUNT: longest step with field weakening off, expected")
+put("UseOff", 100 * CY_OFF / DEAD, "%.1f", "% of the deadline, COUNT: the same")
+put("UseOffHigh", 100 * CY_OFF_HIGH / DEAD, "%.1f", "% of the deadline, COUNT: the same, high bound")
+put("RdOff", round(CY_OFF - LATE_EXP, -1), "%d", "cycles, rounded: the same as the firmware reads it")
+put("CyCut", round(CY_CUT, -1), "%d", "cycles, COUNT, rounded: the same when the second fast interrupt cuts in")
+put("UseCut", 100 * CY_CUT / DEAD, "%.0f", "% of the deadline, COUNT: the same")
+put("RdExp", round(CY_EXP - LATE_EXP, -1), "%d", "cycles, rounded: expected longest step as the firmware reads it")
+put("RdCut", round(CY_CUT - LATE_EXP, -1), "%d", "cycles, rounded: with the second fast interrupt, as the firmware reads it")
+put("RdHigh", CY_HIGH - LATE_HIGH, "%d", "cycles: high bound as the firmware reads it")
+put("RdHighMarg", DEAD - N_ENTRY - (CY_HIGH - LATE_HIGH), "%.0f", "cycles, high bound under the firmware's limit")
+put("LateExp", LATE_EXP, "%d", "cycles"); put("LateHigh", LATE_HIGH, "%d", "cycles")
+USE, USE_HI, USE_TRIP = 100 * CY_EXP / DEAD, 100 * CY_HIGH / DEAD, 85.4
+put("CyExp", CY_EXP, "%d", "cycles, COUNT: longest ordinary step, expected")
+put("CyHigh", CY_HIGH, "%d", "cycles, COUNT: the same, high bound")
+put("UseExp", USE, "%.1f", "% of the deadline, COUNT: longest ordinary step, expected")
+put("UseHigh", USE_HI, "%.1f", "% of the deadline, COUNT: the same, high bound")
+put("UseTrip", USE_TRIP, "%.0f", "% of the deadline, COUNT: trip in the first 0.6 ms of a weakened start, expected")
+put("UseTripHigh", 98.4, "%.1f", "% of the deadline, COUNT: the same, high bound")
+put("Texp", USE / 100 * DEAD / sys_ * 1e6, "%.1f", "us, longest ordinary step, expected")
+put("CyFastLo", 274, "%d", "cycles, COUNT: fast interrupt in a running drive, least")
+put("CyFastHi", 395, "%d", "cycles, COUNT: the same, most")
+put("CyFastMost", 523, "%d", "cycles, COUNT: the same, at most")
+put("CyFastTrip", 589, "%d", "cycles, COUNT: run that trips, expected")
+put("CyFastTripHigh", 844, "%d", "cycles, COUNT: run that trips, high bound")
+put("LoadLo", 59, "%d", "% CPU load, COUNT")
+put("LoadHi", 62, "%d", "% CPU load, COUNT")
+put("LoadMost", 65.2, "%.1f", "% CPU load, COUNT, most expected")
+# delay: the new voltage acts from 1.5 to 3.5 periods after the sample; the angle is one period older than the sample
+D_I = (1.5 + 3.5) / 2
+D_TH = D_I + 1
+put("DelayPer", D_I, "%.1f", "PWM periods, sample to the middle of the voltage")
+put("DelayUs", D_I * T_PWM * 1e6, "%.0f", "us")
+put("DelayAngPer", D_TH, "%.1f", "PWM periods, encoder angle to the middle of the voltage")
+put("DelayAngUs", D_TH * T_PWM * 1e6, "%.0f", "us")
+BW_FW, BW_DEF = 1500.0, 500.0                     # firmware: highest and default current-loop bandwidth
+put("BwFw", BW_FW, "%.0f", "Hz highest bandwidth the firmware sets")
+put("BwDef", BW_DEF, "%.0f", "Hz default")
+for f, nm in ((BW_DEF, "Def"), (BW_FW, "Fw"), (F_BW, "MD")):
+    put("Phase" + nm, 360 * f * D_I * T_PWM, "%.0f", "deg at %.0f Hz" % f)
+    put("PhaseOne" + nm, 360 * f * 1.0 * T_PWM, "%.0f", "deg at %.0f Hz, first plan" % f)
 
 with open(os.path.join(OUTD, "07_numbers.tex"), "w", encoding="utf-8") as f:
     f.write("% written by docs/design/calc/b07_mcu.py; do not edit\n")

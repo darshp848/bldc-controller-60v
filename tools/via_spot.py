@@ -13,7 +13,7 @@ import sys
 
 import pcbnew
 
-HV = ["VBUS", "VDRAIN", "PH*", "SW12", "BST12", "GH*", "CPH", "CPL", "VCP", "SNUB*"]
+HV = ["VBUS", "VDRAIN", "PH*", "SW12", "BST12", "GH*", "CPH", "CPL", "VCP", "SNUB*", "RON12"]
 
 
 def hv(n):

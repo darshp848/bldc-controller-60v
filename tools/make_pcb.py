@@ -7,6 +7,7 @@ the netlist hardware/better-md80.net. Every track and via below is written out b
 Layer use: F.Cu parts + power pours | In1 solid GND | In2, In3 signals + GND fill | In4 VBUS plane + phase copper +
 GND fill | B.Cu parts + low-side/GND pours. Units mm, KiCad page coordinates (rotor axis at 150, 100).
 """
+import math
 import os
 import sys
 
@@ -31,7 +32,8 @@ STOP = os.environ.get("STOP", "")   # stop after a named section while developin
 
 
 BOARD_BOX = [(119.0, 71.0), (179.0, 71.0), (179.0, 129.0), (119.0, 129.0)]   # fills clip to the outline
-# Screw keep-outs (MD80: no copper but GND inside the standoff / screw-head area). Power pours below are drawn to
+# Screw keep-outs (MD80: no copper but GND inside the standoff / screw-head area; since 19 Dec 2026 the outer-layer
+# GND fills are held off the screws too, see the pour keep-outs in the zone section). Power pours below are drawn to
 # stay >= 3.0 mm from the hole centres at (134.5, 115.5) and (165.5, 115.5) and from the notch at (130.55, 119.45).
 
 
@@ -41,8 +43,14 @@ def placement():
     mv = B.move
     # DC-link: three extra bulk caps under Q3 / Q5, VBUS pad on the drain-tab via array, GND pad just south of the
     # tab (0.25 mm from the array's last row)
-    for ref, x in (("C109", 148.4), ("C110", 150.9), ("C111", 158.5)):
+    for ref, x in (("C109", 148.4), ("C110", 150.9), ("C111", 160.2)):
         mv(ref, x, 113.6, 270, "B")
+    # D36 (24 Dec 2026): capacitor + damping resistor from the high-side drain to the low-side source, before the shunt.
+    # C111 went from x 158.5 to 160.2 to make room. The VBUS pads sit beside the drain-tab vias, not on them.
+    mv("C25", 140.5, 115.2, 0, "B")      # VBUS pad west, DMPA pad east
+    mv("R34", 141.5, 117.76, 270, "B")   # DMPA pad north, LSA pad south
+    mv("C33", 157.47, 114.4, 270, "B")   # VBUS pad north, between SPC's via and the tab's first via column
+    mv("R36", 155.35, 116.175, 270, "B")   # DMPC pad north, LSC pad south between the LSC vias
     # 100 nF high-frequency caps: phases A and C at the inner end of their capacitor row, phase B's on the bottom
     # VBUS strip (the RS3 Kelvin lane channel takes its row-end spot)
     mv("C22", 141.7, 106.6, 90, "F")
@@ -65,8 +73,9 @@ def placement():
     mv("R21", 143.85, 114.0, 270, "B")   # GLA -> Q2 gate
     mv("R22", 152.95, 115.45, 270, "B")  # GHB -> Q3 gate
     mv("R23", 146.95, 123.6, 180, "B")   # GLB -> Q4 gate (pad 1 east)
-    mv("R24", 162.25, 115.1, 270, "B")   # GHC -> Q5 gate (south-east of Q5's drain-tab via array, out of the
-                                         # (165.5, 115.5) screw-head ring)
+    # GHC -> Q5 gate, south-east of Q5's drain-tab via array. Its pads end at x 162.24, 3.26 mm from the
+    # (165.5, 115.5) screw: standoff radius 2.4 + M2.5 shift 0.35 + 0.5 mm margin = 3.25 (19 Dec 2026)
+    mv("R24", 161.92, 115.25, 270, "B")
     mv("R25", 155.1, 120.0, 270, "B")    # GLC -> Q6 gate
     # gate driver: rotated so pins 1-10 (charge pump, VDRAIN, phase A) face the bridge, 11-20 (phase B/C) face
     # their channel, 21-30 (current-sense outputs, SPI) face the MCU. Support caps on the pins they serve.
@@ -167,32 +176,46 @@ def power_stage():
                            (148.4, 116.9), (147.55, 116.9)], priority=3, thermal=False, name="PHB_F")
     B.zone("PHC", "F.Cu", [(157.6, 115.55), (161.35, 115.55), (161.35, 117.25), (162.5, 117.25), (163.4, 117.7),
                            (164.3, 118.5), (164.3, 127.8), (153.8, 127.8), (153.8, 122.7), (158.0, 122.7),
-                           (158.0, 116.95), (157.6, 116.95)], priority=3, thermal=False, name="PHC_F")
+                           (158.0, 117.35), (157.6, 116.95)], priority=3, thermal=False, name="PHC_F")   # corner filled 24 Dec 2026: C111's vias nick the top edge
     # ---- F.Cu: low-side source copper (shunt top) and phase B's grounded source
     # Shunts RS1 / RS3 (Bourns CSS2H-2512, 2-terminal) at (145 / 155, 112.6), rot 90: low-side solder pad y 114.3-116.1,
     # GND pad y 109.1-110.9, Kelvin taps on the inner pad edges (east side). The pours meet each solder pad only on
     # its outer half and a pour keep-out fills the gap between the pads, so no load current flows past a tap.
-    B.zone("LSA", "F.Cu", [(143.2, 115.2), (146.85, 115.2), (146.85, 116.75), (145.55, 116.75), (145.55, 122.4),
-                           (142.4, 122.4), (142.4, 118.75), (143.5, 118.75), (143.5, 117.0), (143.2, 117.0)],
-           priority=3, thermal=False, name="LSA_F")
-    B.zone("LSC", "F.Cu", [(153.35, 115.2), (156.9, 115.2), (156.9, 116.9), (157.65, 116.9), (157.65, 121.35),
-                           (154.2, 121.35), (154.2, 118.1), (153.35, 117.25)], priority=3, thermal=False,
-           name="LSC_F")
+    B.zone("LSA", "F.Cu", [(143.2, 115.2), (146.85, 115.2), (146.85, 115.45), (147.3, 115.45), (147.3, 116.9),
+                           (145.7, 116.9), (145.7, 117.7), (145.55, 117.85), (145.55, 122.4), (142.4, 122.4),
+                           (142.4, 118.75), (143.53, 118.75), (143.53, 117.65), (143.38, 117.5), (143.38, 117.08),
+                           (143.2, 116.9)], priority=3, thermal=False, name="LSA_F")
+    B.zone("LSC", "F.Cu", [(153.35, 115.2), (156.9, 115.2), (156.9, 115.45), (157.35, 115.45), (157.35, 117.06),
+                           (157.65, 117.36), (157.65, 121.55), (154.2, 121.55), (154.2, 118.1), (153.35, 117.25)],
+           priority=3, thermal=False, name="LSC_F")
     for cx in (145.0, 155.0):
         B.keepout("F.Cu", [(cx - 1.75, 110.95), (cx + 1.75, 110.95), (cx + 1.75, 114.25), (cx - 1.75, 114.25)],
                   tracks=False, vias=False, pours=True)
-    # ... doubled on the inner layers (F.Cu alone was a 2 mm, 70 um neck at 80 A): LSA on In2 and In3, LSC on In2
-    # (In3 carries the GLC / SPC / TEMP_FET lanes there), tied by 0.6/0.3 vias at the shunt end and the FET end
-    for lay in ("In2.Cu", "In3.Cu"):
-        B.zone("LSA", lay, [(143.4, 116.9), (145.5, 116.9), (145.5, 121.85), (143.4, 121.85)], priority=3,
-               thermal=False, name="LSA_" + lay[:3])
-    B.zone("LSC", "In2.Cu", [(154.2, 113.6), (157.2, 113.6), (157.2, 121.3), (154.2, 121.3)], priority=3,
-           thermal=False, name="LSC_In2")
-    for x, y in ((144.3, 117.4), (145.0, 117.4), (143.85, 118.5), (143.85, 119.5), (143.85, 120.5),
-                 (143.85, 121.5)):
-        B.via("LSA", x, y)
-    for x, y in ((155.0, 117.2), (156.2, 117.25), (156.0, 119.0), (156.0, 120.2)):
-        B.via("LSC", x, y)
+    # ... and on In2 and In3 (F.Cu alone is a 2 mm, 70 um neck at 80 A). The inner pours run under the shunt pad, so
+    # the vias sit right below it, where the current leaves the pad, and beside the FET's source pins. The gate and
+    # Kelvin vias and lanes stay outside (In3 at C: GLC and SPC west and north, TEMP_FET east), at least 0.2 mm away.
+    # LSA runs on west under Q2's drain tab only to spread heat. On In2 it starts at y 114.8, so the ground strip
+    # between the GLA and SPA lanes (x 142.95-143.75) stays joined to the In2 ground and vias north of RS1.
+    # Vias: no pad under them, pitch >= pad + 0.7 mm, so the In1 and In4 planes keep a 0.3 mm web (2 x 0.2 clearance).
+    for lay, yn in (("In2.Cu", 114.8), ("In3.Cu", 113.8)):
+        B.zone("LSA", lay, [(143.3, yn), (147.4, yn), (147.4, 117.0), (145.9, 117.0), (145.55, 117.35),
+                            (145.55, 121.7), (144.4, 121.7), (144.4, 122.45), (137.0, 122.45), (137.0, 117.85),
+                            (143.3, 117.85)], priority=3, thermal=False, name="LSA_" + lay[:3])
+    # Fifth ground via at Q4's sources: pays phase B's return back for the In2 / In3 ground that LSA takes north of
+    # it. 0.45/0.2 beside the gap between PHA_In4 and PHB_In4: its antipad misses PHA_In4 and trims PHB_In4's edge.
+    B.via("GND", 146.5, 117.45, 0.45, 0.2)
+    B.zone("LSC", "In2.Cu", [(153.85, 113.6), (157.4, 113.6), (157.4, 121.6), (154.2, 121.6), (154.2, 118.1),
+                             (153.85, 117.75)], priority=3, thermal=False, name="LSC_In2")
+    B.zone("LSC", "In3.Cu", [(153.85, 113.8), (156.65, 113.8), (156.65, 116.5), (157.15, 117.0), (157.15, 121.6),
+                             (155.0, 121.6), (155.0, 118.15), (153.85, 117.0)], priority=3, thermal=False,
+           name="LSC_In3")
+    for net, x, y, d, drill in (("LSA", 144.25, 116.56, 0.8, 0.4), ("LSA", 145.75, 116.56, 0.8, 0.4),
+                                ("LSA", 147.04, 115.8, 0.55, 0.3), ("LSA", 144.65, 117.9, 0.6, 0.3),
+                                ("LSA", 143.7, 118.95, 0.8, 0.4),
+                                ("LSA", 143.79, 120.47, 0.8, 0.4), ("LSA", 143.7, 121.95, 0.6, 0.3),
+                                ("LSC", 154.23, 116.56, 0.8, 0.4), ("LSC", 156.3, 116.56, 0.8, 0.4),
+                                ("LSC", 156.2, 118.17, 0.8, 0.4), ("LSC", 156.2, 119.9, 0.6, 0.3)):
+        B.via(net, x, y, d, drill)
     B.zone("GND", "F.Cu", [(145.95, 117.15), (148.1, 117.15), (148.1, 122.45), (145.95, 122.45)],
            priority=3, thermal=False, name="GND_Q4")
     B.zone("GND", "F.Cu", [(143.3, 106.3), (146.9, 106.3), (146.9, 109.6), (143.3, 109.6)],
@@ -212,7 +235,9 @@ def power_stage():
     B.zone("PHC", "In4.Cu", [(154.1, 115.55), (162.4, 115.55), (163.4, 117.7), (164.3, 118.5), (164.3, 127.8),
                              (154.1, 127.8)], priority=3, thermal=False, name="PHC_In4")
     # ---- B.Cu: VBUS strip under the second capacitor row and to the J2 VBUS pins
-    B.zone("VBUS", "B.Cu", [(125.5, 107.85), (171.5, 107.85), (171.5, 109.95), (125.5, 109.95)],
+    # West end at x 126.83 since 22 Dec 2026 (re-review finding 3): J2.3 starts at x 127.07 and nothing joins the strip
+    # west of it. It used to reach x 125.5, past the keep-outs below, where the GND fill sat 0.2 mm from it.
+    B.zone("VBUS", "B.Cu", [(126.83, 107.85), (171.5, 107.85), (171.5, 109.95), (126.83, 109.95)],
            priority=3, thermal=False, name="VBUS_B")
     # D5 at J2 (review 13 Dec 2026, F3a): J2 is masked from the coating, and inside its courtyard the VBUS pours sat
     # 0.2 mm from the GND fills. A clearance rule cannot single out this stretch (each pour is one object), so these
@@ -223,9 +248,43 @@ def power_stage():
     B.keepout("F.Cu", [(126.58, 107.28), (132.91, 107.28), (132.91, 108.56), (127.2, 108.56), (127.2, 111.8),
                        (130.0, 111.8), (132.5, 112.6), (132.91, 112.6), (132.91, 113.22), (132.3, 113.22),
                        (129.9, 112.42), (126.58, 112.42)], tracks=False, vias=False, pours=True)
-    for y0, y1 in ((107.23, 108.56), (109.95, 110.57)):
-        B.keepout("B.Cu", [(126.21, y0), (132.84, y0), (132.84, y1), (126.21, y1)], tracks=False, vias=False,
-                  pours=True)
+    # B.Cu: one C around the strip's west end (north, west and south sides).
+    B.keepout("B.Cu", [(126.21, 107.23), (132.84, 107.23), (132.84, 108.56), (126.83, 108.56), (126.83, 109.95),
+                       (132.84, 109.95), (132.84, 110.57), (126.21, 110.57)], tracks=False, vias=False, pours=True)
+    # D5 at J5 (22 Dec 2026): J5 is masked from the coating too, and under it the GND fill sat 0.2 mm from the phase C
+    # pour (F.Cu, edge x 164.3) and from the phase C via pads (B.Cu, edge x 164.1). The J5 rule in rules.kicad_dru
+    # covers its pads only, so these pour-only keep-outs hold the GND fill 0.62 mm off, over J5's courtyard
+    # (y 118.45-121.94) and about 1 mm past it. The phase C copper is unchanged.
+    # (the west side follows PHC_F's own outline, so the keep-out takes nothing from it)
+    B.keepout("F.Cu", [(163.4, 117.7), (163.81, 117.24), (164.92, 118.23), (164.92, 123.0), (164.3, 123.0),
+                       (164.3, 118.5)], tracks=False, vias=False, pours=True)
+    B.keepout("B.Cu", [(164.0, 117.6), (164.72, 118.2), (164.72, 122.6), (164.0, 122.6)],
+              tracks=False, vias=False, pours=True)
+    # Screws (co-review 19 Dec 2026, finding 2): the GND fills came to 1.875 mm from each mounting-hole centre, under
+    # the 4.5 mm screw head and the 4.8 mm standoff, so the motor housing touched GND wherever a screw cut the
+    # solder mask. Pour-only keep-outs on both outer layers now isolate it. Mounting holes: 2.75 mm = standoff
+    # radius 2.4 + the 0.35 mm an M2.5 screw can shift in a 3.2 mm hole; nearest pad U1.9 (GND) at 2.80 mm.
+    # Edge notches: 2.5 mm = head radius 2.25 + 0.25; nearest pad C5.2 (GND) at 2.57 mm. 36-gon vertices sit at
+    # r / cos(5 deg), so the flats are at r.
+    for (hx, hy), r in (((134.5, 84.5), 2.75), ((165.5, 84.5), 2.75), ((134.5, 115.5), 2.75), ((165.5, 115.5), 2.75),
+                        ((130.55, 119.45), 2.5), ((176.56, 107.12), 2.5), ((142.88, 73.43), 2.5)):
+        rv = r / math.cos(math.radians(5))
+        ring = [(round(hx + rv * math.cos(math.radians(a)), 3), round(hy + rv * math.sin(math.radians(a)), 3))
+                for a in range(0, 360, 10)]
+        for side in ("F.Cu", "B.Cu"):
+            B.keepout(side, ring, tracks=False, vias=False, pours=True)
+        # Inner layers (22 Dec 2026): the planes came to 0.25 mm of the unplated hole walls and 0.30 mm of the notch
+        # edges, where a drill or router offset, or a screw thread rubbing the wall, could reach GND and tie it to the
+        # housing. Pour-only rings at 2.25 mm hold every inner fill 0.65 mm off the wall; the tracks near the holes
+        # (+5V, +5V_AUX, CAN_TX, AUX_GPIO2, PHC gate return, TEMP_MOTOR_C) keep 0.6 mm by their own routes.
+        ri = 2.25 / math.cos(math.radians(5))
+        inner = [(round(hx + ri * math.cos(math.radians(a)), 3), round(hy + ri * math.sin(math.radians(a)), 3))
+                 for a in range(0, 360, 10)]
+        for lay in ("In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu"):
+            B.keepout(lay, inner, tracks=False, vias=False, pours=True)
+    # U8 pin 4 (GND, no track of its own) sits 3.26 mm from the (165.5, 84.5) screw: the keep-out takes the spokes on
+    # that side (DRC starved_thermal), so the pin joins the bottom fill solid
+    B.solid("U8", pads={"4"})
     # ---- via arrays (0.8/0.4): VBUS F <-> In4 <-> B, phase F <-> In4, ground ends -> In1
     V8 = dict(d=0.8, drill=0.4)
     # VBUS row under the HS tabs; gaps left at x 140.3-148.6, 152.4-155 and 157.6-159.6 for the gate lanes
@@ -250,10 +309,14 @@ def power_stage():
         B.via("GND", x, y, **V8)
     for x, y in ((155.4, 106.9), (156.2, 106.9), (155.0, 106.1), (155.8, 106.1)):                  # RS3
         B.via("GND", x, y, **V8)
+    # RS3: two more between that row and the pad (22 Dec 2026). SNC's In3 lane takes the spot of RS1's fifth via. At
+    # y 107.6 they trim the bottom VBUS strip's edge (y 107.85) by 0.25 mm at most and miss its capacitor pads.
+    B.via("GND", 154.95, 107.6, d=0.45, drill=0.2)
+    B.via("GND", 155.8, 107.6)
     for y in (118.2, 119.15, 120.1, 121.05):   # phase B low-side source -> In1, 0.8/0.4 west of the pins ...
         B.via("GND", 146.15, y, **V8)
     for y in (118.83, 120.1, 121.37):            # ... and 0.6/0.3 between pins and tab
-        B.via("GND", 148.05, y)
+        B.via("GND", 148.06, y)                  # 0.01 mm clear of Q4's source pad
     for x in (131.9, 135.0, 138.0, 150.0, 162.0, 165.0):   # DC-link capacitor ground ends -> In1
         B.via("GND", x, 105.72, **V8)
     # 100 nF commutation caps: solid pads, each GND end with its own via (thermal spokes and fill alone were
@@ -275,11 +338,44 @@ def power_stage():
             for j in range(4):
                 B.via(net, round(cx - 1.5 + i, 3), round(cy - 1.5 + j, 3))
     # bulk caps C109 / C110 / C111: GND pads to vias south of the tabs
-    for v in ((149.65, 115.2), (159.75, 115.2)):
+    for v in ((149.65, 115.2), (159.05, 115.2)):
         B.via("GND", *v, d=0.45, drill=0.2)
     B.trk("GND", [("C109", "2"), (149.65, 115.075), (149.65, 115.2)], 0.4, "B.Cu")
     B.trk("GND", [("C110", "2"), (149.65, 115.075)], 0.4, "B.Cu")
-    B.trk("GND", [("C111", "2"), (159.75, 115.075), (159.75, 115.2)], 0.4, "B.Cu")
+    B.trk("GND", [("C111", "2"), (159.175, 115.075), (159.05, 115.2)], 0.4, "B.Cu")
+    # C111's second via (22 Dec 2026), level with the first: 0.25 mm to Q5's drain pad (VBUS). Both moved to the west
+    # side of the pad with C111 (24 Dec 2026)
+    B.via("GND", 158.58, 115.2, d=0.45, drill=0.2)
+    B.trk("GND", [(159.05, 115.2), (158.58, 115.2)], 0.4, "B.Cu")
+    damper()
+
+
+def damper():
+    """D36 (24 Dec 2026), phases A and C, all on B.Cu: VBUS drain-tab vias -> C25 / C33 -> R34 / R36 -> the low-side
+    source vias (LSA / LSC), so the first current after high-side turn-off does not cross the shunt. No new via, and no
+    pad on a via. The gate, Kelvin and shunt copper is not touched; the LSA / LSC pours only add copper."""
+    B.solid("C25", "R34", "C33", "R36")
+    # phase A: from the three western columns of Q1's tab vias; the fourth (x 141.4) is 0.25 mm from DMPA
+    B.zone("VBUS", "B.Cu", [(138.05, 112.6), (140.75, 112.6), (140.75, 114.1), (140.4, 114.45), (140.4, 115.95),
+                            (138.9, 115.95), (138.7, 115.75), (138.7, 114.95), (138.05, 114.3)], priority=3,
+           thermal=False, name="VBUS_DA")
+    B.zone("DMPA", "B.Cu", [(140.9, 114.5), (142.2, 114.5), (142.2, 117.15), (141.95, 117.4), (141.0, 117.4),
+                            (141.0, 116.1), (140.9, 116.0)], priority=3, thermal=False, name="DMPA_B")
+    B.zone("LSA", "B.Cu", [(141.0, 118.1), (142.35, 118.1), (142.5, 117.95), (143.75, 117.95), (143.9, 117.8),
+                           (143.9, 116.4), (144.1, 116.2), (144.7, 116.2), (145.0, 116.5), (145.0, 119.05),
+                           (144.7, 119.35), (144.2, 119.35), (144.2, 120.7), (144.0, 120.9), (143.6, 120.9),
+                           (143.4, 120.7), (143.4, 119.35), (141.25, 119.35), (141.0, 119.1)], priority=3,
+           thermal=False, name="LSA_B")
+    # phase C: 0.22 mm east of SPC's via; joins C111's VBUS pad and six tab vias
+    B.zone("VBUS", "B.Cu", [(156.75, 112.9), (156.95, 112.7), (157.9, 112.7), (158.1, 112.5), (158.1, 111.65),
+                            (159.85, 111.65), (159.85, 114.25), (156.95, 114.25), (156.75, 114.05)], priority=3,
+           thermal=False, name="VBUS_DC")
+    B.zone("DMPC", "B.Cu", [(154.8, 114.9), (155.0, 114.7), (158.0, 114.7), (158.2, 114.9), (158.2, 115.75),
+                            (158.0, 115.95), (154.8, 115.95)], priority=3, thermal=False, name="DMPC_B")
+    B.zone("LSC", "B.Cu", [(153.8, 116.4), (154.0, 116.2), (156.9, 116.2), (157.3, 116.6), (157.3, 118.2),
+                           (156.8, 118.7), (156.8, 120.1), (156.6, 120.3), (155.95, 120.3), (155.75, 120.1),
+                           (155.75, 118.1), (155.3, 117.65), (154.0, 117.65), (153.8, 117.45)], priority=3,
+           thermal=False, name="LSC_B")
 
 
 def gate_drive():

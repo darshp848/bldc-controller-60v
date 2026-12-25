@@ -1,0 +1,74 @@
+Largest connector current the firmware's limit lets through, A rms (limit 10). Full grid. Calculated, not measured.
+One column per firmware lead setting; in brackets how many network cases pass 10 A. Bus cases: 50 kHz 36 V, 50 kHz 48 V, 50 kHz 60 V, 60 kHz 36 V, 60 kHz 48 V, 60 kHz 60 V, 38 kHz 22 V.
+Run on 22 Dec 2026 as 14 separate slices, about 1.5 h of processor time, with the same functions and grid as --full. The slices ran
+the first two wirings only; a chain through J2 is in the short grid's file, connector_supply_end.txt.
+
+Own lead for each board: supply, number of other boards on it (least damping)
+                                          setting 0.3 uH      setting 0.5 uH      setting 1.2 uH
+  bare battery, 0                        4.30 (0 of 609)     6.96 (0 of 504)     8.55 (0 of 126)
+  bare battery, 1                       4.90 (0 of 1827)    7.89 (0 of 1512)    11.05 (4 of 378)
+  bare battery, 3                       5.88 (0 of 1827)    8.85 (0 of 1512)     9.54 (0 of 378)
+  bare battery, 6                       6.38 (0 of 1827)    9.52 (0 of 1512)     9.09 (0 of 378)
+  bench supply, 0                        9.41 (0 of 812)     9.55 (0 of 672)     8.77 (0 of 168)
+  bench supply, 1                       6.98 (0 of 2436)    9.48 (0 of 2016)     9.05 (0 of 504)
+  bench supply, 3                       6.70 (0 of 2436)    9.31 (0 of 2016)     9.78 (0 of 504)
+  bench supply, 6                       6.89 (0 of 2436)    9.70 (0 of 2016)     9.11 (0 of 504)
+  282 uF distribution board, 0           7.04 (0 of 203)     9.27 (0 of 168)      8.94 (0 of 42)
+  282 uF distribution board, 1           7.04 (0 of 609)     9.33 (0 of 504)     8.94 (0 of 126)
+  282 uF distribution board, 3           7.04 (0 of 609)     9.47 (0 of 504)     8.94 (0 of 126)
+  282 uF distribution board, 6           7.03 (0 of 609)     9.63 (0 of 504)     8.94 (0 of 126)
+  worst at 0.3 uH: 9.41 A: bench supply 6.12 mF, 0.6 uH; lead 0.34 uH, 50 kHz, 60 V, AK70-10 KV100, M 1.05, 90 deg
+  worst at 0.5 uH: 9.70 A: bench supply 0.72 mF, 0.1 uH; 6 other on 0.6 uH; lead 0.50 uH, 60 kHz, 60 V, AK70-10 KV100, M 1.03, 180 deg
+  worst at 1.2 uH: 11.05 A: bare battery, 3.0 uH; 1 other on 0.3 uH; lead 1.22 uH, 50 kHz, 60 V, AK70-10 KV100, M 1.05, 150 deg
+
+Battery with a capacitor where the lead starts: uF (least damping)
+                                          setting 0.3 uH      setting 0.5 uH      setting 1.2 uH
+  10                                  25.64 (57 of 1624)  26.81 (51 of 1344)   17.75 (34 of 336)
+  15                                  26.76 (41 of 1624)  20.15 (12 of 1344)   18.14 (40 of 336)
+  22                                  32.17 (25 of 1624)   10.49 (3 of 1344)   20.38 (38 of 336)
+  33                                  16.30 (16 of 1624)    8.82 (0 of 1344)   15.07 (29 of 336)
+  47                                   15.40 (9 of 1624)    9.07 (0 of 1344)    11.54 (5 of 336)
+  68                                   10.20 (2 of 1624)    9.36 (0 of 1344)     9.45 (0 of 336)
+  100                                   8.49 (0 of 1624)    9.55 (0 of 1344)     9.17 (0 of 336)
+  150                                   7.77 (0 of 1624)    9.79 (0 of 1344)     9.04 (0 of 336)
+  220                                   7.44 (0 of 1624)    9.83 (0 of 1344)     8.98 (0 of 336)
+  330                                   7.24 (0 of 1624)    9.73 (0 of 1344)     8.94 (0 of 336)
+  470                                   7.13 (0 of 1624)    9.83 (0 of 1344)     8.92 (0 of 336)
+  worst at 0.3 uH: 32.17 A: 22 uF, 1 mOhm on a battery of 3.0 uH; lead 0.30 uH, 50 kHz, 60 V, AK70-10 KV100, M 0.40, 0 deg
+  worst at 0.5 uH: 26.81 A: 10 uF, 1 mOhm on a battery of 1.0 uH; lead 0.50 uH, 50 kHz, 48 V, AK70-10 KV100, M 0.20, 180 deg
+  worst at 1.2 uH: 20.38 A: 22 uF, 1 mOhm on a battery of 3.0 uH; lead 1.20 uH, 50 kHz, 48 V, AK60-6 V3 KV80, M 1.05, 90 deg
+
+Own lead for each board: supply, number of other boards on it (nominal damping)
+                                          setting 0.3 uH      setting 0.5 uH      setting 1.2 uH
+  bare battery, 0                        3.80 (0 of 609)     6.87 (0 of 504)     8.54 (0 of 126)
+  bare battery, 1                       4.84 (0 of 1827)    7.23 (0 of 1512)     9.61 (0 of 378)
+  bare battery, 3                       5.78 (0 of 1827)    7.58 (0 of 1512)     9.20 (0 of 378)
+  bare battery, 6                       6.27 (0 of 1827)    7.87 (0 of 1512)     9.00 (0 of 378)
+  bench supply, 0                        6.34 (0 of 812)     7.68 (0 of 672)     8.74 (0 of 168)
+  bench supply, 1                       5.49 (0 of 2436)    7.62 (0 of 2016)     8.77 (0 of 504)
+  bench supply, 3                       6.02 (0 of 2436)    7.81 (0 of 2016)     9.31 (0 of 504)
+  bench supply, 6                       6.36 (0 of 2436)    7.97 (0 of 2016)     9.01 (0 of 504)
+  282 uF distribution board, 0           6.88 (0 of 203)     7.96 (0 of 168)      8.89 (0 of 42)
+  282 uF distribution board, 1           6.88 (0 of 609)     7.98 (0 of 504)     8.89 (0 of 126)
+  282 uF distribution board, 3           6.88 (0 of 609)     8.03 (0 of 504)     8.89 (0 of 126)
+  282 uF distribution board, 6           6.88 (0 of 609)     8.08 (0 of 504)     8.88 (0 of 126)
+  worst at 0.3 uH: 6.88 A: 282 uF distribution board on a battery, 1.0 uH; lead 0.30 uH, 50 kHz, 60 V, AK70-10 KV100, M 0.40, 0 deg
+  worst at 0.5 uH: 8.08 A: 282 uF distribution board on a battery, 1.0 uH; 6 other on 0.3 uH; lead 0.50 uH, 60 kHz, 60 V, AK70-10 KV100, M 1.03, 180 deg
+  worst at 1.2 uH: 9.61 A: bare battery, 3.0 uH; 1 other on 0.3 uH; lead 1.20 uH, 50 kHz, 60 V, AK70-10 KV100, M 1.05, 150 deg
+
+Battery with a capacitor where the lead starts: uF (nominal damping)
+                                          setting 0.3 uH      setting 0.5 uH      setting 1.2 uH
+  10                                  16.81 (41 of 1624)  20.83 (36 of 1344)    12.06 (8 of 336)
+  15                                  18.25 (30 of 1624)  15.12 (12 of 1344)   12.99 (17 of 336)
+  22                                  20.46 (17 of 1624)    9.58 (0 of 1344)   14.86 (21 of 336)
+  33                                   13.99 (7 of 1624)    8.40 (0 of 1344)   11.21 (13 of 336)
+  47                                   11.61 (4 of 1624)    8.00 (0 of 1344)     9.74 (0 of 336)
+  68                                    9.39 (0 of 1624)    7.82 (0 of 1344)     9.27 (0 of 336)
+  100                                   8.14 (0 of 1624)    7.94 (0 of 1344)     9.07 (0 of 336)
+  150                                   7.55 (0 of 1624)    8.05 (0 of 1344)     8.97 (0 of 336)
+  220                                   7.25 (0 of 1624)    8.08 (0 of 1344)     8.92 (0 of 336)
+  330                                   7.08 (0 of 1624)    8.11 (0 of 1344)     8.89 (0 of 336)
+  470                                   6.98 (0 of 1624)    8.16 (0 of 1344)     8.88 (0 of 336)
+  worst at 0.3 uH: 20.46 A: 22 uF, 1 mOhm on a battery of 3.0 uH; lead 0.30 uH, 50 kHz, 60 V, AK70-10 KV100, M 0.40, 0 deg
+  worst at 0.5 uH: 20.83 A: 10 uF, 1 mOhm on a battery of 1.0 uH; lead 0.50 uH, 50 kHz, 48 V, AK70-10 KV100, M 0.20, 180 deg
+  worst at 1.2 uH: 14.86 A: 22 uF, 1 mOhm on a battery of 3.0 uH; lead 1.20 uH, 50 kHz, 48 V, AK60-6 V3 KV80, M 1.05, 90 deg

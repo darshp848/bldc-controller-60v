@@ -117,6 +117,52 @@ def main():
     write("Omron_VSON-4_2.45x1.45mm", "Omron G3VM-61UR/81UR/101UR MOS FET relay, VSON 4-pin 2.45 x 1.45 mm, "
           "Omron recommended pads (datasheet K269); no 3D model", b, attr="smd")
 
+    # Infineon PG-TSON-8 (ISC022N10NM6, Q1-Q6; 22 Dec 2026). That datasheet (rev 2.1 p.10, Z8B00187559) gives the outline
+    # only; ISC007N06NM6 rev 2.2 has the same outline, dimension for dimension (p.11), and the land pattern (p.12). The
+    # stock TDSON-8-1 footprint used before has three 0.5 mm source fingers further out, under 44 % of the source bar.
+    # Source side from the drawing: opening 3.08 x 1.0 mm at x -3.25 to -2.25, y -2.175 to +0.905: a continuous bar
+    # 0.55 mm deep on the inner side, its outer 0.45 mm split into three 0.54 mm fingers by mask over copper (detail B); gate 0.54 x 1.0 mm at y 1.905; stencil apertures F, G,
+    # H. Pins 1-3 keep one pad each (the fingers); the bar that joins them is a second pad "2" with the copper under the
+    # mask notches as a third, all on the source net. Drain side: pad, mask, stencil and origin of TDSON-8-1 as before
+    # (drain copper from x -1.225, so 1.025 mm to the source pad; Infineon draws 1.10).
+    b = txt(-3.5, 3.5, "Infineon_PG-TSON-8")
+
+    def smd(num, x, y, w, h, layers, shape="rect", extra=""):
+        return '\t(pad "%s" smd %s (at %.4f %.4f) (size %.4f %.4f) (layers %s)%s)\n' % (
+            num, shape, x, y, w, h, " ".join('"%s"' % v for v in layers), extra)
+    rr = ' (roundrect_rratio 0.25)'
+    for num, y in (("1", -1.905), ("2", -0.635), ("3", 0.635), ("4", 1.905)):
+        b += smd(num, -2.75, y, 1.0, 0.54, ("F.Cu", "F.Mask"))
+    b += smd("2", -2.525, -0.635, 0.55, 3.08, ("F.Cu", "F.Mask"))
+    b += smd("2", -2.75, -0.635, 1.0, 3.08, ("F.Cu",))
+    for y in (-1.905, -0.635, 0.635):
+        b += smd("", -2.75, y, 0.9, 0.44, ("F.Paste",))           # F
+    for y in (-1.27, 0.0):
+        b += smd("", -2.525, y, 0.45, 0.43, ("F.Paste",))         # G
+    b += smd("", -2.81, 1.905, 0.78, 0.44, ("F.Paste",))          # H
+    b += smd("5", 1.05, 0, 4.55, 4.41, ("F.Cu",))
+    b += smd("", 0.65, 0, 3.75, 4.41, ("F.Mask",))
+    for y in (-1.905, -0.635, 0.635, 1.905):
+        b += smd("", 2.925, y, 0.8, 0.6, ("F.Mask",))
+        b += smd("", 2.905, y, 0.75, 0.5, ("F.Paste",), "roundrect", rr)
+    for x in (-0.2, 1.5):
+        for y in (-0.85, 0.85):
+            b += smd("", x, y, 1.5, 1.5, ("F.Paste",), "roundrect", rr)
+    for x1, x2, y in ((-2.62, 3.06, -2.685), (-3.06, 3.06, 2.685)):
+        b += ('\t(fp_line (start %.3f %.3f) (end %.3f %.3f) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))\n'
+              % (x1, y, x2, y))
+    b += ('\t(fp_poly (pts (xy -3.1316 -2.4203) (xy -3.3716 -2.7503) (xy -2.8916 -2.7503)) (stroke (width 0.12) '
+          '(type solid)) (fill yes) (layer "F.SilkS"))\n')
+    b += rect(-3.58, -2.83, 3.58, 2.83, "F.CrtYd")
+    b += rect(-3.0, -2.5, 3.0, 2.5, "F.Fab", 0.1)
+    b += '\t(fp_line (start -3.0 -1.5) (end -2.0 -2.5) (stroke (width 0.1) (type solid)) (layer "F.Fab"))\n'
+    b += ('\t(fp_text user "${REFERENCE}" (at 0 0 0) (layer "F.Fab")\n'
+          '\t\t(effects (font (size 1 1) (thickness 0.15))))\n')
+    b += ('\t(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/TDSON-8-1.step"\n'
+          '\t\t(offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n')
+    write("Infineon_PG-TSON-8", "Infineon PG-TSON-8, 5.0 x 6.0 mm (ISC022N10NM6): source and gate lands and stencil from "
+          "ISC007N06NM6 rev 2.2 p.12 (same package outline), drain side as KiCad TDSON-8-1", b, attr="smd")
+
     # (The first L1 pick's footprint, Eaton SDCHA1V8040, was removed with the part, D12; block 05 keeps the record.)
 
     # Panasonic ETQP4M***KVC (PCC-M1040M-LP, L1 from D12), datasheet AGL0000C63 p.11 "Recommended land pattern":

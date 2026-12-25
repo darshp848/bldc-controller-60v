@@ -31,7 +31,7 @@ the sheet \texttt{power\_input}. Bottom: the bus-voltage divider R1, R2 and its 
 \toprule
 Ref & Part & BOARD line & Job \\
 \midrule
-J1, J2 & Molex Micro-Fit 2x3 & 81--85 & bus in and daisy-chain out; 10 A rms (R1) \\
+J1, J2 & Molex Micro-Fit 2x3 & 81--85 & bus in; J2 is in parallel (CAN goes on, power does not: section \ref{s:conn}); 10 A rms (R1) \\
 C100--C123 & 2.2 \textmu F 100 V X7S 1206, TDK C3216X7S2A225K160AE (soft termination); \dlNtop\ top (C100--C107), \dlNbot\ bottom & 56, 88--89 & the DC link: supply the pulsed bridge current the lead cannot \\
 C5 & same TDK part, at U1 & 112 & LM5017 input capacitor; also part of the bank \\
 C2 & 100 nF 100 V X7R 0603, Murata GRM188R72A104KA35D & 110 & HF bypass directly across U1 VIN / RTN \\
@@ -75,13 +75,14 @@ Per-part rise, P1, 0.3 m lead & \dlDtPOneShort\ K & \dlRiseLim\ K & \bad \\
 Per-part rise, P2 amp, 1--2 m, 2 s burst & \dlDtBPTwoALong\ K & \dlRiseLim\ K & \dlVPTwoALong \\
 Per-part rise, P2 rms, 1--2 m, 2 s burst & \dlDtBPTwoRLong\ K & \dlRiseLim\ K & \dlVPTwoRLong \\
 Connector J1 rms current with cable ripple, input held at \dlIin\ A DC (section \ref{s:conn}) & up to \dlConnTotLeast\ A rms & \dlIin\ A rms & \bad; firmware input limit \dlIinLim\ A \\
+Connector J1 rms current, any power factor, lead $\ge$ \dlSlALead\ \textmu H, firmware limit of D18 at its default, supply end as in section \ref{s:conn} & \dlSlAReal\ A rms & \dlIin\ A rms & \ok \\
 \multicolumn{4}{@{}l}{\emph{Bus voltage ripple (section \ref{s:vrip})}} \\
 Ripple peak, P1, 48 V / 60 V, 1--2 m & \dlVpkFEPOne\ / \dlVpkLongPOne\ V & \dlTvsVbrMin\ V (TVS starts) & \dlVvFEPOne\ / \dlVvLongPOne \\
 Ripple peak, P2 amp, 48 V / 60 V, 1--2 m & \dlVpkFEPTwoA\ / \dlVpkLongPTwoA\ V & \dlTvsVbrMin\ V & \dlVvFEPTwoA\ / \dlVvLongPTwoA \\
 Ripple peak, P2 rms, 48 V, 1--2 m & \dlVpkFEPTwoR\ V & \dlTvsVbrMin\ V & \dlVvFEPTwoR \\
 O10: derated 2 s peak at 60 V against $\hat I_{on}$ (2.2 / 3.3 \textmu F bank) & \dlDerSixtyLo\ A & \dlIonSixty\ /
 \dlIonSixtyThree\ A & \bad; firmware cap at every bus voltage (table, \dec): \dlCapSixty\ A at a 60 V reading \\
-O10: present firmware cap (none up to 55 V, then 81 / 48 / 22 A) against $\hat I_{on}$ & up to \dlFwExcess\ A above & $\hat I_{on}$ & \bad \\
+O10: earlier firmware cap (none up to 55 V, then 81 / 48 / 22 A) against $\hat I_{on}$ & up to \dlFwExcess\ A above & $\hat I_{on}$ & replaced \\
 Lead / bank resonance Q, one board (STUDY) & \dlStQnomMin--\dlStQnomMax\ nominal & 1.5 & \bad \\
 \multicolumn{4}{@{}l}{\emph{TVS and hot plug (sections \ref{s:tvs}, \ref{s:hp})}} \\
 Stand-off against the highest bus & \dlTvsVr\ V & \dlVmax\ V & \ok \\
@@ -90,7 +91,7 @@ Hot plug onto 60 V, 2 m lead, 25 / 100 $^\circ$C & \dlHpWorstTwentyFive\ / \dlHp
 Hot plug onto 48 V, 2 m lead, 25 $^\circ$C & \dlHpFETwentyFive\ V & \reqVpart\ V & \bad \\
 TVS energy per hot plug & \dlHpEmax\ mJ & \dlTvsEref\ J & \ok \\
 Bus slope in a hot plug & up to \dlHpDvdt\ V/\textmu s & \dlDrvSlew\ V/\textmu s (DRV8353F VDRAIN) & \bad \\
-Pre-charge ramp that meets 64 V and 2 V/\textmu s & $\ge$\dlPcTrMin\ \textmu s (\dlPcSlope\ V/\textmu s), or $\ge$\dlPrMin\ $\Omega$ in series & new requirement (O7) & --- \\
+Pre-charge ramp that meets 64 V and 2 V/\textmu s & $\ge$\dlPcTrMin\ \textmu s (\dlPcSlope\ V/\textmu s), or $\ge$2.0 $\Omega$ in series (\dlPrMin\ $\Omega$ meets this note's two limits; block 02's 30 A inrush governs) & requirement (O7) & --- \\
 \multicolumn{4}{@{}l}{\emph{Regenerated energy (section \ref{s:regen})}} \\
 All FETs off with the supply open: largest safe current, 100 $^\circ$C & \dlHzIsafeOpen\ A & \reqIpk\ / \reqIpkAmpRms\ A & \bad \\
 All FETs off, battery on a 2 m lead: largest safe current & \dlHzIsafeBatt\ A & \reqIpkAmpRms\ A (rms reading) & \bad \\
@@ -119,7 +120,8 @@ TVS at about \dlIonSixty\ A amplitude at 60 V in the STUDY's worst 1--2 m networ
 The derated 2 s peak (\dlDerSixtyLo--\dlDerSixtyHi\ A at 60 V) is above that, and so is the \dlIonSixtyThree\ A a
 3.3 \textmu F bank would give, so O10 needs a firmware amplitude cap that applies at every bus voltage; section
 \ref{s:vrip} gives the table. \textbf{(5)} The connector's 10 A rms is a limit on the rms current, and the cable
-carries ripple on top of the DC: the firmware must hold the DC input current to \dlIinLim\ A (section \ref{s:conn}).
+carries ripple on top of the DC: the firmware must hold the DC input current to \dlIinLim\ A, and DC and ripple together to
+\dlIin\ A with a setting for the supply lead (section \ref{s:conn}).
 
 \section*{Inputs}
 
@@ -163,7 +165,8 @@ ADC sample capacitor & \dlCadc\ pF & \ds & DS13122 Table 60, p.121 \\
 CRCW0603: $U_{max}$, $P_{70}$, TCR; overload & \dlCrcwUmax\ V, \dlCrcwPseventy\ mW, $\pm$100 ppm/K; $\le 2U_{max}$ for 5 s and 10/700 \textmu s & \ds & Vishay D/CRCW e3, doc.\ 20035 (14 Apr 2026), p.2, p.9 \\
 ERJ-2RKF tolerance, TCR & $\pm$1 \%, $\pm$100 ppm/K & \ds & DigiKey parametric data, 11 Dec 2026 \\
 Board parts & see the circuit table & \brd & design.py lines given there \\
-Firmware thresholds & regen limit 56 V, OV trip 63 V ``disable bridge''; OCP latched & \brd & docs/firmware.md lines 73, 82--85 \\
+Firmware thresholds, first issue & regen limit 56 V, OV trip 63 V ``disable bridge''; OCP latched & \brd & docs/firmware.md, 11 Dec 2026 \\
+Firmware thresholds, now & braking ramps down from 61.9 to 62.5 V; OV trip 63.0 V to the zero vector, or to all six off where the short would pass the driver's own trip; OCP latched, all six FETs & \brd & firmware, 23 Dec 2026 \\
 Hot-plug and regen model & step to 60 V in 10 ns; 2 \textmu H, 41 m$\Omega$; 20 \textmu F; TVS 70 V + 0.52 $\Omega$ & \study & sim/bus\_surge.py; sim/out/bus\_surge.txt \\
 Bus modes and Q & see section \ref{s:res} & \study & sim/out/bus\_poles.log \\
 Per-part ripple current and bus ripple at 48 kHz & per row & \study & sim/out/bus\_sweep.json (sim/bus\_ripple.py) \\
@@ -296,7 +299,9 @@ Point & $I_C$ (A) & A/part & K & & A/part & K & & A/part & K & \\
 \end{center}
 Inputs limited to 10 A; K is the steady rise, (burst) in brackets for P2. \textbf{P1 and P2 pass on 1--2 m leads.} The 0.3 m
 lead fails even at P1, which confirms the STUDY's wiring rule (``do not feed one board through a 0.3 m lead straight from
-a stiff low-ESR supply''). docs/simulation.md's 0.2--1.6 A per part at the example motors' rated currents is consistent:
+a stiff low-ESR supply''). Since 22 Dec 2026 short leads are allowed from 0.3 \textmu H of loop inductance, because the
+firmware lowers the motor current for them (D18, section \ref{s:conn}); there each part stays at \dlSlAPart\ A rms or less at the default
+setting. docs/simulation.md's 0.2--1.6 A per part at the example motors' rated currents is consistent:
 those motors' rated currents are 3.8--10.6 A, far under P1.
 
 \section{Connector current}\label{s:conn}
@@ -332,11 +337,107 @@ I_{lim} = \frac{10\unit{A}}{\sqrt{1 + \dlConnRatio^2}} = \dlIinLimExact\unit{A}\
 (\dlIinLimNom\ A with nominal damping). In that case the DC limit is reached at $\hat I = I_{lim}/a$ =
 \dlConnAmpAtLim\ A, under the \dlIclampFw\ A clamp, so the input limit, not the clamp, is what binds.
 \textbf{The firmware must estimate the DC input current (input power over bus voltage) and hold it to \dlIinLim\ A};
-today no firmware path limits it. With boards daisy-chained, J1 of the first board carries the sum, so the system
-must budget the chain against the same \dlIin\ A rms. The runs use the example motors' own power factor at 200 Hz
-electrical; mostly reactive current (field weakening) draws little DC but still ripples the cable, up to
-\dlConnBmax\ A rms per A of amplitude in these runs, which alone would reach 10 A at about \dlConnAmpReactive\ A.
-That case is not covered.
+it does since Dec 2026. If boards were chained, J1 of the first would carry the sum. That is not
+allowed (see the supply-end conditions below). These runs use the example motors' own power factor at 200 Hz
+electrical, near unity, and give at most \dlConnBmax\ A rms of ripple per A of amplitude.
+
+\textbf{Low power factor (added 22 Dec 2026, sim/connector\_ripple.py; \calc, not measured).} The same network and bridge
+model, run at every angle $\varphi$ between phase voltage and current and at $M$ = 0.05 to \dlMmax, gives much more ripple on
+short leads (A rms per A of phase amplitude, least damped, worst source, bank and motor):
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Lead loop inductance (\textmu H) & $\varphi$ = 0 & 30$^\circ$ & 60$^\circ$ & any angle \\
+\midrule
+\dlRipLeadRows
+\bottomrule
+\end{tabular}
+\end{center}
+At $\varphi$ = 0 most of the DC-link ripple is at twice the PWM frequency. Reactive current moves it to \reqfpwmkHz\ kHz: about
+0.25 A rms per A at $\cos\varphi$ = 0, $M$ = 1. Hand check, low 60 V bank in series with the PDS capacitor $C_s$: they
+resonate at 50 kHz with a \dlRipLres\ \textmu H lead. At \dlRipLmin\ \textmu H the lead carries
+$1/(\omega^2LC_s - 1)$ = \dlRipGain\ times the source current, so about \dlRipHand\ A rms per A; the full model gives 0.41 at that point.
+
+\textbf{The rule (owner, D18).} The \dlIin\ A rms covers DC and ripple together in every mode, braking included. Short leads
+are allowed: the firmware works out the ripple from its own $dq$ values with coefficients set for the lead, and holds
+\[
+\sqrt{I_{DC}^2 + I_{rip}^2} \le \dlIin\unit{A}, \qquad
+I_{rip} = k_0|i| + k_v\frac{|v||i|}{V_{bus}} + k_q\frac{|v_d i_q - v_q i_d|}{V_{bus}} .
+\]
+With $M = 2|v|/V_{bus}$ this is $\hat I\,(k_0 + \tfrac12k_vM + \tfrac12k_qM|\sin\varphi|)$.
+
+The script sim/connector\_short\_leads.py gives the coefficients (\calc, not measured): \reqfpwmkHz, 60 and 38 kHz, 12 to 60 V, and the firmware's two-shunt duty shift,
+which the table above does not have. The four right-hand columns are the phase amplitude left at $\varphi$ = 0 (A; 45 A is no cut).
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Setting: lead at least & $k_0$ & $k_v$ & $k_q$ & cases above & connector & $M$ 0.1 & 0.3 & 0.5 & 0.9 \\
+\midrule
+\dlSlALead\ \textmu H (default) & \dlSlAKzero & \dlSlAKv & \dlSlAKq & \dlSlAOver\ of \dlSlACases & \dlSlAReal\ A & \dlSlAAmpOne & \dlSlAAmpThree & \dlSlAAmpFive & \dlSlAAmpNine \\
+\dlSlBLead\ \textmu H & \dlSlBKzero & \dlSlBKv & \dlSlBKq & \dlSlBOver\ of \dlSlBCases & \dlSlBReal\ A & \dlSlBAmpOne & \dlSlBAmpThree & \dlSlBAmpFive & \dlSlBAmpNine \\
+\dlSlCLead\ \textmu H & \dlSlCKzero & \dlSlCKv & \dlSlCKq & \dlSlCOver\ of \dlSlCCases & \dlSlCReal\ A & \dlSlCAmpOne & \dlSlCAmpThree & \dlSlCAmpFive & \dlSlCAmpNine \\
+\bottomrule
+\end{tabular}
+\end{center}
+``Connector'' is the largest real current when the estimate is held at \dlIin\ A. The values over \dlIin\ A
+come mostly from the duty shift near full voltage; the firmware aims 1.5 \% lower at every setting, which covers them. The \dlIinLim\ A DC limit stays. The setting must not be
+above the real lead: \dlSlALead\ \textmu H is 0.23 m at 1.30 \textmu H/m or 0.6 m at 0.50 \textmu H/m, \dlRipLmin\ \textmu H is
+\dlRipLenShort\ or \dlRipLenLong\ m.
+
+At the two short settings the same limit keeps the steady bus peak at \dlSlBPeak\ V or less (D1 may start at \dlTvsVbrMin\ V) and
+each bank part at \dlSlBPart\ A rms or less (limit \dlIripLimFsw\ A). At \dlSlCLead\ \textmu H the peak could reach \dlSlCPeak\ V, so the
+ripple cap of section \ref{s:vrip} must stay. A lead under \dlSlALead\ \textmu H is not covered: near 0.1 \textmu H it resonates at twice
+the PWM frequency.
+
+\textbf{What must stand at the supply end (22 Dec 2026; \calc, not measured).} The rule above holds only with these conditions:
+\begin{itemize}
+\item Each board has its own lead to the supply. \textbf{No board gets its power through another board's J2.}
+\item The supply end is a battery, or has 150 \textmu F or more of low-impedance capacitance. Never a small ceramic or film capacitor
+alone, and none added beside a battery.
+\item The \dlSlCLead\ \textmu H setting needs that capacitance whenever more than one board shares the supply.
+\end{itemize}
+Specification: at most \dlIin\ A rms in the connector. The calculated need is 100 \textmu F. 150 \textmu F less 20 \% tolerance is
+$150\times0.8$ = \dlSuCmin\ \textmu F, which leaves a sixth of that for bias, temperature and age. For ceramic parts count the capacitance at
+the bus voltage.
+
+The reason: with a small capacitor $C_s$ at the far end, $C_s$ and the board's bank are in series and resonate with the lead. For a second
+board, two 13.7 \textmu F banks (60 V, low corner) give 6.85 \textmu F, and with 0.37 \textmu H
+\[
+f = \frac{1}{2\pi\sqrt{0.37\unit{\mu H}\times6.85\unit{\mu F}}} = \dlSuFres\unit{kHz} = 2f_{pwm},
+\]
+which is where the bridge's ripple sits at unity power factor.
+
+The script sim/connector\_supply\_end.py takes the current that the firmware would allow (1.5 \% aim, \dlIinLim\ A DC, 45 A and the ripple cap of
+section \ref{s:vrip}) and works out the connector current that really flows. Largest values, A rms, least damped, over leads up to
+2.0 \textmu H, buses of 22 to 60 V and the four example motors:
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Supply end & \dlSlALead\ \textmu H setting & \dlSlBLead\ \textmu H & \dlSlCLead\ \textmu H \\
+\midrule
+\dlSuRows
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item Own leads: no case passes \dlIin\ A at the \dlSlALead\ and \dlSlBLead\ \textmu H settings. At \dlSlCLead\ \textmu H, \dlSuCOver\ of
+\dlSuCCases\ cases do. All are a bare 3 \textmu H battery with exactly one other board on a 0.3 \textmu H lead, 60 V, braking at top
+speed. With nominal damping the worst is \dlSuCNom\ A.
+\item One board alone, on a finer grid (leads every 0.01 \textmu H, 13 bank values, no ripple cap): \dlSuFineA, \dlSuFineB\ and
+\dlSuFineC\ A.
+\item The capacitor runs use 1 and 5 m$\Omega$ with 5 nH. On the script's short grid, 150 \textmu F at 20, 50 and 100 m$\Omega$ also stays under
+\dlIin\ A.
+\item The last row is from the short grid too. There one board switches, and the current is the larger of the supply lead's and the
+link's.
+\end{itemize}
+Limits of the model: ideal switches, sinusoidal phase current, equal banks and one board switching at a time. Supplies with several boards
+switching at once were not run. Batteries over 3 \textmu H were not run.
+
+\textbf{Field weakening.} At $M_{max}$ and $\cos\varphi$ = 0 the rule leaves \dlSlAAmpFw\ A at \dlSlALead\ \textmu H, \dlSlBAmpFw\ A at
+\dlSlBLead\ \textmu H and \dlSlCAmpFw\ A at \dlSlCLead\ \textmu H, so weakening has little or no use at the short settings.
 
 \section{Bus voltage ripple}\label{s:vrip}
 
@@ -427,11 +528,11 @@ and bench sources on 1 and 2 m; $L'$ from 0.50 to 1.30 \textmu H/m in 0.05 steps
 $q = (\Delta V_{pp}/\hat I)\,C$ is \dlQfiftyLeast\ V\,\textmu F/A least damped and \dlQfiftyNom\ nominal, against
 \dlQLong\ and \dlQLongNom\ from the 48 kHz runs. \dlQfiftyVerdict
 
-\textbf{Where the cap must start.} The firmware clamps every amplitude command at \dlIclampFw\ A
-(\texttt{P\_I\_CLAMP\_A}) and adds the ripple cap only above 55 V (\texttt{P\_RIPPLE\_CAP\_ON\_V}); its table is the
+\textbf{Where the cap must start.} When this was worked out the firmware clamped every amplitude command at \dlIclampFw\ A
+and added the ripple cap only above 55 V; its table was the
 earlier version of this note's 81 / 48 / 22 A at 48 / 54 / 60 V. With that earlier scaling ($C_{48}$ =
 \dlCbankFortyEightX\ \textmu F, $C_{55}$ = \dlCbankFiftyFive\ \textmu F nominal, \dlVpaLong\ V/A):
-$55 + \dlVpaLong \times 51/2 \times \dlCbankFortyEightX/\dlCbankFiftyFive = \dlVoldFiftyFive$ V at a 55 V bus, and
+$55 + \dlVpaLong \times \dlIclampFw/2 \times \dlCbankFortyEightX/\dlCbankFiftyFive = \dlVoldFiftyFive$ V at a 55 V bus, and
 $\hat I_{on}$ falls below \dlIclampFw\ A at \dlVfiftyOneOld\ V, not 55 V (the review's figure, kept here only for comparison). With the
 design case above it falls below \dlIclampFw\ A at \dlVfiftyOne\ V. So \textbf{the cap must apply at every bus
 voltage}; at low bus it is above the clamp and costs nothing.
@@ -448,13 +549,14 @@ above \dlVzeroRead\ V the cap is 0.
 \small
 \begin{tabular}{rrrrl}
 \toprule
-VBUS reading (V) & true bus up to (V) & $\hat I_{on}$ there (A) & table (A) & firmware now (A) \\
+VBUS reading (V) & true bus up to (V) & $\hat I_{on}$ there (A) & table (A) & earlier firmware (A) \\
 \midrule
 \dlCapRows
 \bottomrule
 \end{tabular}
 \end{center}
-The present firmware is above the curve by up to \dlFwExcess\ A between 48 and 60 V (\bad\ rows). The table falls under
+The earlier firmware was above the curve by up to \dlFwExcess\ A between 48 and 60 V (\bad\ rows). The firmware now uses the ``table'' column at
+every bus voltage. The table falls under
 the \dlIclampFw\ A clamp above a \dlVfiftyOneRead\ V reading and gives \dlCapSixty\ A at a 60 V reading. A one-point
 divider calibration at 25 $^\circ$C (section \ref{s:sense}) would narrow $\delta_k$ and raise the table, and nominal
 damping would raise it further (table above); the owner did not take either. The firmware cap never sits above the
@@ -627,7 +729,8 @@ $R_{pc}$ ($\Omega$) & peak (V) & max $dv/dt$ & \\
 \end{tabular}
 \end{center}
 A ramp of at least \dlPcTrMin\ \textmu s from 0 to 60 V (at most \dlPcSlope\ V/\textmu s), or at least \dlPrMin\ $\Omega$
-in series per board until the bus is up, meets both. The resistor takes \dlPrPower\ W at the instant of connection and
+in series per board until the bus is up, meets both. \textbf{Use $\ge$2.0 $\Omega$}: block 02 also holds the inrush to 30 A,
+60 V / 30 A = 2.0 $\Omega$, and O7 is closed with that value. The resistor takes \dlPrPower\ W at the instant of connection and
 \dlPrEnergy\ mJ in total per board; it must be bypassed before the motor runs. With several boards on one pre-charge
 path the resistance scales down with their number. \textbf{Until the system provides this, do not hot-plug the board
 above \dlHpVsafe\ V}: the 48 V case already fails.
@@ -713,20 +816,37 @@ C_{ext} \ge I\,\frac{\tau + 4T}{\dlTvsVbrMin - 63\unit{V}} = \dlCperA\unit{\mu F
 (\dlCtwentyATyp\ \textmu F with $\tau + 3T$). The STUDY's operating rule of 470 \textmu F for 20 A is \dlStudyCapShort\ \%
 short of this; an earlier version of this note counted 2 periods from the moment the bus left 60 V and confirmed it.
 
+\textbf{Added 23 Dec 2026: a braking limit of 0 A is not enough.} This is from the firmware's own simulation, not calculated here and not measured. Below 30 rad/s
+electrical the firmware does not limit the power that a lowered load returns. On a supply that takes nothing back the bus then went from 23 to 64 V in about
+20 ms. The over-voltage trip shorted the windings, and the load then sank on the short. In one case the shaft was pushed on until the short current reached
+the driver's own trip: the bridge opened at 98 A and the bus went to 107 V, above the 100 V parts.
+
+At 0 A the firmware still lets up to 0.3 A flow back. The bus then settles at up to 1.1 times the level that the firmware takes for the supply's own. That is not the highest
+voltage: a first peak on the board's own capacitors comes on top. In one simulated case a 40 V supply that takes nothing back rang to 49.4 V after a dip. The firmware still
+took 46.5 V for the level 0.2 s later, and the bus went to 54.6 V, 1.17 times that level. With 10 \textmu F or more at the supply's end the case passed.
+
+\textbf{Rule: a battery, or a supply that takes energy
+back, whenever a load is lowered or braked.}
+
 \subsection{The fault reaction this forces on firmware}
 
+The firmware has followed items 1, 3 and 4 since Dec 2026: braking current ramps to zero between 61.9 and 62.5 V, the trip is 63.0 V to
+the zero vector, and braking into the supply is off until the user declares a sink, except for at most 0.3 A of bus current. Since 23 Dec 2026 it opens the bridge instead
+where the short would pass the driver's own trip and opening is safe. The text below is the original argument.
+
 \begin{enumerate}
-\item \textbf{On over-voltage, short the windings, do not turn the bridge off.} docs/firmware.md line 84 says ``disable
+\item \textbf{On over-voltage, short the windings, do not turn the bridge off.} docs/firmware.md said ``disable
 bridge''. Turning all FETs off at $\hat I$ above \dlHzIsafeOpen\ A (open supply) sends the bus past 100 V. Turn on all
 three low-side FETs (zero vector) instead: the bus current goes to zero at once and the winding current decays in the
-copper. The short-circuit current at speed is $\psi/L_{ph}$, with the flux linkage $\psi$ = back-EMF amplitude over
+copper. The short brakes the motor, it does not hold a load: at rest it gives no torque, and at most
+$0.75\,p\,\psi^2/L_{ph}$ at one speed ($p$ pole pairs). A load that needs more runs away. The short-circuit current at speed is $\psi/L_{ph}$, with the flux linkage $\psi$ = back-EMF amplitude over
 electrical angular speed. Taking the back-EMF at 48 V no-load speed as $48/\sqrt3$ V gives \dlIscMin--\dlIscMax\ A for
 the four example motors, inside the FET rating. TIM1's break input can do this in hardware with the low-side idle state set
 active.
-\item \textbf{Over-current: the same applies to the DRV8353F's own trip.} OCP\_MODE ``latched fault'' (line 73) turns
-every FET off at a VDS trip of about 130--200 A. Block 02 decides the mode; this note's limit is that a Hi-Z event above
+\item \textbf{Over-current: the same applies to the DRV8353F's own trip.} OCP\_MODE ``latched fault'', with
+OCP\_ACT = 1, turns every FET off at a VDS trip of 96--488 A (block 02, 0.5 V code, hot minimum to cold maximum). Block 02 decides the mode; this note's limit is that a Hi-Z event above
 \dlHzIsafeOpen\ A with an open supply, or \dlHzIsafeBatt\ A with a battery, exceeds 100 V.
-\item \textbf{Thresholds.} The regen soft limit at 56 V (line 83) sits below the 60 V operating maximum, so it would
+\item \textbf{Thresholds.} The first regen soft limit, 56 V, sat below the 60 V operating maximum, so it would
 forbid braking on a full 60 V battery. Move it to at least \dlOvLo\ V and keep the OV trip at or under \dlOvHi\ V
 (section \ref{s:sense}); 63 V fits.
 \item \textbf{Configuration.} Allow net braking only when the supply is declared able to sink it (battery), or the
@@ -838,16 +958,19 @@ Minor: vias in bottom bus-cap pads C116 (2), C119 (1), C120 (1) & confirmed & co
 ERJ-2RKF3651X. DigiKey stock \dlStockRtwo\ (11 Dec 2026). Set by $R_2 \le 4.0R_1(1-\delta)/((V_{des}-4)(1+\delta))$,
 section \ref{s:sense}. Firmware scales VBUS by \dlKdivNew\ instead of \dlKdivOld.
 \item \textbf{System requirement, closes O7:} pre-charge so that each board's bus peaks at $\le\dlPreLim$ V and rises at
-$\le\dlDrvSlew$ V/\textmu s; a 0--60 V ramp of $\ge\dlPcTrMin$ \textmu s or $\ge\dlPrMin$ $\Omega$ in series per board
-meets both (section \ref{s:hp}). Until then: no hot plug above \dlHpVsafe\ V.
-\item \textbf{Firmware (docs/firmware.md lines 82--85):} OV reaction = zero vector (all low sides on), not ``disable
+$\le\dlDrvSlew$ V/\textmu s; a 0--60 V ramp of $\ge\dlPcTrMin$ \textmu s or $\ge2.0$ $\Omega$ in series per board
+meets both and block 02's inrush limit (section \ref{s:hp}). Until then: no hot plug above \dlHpVsafe\ V.
+\item \textbf{Firmware (done, Dec 2026):} OV reaction = zero vector (all low sides on), not ``disable
 bridge''; regen soft limit from 56 V to $\ge\dlOvLo$ V; OV trip $\le\dlOvHi$ V; net braking only on a supply declared
 able to sink it or with $\ge\dlCperA$ \textmu F per amp of braking current on the bus.
 \item \textbf{Firmware, O10 (owner decision, 13 Dec 2026):} the ripple cap applies at every bus voltage and follows
-the table in section \ref{s:vrip}, never above it (today it starts at 55 V and sits up to \dlFwExcess\ A above the
+the table in section \ref{s:vrip}, never above it (done; the earlier one started at 55 V and sat up to \dlFwExcess\ A above the
 curve). The board is derated to \dlCapSixty\ A amplitude at a 60 V reading.
-\item \textbf{Firmware, connector:} hold the DC input current to \dlIinLim\ A so that the connector's rms current, cable
-ripple included, stays at \dlIin\ A (section \ref{s:conn}).
+\item \textbf{Firmware, connector:} hold the DC input current to \dlIinLim\ A, and DC and cable ripple together to
+\dlIin\ A rms in every mode (section \ref{s:conn}, D18).
+\item \textbf{Wiring:} at least \dlSlALead\ \textmu H of loop inductance in every supply lead, and a firmware lead setting no
+higher than the real lead (section \ref{s:conn}, D18). Each board on its own lead, from a battery or from 150 \textmu F or more of
+low-impedance capacitance; no board through another board's J2 (section \ref{s:conn}, change list D31).
 \item \textbf{Bank part, stock (applied):} C3216X7S2A225K160AB showed \dlStockAB\ at DigiKey (11 Dec 2026). The
 soft-termination C3216X7S2A225K160AE has the same DC-bias data and \dlAltAeEsrRatio$\times$ the ESR (the heating
 in section \ref{s:ripple} uses it), 1.9 mm maximum height (bottom envelope 2.3 mm); stock \dlStockAE. It is fitted
@@ -882,7 +1005,8 @@ quantified.
 \item The back-EMF of a spinning motor during an all-off event; the short-circuit current of the zero-vector reaction
 beyond the estimate given.
 \item Chained boards in a hot plug; the external pre-charge circuit itself.
-\item Connector rms current at low power factor (field weakening), section \ref{s:conn}.
+\item Connector rms current with a lead under \dlSlALead\ \textmu H, with several boards switching at once on one supply, or with a
+battery over 3 \textmu H (section \ref{s:conn}).
 \item Board temperature near D1 and the bus capacitors: taken as up to 100 $^\circ$C, not computed (O3).
 \end{itemize}
 

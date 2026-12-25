@@ -145,7 +145,7 @@ def bom_and_pos(pcb):
 
 def drawings(pcb):
     for side, layers, extra in (("top", "F.Fab,Edge.Cuts", []), ("bottom", "B.Fab,Edge.Cuts", ["--mirror"])):
-        cli("pcb", "export", "pdf", "-l", layers, "--mode-single", "--sdnp", "--ev", "--black-and-white", "--scale", "3",
+        cli("pcb", "export", "pdf", "-l", layers, "--mode-single", "--cdnp", "--ev", "--black-and-white", "--scale", "3",
             *extra, "-o", os.path.join(OUT, "assembly_%s.pdf" % side), pcb)
 
 

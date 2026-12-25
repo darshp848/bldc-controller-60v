@@ -142,6 +142,29 @@ put("marPone", P_DER / SH["PoneA"][1], "%.0f", "x continuous margin")
 E_TCR = TCR * (T_TERM - T_CAL)
 put("eTCR", E_TCR * 100, "%.2f", "% resistance change cal -> hot terminal")
 
+# Resistance between the sense taps on the board (STUDY, 22 Dec 2026: DC copper solve of LSA / GND, the shunt and its
+# solder, 0.1 mm grid, six 70 um layers, via wall 20 um ASSUMED, terminals 0.86 mm copper ASSUMED, board 65b37ddf, before
+# the new FET lands and before RS3's ground pad got two more vias, D27 and D22). mOhm: (between the taps, board copper at 20 C; at 100 C;
+# between the shunt's own feet, 20 C; 100 C).
+KEL = {"A": (0.49670, 0.50199, 0.49179, 0.49737), "C": (0.50102, 0.50735, 0.49177, 0.49734)}
+DT_KEL = 80.0
+E_TAP, K_ALL, K_OUT = {}, {}, {}
+for ph, (s20, s100, f20, f100) in KEL.items():
+    E_TAP[ph] = s20 * 1e-3 / R0 - 1                                    # constant, removed by the gain calibration
+    K_ALL[ph] = (s100 / s20 - 1) * (T_TERM - T_CAL) / DT_KEL           # all copper in the model, shunt terminals too
+    K_OUT[ph] = ((s100 - s20) - (f100 - f20)) / s20 * (T_TERM - T_CAL) / DT_KEL   # only what lies outside the shunt
+    put("Rtap" + ph, s20, "%.4f", "mOhm between the taps, 20 C")
+    put("RtapHot" + ph, s100, "%.4f", "mOhm, board copper 100 C")
+    put("Rfeet" + ph, f20, "%.4f", "mOhm between the shunt's feet, 20 C")
+    put("RfeetHot" + ph, f100, "%.4f", "mOhm, 100 C")
+    put("eTap" + ph, E_TAP[ph] * 100, "%+.2f", "% against 0.5 mOhm")
+    put("eTapAbs" + ph, abs(E_TAP[ph]) * 100, "%.2f", "%")
+    put("eAllEighty" + ph, (s100 / s20 - 1) * 100, "%.2f", "% for 80 K")
+    put("eAll" + ph, K_ALL[ph] * 100, "%.2f", "% cal -> hot terminal, terminals included")
+    put("eOut" + ph, K_OUT[ph] * 100, "%+.2f", "% cal -> hot terminal, outside the shunt")
+    put("eOutAbs" + ph, abs(K_OUT[ph]) * 100, "%.2f", "%")
+put("tcFeet", (KEL["C"][3] / KEL["C"][2] - 1) / DT_KEL * 1e6, "%.0f", "ppm/K, the model's own shunt with its terminals")
+
 # land pattern (BOARD hardware/lib/better_md80.pretty/R_Shunt_Bourns_CSS2H-2512_Kelvin.kicad_mod)
 PAD_W, PAD_H, PAD_X = 1.8, 3.4, 2.6
 TAP_X, TAP_Y, TAP_S = 1.55, 1.1, 0.5
@@ -223,9 +246,24 @@ put("eCal", E_CALSRC * 100, "%.1f", "% bench current accuracy")
 put("eVrefint", E_VREFINT * 100, "%.2f", "% VREFINT spread")
 put("IVoff", VOFF / R0, "%.0f", "A input offset as current")
 put("IVdrift", VDRIFT * DT_DRIFT / R0, "%.1f", "A drift over dT")
-GAIN_RAW = TOL_G + TOL_R + E_TCR + TOL_VREF + EG_LSB / 2 ** NBIT
-GAIN_RSS = math.sqrt(TOL_G ** 2 + TOL_R ** 2 + E_TCR ** 2 + TOL_VREF ** 2 + (EG_LSB / 2 ** NBIT) ** 2)
-GAIN_CAL = E_TCR + E_VREFINT + E_CALSRC
+GAIN_SUM = TOL_G + TOL_R + E_TCR + TOL_VREF + EG_LSB / 2 ** NBIT      # the five part terms
+# The board copper adds a known sign per phase (KEL above). Bourns' TCR covers the shunt with its terminals, so only the
+# drift outside the shunt is added to it; adding all of K_ALL would count the terminals twice (GAIN_DBL, upper bound).
+GAIN_HI = GAIN_SUM + max(E_TAP[p] + max(K_OUT[p], 0) for p in KEL)     # reads high
+GAIN_LO = GAIN_SUM + max(-E_TAP[p] - min(K_OUT[p], 0) for p in KEL)    # reads low
+GAIN_RAW = max(GAIN_HI, GAIN_LO)
+E_CU = max(abs(v) for v in K_OUT.values())
+GAIN_RSS = math.sqrt(TOL_G ** 2 + TOL_R ** 2 + E_TCR ** 2 + TOL_VREF ** 2 + (EG_LSB / 2 ** NBIT) ** 2
+                     + (GAIN_RAW - GAIN_SUM) ** 2)
+GAIN_CAL = E_TCR + E_CU + E_VREFINT + E_CALSRC
+GAIN_CAL_DBL = E_TCR + max(K_ALL.values()) + E_VREFINT + E_CALSRC
+GAIN_HI_DBL = GAIN_SUM + max(E_TAP[p] + K_ALL[p] for p in KEL)
+put("egSum", GAIN_SUM * 100, "%.2f", "% sum of the five part terms")
+put("egHi", GAIN_HI * 100, "%.2f", "% reads high, worst phase")
+put("egLo", GAIN_LO * 100, "%.2f", "% reads low, worst phase")
+put("eCu", E_CU * 100, "%.2f", "% board copper outside the shunt, worst phase")
+put("egCalDbl", GAIN_CAL_DBL * 100, "%.2f", "% calibrated, terminals counted twice")
+put("egHiDbl", GAIN_HI_DBL * 100, "%.2f", "% reads high, terminals counted twice")
 put("egRaw", GAIN_RAW * 100, "%.2f", "% gain error, worst-case sum, uncalibrated")
 put("egRss", GAIN_RSS * 100, "%.2f", "% gain error, RSS, uncalibrated")
 put("egCal", GAIN_CAL * 100, "%.2f", "% gain error after bench gain cal + VREFINT tracking")
@@ -286,10 +324,10 @@ put("Itruemax", I_TRUE_MAX, "%.2f", "A highest true current at a sample in norma
 TRIP = {}
 for g in GAINS:
     off = budget(g, 0)[4]                               # zero-cal offset, A
-    i_meas = I_TRUE_MAX * (1 + GAIN_RAW) + off         # highest reading in normal operation (gain not bench-calibrated)
+    i_meas = I_TRUE_MAX * (1 + GAIN_HI) + off          # highest reading in normal operation (gain not bench-calibrated)
     i_trip = math.ceil(i_meas)
-    hi = (i_trip + off) / (1 - GAIN_RAW)                # highest true current at which the trip may still not fire
-    lo = (i_trip - off) / (1 + GAIN_RAW)
+    hi = (i_trip + off) / (1 - GAIN_LO)                 # highest true current at which the trip may still not fire
+    lo = (i_trip - off) / (1 + GAIN_HI)
     ok = RANGE[g][1] >= K_RNG * hi
     TRIP[g] = (i_meas, i_trip, lo, hi, ok)
     put("fwMeas" + GN[g], i_meas, "%.1f", "A highest reading in normal operation, G=%d" % g)
@@ -297,10 +335,11 @@ for g in GAINS:
     put("fwHi" + GN[g], hi, "%.1f", "A highest true current before the trip, G=%d" % g)
     put("fwRngNeed" + GN[g], K_RNG * hi, "%.0f", "A worst-case range needed, G=%d" % g)
     put("fwOk" + GN[g], "\\ok" if ok else "\\bad", "%s", "")
-G_FW = max(g for g in GAINS if TRIP[g][4])
+# D37: with the lower command G = 40 can come near its range; its 2 us settling time would cost 5 points of duty, so it stays out.
+G_FW = max(g for g in GAINS if TRIP[g][4] and TSET[g] <= 1e-6)
 I_TRIP = TRIP[G_FW][1]
 OFF_FW = budget(G_FW, 0)[4]
-put("Gfw", G_FW, "%d", "chosen CSA gain: best resolution with the trip inside the range")
+put("Gfw", G_FW, "%d", "chosen CSA gain: best resolution with the trip inside the range and tSET <= 1 us")
 put("Itrip", I_TRIP, "%.0f", "A firmware trip (measured |i|)")
 put("ItripLo", TRIP[G_FW][2], "%.1f", "A lowest true current that can trip")
 put("ItripHi", TRIP[G_FW][3], "%.1f", "A highest true current that may not trip yet")
@@ -311,14 +350,19 @@ put("rngMarg", RANGE[G_FW][1] / TRIP[G_FW][3], "%.2f", "x range over the highest
 put("resFw", LSB / (G_FW * R0) * 1e3, "%.0f", "mA per LSB at the chosen gain")
 put("tripMargCmd", I_TRIP - I_CMD, "%.0f", "A between the largest command and the trip")
 put("tripLoOverTrue", TRIP[G_FW][2] - I_TRUE_MAX, "%.2f", "A lowest trip above the highest normal true current")
-put("egRawFrac", GAIN_RAW, "%.4f", "gain error as a fraction (for block 02)")
+put("ItripLoDbl", (I_TRIP - OFF_FW) / (1 + GAIN_HI_DBL), "%.1f", "A lowest trip, terminals counted twice")
+put("tripLoShort", I_TRUE_MAX - (I_TRIP - OFF_FW) / (1 + GAIN_HI_DBL), "%.1f", "A that lies under the highest normal current")
+put("egHiFrac", GAIN_HI, "%.4f", "gain error, reads high, as a fraction (for block 02)")
+put("egLoFrac", GAIN_LO, "%.4f", "gain error, reads low, as a fraction (for block 02)")
 put("offFwPrec", OFF_FW, "%.3f", "A (for block 02)")
 
 # =============================================================== O11: accuracy requirement (DECISION 11 Dec 2026)
 section("O11 accuracy requirement")
-A_REQ = math.ceil(OFF_FW * 10) / 10                   # A, offset term, rounded up to 0.1 A
-B_CAL = math.ceil(GAIN_CAL * 200) / 200               # gain term after bench gain cal, up to 0.5 %
-B_ZC = math.ceil(GAIN_RAW * 200) / 200                # gain term with zero-cal only
+# Fixed at the owner's values. They were the budget of 11 Dec 2026 rounded up (1.64 A, 1.87 %, 6.45 %). The board copper
+# was added to the budget on 22 Dec 2026 and does not move them.
+A_REQ, B_CAL, B_ZC = 1.7, 0.020, 0.065
+B_ZC_NEW = math.ceil(GAIN_RAW * 200) / 200            # what the zero-cal-only gain term would have to be now
+put("reqBzcNew", B_ZC_NEW * 100, "%.1f", "% zero-cal only, proposed")
 put("reqA", A_REQ, "%.1f", "A offset term of the requirement")
 put("reqBcal", B_CAL * 100, "%.1f", "% gain term, zero- and gain-calibrated")
 put("reqBzc", B_ZC * 100, "%.1f", "% gain term, zero-cal only")
@@ -327,12 +371,24 @@ for i, nm in ((I_CONT, "Cont"), (I_CMD, "Cmd")):
     put("reqZc" + nm, A_REQ + B_ZC * i, "%.1f", "A allowed, zero-cal only, at %g A" % i)
     put("achCal" + nm, OFF_FW + GAIN_CAL * i, "%.2f", "A achieved, calibrated, at %g A" % i)
     put("achZc" + nm, OFF_FW + GAIN_RAW * i, "%.2f", "A achieved, zero-cal only, at %g A" % i)
+    put("achDbl" + nm, OFF_FW + GAIN_CAL_DBL * i, "%.2f", "A calibrated, terminals counted twice, at %g A" % i)
+    put("okCal" + nm, "\\ok" if OFF_FW + GAIN_CAL * i <= A_REQ + B_CAL * i else "\\bad", "%s", "")
+    put("okZc" + nm, "\\ok" if OFF_FW + GAIN_RAW * i <= A_REQ + B_ZC * i else "\\bad", "%s", "")
 
 # =============================================================== settling and duty cap
 section("settling")
-T_DMCU = 150e-9             # MCU dead time, docs/firmware.md (STUDY/firmware note)
-T_DDRV = 100e-9             # DRV DEAD_TIME = 100 ns, docs/firmware.md; SLVSFV1B p.10
-T_EDGE = 100e-9             # switch-node transition (ASSUMED; block 02 owns IDRIVE)
+T_DMCU = 150e-9             # MCU dead time, docs/firmware.md: shorter than the driver's handshake, adds nothing
+T_DDRV = 100e-9             # DRV DEAD_TIME = 100 ns, docs/firmware.md; SLVSFV1B p.10; inside block 02's handshake times
+GD = macros(os.path.join(OUTD, "02_numbers.tex"))
+# D37 (24 Dec 2026): block 02's times for "high side off, low side on, current into the phase", the case in which the shunt gets its
+# current last: handshake (detection + DEAD_TIME + 100-200 ns) and the low-side gate's charge to the plateau, Qgs / IDRIVEP.
+# Hi: maximum charges, typical gate current. Lo: typical. Sl: maximum charges and the gate current 30 % low (ASSUMED).
+T_DT = {"Lo": float(GD["gdDtHsTyp"]) * 1e-9, "Hi": float(GD["gdDtHsMax"]) * 1e-9, "Sl": float(GD["gdDtHsSlow"]) * 1e-9}
+T_ON = {"Lo": float(GD["gdTePlTyp"]) * 1e-9, "Hi": float(GD["gdTePlMax"]) * 1e-9, "Sl": float(GD["gdTePlSlow"]) * 1e-9}
+T_EDGE = T_ON["Hi"]
+T_DIS = float(GD["gdTeDisMin"]) * 1e-9     # s, the low side still conducts this long after its gate starts to fall (block 02)
+L_KEL, L_KEL_HI = 0.4e-9, 0.6e-9           # H, seen by the Kelvin taps: STUDY, inductance solve of the board, 0.36-0.46 nH on A and C; 0.6 with the
+                                           # current 0.8 mm above the board. With 0.5 mOhm: L/R = 0.8 us, longer than the amplifier's time constant.
 R_F, C_F, C_ADC = 47.0, 470e-12, 5e-12   # BOARD R43-R45 47 ohm, C48-C50 470 pF (design.py l.261-267); C_ADC DS13122
 TAU_RC = R_F * (C_F + C_ADC)
 T_RC = math.log(100) * TAU_RC
@@ -342,7 +398,8 @@ T_S, T_LAT = N_S / F_ADC, N_LAT / F_ADC
 put("tdmcu", T_DMCU * 1e9, "%.0f", "ns")
 put("tddrv", T_DDRV * 1e9, "%.0f", "ns")
 put("tpd", TPD * 1e9, "%.0f", "ns")
-put("tedge", T_EDGE * 1e9, "%.0f", "ns")
+put("tedge", T_EDGE * 1e9, "%.0f", "ns, low-side gate to its plateau, block 02")
+put("Lkel", L_KEL * 1e9, "%.1f", "nH"); put("LkelHi", L_KEL_HI * 1e9, "%.1f", "nH"); put("LoverR", L_KEL / R0 * 1e9, "%.0f", "ns")
 put("SR", SR / 1e6, "%.0f", "V/us")
 put("tRC", T_RC * 1e9, "%.0f", "ns, RC settling to 1 %")
 put("fadc", F_ADC / 1e6, "%.0f", "MHz")
@@ -351,18 +408,38 @@ put("ts", T_S * 1e9, "%.0f", "ns")
 put("tlat", T_LAT * 1e9, "%.1f", "ns")
 
 
-def t_pre(g, i):
-    dv = i * g * R0
-    tset = TSET[g] + max(0.0, dv - 0.5) / SR
-    return T_DMCU + TPD + T_DDRV + T_EDGE + tset + T_RC, tset, dv
+def err_step(t, g, lk):
+    """Relative error at t after a current step: shunt R0 with lk in series, one pole TSET / ln 100 (ASSUMED shape), then R_F C_F."""
+    if t <= 0:
+        return -1.0                                         # the shunt carries nothing yet
+    t1, t2, z = TSET[g] / math.log(100), TAU_RC, lk / R0
+    return -(t1 - z) / (t1 - t2) * math.exp(-t / t1) + (t2 - z) / (t1 - t2) * math.exp(-t / t2)
 
+
+def t_settle(g, lk, lim=0.01):
+    """Last time the error of the step is above lim."""
+    ts = np.arange(0.0, 8e-6, 1e-9)
+    e = np.abs([err_step(x, g, lk) for x in ts])
+    return float(ts[np.nonzero(e > lim)[0][-1] + 1])
+
+
+def t_pre(g, i, case="Hi", lk=L_KEL):
+    """Timer edge that opens the low-side window -> output settled to 1 %."""
+    dv = i * g * R0
+    tset = t_settle(g, lk) + max(0.0, dv - 0.5) / SR
+    return TPD + T_DT[case] + T_ON[case] + tset, tset, dv
+
+
+put("tauAmp", TSET[20] / math.log(100) * 1e9, "%.0f", "ns, amplifier time constant, G=20")
+put("tsetNoL", t_settle(20, 0.0) * 1e9, "%.0f", "ns to 1 %, no inductance, with the RC")
+put("tsetL", t_settle(20, L_KEL) * 1e9, "%.0f", "ns to 1 %, L_KEL"); put("tsetLhi", t_settle(20, L_KEL_HI) * 1e9, "%.0f", "ns, L_KEL_HI")
 
 DUTY = {}
 for g in GAINS:
     # step = the largest current the sample must read settled: the firmware trip (above it the bridge stops)
     tp, tset, dv = t_pre(g, min(I_TRIP, RANGE[g][0]))
     d_c = 1 - 2 * tp / T_PWM
-    d_s = 1 - (tp + T_LAT + T_S - TPD) / T_PWM
+    d_s = 1 - (tp - TPD) / T_PWM                        # the END of sampling is at the settled time (D37; was the trigger)
     DUTY[g] = (d_c, d_s, tp)
     put("tset" + GN[g], tset * 1e9, "%.0f", "ns CSA settling, step %.2f V, G=%d" % (dv, g))
     put("dv" + GN[g], dv, "%.2f", "V output step")
@@ -376,17 +453,63 @@ for f, nm in ((40e3, "Forty"), (60e3, "Sixty")):
 put("dfw", 90, "%.0f", "% firmware.md cap at 50 kHz")
 put("winfw", (1 - 0.90) * T_PWM * 1e6, "%.1f", "us low-side window at 90 %")
 # O12: the cap firmware adopts at the chosen gain (late trigger), against the 90.6 % of the 80 A basis
-T_PRE_OLD = t_pre(20, I_NEED_AMP)[0]
-put("dsOld", 100 * (1 - (T_PRE_OLD + T_LAT + T_S - TPD) / T_PWM), "%.1f", "% late cap, G=20, old 96 A step")
-put("capFw", 100 * DUTY[G_FW][1], "%.1f", "% A/C duty cap adopted, late trigger, chosen gain")
+# D37 DECISION proposed: trigger 2625 ns = 420 timer counts, window 2800 ns = 2 x 224 counts (6.25 ns), both on the grid.
+T_TRIG_SET, T_WIN_SET = 2625e-9, 2800e-9
+T_TRIG_OLD, T_WIN_OLD = 1668e-9, 1843e-9                   # until D37
+assert T_TRIG_SET + T_LAT + T_S >= DUTY[G_FW][2], "sampling ends before the output is settled"
+assert abs(T_TRIG_SET + T_LAT + T_S - TPD - T_WIN_SET) < 1e-12
+CAP = 1 - T_WIN_SET / T_PWM
+put("capFw", 100 * CAP, "%.1f", "% A/C duty cap adopted, late trigger, chosen gain")
+put("capOld", 100 * (1 - T_WIN_OLD / T_PWM), "%.1f", "% until D37"); put("winOld", T_WIN_OLD * 1e9, "%.0f"); put("trigOld", T_TRIG_OLD * 1e9, "%.0f")
+put("winNeed", (DUTY[G_FW][2] - TPD) * 1e9, "%.0f", "ns, exact need before rounding to the grid")
+TICK = 6.25e-9
+HALF = math.ceil(math.ceil(T_WIN_SET / TICK - 1e-9) / 2)
+HALF_OLD = math.ceil(math.ceil(T_WIN_OLD / TICK - 1e-9) / 2)
+put("halfCnt", HALF, "%d", "timer counts"); put("halfCntOld", HALF_OLD, "%d")
+put("trigCnt", math.ceil(T_TRIG_SET / TICK - 1e-9), "%d", "timer counts")
+for arr, nm in ((1600, "Fifty"), (2106, "Low")):
+    put("capGrid" + nm, 100 * (1 - HALF / arr), "%.3f", "%% cap on the grid, ARR %d" % arr)
+    put("capGridOld" + nm, 100 * (1 - HALF_OLD / arr), "%.3f")
 put("capFwC", 100 * DUTY[G_FW][0], "%.1f", "% same with the sample at the centre")
 put("tpreFw", DUTY[G_FW][2] * 1e9, "%.0f", "ns t_pre at the chosen gain")
-put("winFw", (1 - DUTY[G_FW][1]) * T_PWM * 1e9, "%.0f", "ns low-side window at the cap")
-put("trigFw", (DUTY[G_FW][2]) * 1e9, "%.0f", "ns from the low-side window start (timer edge) to the trigger")
+put("winFw", T_WIN_SET * 1e9, "%.0f", "ns low-side window at the cap")
+put("trigFw", T_TRIG_SET * 1e9, "%.0f", "ns from the low-side window start (timer edge) to the trigger")
+# The sum in the three cases, and the error of the reading at the end of sampling.
+T_TRIG = T_TRIG_SET
+T_HOLD = T_TRIG + T_LAT + T_S
+put("tholdFw", T_HOLD * 1e9, "%.0f", "ns timer edge to the end of sampling")
+for nm in ("Lo", "Hi", "Sl"):
+    t_ = t_pre(G_FW, I_TRIP, nm)[0]
+    t0_ = TPD + T_DT[nm] + T_ON[nm]                                     # current in the shunt
+    put("tdt" + nm, T_DT[nm] * 1e9, "%.0f", "ns driver dead time, block 02")
+    put("ton" + nm, T_ON[nm] * 1e9, "%.0f", "ns low-side gate to its plateau")
+    put("tpreDt" + nm, t_ * 1e9, "%.0f", "ns settled to 1 % with it")
+    put("mTrig" + nm, (T_TRIG - t_) * 1e9, "%.0f", "ns trigger minus settled")
+    put("mHold" + nm, (T_HOLD - t_) * 1e9, "%.0f", "ns end of sampling minus settled")
+    put("eHold" + nm, 100 * err_step(T_HOLD - t0_, G_FW, L_KEL), "%.1f", "% of the current, reading minus true, end of sampling")
+    put("eHoldHiL" + nm, 100 * err_step(T_HOLD - t0_, G_FW, L_KEL_HI), "%.1f", "% the same, L_KEL_HI")
+    put("eOld" + nm, 100 * err_step(T_TRIG_OLD + T_LAT + T_S - t0_, G_FW, L_KEL), "%.0f", "% with the old trigger, 1668 ns")
+    put("dPeak" + nm, 100 * (1 - 2 * t_ / T_PWM), "%.1f", "% largest A/C duty settled at the counter peak")
+    put("capDt" + nm, 100 * (1 - (t_ - TPD) / T_PWM), "%.1f", "% cap if exactly this case is waited for")
+# end of the window: the low side leaves the plateau only T_PD + T_DIS after its own timer edge, so the current is still there at T_HOLD
+put("mEnd", (T_WIN_SET + TPD + T_DIS - T_HOLD) * 1e9, "%.0f", "ns, low side still conducting after the end of sampling, not used")
+put("tdis", T_DIS * 1e9, "%.0f", "ns")
+T_BENCH = t_pre(G_FW, I_TRIP, "Lo")[0] - TPD - T_DIS                     # what a board at typical values would allow, both ends measured
+put("winBench", T_BENCH * 1e9, "%.0f", "ns"); put("capBench", 100 * (1 - T_BENCH / T_PWM), "%.1f", "%")
 for vb, nm in ((12, "Twelve"), (48, "FortyEight"), (60, "Sixty")):
-    put("VphCap" + nm, vb / math.sqrt(3) * DUTY[G_FW][1], "%.1f", "V phase amplitude at the cap, %d V bus" % vb)
+    put("VphCap" + nm, vb / math.sqrt(3) * CAP, "%.1f", "V phase amplitude at the cap, %d V bus" % vb)
+    put("VphOld" + nm, vb / math.sqrt(3) * (1 - T_WIN_OLD / T_PWM), "%.1f", "V until D37")
 for f, nm in ((40e3, "Forty"), (60e3, "Sixty")):
-    put("capFwf" + nm, 100 * (1 - (DUTY[G_FW][2] + T_LAT + T_S - TPD) * f), "%.1f", "%% late cap at %g kHz" % (f / 1e3))
+    put("capFwf" + nm, 100 * (1 - T_WIN_SET * f), "%.1f", "%% late cap at %g kHz" % (f / 1e3))
+
+# Largest speed of two example motors at 48 V (CALC). The maker's no-load speed is taken as the speed at the full SVPWM limit, V / sqrt 3 (ASSUMED);
+# resistance left out. Without dead time: speed x cap. With it: the uncompensated dead time (block 02, typical) takes 4/pi V t f from the amplitude,
+# as a share of V / sqrt 3: (4 sqrt 3 / pi) t f (motoring, current in phase with the voltage).
+for nm, key in (("AKseventy", "AK70-10 KV100"), ("AKten", "AK10-9 V2 KV60")):
+    n0 = RI["motors"]["value"][key]["nl_rpm_out_48"]
+    for tag, cap_, td_ in (("Old", 1 - HALF_OLD / 1600, 304e-9), ("New", 1 - HALF / 1600, float(GD["gdDtLo"]) * 1e-9)):
+        put("spd" + tag + nm, n0 * cap_, "%.0f", "rpm at the output, cap alone")
+        put("spdDt" + tag + nm, n0 * (cap_ - 4 * math.sqrt(3) / math.pi * td_ * F_PWM), "%.0f", "rpm, with the dead time")
 
 # =============================================================== output filter and ADC S&H
 section("filter")
@@ -551,8 +674,8 @@ put("SenMax", 1.0 / R0, "%.0f", "A VSENSE OCP at SEN_LVL 1 V")
 # firmware trip: measured value I_trip; true current at trip with the zero-cal budget
 for g, i_tr, nm in ((G_AMP, I_NEED_AMP, "Amp"), (G_RMS, I_NEED_RMS, "Rms")):
     off = budget(g, 0)[4]
-    lo = (i_tr - off) / (1 + GAIN_RAW)
-    hi = (i_tr + off) / (1 - GAIN_RAW)
+    lo = (i_tr - off) / (1 + GAIN_HI)
+    hi = (i_tr + off) / (1 - GAIN_LO)
     put("fwLo" + nm, lo, "%.0f", "A true current, lowest at which the firmware trips")
     put("fwHi" + nm, hi, "%.0f", "A true current, highest")
     put("fwTrip" + nm, i_tr, "%.0f", "A firmware threshold")
@@ -596,8 +719,8 @@ fig, ax = plt.subplots(figsize=(7.8, 3.0))
 x = np.arange(len(GAINS))
 ax.bar(x - 0.18, [100 * DUTY[g][0] for g in GAINS], 0.36, color="#1f5fa8", label="sample at the PWM centre")
 ax.bar(x + 0.18, [100 * DUTY[g][1] for g in GAINS], 0.36, color="#8fb3dd", label="sample moved to the end of the window")
-ax.axhline(100 * DUTY[G_FW][1], color="#b03030", lw=1, ls="--",
-           label="adopted cap, G = %d, late trigger, %.1f %%" % (G_FW, 100 * DUTY[G_FW][1]))
+ax.axhline(100 * CAP, color="#b03030", lw=1, ls="--",
+           label="adopted cap, G = %d, late trigger, %.1f %%" % (G_FW, 100 * CAP))
 ax.axhline(100 * M_USE, color="0.3", lw=1, ls=":", label="R4 usable modulation, 95 %")
 for k, g in enumerate(GAINS):
     ax.text(k - 0.18, 100 * DUTY[g][0] + 0.3, "%.1f" % (100 * DUTY[g][0]), ha="center", fontsize=7)

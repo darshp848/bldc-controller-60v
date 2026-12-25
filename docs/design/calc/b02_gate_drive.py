@@ -73,7 +73,10 @@ I_VDRAIN = (1.9e-3, 4e-3); I_VM = (8.5e-3, 13e-3)  # p.8, VM = VDRAIN = 48 V, no
 I_CP_CAP = 25e-3                                   # p.27: VCP and VGLS support 25 mA average
 PSI_JB = 8.4                                       # p.7, RTA package
 T_DEAD = 100e-9; T_PD = 200e-9; T_HS_EXTRA = 200e-9   # p.10, p.9, p.31 (handshake +100-200 ns)
-TDRIVE_SET = 1000e-9
+TDRIVE_SET = 2000e-9                               # p.52, code 10b (firmware drv8353.c)
+IP, IN = 0.100, 0.100                              # A, IDRIVEP 0010b / IDRIVEN 0000b or 0001b (D37, 24 Dec 2026; was 150 / 300 mA)
+IG_TOL = 0.30                                      # ASSUMED: the data sheet gives IDRIVE as a typical value only
+OCP_DEG_SET = 1e-6                                 # s, OCP_DEG 00b (typical value only)
 VDS_CODES = [(0.2, 0.18, 0.22), (0.3, 0.27, 0.33), (0.4, 0.36, 0.44), (0.5, 0.45, 0.55), (0.6, 0.54, 0.66),
              (0.7, 0.63, 0.77), (0.8, 0.72, 0.88), (0.9, 0.81, 0.99), (1.0, 0.90, 1.10)]   # p.13
 VDS_BITS = {0.2: "0101b", 0.3: "0110b", 0.4: "0111b", 0.5: "1000b", 0.6: "1001b", 0.7: "1010b", 0.8: "1011b",
@@ -200,8 +203,11 @@ VPA_LONG = float(DL["dlVpaDesFE"])                    # V p-p per A of phase amp
 # Transfer resistance from R82's VBUS pickup (via at 138.40, 101.70) to each high-side drain tab, DC bus current
 # entering at J1 (the worst source; J2 or J1+J2 give less):
 R_PICK = {"A": 0.195e-3, "B": 0.372e-3, "C": 0.556e-3}   # ohm, to Q1 / Q3 / Q5
-# High-side source pins to the SHx pickup via, high-side current flowing on to the motor pad:
-R_SHX = {"A": 0.093e-3, "B": 0.099e-3, "C": 0.088e-3}    # ohm, SHA / SHB / SHC
+# High-side source pins to U4's SHx pin (no current in the pin), high-side current flowing on to the motor pad. STUDY,
+# solve on the board of 22 Dec 2026, before D36 (file sha256 51050e2f), 0.05 mm grid, same copper data, source pins tied:
+# 5.93 / 7.69 / 5.49 mV at 45 A with copper at 100 C. Until then 0.093 / 0.099 / 0.088 mOhm, board at c8ca438. Phase B
+# rose because its via at (151.0, 116.2) went when the FET footprint changed. R_PICK is not solved again.
+R_SHX = {"A": 0.100e-3, "B": 0.130e-3, "C": 0.093e-3}    # ohm, SHA / SHB / SHC
 ALPHA_CU = 0.00393                                       # 1/K, copper (handbook value, as block 01)
 
 
@@ -364,7 +370,7 @@ for ph in "ABC":
     put("ShxLo" + ph, fl * dv_v + VSD_MAX, "%.1f")
     spike[ph] = (fu * dv_b + VSD_MAX, fu * dv_v + VSD_MAX, fl * dv_v + VSD_MAX)
 DV_MAX = max(PK[(150, 300)]["ven"]) - V_BUS_MAX
-put("DvMax", DV_MAX, "%.0f")
+put("DvMax", DV_MAX, "%.0f")          # STUDY at 150 / 300 mA, an upper bound for the slower 100 / 100 mA
 put("TauSlewSpike", DV_MAX / DRV_SLEW, "%.1f")           # us, first-order: slew = dV / tau
 put("SlewOldSpike", DV_MAX / (TAU60 * 1e6), "%.2f")
 # hot-plug
@@ -430,9 +436,9 @@ put("EdcRev", 10 * I_VD_NEW_MAX * 1e3, "%.0f"); put("EripRev", err(TAU_REV, F_RI
 put("EripRevFifty", err(TAU_REV, 50e3) * 1e3, "%.0f")
 put("PulseRev", 0.15 * 10, "%.1f")
 # gate-charge pulse through the new R: each high-side turn-on draws IDRIVEP from VBUS through R82 for Qg/IDRIVEP
-# (C76 holds only C*dV, about 1 nC, against Qg ~ 100 nC). At 150 mA (the setting) and at the 1 A top code.
-put("PulseNew", 0.15 * R_NEW, "%.2f"); put("PulseNewMax", 1.0 * R_NEW, "%.1f")
-for nm, ip in (("", 0.150), ("Max", 1.0)):
+# (C76 holds only C*dV, about 1 nC, against Qg ~ 100 nC). At IDRIVEP (the setting) and at the 1 A top code.
+put("PulseNew", IP * R_NEW, "%.2f"); put("PulseNewMax", 1.0 * R_NEW, "%.1f")
+for nm, ip in (("", IP), ("Max", 1.0)):
     put("Ppk" + nm, ip * ip * R_NEW, "%.3f" if ip < 0.5 else "%.2f")      # W during the pulse
     put("Tpk" + nm, QG12 / ip * 1e9, "%.0f")                                 # ns
     put("Epk" + nm, ip * QG12 * R_NEW * 1e9, "%.0f")                         # nJ per pulse = I R Qg
@@ -459,7 +465,6 @@ put("PrNew", (I_VD_NEW_MAX ** 2) * R_NEW * 1e3, "%.2f")
 
 # =====================================================================================================================
 sec("4  IDRIVE and TDRIVE")
-IP, IN = 0.150, 0.300
 put("Ip", IP * 1e3, "%.0f"); put("In", IN * 1e3, "%.0f")
 put("TrTyp", QGD_TYP / IP * 1e9, "%.0f"); put("TrMax", QGD_MAX / IP * 1e9, "%.0f")
 put("TfTyp", QGD_TYP / IN * 1e9, "%.0f"); put("TfMax", QGD_MAX / IN * 1e9, "%.0f")
@@ -468,8 +473,29 @@ put("DvdtOffSix", V_BUS_MAX / (QGD_TYP / 0.6) / 1e9, "%.2f")
 put("InMax", SHX_SLEW_REC * QGD_TYP / V_BUS_MAX * 1e3, "%.0f")
 put("MarginRule", V_MARGIN_RULE, "%.0f"); put("VbrMforty", VBR_M40, "%.1f")
 put("TchargeP", QG12 / IP * 1e9, "%.0f"); put("TchargeN", QG125 / IN * 1e9, "%.0f")
-put("TdriveMargin", TDRIVE_SET / (QG12 / IP), "%.2f")
-put("TdriveMarginNew", 2 * TDRIVE_SET / (QG12 / IP), "%.2f")
+# D37: the slowest full charge is the low side's turn-off or turn-on at VGSL max (QG125), Qg max. TDRIVE has to outlast it.
+Q_FULL = max(QG12, QG125)
+put("IgTol", 100 * IG_TOL, "%.0f")
+put("TchargeMax", Q_FULL / IP * 1e9, "%.0f"); put("TchargeLow", Q_FULL / (IP * (1 - IG_TOL)) * 1e9, "%.0f")
+for t_, nm in ((1000e-9, "One"), (2000e-9, "Two"), (4000e-9, "Four")):
+    put("TdrMarg" + nm, t_ / (Q_FULL / IP), "%.2f")                       # factor at the typical current
+    put("TdrMargLow" + nm, t_ / (Q_FULL / (IP * (1 - IG_TOL))), "%.2f")   # factor at IG_TOL low
+    put("TdrIgMin" + nm, Q_FULL / t_ * 1e3, "%.0f")                        # mA, lowest gate current it still covers
+assert TDRIVE_SET > Q_FULL / (IP * (1 - IG_TOL)), "TDRIVE too short"
+# times of one edge: gate current 1 + IG_TOL and typ charge (fast), typ / typ, typ current and max charge, IG_TOL low and max charge (slow)
+_ed = []
+for nm, ig, qs, qd, qf in (("Fast", 1 + IG_TOL, QGS_TYP, QGD_TYP, qg(10.5, False)), ("Typ", 1.0, QGS_TYP, QGD_TYP, qg(10.5, False)),
+                          ("Max", 1.0, QGS_MAX, QGD_MAX, Q_FULL), ("Slow", 1 - IG_TOL, QGS_MAX, QGD_MAX, Q_FULL)):
+    i_ = IP * ig
+    a_ = (qs / i_, qd / i_, qf / i_, (qf - QGTH_TYP) / i_, (qf - qs - qd) / i_)
+    for k_, x_ in zip(("Pl", "Mil", "Full", "Det", "Dis"), a_):
+        put("Te" + k_ + nm, x_ * 1e9, "%.0f")
+    _ed.append(a_)
+# the falling low side at its shortest: gate current IG_TOL high, lowest VGSL (9.5 V), typical charges
+put("TeDisMin", (qg(tri(VM_RANGE[0])[1][0], False) - QGS_TYP - QGD_TYP) / (IP * (1 + IG_TOL)) * 1e9, "%.0f")
+# plateau reached (gate charge Qgs), VDS transition (Qgd), gate full, falling gate below threshold (handshake), falling gate at the plateau
+put("DvdtMax", V_BUS_MAX / (QGD_TYP / (IP * (1 + IG_TOL))) / 1e9, "%.2f")
+put("DvdtFe", V_BUS_NOM / (QGD_TYP / IP) / 1e9, "%.2f")
 
 # =====================================================================================================================
 sec("5  dead time")
@@ -481,6 +507,17 @@ put("TdetTyp", t_det_typ * 1e9, "%.0f"); put("TdetHs", t_det_hs * 1e9, "%.0f"); 
 dt_lo = t_det_typ + T_DEAD
 dt_hi = max(t_det_hs, t_det_ls) + T_DEAD + T_HS_EXTRA
 put("DtLo", dt_lo * 1e9, "%.0f"); put("DtHi", dt_hi * 1e9, "%.0f")
+# high side off, low side on, current into the phase: the case block 04's sampling starts from (handshake + 100-200 ns)
+put("DtHsTyp", (t_det_typ + T_DEAD + 0.75 * T_HS_EXTRA) * 1e9, "%.0f")
+put("DtHsMax", (t_det_hs + T_DEAD + T_HS_EXTRA) * 1e9, "%.0f")
+put("DtHsSlow", (t_det_hs / (1 - IG_TOL) + T_DEAD + T_HS_EXTRA) * 1e9, "%.0f")
+put("DtSlow", (max(t_det_hs, t_det_ls) / (1 - IG_TOL) + T_DEAD + T_HS_EXTRA) * 1e9, "%.0f")
+# per PWM period each leg has two dead times (one loses, the other gains or loses nothing, by the sign of the current);
+# the voltage error of the average is one of them. Per control step (2 periods) twice the time.
+for nm, x_ in (("Lo", dt_lo), ("Hi", dt_hi)):
+    put("DtStep" + nm, 2 * x_ * 1e9, "%.0f"); put("DvDtFe" + nm, V_BUS_NOM * x_ * F_PWM, "%.2f")
+# shortest pulse: the incoming gate has to be full, so that the next edge starts from a known state: handshake + charge
+put("TpulseTyp", (dt_lo + _ed[1][2]) * 1e9, "%.0f"); put("TpulseMax", (dt_hi + _ed[2][2]) * 1e9, "%.0f")
 put("DvDtHi", V_BUS_MAX * dt_hi * F_PWM, "%.2f"); put("DutyDtHi", 100 * dt_hi * F_PWM, "%.1f")
 put("DvDtLo", V_BUS_MAX * dt_lo * F_PWM, "%.2f"); put("DutyDtLo", 100 * dt_lo * F_PWM, "%.1f")
 put("McuDt", 150, "%.0f")
@@ -506,6 +543,7 @@ put("VthShift", VTH_SHIFT150, "%.2f"); put("VthHot", VTH_HOT, "%.2f")
 for nm, rx in (("Zero", 0.0), ("TT", 2.2)):
     rt = RG_MAX + rx + R_PD
     put("Rtot" + nm, rt, "%.1f"); put("Dvg" + nm, IP * rt, "%.2f"); put("IpAllow" + nm, VTH_HOT / rt * 1e3, "%.0f")
+put("DvgSlowNote", VTH_HOT / (IP * (1 + IG_TOL) * (RG_MAX + 2.2 + R_PD)), "%.1f")
 put("DvgTTThree", 0.3 * (RG_MAX + 2.2 + R_PD), "%.2f")
 
 # =====================================================================================================================
@@ -555,7 +593,8 @@ sec("7b VDS_LVL for the derated peak")
 CS = macros(os.path.join(OUT, "04_numbers.tex"))
 I_TRIP = float(CS["csItrip"])                # A, firmware trip (measured), block 04
 I_TRIP_HI = float(CS["csItripHi"])           # A, highest true current the firmware trip may miss, block 04
-EG_RAW = float(CS["csegRawFrac"])            # gain error, zero-cal only, block 04
+EG_HI = float(CS["csegHiFrac"])              # gain error, zero-cal only, reading high, block 04
+EG_LO = float(CS["csegLoFrac"])              # the same, reading low
 OFF_FW = float(CS["csoffFwPrec"])            # A, zero-cal offset at the chosen gain, block 04
 K_OS = float(CS["csKos"]) / 100              # loop overshoot allowance (ASSUMED in block 04)
 I_NOISE = float(CS["csInoise"])              # A (ASSUMED in block 04)
@@ -603,8 +642,10 @@ put("VneedNfifty", V_FET + err(TAU_NEW, 50e3) + DV_CU, "%.3f")
 put("VneedNcmd", V_FET + E_RIP_NEW + DV_CU_CMD, "%.3f")
 put("VneedNold", V_FET + err(TAU_PREV, F_RIP_HI, RIPPLE_BUS_PP_SIM / 2), "%.3f")   # first version: 3.4 V p-p, no copper
 # low side: VDS read from SHx to SPx, the Kelvin tap at the shunt, so it includes the FET-to-shunt copper. Phase A is
-# the longer path: Q2 -> RS1 0.343 mOhm (STUDY, same solve, 0.1 mm grid, uniform injection, top of the bracket)
-R_LS_CU = 0.343e-3
+# the longer path: Q2 -> RS1 0.317 mOhm (STUDY, DC copper solve of the board of 22 Dec 2026, before D36, file sha256 51050e2f:
+# 0.1 mm grid, uniform injection, via barrel joined at the drill, top of the bracket; 0.301 on a 0.025 mm grid). It was
+# 0.300 for the board of 20 Dec 2026 and 0.343 for the board at c8ca438.
+R_LS_CU = 0.317e-3
 put("RlsCu", R_LS_CU * 1e3, "%.3f")
 V_NEED_LS = I_VDS * R_HOT_LS + R_LS_CU * I_VDS * K_CU_HOT
 put("VneedNls", V_NEED_LS, "%.3f")
@@ -614,8 +655,8 @@ def icmd_max(vmin, e_rip=E_RIP_NEW, r_hot=R_HOT_HS, di_lag=DI_LAG):
     """Largest command for which a code of minimum vmin holds: block 04's rule run backwards, no rounding."""
     i_vds = min((vmin - e_rip - R_PICK[p] * I_DC_MAX * K_CU_HOT) / (r_hot + R_SHX[p] * K_CU_HOT) for p in "ABC")
     i_hi = i_vds - I_RIP - di_lag
-    i_trip = i_hi * (1 - EG_RAW) - OFF_FW
-    i_true = (i_trip - OFF_FW) / (1 + EG_RAW)
+    i_trip = i_hi * (1 - EG_LO) - OFF_FW
+    i_true = (i_trip - OFF_FW) / (1 + EG_HI)
     return (i_true - I_RIP - I_NOISE) / (1 + K_OS)
 
 
@@ -682,11 +723,11 @@ put("VlbSw", VLB_SW, "%.0f")
 VGSH_LB = tri(VM_BUS12[0])[0][0]
 R_HOT_LB = R_HOT10 * k_vgs(VGSH_LB)
 put("VgshLb", VGSH_LB, "%.2f"); put("kLb", k_vgs(VGSH_LB), "%.2f"); put("RhotLb", R_HOT_LB * 1e3, "%.2f")
-I_CMD_LB = I_CMD * D_LB
+I_CMD_LB = math.floor(I_CMD * D_LB * 10) / 10          # a limit is rounded down; the firmware's clamp, as in block 01
 put("IcmdLbT", I_CMD * math.sqrt(kLoTyp / kT), "%.0f")
 I_TRUE_LB = I_CMD_LB * (1 + K_OS) + I_RIP + I_NOISE
-I_TRIP_LB = math.ceil(I_TRUE_LB * (1 + EG_RAW) + OFF_FW)
-I_TRIP_LB_HI = (I_TRIP_LB + OFF_FW) / (1 - EG_RAW)
+I_TRIP_LB = math.ceil(I_TRUE_LB * (1 + EG_HI) + OFF_FW)
+I_TRIP_LB_HI = (I_TRIP_LB + OFF_FW) / (1 - EG_LO)
 put("IcmdLb", I_CMD_LB, "%.1f"); put("ItrueLb", I_TRUE_LB, "%.1f"); put("ItripLb", I_TRIP_LB, "%.0f")
 put("ItripLbHi", I_TRIP_LB_HI, "%.1f")
 F_PWM_LB = interp(VM_BUS12[0], VM_ROWS, I_ROW) / (3 * max(qg(hW[2]), qg(lW[2])))   # = gdFpwmBusW
@@ -771,12 +812,44 @@ for c_p, nm in ((4.7e-9, "A"), (2.2e-9, "B"), (1.0e-9, "C")):
     put("IcmdMaxProp" + nm, icmd_max(CODE_SET[1], e_rip=e_p), "%.1f")
     prop_rows.append(r"%.1f nF, %.1f $\Omega$ & %.1f & %.0f & %.0f & %.3f / %.1f & %.3f / %.1f & %.2f & %.2f \\"
                      % (c_p * 1e9, r_p, tau_p * 1e9, e_p * 1e3, r_p * 1.01 * I_VD_NEW_MAX * 1e3, v_p, m_p, v_lb,
-                        m_lb, q_now, 0.15 * r_p))
+                        m_lb, q_now, IP * r_p))
 put("PropRows", "\n".join(prop_rows))
 # bound: no filter capacitor at all (VDRAIN = bus less the DC offset), as on TI's EVM
 V_NOC = V_FET + DV_CU
 put("VneedNoC", V_NOC, "%.3f"); put("MargNoC", 100 * (CODE_SET[1] / V_NOC - 1), "%.1f")
 TAU_P = TAU_ALLOW                                   # for the figure: the largest tau that keeps the 0.5 V code
+
+# ---- 7d  does the VDS monitor trip on a healthy, slow turn-on? (D37)
+sec("7d OCP deglitch against the slow turn-on")
+# Specification: while the firmware lets a current flow, VDS is under the lowest trip voltage before the deglitch time ends.
+# Start of the count: the start of the gate charge (ASSUMED; SLVSFV1B p.32 only says "while VDS is above the trip point for longer than
+# tOCP"). Deglitch 1 us typical, no minimum given. The FET has to reach the gate voltage at which
+#   I R(VGS, 150 C, max) + E_ripple + copper = V_trip,min ;  time = Qg(VGS) max / IDRIVEP.
+
+
+def i_ocp(t_deg, ig, vtrip, vfull, r_err=E_RIP_NEW):
+    """Largest current whose VDS falls under vtrip within t_deg at gate current ig (A)."""
+    vgs = min(vfull, 10.0 + (ig * t_deg - QG_MAX) / SLOPE_MAX)
+    if vgs < D8_VGS[0]:
+        return 0.0
+    r = R_HOT10 * k_vgs(vgs)
+    return min((vtrip - r_err - R_PICK[p] * I_DC_MAX * K_CU_HOT) / (r + R_SHX[p] * K_CU_HOT) for p in "ABC")
+
+
+for nm, vtrip, vfull, ineed in (("N", CODE_SET[1], tri(VM_RANGE[0])[0][0], I_VDS), ("L", CODE_LB_SET[1], VGSH_LB, I_VDS_LB)):
+    for t_, tn in ((1e-6, "One"), (2e-6, "Two")):
+        for ig, gn in ((IP, "Typ"), (IP * (1 - IG_TOL), "Low")):
+            put("Iocp" + nm + tn + gn, i_ocp(t_, ig, vtrip, vfull), "%.0f")
+    put("IocpNeed" + nm, ineed, "%.1f")
+    _r = (vtrip - E_RIP_NEW - DV_CU) / ineed / R_HOT10
+    _v = float(np.interp(_r, (D8_R25 / D8_R25[-1])[::-1], D8_VGS[::-1]))
+    put("VgsOcp" + nm, _v, "%.2f")
+    put("TocpTyp" + nm, qg(_v) / IP * 1e9, "%.0f"); put("TocpLow" + nm, qg(_v) / (IP * (1 - IG_TOL)) * 1e9, "%.0f")
+    put("IgOcp" + nm, qg(_v) / OCP_DEG_SET * 1e3, "%.0f")      # mA, lowest gate current without a false trip at 1 us
+put("ItripMinHotLbSet", CODE_LB_SET[1] / R_HOT_LB, "%.0f")      # lowest trip current of the 0.8 V code the firmware keeps
+# the current the firmware commands at most, without the trip's tolerances: largest true sample
+I_RUN = I_CMD * (1 + K_OS) + I_RIP + I_NOISE
+put("Irun", I_RUN, "%.1f")
 
 # =====================================================================================================================
 sec("8  logic pins and SPI")

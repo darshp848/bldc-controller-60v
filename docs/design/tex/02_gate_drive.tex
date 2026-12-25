@@ -102,16 +102,17 @@ VDRAIN slew, bus ripple (any network that tracks it) & $\gdSlewRipHundred$ (1--2
 VDRAIN slew, hot-plug (now / proposed) & $\gdSlewHpOldShort$ / $\gdSlewHpShort\unit{V/\mu s}$ & 2 V/\textmu s & \bad\ (O7) \\
 VDRAIN slew, switching ringing (fitted) & $\approx\gdSlewSpikeNew\unit{V/\mu s}$ (was $\gdSlewSpikePrev$) & 2 V/\textmu s & open (O8) \\
 VDRAIN trace damping, 11.6 mm, $\gdCnew\unit{nF}$ / $\gdRnew\unit{\Omega}$ & $Q=\gdQtrNow$ & $\le 1$ & \gdQtrOk \\
-R82 average power, IDRIVEP 150 mA / 1 A code & $\gdPavg$ / $\gdPavgMax\unit{mW}$ & $\gdPrated\unit{mW}$ & \gdPavgOk\ (pulse curve not read) \\
+R82 average power, IDRIVEP 100 mA / 1 A code & $\gdPavg$ / $\gdPavgMax\unit{mW}$ & $\gdPrated\unit{mW}$ & \gdPavgOk\ (pulse curve not read) \\
 \multicolumn{4}{@{}l}{\emph{Drive strength and timing (sections \ref{s:idrive}, \ref{s:dt})}} \\
-Peak VDS at 60 V / 80 A, IDRIVE 150 / 300 mA (STUDY) & 78 V (87 V vendor model) & $\gdMarginRule\unit{V}$ & \ok \\
-SHx slew at turn-off, IDRIVEN 300 mA & $\gdDvdtOff\unit{V/ns}$ & 2 V/ns & \ok \\
-TDRIVE 1000 ns against full gate charge time & $\times\gdTdriveMargin$ & IDRIVE tolerance not given & \marg \\
-Effective dead time, worst & $\gdDtHi\unit{ns}$, $\gdDutyDtHi$ \% of a period & 5 \% (R4) & \ok \\
+Peak VDS at 60 V / 80 A, IDRIVE 150 / 300 mA (STUDY; upper bound for 100 / 100 mA) & 78 V (87 V vendor model) & $\gdMarginRule\unit{V}$ & \ok \\
+SHx slew at turn-off, IDRIVEN 100 mA (+$\gdIgTol$ \%) & $\gdDvdtOff$ ($\gdDvdtMax$) $\unit{V/ns}$ & 2 V/ns & \ok \\
+TDRIVE 2000 ns against full gate charge, 100 mA / $-\gdIgTol$ \% & $\times\gdTdrMargTwo$ / $\times\gdTdrMargLowTwo$ & $\ge1$; $\pm\gdIgTol$ \% is \asm & \ok \\
+OCP\_DEG 1 \textmu s against turn-on into the most the FET may carry ($\gdIocpNeedN\unit{A}$), 100 mA / $-\gdIgTol$ \% & $\gdTocpTypN$ / $\gdTocpLowN\unit{ns}$ & 1000 ns & \ok\ / \marg\ (section \ref{s:slow}) \\
+Effective dead time, worst & $\gdDtHi\unit{ns}$, $\gdDutyDtHi$ \% of a period & 5 \% (R4) & \marg\ (over since D37; costs voltage, not safety) \\
 \multicolumn{4}{@{}l}{\emph{Gate loop (section \ref{s:rg})}} \\
 Gate-loop Q with 0 $\Omega$ (worst, GHC) & $\gdQzMax$ & $\le 1$ & \bad \\
 Same with 2.2 $\Omega$ & $\gdQttMax$ & $\le 1$ & \ok \\
-Off-gate kick, 2.2 $\Omega$, IDRIVEP 150 mA & $\gdDvgTT\unit{V}$ & $\gdVthHot\unit{V}$ (V$_{th}$ min, 150 \textdegree C) & \ok \\
+Off-gate kick, 2.2 $\Omega$, IDRIVEP 100 mA & $\gdDvgTT\unit{V}$ & $\gdVthHot\unit{V}$ (V$_{th}$ min, 150 \textdegree C) & \ok \\
 \multicolumn{4}{@{}l}{\emph{Over-current monitor (section \ref{s:ocp})}} \\
 Firmware VDS\_LVL 0.45 V & not a code & 0.4 or 0.5 V & \bad \\
 No false trip at the derated peak, +16V: VDS\_LVL $\gdCodeSet\unit{V}$ (firmware today) & $\gdVneedN\unit{V}$ at $\gdIvds\unit{A}$ & $\gdCodeSetMin\unit{V}$ & \gdSetOk\ ($\gdMargSet$ \%) \\
@@ -119,7 +120,7 @@ Same, low bus (VM $\gdVMBusW\unit{V}$): VDS\_LVL $\gdCodeLbSet\unit{V}$ (firmwar
 Lowest code that rides through, normal / low bus & $\gdCodeN$ / $\gdCodeLb\unit{V}$ & minimum above $V_{need}$ & \gdMargNok\ ($\gdMargN$ \%) / \gdMargLbok\ ($\gdMargLb$ \%) \\
 Fault peak with those codes, OCP\_DEG 1 \textmu s: 60 V / $\le\gdVbLbTrue\unit{V}$ & $\gdIpkNOne$ / $\gdIpkLbOne\unit{A}$ & $\gdIdpulse\unit{A}$ & \gdIpkNokOne\ / \gdIpkLbokOne \\
 Same with the previous 1 $\Omega$ / 47 nF network & $\gdVneedNprev$ / $\gdVneedLbPrev\unit{V}$ & $\gdCodeSetMin$ / $\gdCodeLbSetMin\unit{V}$ & replaced ($\gdMargSetPrev$ / $\gdMargLbSetPrev$ \%) \\
-0.5 V code if the input current reaches $\gdIdcCmd\unit{A}$ (no firmware limit) & $\gdVneedNcmd\unit{V}$ & $\gdCodeSetMin\unit{V}$ & \gdSetCmdOk\ ($\gdMargSetCmd$ \%) \\
+0.5 V code if the input current reached $\gdIdcCmd\unit{A}$ (firmware's 8.4 A input limit absent) & $\gdVneedNcmd\unit{V}$ & $\gdCodeSetMin\unit{V}$ & \gdSetCmdOk\ ($\gdMargSetCmd$ \%) \\
 Benchmark only: no false trip at 80 A / 113 A, +16V & $\gdVneedAmp$ / $\gdVneedRms\unit{V}$ & $\gdCodeMinAmp$ / $\gdCodeMinRms\unit{V}$ & superseded \\
 \multicolumn{4}{@{}l}{\emph{Firmware undervoltage trip, O13 (section \ref{s:uv})}} \\
 UV trip / restart (VBUS reading, calibrated) & $\gdVoffC$ / $\gdVonC\unit{V}$ & a true 12 V bus reads $\ge\gdTwelveC\unit{V}$ & \ok \\
@@ -184,10 +185,10 @@ Double-pulse peaks, 60 V / 80 A & see section \ref{s:idrive} & \study & simulati
 Bus ripple, 48 kHz, P1 (20 A rms), 48 V & $\gdRipPP\unit{V}$ p-p (1--2 m leads); $\gdRipPPShort\unit{V}$ (0.3 m) & \calc & block 03, STUDY-scaled ripple (\texttt{dlVstLongPOne}, \texttt{dlVstShortPOne}), read by the script. Was $\gdRipPPSim$ / $\gdRipPPShortSim\unit{V}$ (simulation.md PWM table: the example motors at their rated current) \\
 Bus ripple per A of phase amplitude, 48 V & $\gdVpa\unit{V}$ p-p/A & \calc & block 03 (\texttt{dlVpaDesFE}) \\
 Copper, R82's pickup to the HS drains (Q1 / Q3 / Q5), DC current from J1 & $\gdRpickA$ / $\gdRpickB$ / $\gdRpickC\unit{m\Omega}$ at 20 \textdegree C & \study & DC copper solve of the board file at c8ca438 (13 Dec 2026 review; 0.1 mm grid, 70 \textmu m copper, $1.72\times10^{-8}\,\Omega$m), top of the bracket \\
-Copper, HS source pins to the SHx pickup via (A / B / C) & $\gdRshxA$ / $\gdRshxB$ / $\gdRshxC\unit{m\Omega}$ at 20 \textdegree C & \study & same solve, 0.05 mm grid \\
-Copper, Q2 to RS1 (low side, phase A) & $\gdRlsCu\unit{m\Omega}$ at 20 \textdegree C & \study & same solve \\
+Copper, HS source pins to U4's SHx pin (A / B / C) & $\gdRshxA$ / $\gdRshxB$ / $\gdRshxC\unit{m\Omega}$ at 20 \textdegree C & \study & same method on the final board, 22 Dec 2026, 0.05 mm grid: 5.93 / 7.69 / 5.49 mV at 45 A, copper at 100 \textdegree C. It was 0.093 / 0.099 / 0.088 at c8ca438 \\
+Copper, Q2 to RS1 (low side, phase A) & $\gdRlsCu\unit{m\Omega}$ at 20 \textdegree C & \study & DC copper solve of the final board, 22 Dec 2026 (0.1 mm grid), top of the bracket. It was 0.300 on 20 Dec 2026 \\
 Copper temperature coefficient & $\gdAlphaCu$/K & \pub & handbook value, as block 01 \\
-Input current (connector rating) & $\gdIdc\unit{A}$ & \pub & 00\_requirements R1; no firmware limit enforces it \\
+Input current (connector rating) & $\gdIdc\unit{A}$ & \pub & 00\_requirements R1; the firmware holds the DC part to 8.4 A and DC with ripple to 10 A rms (block 03) \\
 Usable modulation & $\gdMuse$ & \asm & requirements.json (R4) \\
 Bank capacitor at bias & $\gdCsevenSixFE\unit{\mu F}$ (48 V), $\gdCsevenSixSZ\unit{\mu F}$ (60 V) & \study & simulation.md inputs (TDK data) \\
 Hot-plug lead & $\gdLcabShort$--$\gdLcabLong\unit{\mu H}$ & \study & sim/out/bus\_surge.txt \\
@@ -390,7 +391,7 @@ goes as $I^2R$. Keeping the high-side loss equal to the +16V case needs
 = \sqrt{\frac{\gdkHsLo}{\gdkHsBusW}} = \gdDerateBusW\ \text{(worst)},\qquad
 \sqrt{\frac{\gdkHsTypLo}{\gdkHsTypBusT}} = \gdDerateBusT\ \text{(typical)},
 \]
-or $\gdIcmdLb\unit{A}$ (worst) to $\gdIcmdLbT\unit{A}$ (typical) in place of the $\gdIcmd\unit{A}$ derated peak
+or $\gdIcmdLb\unit{A}$ (worst, rounded down) to $\gdIcmdLbT\unit{A}$ (typical) in place of the $\gdIcmd\unit{A}$ derated peak
 ($\gdDerateABusW$ / $\gdDerateABusT\unit{A}$ against the 80 A benchmark).
 \begin{itemize}
 \item The MCU reads VBUS, not VM. The firmware should scale its current limit by up to $\gdDerateBusW$ below the
@@ -599,8 +600,11 @@ The spike lasts a few ringing cycles at 73--104 MHz, well inside 200 ns. So the 
 lower bound passes and the upper bound fails. \marg\ until measured (open item O9).
 
 \emph{No VDRAIN filter changes this.} A spike of a few ns passes any RC with $\tau\gg10\unit{ns}$ at only a few
-percent, whether VDRAIN is tapped at the drain copper or anywhere else on VBUS. The remedies act on the spike itself:
-the RC snubbers (STUDY: 58--68 V at 150/300 mA), or a lower IDRIVEN.
+percent, whether VDRAIN is tapped at the drain copper or anywhere else on VBUS. The remedy acts on the spike itself:
+a lower IDRIVEN, so slower gates. That is what D37 does (100\,mA, 24 Dec 2026). \textbf{The RC snubbers are no remedy for SHx} (corrected 24 Dec 2026;
+this note named them here). In the STUDY they lower only the diode-recovery peak at the low side's turn-on (58--68 V at 150/300 mA) and leave the
+turn-off peak as it is. A later simulation with the extracted share of each piece of copper finds SHx less than 10 V above VDRAIN in every case. The
+pins that go \emph{under} ground, SHx and SPx, turned out to be the harder limit: change list \S18, D36 and D37.
 
 \textbf{Limit (b), slew: why it conflicts with an accurate monitor.} For a first-order filter the output slew is at
 most $\Delta V/\tau$.
@@ -656,11 +660,11 @@ $\gdEripPrev\unit{mV}$ at 100 kHz and $\gdEripPrevFifty\unit{mV}$ at 50 kHz, tot
 against the earlier $\gdRipPPSim\unit{V}$ p-p ripple ($\tau\le\gdTauMaxSim\unit{ns}$; error $\gdEripNewSim\unit{mV}$),
 and with block 03's ripple it failed the VDS\_LVL codes (section \ref{s:ocp}).
 \item \emph{Gate-charge pulse.} During a high-side turn-on, IDRIVEP flows from VBUS through R82: C76 holds only about
-1 nC against $Q_g\approx\gdQgTwelve\unit{nC}$. The drop is $I_{DRIVEP}R_{82}=\gdPulseNew\unit{V}$ at 150 mA
+1 nC against $Q_g\approx\gdQgTwelve\unit{nC}$. The drop is $I_{DRIVEP}R_{82}=\gdPulseNew\unit{V}$ at 100 mA
 ($\gdPulseNewMax\unit{V}$ at the 1 A maximum code). It briefly lowers $V_{GSH}$ and makes the monitor read low, the
 safe direction. Power in R82:
 \begin{itemize}
-\item at 150 mA: $I^2R=\gdPpk\unit{W}$ for $Q_g/I=\gdTpk\unit{ns}$, $IRQ_g=\gdEpk\unit{nJ}$ per pulse; three turn-ons
+\item at 100 mA: $I^2R=\gdPpk\unit{W}$ for $Q_g/I=\gdTpk\unit{ns}$, $IRQ_g=\gdEpk\unit{nJ}$ per pulse; three turn-ons
 per period give $3f_{PWM}IRQ_g=\gdPavg\unit{mW}$;
 \item at the 1 A code: $\gdPpkMax\unit{W}$ for $\gdTpkMax\unit{ns}$, $\gdEpkMax\unit{nJ}$ per pulse, $\gdPavgMax\unit{mW}$
 average;
@@ -668,7 +672,7 @@ average;
 \end{itemize}
 Against the ESR03's $\gdPrated\unit{mW}$ rating the average is \gdPavgOk. The single-pulse curve of the ESR03 was not
 read (no datasheet on disk), so the $\gdPpkMax\unit{W}$ / $\gdTpkMax\unit{ns}$ pulse is not checked against it; at
-150 mA it is $\gdPpk\unit{W}$, under the continuous rating.
+100 mA it is $\gdPpk\unit{W}$, under the continuous rating.
 \item \emph{Hot-plug.} C76 charges through R82; R82 takes at most $\tfrac12CV^2=\gdEhp\unit{\mu J}$ for a step to 60 V
 (it was $\gdEhpPrev\unit{\mu J}$ with 47 nF).
 \item \emph{Damping of the trace.} The VDRAIN trace inductance $L$ and C76 form an LC with $Z_0=\sqrt{L/C}$ and
@@ -703,10 +707,14 @@ its location fix is worth doing at the next layout pass} (13 Dec 2026 review, P7
 
 \subsection{IDRIVE and TDRIVE}\label{s:idrive}
 
+\textbf{Decision D37 (24 Dec 2026): 100 mA on and 100 mA off} (IDRIVEP 0010b, IDRIVEN 0000b), in place of 150 / 300 mA. The reason is
+the driver's SHx pin: at low-side diode take-over it goes below its $-10$ V / 200 ns rating at 300 mA (spike study). This section gives the
+numbers for 100 / 100 mA; section \ref{s:slow} lists what the slower edges change.
+
 The VDS edge rate is set by the gate current during the Miller plateau (DRV eq.~7--8, p.59):
 \[
-t_r = \frac{Q_{gd}}{I_{DRIVEP}} = \frac{11.9\text{--}18\unit{nC}}{150\unit{mA}} = \gdTrTyp\text{--}\gdTrMax\unit{ns},\qquad
-t_f = \frac{Q_{gd}}{I_{DRIVEN}} = \frac{11.9\text{--}18}{300} = \gdTfTyp\text{--}\gdTfMax\unit{ns}.
+t_r = \frac{Q_{gd}}{I_{DRIVEP}} = \frac{11.9\text{--}18\unit{nC}}{100\unit{mA}} = \gdTrTyp\text{--}\gdTrMax\unit{ns},\qquad
+t_f = \frac{Q_{gd}}{I_{DRIVEN}} = \frac{11.9\text{--}18}{100} = \gdTfTyp\text{--}\gdTfMax\unit{ns}.
 \]
 
 \textbf{The SHx slew limit} (0--2 V/ns, DRV p.7), at 60 V with $Q_{gd}$ typ (no minimum is published):
@@ -714,7 +722,7 @@ t_f = \frac{Q_{gd}}{I_{DRIVEN}} = \frac{11.9\text{--}18}{300} = \gdTfTyp\text{--
 \item turn-on: $\gdDvdtOn\unit{V/ns}$; turn-off: $\gdDvdtOff\unit{V/ns}$;
 \item at IDRIVEN 600 mA the turn-off would be $\gdDvdtOffSix\unit{V/ns}$, over the limit;
 \item so $I_{DRIVEN}\le 2\unit{V/ns}\times Q_{gd}/60\unit{V}=\gdInMax\unit{mA}$, and the highest code under it is
-300 mA.
+300 mA. D37 is a third of that.
 \end{itemize}
 
 \textbf{Overshoot} (STUDY, docs/simulation.md and sim/out/double\_pulse\_revc\_*.txt, 60 V / 80 A, worst phase):
@@ -729,7 +737,8 @@ IDRIVEP / IDRIVEN & HS spike at LS turn-on & LS turn-off, VDMOS & LS turn-off, v
 \end{tabular}
 \end{center}
 Against a $\gdMarginRule\unit{V}$ rule (\asm, 10 \% under the 100 V rating), 150/300 mA is the highest setting on the
-simulated grid that passes on both models. The next codes up (IDRIVEP 300 mA, IDRIVEN 600 mA) do not.
+simulated grid that passes on both models. The next codes up (IDRIVEP 300 mA, IDRIVEN 600 mA) do not. 100/100 mA is slower than both rows, so
+its peaks lie under the first one.
 
 Two cautions remain:
 \begin{itemize}
@@ -737,19 +746,68 @@ Two cautions remain:
 \item $V_{(BR)DSS}$ is only $\gdVbrMforty\unit{V}$ typical at $-40$ \textdegree C (FET Diagram 15).
 \end{itemize}
 These are why the first double-pulse measurement should be made with and without the snubbers (they stay DNP in
-production; block 01 and section ``Changes'' below). \textbf{The firmware.md values 150 /
-300 mA are justified.}
+production; block 01 and section ``Changes'' below).
 
-\textbf{TDRIVE.} The driver reports a gate fault if the gate has not finished switching within $t_{DRIVE}$ (DRV p.31,
-43). The full charge at the highest gate voltage takes
+\textbf{TDRIVE.} \emph{Requirement:} the driver reports a gate fault if the gate has not finished switching within $t_{DRIVE}$ (DRV p.31, 43), so
+$t_{DRIVE}$ must be longer than the slowest full gate charge. \emph{Equation and values}, typical and at $Q_{g,max}$ with the highest gate voltage:
 \[
-t = \frac{Q_g(12\unit{V})}{I_{DRIVEP}} = \frac{\gdQgTwelve\unit{nC}}{150\unit{mA}} = \gdTchargeP\unit{ns}
-\qquad(\text{turn-off: } \gdQgTwelveHalf/300 = \gdTchargeN\unit{ns}).
+t_{full} = \frac{Q_g}{I_{DRIVEP}} = \frac{\gdQgTwelve\unit{nC}}{100\unit{mA}} = \gdTchargeP\unit{ns},\qquad
+t_{full,max} = \gdTchargeMax\unit{ns}\ (\gdTchargeLow\unit{ns at }-\gdIgTol\ \%).
 \]
-TDRIVE 1000 ns leaves a factor $\gdTdriveMargin$. The datasheet gives IDRIVE as a single value with no tolerance. A
-$-30$ \% IDRIVE would eat this margin. Set \textbf{TDRIVE = 2000 ns} (code 10b, factor $\gdTdriveMarginNew$). TDRIVE
-does not lengthen the PWM. It ends at the next PWM edge, and it only extends the strong pull-down on the opposite
-gate (DRV p.31). \marg\ at 1000 ns.
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$t_{DRIVE}$ & factor at 100 mA & factor at $-\gdIgTol$ \% & lowest gate current it covers \\ \midrule
+1000 ns & $\gdTdrMargOne$ & $\gdTdrMargLowOne$ & $\gdTdrIgMinOne\unit{mA}$ \\
+\textbf{2000 ns (10b), set} & $\gdTdrMargTwo$ & $\gdTdrMargLowTwo$ & $\gdTdrIgMinTwo\unit{mA}$ \\
+4000 ns & $\gdTdrMargFour$ & $\gdTdrMargLowFour$ & $\gdTdrIgMinFour\unit{mA}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+2000 ns stays, and the firmware already sets it. \textbf{1000 ns would no longer do.} 4000 ns is not needed and would let a shorted gate be driven
+for longer. TDRIVE does not lengthen the PWM. It ends at the next PWM edge, and it only extends the strong pull-down on the opposite
+gate (DRV p.31). TI gives IDRIVE as a single value; $\pm\gdIgTol$ \% is \asm.
+
+\subsection{What the slower edges change (D37)}\label{s:slow}
+
+\textbf{Edge times.} Each part of an edge is a gate charge over the gate current (FET Table 6; $R_{ext}$ and $R_G$ do not matter while the
+driver is a current source). ``Slow'' is the largest charge at $-\gdIgTol$ \%, ``fast'' the typical charge at $+\gdIgTol$ \%.
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ns & fast & typical & largest charge & slow \\ \midrule
+Gate start to plateau, $Q_{gs}/I$ & $\gdTePlFast$ & $\gdTePlTyp$ & $\gdTePlMax$ & $\gdTePlSlow$ \\
+Voltage edge, $Q_{gd}/I$ & $\gdTeMilFast$ & $\gdTeMilTyp$ & $\gdTeMilMax$ & $\gdTeMilSlow$ \\
+Full charge & $\gdTeFullFast$ & $\gdTeFullTyp$ & $\gdTeFullMax$ & $\gdTeFullSlow$ \\
+Turn-off seen by the VGS monitor & $\gdTeDetFast$ & $\gdTeDetTyp$ & $\gdTeDetMax$ & $\gdTeDetSlow$ \\
+Turn-off until the current starts to fall & $\gdTeDisFast$ & $\gdTeDisTyp$ & $\gdTeDisMax$ & $\gdTeDisSlow$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+A circuit simulation of the switching leg gives 248--266 ns (vendor FET model) and 212--231 ns (fitted model) from the start of the gate
+current to half the load current at 100 mA, 20 and 65 A: this agrees with the typical $\gdTePlTyp\unit{ns}$.
+
+\textbf{Over-current deglitch.} \emph{Requirement:} the VDS monitor must not trip on a healthy turn-on. Its 1 \textmu s starts with the gate
+(\asm; TI does not say from which edge). By then VDS must be under the trip level's minimum, $\gdCodeSetMin\unit{V}$. \emph{Equation:} the gate voltage
+that gives $R_{hot}(V_{GS})=\gdCodeSetMin\unit{V}/I$ is reached after $Q_g(V_{GS})/I_G$. At the largest current a FET carries before the firmware
+trip acts, $\gdIocpNeedN\unit{A}$, that is $V_{GS}=\gdVgsOcpN\unit{V}$:
+\begin{itemize}
+\item normal bus: $\gdTocpTypN\unit{ns}$ at 100 mA, $\gdTocpLowN\unit{ns}$ at $-\gdIgTol$ \%. The deglitch covers it down to $\gdIgOcpN\unit{mA}$;
+\item low bus ($\gdIocpNeedL\unit{A}$, 0.8 V code): $\gdTocpTypL$ and $\gdTocpLowL\unit{ns}$, covered down to $\gdIgOcpL\unit{mA}$.
+\end{itemize}
+Read the other way, a false trip is possible above $\gdIocpNOneTyp\unit{A}$ at 100 mA and above $\gdIocpNOneLow\unit{A}$ at $-\gdIgTol$ \%. In normal running a
+FET sees at most $\gdIrun\unit{A}$. So OCP\_DEG stays at 1 \textmu s; 2 \textmu s would raise the fault peak. Bench check: a turn-on into the trip current.
+
+\textbf{Dead time per control step.} The firmware makes one control step in two PWM periods, so one step carries $\gdDtStepLo$--$\gdDtStepHi\unit{ns}$
+of dead time. At 48 V the voltage error is $\gdDvDtFeLo$--$\gdDvDtFeHi\unit{V}$.
+
+\textbf{Shortest useful pulse.} A high-side pulse shorter than the turn-on to full voltage does not reach the bus: $\gdTpulseTyp\unit{ns}$ typical and
+$\gdTpulseMax\unit{ns}$ at the largest charges, dead time included. A shorter one gives less voltage than commanded; it is not a hazard.
+
+\textbf{What does not change.} The gate supply's load is $Q_g f$ and does not depend on the gate current. The soft shutdown after an
+over-current already used 100 mA, so the fault peaks for a given VDS code are the same.
 
 \subsection{Dead time}\label{s:dt}\label{s:dtx}
 
@@ -759,16 +817,17 @@ plus $t_{DEAD}$ (DRV p.30--31). The outgoing gate must lose its charge down to $
 t_{det} = \frac{Q_g(V_{GS})-Q_{g(th)}}{I_{DRIVEN}}:\quad \gdTdetTyp\unit{ns}\ (\text{typ}),\ \gdTdetHs\unit{ns}\ (\text{HS, max}),\ \gdTdetLs\unit{ns}\ (\text{LS, max}).
 \]
 \begin{itemize}
-\item The effective dead time is $t_{det}+t_{DEAD}$: $\gdDtLo$ to $\gdDtHi\unit{ns}$. The upper value adds the
-100--200 ns handshake delay that occurs when the high-side diode carries the current (DRV p.31).
+\item The effective dead time is $t_{det}+t_{DEAD}$: $\gdDtLo$ to $\gdDtHi\unit{ns}$ (304 to 614 ns before D37). The upper value adds the
+100--200 ns handshake delay that occurs when the high-side diode carries the current (DRV p.31). At $-\gdIgTol$ \% it is $\gdDtSlow\unit{ns}$.
+\item From high side to low side with the current flowing into the board, the case that matters for current sensing (block 04):
+$\gdDtHsTyp\unit{ns}$ typical, $\gdDtHsMax\unit{ns}$ at the largest charge, $\gdDtHsSlow\unit{ns}$ at $-\gdIgTol$ \% as well.
 \item The firmware's 150 ns MCU dead time is shorter than $t_{det}$. It therefore adds nothing to the effective dead
 time, and the driver's handshake is what prevents shoot-through. \ok
 \item DEAD\_TIME = 100 ns (01b) is the datasheet default.
 \end{itemize}
 The cost is a voltage error $V_{bus}t_{dt}f_{PWM}$ of $\gdDvDtLo$--$\gdDvDtHi\unit{V}$ at 60 V, or
-$\gdDutyDtLo$--$\gdDutyDtHi$ \% of a period. That fits R4's 5 \% allowance for dead time and sampling, but it leaves
-only about 2 \% for the sampling window. firmware.md's two-shunt sampling asks for 10 \% (duty $\le90$ \%), which is
-for blocks 04 and 07 to reconcile.
+$\gdDutyDtLo$--$\gdDutyDtHi$ \% of a period. The worst case is over R4's old 5 \% allowance. The firmware has no dead-time compensation, so its
+current loop has to make this voltage up. The sampling window is block 04's.
 
 \subsection{Gate resistors and the gate loop}\label{s:rg}
 
@@ -816,11 +875,11 @@ Miller current $C_{gd}\,dv/dt$ into the gate of the FET that is off. The edge ra
 switching FET's own $C_{gd}$. With equal $C_{gd}$, the injected current is about IDRIVEP. It flows through
 $R_{tot}=R_{G,max}+R_{ext}+R_{pd}$:
 \[
-\Delta V_{GS,off}\approx I_{DRIVEP}R_{tot} = 0.15\times\gdRtotTT = \gdDvgTT\unit{V}\quad(2.2\unit{\Omega});\qquad \gdDvgZero\unit{V}\ (0\unit{\Omega}).
+\Delta V_{GS,off}\approx I_{DRIVEP}R_{tot} = 0.10\times\gdRtotTT = \gdDvgTT\unit{V}\quad(2.2\unit{\Omega});\qquad \gdDvgZero\unit{V}\ (0\unit{\Omega}).
 \]
 The threshold at 150 \textdegree C is $V_{th,min}=2.3+(\gdVthShift)=\gdVthHot\unit{V}$ (Table 4 minimum shifted by the
 Diagram 10 typical tempco, \asm). \ok. With 2.2 $\Omega$, IDRIVEP should not exceed $\gdIpAllowTT\unit{mA}$ before
-this is measured. At 300 mA the kick reaches $\gdDvgTTThree\unit{V}$.
+this is measured; D37's 100 mA is under that. At 300 mA the kick reaches $\gdDvgTTThree\unit{V}$.
 
 \subsection{VDS over-current monitor}\label{s:ocp}\label{s:ocpx}
 
@@ -874,8 +933,10 @@ C (Q5) & $\gdRpickC$ & $\gdRshxC$ & $\gdDvpickC$ & $\gdDvshxC$ & $\gdDvcuC$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-Phase \gdCuPhase\ is the worst, $\Delta V_{Cu}=\gdDvcu\unit{mV}$. Nothing in the firmware limits the input current to
-$\gdIdc\unit{A}$: at full modulation ($\gdMuse$, $\cos\varphi=1$) the largest command draws
+$R_{pick}$ is still the solve of 13 Dec 2026; that copper was not solved again. $R_{SHx}$ is the final board's: phase B's rose
+by a third when its via at (151.0, 116.2) went with the new FET lands (change list D27).
+Phase \gdCuPhase\ is the worst, $\Delta V_{Cu}=\gdDvcu\unit{mV}$. The firmware now holds the DC input current to 8.4 A
+(block 03), so $\gdIdc\unit{A}$ is on the safe side. Without that limit, at full modulation ($\gdMuse$, $\cos\varphi=1$) the largest command draws
 $\tfrac{\sqrt3}{2}\times\gdMuse\times\gdIcmd=\gdIdcCmd\unit{A}$, which makes $\Delta V_{Cu}=\gdDvcuCmd\unit{mV}$ and
 $V_{need}=\gdVneedNcmd\unit{V}$.
 
@@ -884,7 +945,7 @@ $V_{need}=\gdVneedNcmd\unit{V}$.
 \begin{tabular}{@{}p{4.6cm}p{5.3cm}p{5.6cm}@{}}
 \toprule
 & bus $\ge\gdBusReg\unit{V}$ (VM $\ge\gdVMLo\unit{V}$) & low bus (VM $\gdVMBusW\unit{V}$ at 12 V) \\ \midrule
-Largest command & $\gdIcmd\unit{A}$ & $\gdDerateBusW\times\gdIcmd = \gdIcmdLb\unit{A}$ \\
+Largest command & $\gdIcmd\unit{A}$ & $\gdDerateBusW\times\gdIcmd$, rounded down: $\gdIcmdLb\unit{A}$ \\
 Firmware trip / highest true current it may miss & $\gdItripFw$ / $\gdItripFwHi\unit{A}$ & $\gdItripLb$ / $\gdItripLbHi\unit{A}$ (block 04's rule) \\
 Rise in one PWM period & $\gdDiLag\unit{A}$ (60 V, 50 kHz) & $\gdDiLagLb\unit{A}$ ($\gdVbLbTrue\unit{V}$, $\gdFpwmBusW\unit{kHz}$) \\
 $I_{VDS}$ & $\gdIvds\unit{A}$ & $\gdIvdsLb\unit{A}$ \\
@@ -902,15 +963,15 @@ Its fault peak, OCP\_DEG 1 / 2 / 4 / 8 \textmu s & $\gdIpkNOne$ / $\gdIpkNTwo$ /
 \begin{itemize}
 \item \textbf{VDS\_LVL = $\gdCodeSet\unit{V}$ ($\gdBitsSet$) at a normal bus}, with the fitted
 $\gdRnew\unit{\Omega}$ / $\gdCnew\unit{nF}$ network: $V_{need}=\gdVneedN\unit{V}$ against its $\gdCodeSetMin\unit{V}$
-minimum, margin $\gdMargSet$ \% ($\gdMargSetFifty$ \% if all of the ripple were at 50 kHz): \gdSetOk, thin
-(\gdMargNok). The margin is thin because four worst cases stack: 150 \textdegree C, Rds(on) max, minimum $V_{GSH}$,
+minimum, margin $\gdMargSet$ \% ($\gdMargSetFifty$ \% if all of the ripple were at 50 kHz): \gdSetOk. It was 3.6 \% before D37;
+the lower firmware trip gives the difference. Four worst cases stack in it: 150 \textdegree C, Rds(on) max, minimum $V_{GSH}$,
 and a full-bus rise through the whole lag. Run backwards, the rule keeps this code for a largest command up to
 $\gdIcmdMaxSet\unit{A}$; if block 01's limit rises above that, VDS\_LVL becomes the next code up. If the input current
-reached $\gdIdcCmd\unit{A}$ (no firmware limit holds it to $\gdIdc\unit{A}$), $V_{need}=\gdVneedNcmd\unit{V}$:
-\gdSetCmdOk\ ($\gdMargSetCmd$ \%). An input-current limit in firmware closes that.
+reached $\gdIdcCmd\unit{A}$, $V_{need}=\gdVneedNcmd\unit{V}$:
+\gdSetCmdOk\ ($\gdMargSetCmd$ \%). The firmware's 8.4 A input limit (added after the first issue of this note) keeps it from getting there.
 \item \textbf{Why the network was changed.} With the previous 1 $\Omega$ / 47 nF network $V_{need}$ was
 $\gdVneedNprev\unit{V}$ (margin $\gdMargSetPrev$ \%, $\gdMargSetFiftyPrev$ \% at 50 kHz), so the code held only up to a
-$\gdIcmdMaxSetPrev\unit{A}$ command; the monitor could trip before the firmware, and with OCP\_MODE latched all six FETs
+$\gdIcmdMaxSetPrev\unit{A}$ command; the monitor could trip before the firmware, and with OCP\_MODE latched and OCP\_ACT = 1 all six FETs
 turn off, which block 03 shows can take the bus past 100 V on a supply that cannot sink current. A higher code alone
 did not help: the rule then gave $\gdCodeNprev$ / $\gdCodeLbPrev\unit{V}$ (low bus still $\gdMargLbPrev$ \%) with fault
 peaks of $\gdIpkNOnePrev$ / $\gdIpkLbOnePrev\unit{A}$ against the FET's $\gdIdpulse\unit{A}$. The first version of this
@@ -926,7 +987,9 @@ against $\gdCodeLbSetMin\unit{V}$: \gdLbSetOk\ ($\gdMargLbSet$ \%, \gdMargLbok; 
 47 nF). The normal-bus $\gdCodeSet\unit{V}$ code would trip there from $\gdItripNAtLb\unit{A}$ (hot), under the
 $\gdIvdsLb\unit{A}$ it must ride through (\gdNcodeFailsLb). Firmware writes VDS\_LVL over SPI when it enters and leaves
 the low-bus mode, together with the current limit and $f_{PWM}$.
-\item The rule's lowest codes are now the firmware's: $\gdCodeN$ / $\gdCodeLb\unit{V}$. Their fault peaks at OCP\_DEG
+\item The rule's lowest codes are now one step under the firmware's: $\gdCodeN$ / $\gdCodeLb\unit{V}$, with $\gdMargN$ / $\gdMargLb$ \% of margin. The firmware keeps
+$\gdCodeSet$ / $\gdCodeLbSet\unit{V}$ for the first boards: a lower level also takes longer to reach at turn-on, and that time is what the deglitch
+has to cover (section \ref{s:slow}). The fault peaks of the lower codes at OCP\_DEG
 1 \textmu s are $\gdIpkNOne$ / $\gdIpkLbOne\unit{A}$ against $\gdIdpulse\unit{A}$: \gdIpkNokOne\ / \gdIpkLbokOne
 ($\gdIpkNMargOne$ / $\gdIpkLbMargOne$ \% under). The larger R82 offset ($\gdEdcNew\unit{mV}$) raises the cold trip
 current slightly.
@@ -936,8 +999,8 @@ $V_{need,LS}=I_{VDS}(R_{hot,LS}+\gdRlsCu\unit{m\Omega}\times k_{Cu})=\gdVneedNls
 $\gdCodeSetMin\unit{V}$ minimum: \gdLsOk\ ($\gdMargLs$ \%). VDRAIN does not enter it.
 \item The $\gdCodeLb\unit{V}$ code must not stay set at a high bus: at 60 V its fault peak would be
 $\gdIpkLbAtSixty\unit{A}$, over the FET's $\gdIdpulse\unit{A}$ pulse rating.
-\item \textbf{OCP\_DEG = 1 \textmu s} (00b). It is the shortest setting, and it still covers the turn-on transient (VDS
-falls within the Miller time, $\le\gdTrMax\unit{ns}$, and rings for under 100 ns). With today's codes the fault peak is
+\item \textbf{OCP\_DEG = 1 \textmu s} (00b). It is the shortest setting, and it still covers the turn-on transient at
+100 mA (section \ref{s:slow}). With today's codes the fault peak is
 $\gdIpkSetOne\unit{A}$ at 60 V ($\gdIpkSetTwo\unit{A}$ at 2 \textmu s) and $\gdIpkLbSetOne\unit{A}$ in the low-bus mode
 ($\gdIpkLbSetTwo\unit{A}$ at 2 \textmu s), against 920 A; 4 \textmu s, the default, fails ($\gdIpkSetFour\unit{A}$).
 \item What today's $\gdCodeSet\unit{V}$ code catches: any FET current above $\gdItripMinHotSet\unit{A}$ (hot) and
@@ -959,7 +1022,7 @@ $\sqrt{L/C}$ (so $Q\le1$ on today's 11.6 mm trace), with the same 1 \% / 5 \% to
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
 C76, R82 & $\tau$ & $e_{VDRAIN}$ & DC offset & $V_{need}$ / margin & low bus / margin & $Q$ & $I_{DRIVEP}R_{82}$ \\
-& (ns) & (mV) & (mV) & $\gdCodeSet$ V code (V / \%) & $\gdCodeLbSet$ V code (V / \%) & & at 150 mA (V) \\ \midrule
+& (ns) & (mV) & (mV) & $\gdCodeSet$ V code (V / \%) & $\gdCodeLbSet$ V code (V / \%) & & at 100 mA (V) \\ \midrule
 \gdPropRows
 \bottomrule
 \end{tabular}
@@ -1013,8 +1076,7 @@ Settings:
 \begin{itemize}
 \item OCP\_DEG = 1 \textmu s (00b) in both cases. The register default (4 \textmu s) lets a 0.5 \textmu H
 short pass 920 A.
-\item The deglitch still covers the turn-on transient: VDS falls in the Miller time ($\le\gdTrMax\unit{ns}$), and the
-ringing lasts under 100 ns.
+\item The deglitch covers the turn-on up to $\gdIocpNOneTyp\unit{A}$ at 100 mA (section \ref{s:slow}); the 80 A benchmark is not a board rating.
 \item VDS\_LVL = $\gdCodeAmp\unit{V}$ ($\gdBitsAmp$) if 80 A is an amplitude, $\gdCodeRms\unit{V}$ ($\gdBitsRms$) if it
 is rms (O1), with block 03's ripple (the first version, on the $\gdRipPPSim\unit{V}$ p-p ripple, had 0.5 V and 0.7 V).
 Superseded by the derated peak above; kept as the benchmark record.
@@ -1044,7 +1106,11 @@ $\gdItripNowHotHsFive\unit{A}$.
 Raising VM and replacing R82/C76 fix both.
 
 The low-side monitor on phase B reads SHB against SPB, which is tied to GND at U4. It therefore includes the
-ground-plane drop between Q4's source and U4, a few mV. On A and C, SPx is the Kelvin tap at the shunt's FET side.
+ground-plane drop between Q4's source and U4. That is about 23--26 mV at $\gdIvds\unit{A}$: 0.27--0.31 m$\Omega$, from a DC
+sheet solve of the GND copper (six 70 \textmu m layers at 80 \textdegree C, 0.15 mm grid, layout of 22 Dec 2026 before the last
+copper changes). The low side then needs
+$\gdIvds\unit{A}\times\gdRhotLs\unit{m\Omega}+26\unit{mV}=0.40\unit{V}$, under the $\gdCodeSetMin\unit{V}$ minimum of the
+0.5 V code, so the setting stands. On A and C, SPx is the Kelvin tap at the shunt's FET side.
 The SEN\_OCP shunt monitor (0.25 V minimum on 0.5 m$\Omega$, about 500 A) is block 04's.
 
 \subsection{Firmware undervoltage trip (O13)}\label{s:uv}
@@ -1232,8 +1298,8 @@ Stock: DigiKey API, 11 Dec 2026.
 \begin{tabular}{@{}p{1.5cm}p{2.2cm}p{5.0cm}p{3.2cm}p{2.4cm}@{}}
 \toprule
 Ref & Now & New & Set by & DigiKey stock \\ \midrule
-R82 & 22 $\Omega$ 0603 (then 1 $\Omega$, ESR03EZPF1R00, 11 Dec) & \textbf{$\gdRnew\unit{\Omega}$ 1 \% 0603}, Rohm ESR03EZPF1R80 (AEC-Q200 pulse-withstanding, 1/3 W); owner, 13 Dec 2026 & DC offset $R\le\gdRmaxDc\unit{\Omega}$; $\tau\le\gdTauAllow\unit{ns}$; damping, section \ref{s:vdrain} & 4\,165 (13 Dec 2026) \\
-C76 & 2.2 \textmu F 100 V X7S 1206 (then 47 nF C0G, GRM3195C2A473JA01D, 11 Dec) & \textbf{$\gdCnew\unit{nF}$ 5 \% 100 V C0G 1206}, KEMET C1206C222J1GACTU, same footprint; owner, 13 Dec 2026 & $\tau\le\gdTauAllow\unit{ns}$ for the 0.5 / 0.8 V codes (section \ref{s:ocp}) & 38\,510 (13 Dec 2026) \\
+R82 & 22 $\Omega$ 0603 (then 1 $\Omega$, ESR03\-EZPF\-1R00, 11 Dec) & \textbf{$\gdRnew\unit{\Omega}$ 1 \% 0603}, Rohm ESR03\-EZPF\-1R80 (AEC-Q200 pulse-withstanding, 1/3 W); owner, 13 Dec 2026 & DC offset $R\le\gdRmaxDc\unit{\Omega}$; $\tau\le\gdTauAllow\unit{ns}$; damping, section \ref{s:vdrain} & 4\,165 (13 Dec 2026) \\
+C76 & 2.2 \textmu F 100 V X7S 1206 (then 47 nF C0G, GRM3195\-C2A473\-JA01D, 11 Dec) & \textbf{$\gdCnew\unit{nF}$ 5 \% 100 V C0G 1206}, KEMET C1206\-C222J1\-GACTU, same footprint; owner, 13 Dec 2026 & $\tau\le\gdTauAllow\unit{ns}$ for the 0.5 / 0.8 V codes (section \ref{s:ocp}) & 38\,510 (13 Dec 2026) \\
 R20--R25 & 0 $\Omega$ & \textbf{2.2 $\Omega$ 1 \% 0402}, Vishay CRCW04022R20FKED & $R_{ext}\ge\gdRneedMax\unit{\Omega}$ for $Q\le1$ & 99\,430, active \\
 R41 & 10 k$\Omega$ & \textbf{1.0 k$\Omega$ 1 \% 0402}, Panasonic ERJ-2RKF1001X (already on the BOM) & $\gdRmin\le R\le\gdRmaxSpiFive\unit{\Omega}$ at 5 MHz & 3\,881\,464, active \\
 C46 (optional) & 1 \textmu F 10 V 0402 & 1 \textmu F 25 V X7R 0603, Yageo CC0603KRX7R8BB105 (on the BOM) & DC bias, if the footprint fits & 3\,650, active \\
@@ -1248,7 +1314,7 @@ $\gdTauPrev\unit{ns}$), so the $\gdCodeSet$ / $\gdCodeLbSet\unit{V}$ codes ride 
 03's ripple (margins $\gdMargSet$ / $\gdMargLbSet$ \%). Still open:
 \begin{itemize}
 \item Read the ESR03 single-pulse curve for the $\gdPpkMax\unit{W}$ / $\gdTpkMax\unit{ns}$ pulse at the 1 A IDRIVEP code
-(at today's 150 mA the pulse is $\gdPpk\unit{W}$).
+(at 100 mA the pulse is $\gdPpk\unit{W}$).
 \item Layout, proposed: VDRAIN tap on the high-side drain copper, SHx taps on the source-pin copper (DRV p.69); this
 removes most of the $\gdDvcu\unit{mV}$ copper term. A 25 mm tap trace needs R82 $\ge\gdZoKelvin\unit{\Omega}$ for $Q\le1$.
 \end{itemize}
@@ -1265,8 +1331,10 @@ $\gdIcmdMaxSet\unit{A}$ (section \ref{s:ocp}). The firmware.md VDS\_LVL note sho
 $e_{VDRAIN}=\gdEripNew\unit{mV}$, $\Delta V_{Cu}=\gdDvcu\unit{mV}$, $V_{need}=\gdVneedN\unit{V}$.
 \item Undervoltage: trip at VBUS $<\gdVoffC\unit{V}$, restart above $\gdVonC\unit{V}$, VBUS calibrated, $\gdTuv\unit{ms}$
 debounce; controlled stop (section \ref{s:uv}). Closes O13.
-\item Keep IDRIVEP / IDRIVEN 150 / 300 mA; IDRIVEP $\le\gdIpAllowTT\unit{mA}$ with 2.2 $\Omega$ until measured.
+\item IDRIVEP / IDRIVEN 100 / 100 mA (D37; codes 0010b / 0000b).
 \item OCP\_MODE latched; clear with CLR\_FLT, or an ENABLE pulse of 5--40 \textmu s.
+\item OCP\_ACT = 1 (register 0x2, bit 10). Its default is 0, and then a VDS trip turns off only the half-bridge it happened in
+(SLVSFV1B, sections 8.3.5.3 and 8.6). Blocks 02 and 03 count on all six FETs turning off.
 \item Below a $\gdBusReg\unit{V}$ bus (VM out of range; VBUS reading $<\gdVlbSw\unit{V}$), scale the current limit by up
 to $\gdDerateBusW$ ($\gdIcmdLb\unit{A}$, firmware trip $\gdItripLb\unit{A}$) and drop $f_{PWM}$ to $\le\gdFpwmBusW\unit{kHz}$.
 \item Correct the VDRAIN comment: $\gdOffNowTyp$--$\gdOffNowMax\unit{V}$ today; $\gdEdcNew\unit{mV}$ after the change.
@@ -1293,7 +1361,7 @@ VDRAIN to it.
 \begin{itemize}
 \item block 05: +16V at $\gdVMLo$--$\gdVMHi\unit{V}$ above a $\gdBusReg\unit{V}$ bus, and $\gdVMBusW$ / $\gdVMBusT\unit{V}$
 (worst / typical) at the 12 V bus (its final design, used as given);
-\item block 01: the FET loss at the IDRIVE kept here;
+\item block 01: the FET loss at the IDRIVE set here;
 \item block 03: the bus ripple used here ($\gdRipPP\unit{V}$ p-p at P1, read from \texttt{03\_numbers.tex});
 \item blocks 04 and 07: the sampling window against the dead-time share;
 \item block 07: PC15's drive of ENABLE.
@@ -1303,7 +1371,7 @@ VDRAIN to it.
 
 \begin{itemize}
 \item The share of the switching-loop inductance above SHx is bracketed, not extracted (O9).
-\item IDRIVE has no published tolerance; the TDRIVE and dv/dt checks use the nominal codes.
+\item IDRIVE has no published tolerance; $\pm\gdIgTol$ \% is assumed. Measure the turn-on time on the first board: it gives the real current.
 \item MLCC DC-bias capacitance of C44--C46 is bounded by an assumed 40 \%, not read from maker curves. C40 uses
 Murata's typical curves; capacitor aging is not included.
 \item The STUDY overshoots are at room temperature with modelled diode recovery; hot recovery charge is not covered.

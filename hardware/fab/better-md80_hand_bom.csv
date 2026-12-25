@@ -6,21 +6,23 @@ Qty,Top,Bottom,Not placed,Value,MPN,Footprint,DNP,Note
 25,C5 C100 C101 C102 C103 C104 C105 C106 C107,C108 C109 C110 C111 C112 C113 C114 C115 C116 C117 C118 C119 C120 C121 C122 C123,,2.2u 100V,TDK C3216X7S2A225K160AE,C_1206_3216Metric,,"Block 05 sec. 4.9: GND pad faces U1 pin 1; DC-link row, 12 top + 12 bottom as on MD80"
 2,C7,C20,,10n 50V,Murata GRM155R71H103KA88D,C_0402_1005Metric,,Block 06 eq. 6: 1.45 ms soft start; LM5017 datasheet: 0.01 uF
 1,,C8,,3.3n,Murata GRM1555C1H332JE01D,C_0402_1005Metric,,Cr
-3,,C9 C18 C41,,100n 50V,Murata GRM155R71H104KE14J,C_0402_1005Metric,,"Block 06 input-cap rule: directly across U2 pin 3 (VIN) and pin 4 (GND), same side as U2; Cac; ~15 V DC across it. 50 V part: the 25 V GRM155R71E104KE14J had no DigiKey stock (12 Dec 2026)"
+1,,C9,,2.2n 50V,Murata GRM155R71H222KA01D,C_0402_1005Metric,,"Cac; ~15 V DC across it. 2.2 nF, not TI's 100 nF: with R6 = 576k, 100 nF slows the rail's start to about 0.2 s and pulls FB below -0.3 V when the rail falls (block 05, Ripple injection)"
 1,C10,,,10u 35V,Samsung CL31B106KLHNNNE,C_1206_3216Metric,,"Block 05 sec. 4.8: X7R 1.8 mm max; top side since the L1 re-layout (4.0 mm top envelope, R6), beside L1 pad 2"
 1,,C12,,10u 25V,Cal-Chip GMC21X7R106K25NT,C_0805_2012Metric,,X7R; Murata GRM21BZ71E106KE15L is the same grade
 2,,C13 C21,,22u 10V,Cal-Chip GMC21X7R226M10NT,C_0805_2012Metric,,"Block 06, TI Table 10-2: C13 + C21 for >= 10 uF effective"
 2,,C14 C15,,2.2u,Murata GRM188R71A225KE15D,C_0603_1608Metric,,Block 06 sec. 10: 0.47 uF effective
 4,C16 C65 C80,C73,,1u,Cal-Chip GMC04X7R105K10NT,C_0402_1005Metric,,Block 08: TPS2552 OUT; VDDA
 16,C17 C32 C70 C75 C79,C19 C47 C60 C61 C62 C63 C66 C67 C71 C72 C74,,100n,Murata GRM155R71C104KA88J,C_0402_1005Metric,,"Block 06: BST, X7R 16 V; Block 08: TPS2552 IN bypass at the pins, 100 nF nominal (TI asks 0.1 uF); about 70 nF effective at 5.17 V worst; VBAT; VREF; VREF+"
+2,,C18 C41,,100n 50V,Murata GRM155R71H104KE14J,C_0402_1005Metric,,"Block 06 input-cap rule: directly across U2 pin 3 (VIN) and pin 4 (GND), same side as U2"
 3,,C23 C27 C31,,2.2n 100V,TDK C1608C0G2A222J080AA,C_0603_1608Metric,DNP,"Block 01 snubbers: C0G, still DNP; orderable if fitted"
+2,,C25 C33,,220n 100V,Murata GRM21AR72A224KAC5L,C_0805_2012Metric,,"Change list 18 (D36): VBUS to the low-side source before the shunt, in series with 47 mohm; X7R, about 0.12 uF at 60 V (ASSUMED)"
 3,C77,C40 C78,,10u 50V,Murata GRM31CD71H106KE11L,C_1206_3216Metric,,"Block 02 VM capacitor: one of three in parallel within about 10 mm of U4 pin 3. TI asks >= 10 uF on VM; read as effective at 16.64 V over -40 to 125 C, each part keeps 4.26 uF worst, three give 12.8 uF"
 1,C43,,,47n 100V,Yageo CC0603KRX7R0BB473,C_0603_1608Metric,,
 3,C48 C49 C50,,,470p,Murata GRM1555C1H471JA01D,C_0402_1005Metric,,"At U5 pin 10 (3.88 mm), behind R45 (block 04); move closer on the next layout pass; At U5 pin 9 (4.97 mm), behind R44 (block 04); CSA output filter at U5 pin 8 (2.34 mm, pad to pin centre), behind R43 (block 04 SOx filter)"
 2,,C68 C69,,12p,Murata GRM1555C1H120JA01D,C_0402_1005Metric,,
 1,,C76,,2.2n 100V,KEMET C1206C222J1GACTU,C_1206_3216Metric,,"Block 02 VDRAIN: C0G; owner 13 Dec 2026, was 47 nF"
-1,D1,,,5.0SMDJ60A,Littelfuse 5.0SMDJ60A,D_SMC,,"5 kW TVS, VRWM 60 V, VC 96.8 V @ 51.6 A; sized by sim/bus_surge.py"
-1,D60,,,Green,Kingbright APTD1608LZGCK,LED_0603_1608Metric,,Active low: PC13 sinks
+1,D1,,,5.0SMDJ60A,Littelfuse 5.0SMDJ60A,D_SMC,,"5 kW TVS, VRWM 60 V, VC 96.8 V @ 51.7 A; sized by sim/bus_surge.py"
+1,D60,,,Green,Kingbright APTD1608LZGCK,LED_0603_1608Metric,,Active low: PC13 sinks about 0.65 mA (forward voltage 2.65 V typical at 2 mA)
 1,D61,,,Red,Kingbright APTD1608LSURCK,LED_0603_1608Metric,,Active low: PC14 sinks
 1,,D70,,PESD2CANFD60LT-Q,Nexperia PESD2CANFD60LT-QR,SOT-23,,"Block 08 CAN ESD: 60 V working, <= 6 pF; same SOT-23 pins as the PESD2CAN"
 1,FB1,,,BLM18PG221,Murata BLM18PG221SN1D,L_0603_1608Metric,,
@@ -28,7 +30,7 @@ Qty,Top,Bottom,Not placed,Value,MPN,Footprint,DNP,Note
 1,J3,,,AUX1 SPI enc,Molex 0530480610,Molex_PicoBlade_53048-0610_1x06_P1.25mm_Horizontal,,Molex 53048-0610; MD80 AUX1 pinout; tin (the gold -0650 is obsolete)
 1,J4,,,AUX2 RS422,Molex 0530480810,Molex_PicoBlade_53048-0810_1x08_P1.25mm_Horizontal,,Molex 53048-0810; MD80 AUX2 pinout; tin (the gold -0850 is obsolete)
 1,J5,,,Motor NTC,,MD80_NTC_Pads,,Solder pads for MAB motor thermistor
-1,,,J6 (top),TC2030-NL,,Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical,,
+1,,,J6 (top),TC2030-NL,,Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical,,Cable: Tag-Connect TC2030-CTX-NL. Pin 1 senses +3V3 only; the probe must not supply it.
 1,J10,,,Phase A,,MD80_Phase_Pad,,Motor lead solder pad
 1,J11,,,Phase B,,MD80_Phase_Pad,,Motor lead solder pad
 1,J12,,,Phase C,,MD80_Phase_Pad,,Motor lead solder pad
@@ -36,7 +38,7 @@ Qty,Top,Bottom,Not placed,Value,MPN,Footprint,DNP,Note
 1,L1,,,100u,Panasonic ETQ-P4M101KVC,L_Panasonic_PCC-M1040M-LP_ETQP4M,,"Block 05 sec. Lrep (D12): 100 uH +/-20 %, Isat 3.5 A (-30 %), rated 2.0 A (4-layer FR4, dT 40 K), DCR 242 / 266 mOhm typ / max, 80 V0-p, 10.7 x 10.0 x 4.0 mm max (Panasonic AGL0000C63 p.6-11). Footprint: Panasonic's recommended land pattern (p.11), F.Cu keep-out under the body (p.15)"
 1,,L2,,3.3u,Wurth 74438336033,L_Wuerth_MAPI-3020,,"Block 06 eq. 15-18: WE-MAPI 3020, 3.3 uH, 2.0 mm tall"
 1,,,MECH1 (top),MD80 v3 holes,,MD80_V3_Mechanical,,4x M2.5 holes + Micro-Fit peg holes at MD80 v3.0 coordinates
-6,Q1 Q2 Q3 Q4 Q5 Q6,,,ISC022N10NM6,Infineon ISC022N10NM6ATMA1,TDSON-8-1,,"100 V, 2.2 mOhm, SuperSO8"
+6,Q1 Q2 Q3 Q4 Q5 Q6,,,ISC022N10NM6,Infineon ISC022N10NM6ATMA1,Infineon_PG-TSON-8,,"100 V, 2.2 mOhm, PG-TSON-8"
 2,,R1 R3,,100k,Vishay CRCW0603100KFKEA,R_0603_1608Metric,,"UVLO on at 1.225*(1+100/12.7) = 10.9 V; 20 uA hysteresis current gives off at 8.9 V (block 05, UVLO); VBUS divider 28.4:1 with R2 (block 03), 93.7 V -> 3.30 V; 0603 for its 75 V rating"
 1,,R2,,3.65k,Panasonic ERJ-2RKF3651X,R_0402_1005Metric,,Block 03 VBUS sense: PA3 stays <= 4.0 V with the TVS clamping (104.3 V hot); 4.3k fails
 1,,R4,,12.7k,Panasonic ERJ-2RKF1272X,R_0402_1005Metric,,
@@ -50,10 +52,11 @@ Qty,Top,Bottom,Not placed,Value,MPN,Footprint,DNP,Note
 1,,R12,,69.8k,Vishay CRCW040269K8FKED,R_0402_1005Metric,,
 1,R13,,,1.0,Vishay CRCW04021R00FKED,R_0402_1005Metric,,"Block 06 sec. 13: +3V3A damper, near C16 / C65"
 6,,R20 R21 R22 R23 R24 R25,,2.2,Vishay CRCW04022R20FKED,R_0402_1005Metric,,"Blocks 01, 02 gate loop: Q 2.5-3.4 at 0 ohm, >= 1.43 ohm for Q <= 1"
-3,,R30 R31 R32,,2.2,Vishay CRCW12062R20FKEAHP,R_1206_3216Metric,DNP,"RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W"
+3,,R30 R31 R32,,2.2,Vishay CRCW12062R20FKEAHP,R_1206_3216Metric,DNP,"DNP; fit with C23, C27, C31 only for the first double-pulse comparison; 0.40 W at 60 V, 50 kHz"
 4,R33 R60 R79,R40,,10k,Vishay CRCW040210K0FKED,R_0402_1005Metric,,
+2,,R34 R36,,47m,Vishay WSLP0603R0470FEA,R_0603_1608Metric,,"Change list 18 (D36): damps the 220 nF beside it; 0.4 W metal strip for the pulse at every edge (1.1 uJ, 23 A at 45 A)"
 1,R41,,,1.0k,Panasonic ERJ-2RKF1001X,R_0402_1005Metric,,Block 02 logic pins: SDO open-drain rise allows 5 MHz SPI (10k limited it to 2.3 MHz)
-2,R85,R42,,100k,Panasonic ERJ-2RKF1003X,R_0402_1005Metric,,Block 08: R_ILIM
+5,R85 R86,R42 R87 R88,,100k,Panasonic ERJ-2RKF1003X,R_0402_1005Metric,,Block 08: R_ILIM; Holds U7 CLK low until SPI3 runs; Holds U7 MOSI low until SPI3 runs; Holds U8 DI high (idle) until USART3 runs
 3,R43 R44 R45,,,47,Panasonic ERJ-2RKF47R0X,R_0402_1005Metric,,Block 04 output filter: at U4 pin 21; Block 04 output filter: at U4 pin 22; Block 04 output filter: at U4 pin 23
 2,R61 R80,,,1k,Panasonic ERJ-2RKF1001X,R_0402_1005Metric,,
 1,R62,,,1.5k,Panasonic ERJ-2RKF1501X,R_0402_1005Metric,,Block 07 GPIO: PC13-PC15 total 3.11 -> 2.49 mA (limit 3 mA)
@@ -70,7 +73,7 @@ Qty,Top,Bottom,Not placed,Value,MPN,Footprint,DNP,Note
 1,,U2,,TPS62932DRLR,TI TPS62932DRLR,SOT-583-8,,"Block 06: 5 V, 1.2 MHz (RT pin 1 to GND); layout per SLUSEA4D 12.1, C18 across pins 3 / 4"
 1,,U3,,TLV75733PDBVR,TI TLV75733PDBVR,SOT-23-5,,"Block 06 sec. 12: the 1 A member of the TLV755 family, same pinout (TLV75533 had 0 stock)"
 1,U4,,,DRV8353FSRTAR,TI DRV8353FSRTAR,Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm,,"VM from the +16V rail (block 05) so gate-drive losses do not scale with VBUS. DRV8353FS: the functional-safety DRV8353S, same 40-pin map and IDRIVE codes (TI SLVSFV1); the DRV8353SRTAR had no stock"
-1,U5,,,STM32G491CCT6,ST STM32G491CCT6,LQFP-48_7x7mm_P0.5mm,,"170 MHz M4F, 256 KB flash, FDCAN, CORDIC / FMAC, ADC1-3; uses TIM1, TIM4, ADC1 / ADC2, FDCAN1, SPI1, SPI3, USART3"
+1,U5,,,STM32G491CCT6,ST STM32G491CCT6,LQFP-48_7x7mm_P0.5mm,,"170 MHz M4F, 256 KB flash, FDCAN, CORDIC / FMAC; uses TIM1, ADC1-3, FDCAN1, SPI1, SPI3, USART3"
 1,,U6,,TCAN1044AEV,TI TCAN1044AEVDRQ1,SOIC-8_3.9x4.9mm_P1.27mm,,"8 Mbit/s CAN-FD, VIO 3.3 V, +/-58 V bus fault; TJA1051T/3 pinout (TXD GND VCC RXD VIO CANL CANH STB)"
 1,,U7,,AS5147P,Infineon AS5147P-HTSM-TSSOP14,TSSOP-14_4.4x5mm_P0.65mm,,"14-bit on-axis encoder, bottom side at rotation axis, same TSSOP-14 height as MD80. AS5147P: the AEC-Q100 AS5047P, same pins and registers (datasheets compared 5 Dec 2026); the AS5047P had no DigiKey / Mouser / Arrow stock"
 1,,U8,,MAX3490EESA+,Analog MAX3490EESA+,SOIC-8_3.9x4.9mm_P1.27mm,,Full-duplex RS-422 for AksIM-2 / Orbis

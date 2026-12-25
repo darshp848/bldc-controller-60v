@@ -543,6 +543,100 @@ mac("IinLimExact", I_LIM, "%.2f", "  unrounded, A")
 mac("IinLimNom", I_LIM_NOM, "%.2f", "  nominal damping, A")
 mac("ConnBmax", ST_CONN_B_MAX, "%.3f", "sweep: largest cable ripple per A amplitude, A/A")
 mac("ConnAmpReactive", I_IN / ST_CONN_B_MAX, "%.0f", "  amplitude at which cable ripple alone reaches 10 A, A")
+# Every modulation and power factor: read from sim/out/connector_ripple.txt (sim/connector_ripple.py, 22 Dec 2026)
+rip_txt = open(os.path.join(REPO, "sim", "out", "connector_ripple.txt"), encoding="utf-8").read()
+rip_rows = {}
+for ln in rip_txt.split("Largest lead ripple")[1].split("The same for leads")[0].splitlines()[2:]:
+    if ln.strip():
+        x = [float(y) for y in ln.split()]
+        rip_rows[x[0]] = x[1:]
+L_LEAD_MIN = 1.2
+RIP_K0, RIP_K1 = 0.11, 0.33
+assert "Bound %.2f + %.2f M |sin phi| for leads of %.1f uH and more: 0 of" % (RIP_K0, RIP_K1, L_LEAD_MIN) in rip_txt
+mac("RipLeadRows", " \\\\\n".join("%.1f & %.2f & %.2f & %.2f & %.2f" % (ld, r[0], r[2], r[4], r[-1])
+                              for ld, r in rip_rows.items() if ld in (0.5, 0.8, 1.0, 1.2, 1.6, 2.0)) + " \\\\", "%s")
+mac("RipLmin", L_LEAD_MIN, "%.1f", "smallest lead loop inductance for the connector rule, uH")
+mac("RipAtLmin", rip_rows[L_LEAD_MIN][-1], "%.2f", "  largest ripple there, any angle, A rms per A")
+mac("RipLenLong", L_LEAD_MIN / 0.50, "%.1f", "  length at 0.50 uH/m, m")
+mac("RipLenShort", L_LEAD_MIN / 1.30, "%.1f", "  length at 1.30 uH/m, m")
+mac("RipKzero", RIP_K0, "%.2f")
+mac("RipKone", RIP_K1, "%.2f")
+mac("RipKq", 2 * RIP_K1, "%.2f", "  as the factor on |vd iq - vq id| / VBUS")
+# Short leads: sim/out/connector_short_<kHz>.txt (sim/connector_short_leads.py, 22 Dec 2026), with the firmware's duty shift
+sl = {k: open(os.path.join(REPO, "sim", "out", "connector_short_%d.txt" % k), encoding="utf-8").read() for k in (50, 60, 38)}
+SL_SET = {"A": (0.3, 0.0, 2.05, 1.325), "B": (0.5, 0.0, 0.85, 1.425), "C": (1.2, 0.11, 0.0, 0.33)}
+for nm, (ld, k0, kv, kq) in SL_SET.items():
+    pat = (r"Setting %.1f uH and more, k0 %.2f, kv %.2f, kq %.3f \(needed [\d.]+\): (\d+) of (\d+) cases above the estimate; connector ([\d.]+) A at most; "
+           r"bus peak ([\d.]+) V .*?; bank ([\d.]+) A per part" % (ld, k0, kv, kq))
+    r = [[float(x) for x in re.search(pat, t).groups()] for t in sl.values()]
+    assert max(x[2] for x in r) * 0.985 <= I_IN, "the firmware's 1.5 % margin does not cover the connector"
+    mac("Sl" + nm + "Lead", ld, "%.1f", "lead setting %s, uH" % nm)
+    mac("Sl" + nm + "Kzero", k0, "%.2f")
+    mac("Sl" + nm + "Kv", 2 * kv, "%.2f", "  factor on |v||i| / VBUS")
+    mac("Sl" + nm + "Kq", 2 * kq, "%.2f", "  factor on |vd iq - vq id| / VBUS")
+    mac("Sl" + nm + "Over", sum(x[0] for x in r), "%.0f")
+    mac("Sl" + nm + "Cases", "%s" % format(int(sum(x[1] for x in r)), ",").replace(",", "\\,"), "%s")
+    mac("Sl" + nm + "Real", max(x[2] for x in r), "%.2f", "  largest connector current when held at 10 A, A rms")
+    mac("Sl" + nm + "Peak", max(x[3] for x in r), "%.1f", "  largest steady bus peak, V")
+    mac("Sl" + nm + "Part", max(x[4] for x in r), "%.2f", "  largest bank current per part, A rms")
+    mac("Sl" + nm + "AmpFw", I_IN / (M_MAX * (k0 / M_MAX + kv + kq)), "%.1f", "  amplitude left at M_max, cos phi 0, A")
+    for M, mn in ((0.1, "One"), (0.3, "Three"), (0.5, "Five"), (0.9, "Nine")):
+        mac("Sl" + nm + "Amp" + mn, min(45.0, I_IN / math.hypot(0.75 * M, k0 + kv * M), 8.4 / (0.75 * M)), "%.1f")
+# What stands at the supply end of the lead: sim/connector_supply_end.py (22 Dec 2026). The full grid ran the board on its own
+# lead and a capacitor on a battery; a chain through J2 is in the short grid's file. Least damping unless named.
+su_txt = {k: open(os.path.join(REPO, "sim", "out", "connector_supply_end%s.txt" % s), encoding="utf-8").read() for k, s in (("full", "_full"), ("short", ""))}
+
+
+def su_table(txt, title, damping="least"):
+    """{row name: [(A rms, cases over 10 A, cases) per lead setting]} of one table of the sweep file."""
+    body = txt.split("%s (%s damping)" % (title, damping))[1].split("\n\n")[0]
+    rows = re.findall(r"^  (\S.*?) +([\d.]+) \((\d+) of (\d+)\) +([\d.]+) \((\d+) of (\d+)\) +([\d.]+) \((\d+) of (\d+)\)$", body, re.M)
+    return {r[0]: [(float(r[i]), int(r[i + 1]), int(r[i + 2])) for i in (1, 4, 7)] for r in rows}
+
+
+SU_T = ("Own lead for each board: supply, number of other boards on it", "Battery with a capacitor where the lead starts: uF",
+        "One board through another board's J2: boards in the chain")
+su_own, su_cap, su_thr = su_table(su_txt["full"], SU_T[0]), su_table(su_txt["full"], SU_T[1]), su_table(su_txt["short"], SU_T[2])
+su_nom = su_table(su_txt["full"], SU_T[0], "nominal")
+assert (len(su_own), len(su_cap), len(su_thr)) == (12, 11, 2)
+
+
+def su_worst(rows):
+    return [max(r[i][0] for r in rows) for i in range(3)]
+
+
+SU_ROWS = [("Own lead, bare battery, no other board", [su_own["bare battery, 0"]]),
+           ("Own lead, bare battery, 1 other board", [su_own["bare battery, 1"]]),
+           ("Own lead, bare battery, 3 or 6 other boards", [su_own["bare battery, 3"], su_own["bare battery, 6"]]),
+           ("Own lead, bench supply, 0 to 6 other boards", [v for k, v in su_own.items() if k.startswith("bench")]),
+           ("Own lead, 282 \\textmu F distribution board, 0 to 6 other boards", [v for k, v in su_own.items() if k.startswith("282")])]
+SU_ROWS += [("Battery and one %s \\textmu F capacitor" % c, [su_cap[c]]) for c in ("10", "22", "47", "68", "100", "150")]
+SU_ROWS += [("Battery and one capacitor of 220 to 470 \\textmu F", [su_cap[c] for c in ("220", "330", "470")]),
+            ("Fed through another board's J2, 2 or 3 boards", list(su_thr.values()))]
+mac("SuRows", " \\\\ ".join("%s & %s" % (n, " & ".join(("%.2f" if v <= I_IN else "\\textbf{%.2f}") % v for v in su_worst(r))) for n, r in SU_ROWS) + " \\\\", "%s")
+su_a, su_h = su_worst(su_own.values()), su_worst([su_cap[c] for c in ("100", "150", "220", "330", "470")])
+for i, nm in enumerate("ABC"):
+    mac("SuOwn" + nm, su_a[i], "%.2f", "own lead, any of the three supplies, A rms")
+    mac("SuCap" + nm, su_h[i], "%.2f", "  battery and 100 uF or more, A rms")
+    mac("SuThr" + nm, su_worst(su_thr.values())[i], "%.1f", "  through another board's J2, A rms")
+mac("SuCOver", sum(r[2][1] for r in su_own.values()), "%d", "own lead, 1.2 uH setting: cases over 10 A")
+mac("SuCCases", sum(r[2][2] for r in su_own.values()), "%d")
+mac("SuCNom", su_worst(su_nom.values())[2], "%.2f", "  the same with nominal damping, A rms")
+assert su_a[0] <= I_IN and su_a[1] <= I_IN and max(su_h) <= I_IN and su_worst([v for k, v in su_own.items() if not k.startswith("bare battery, 1")])[2] <= I_IN
+# One board alone on a finer grid: leads every 0.01 uH from 0.20 to 1.30, 13 bank values, 12 to 60 V. Run on 22 Dec 2026; its log is not
+# in the repository. Values are the largest connector current with the estimate held at 10 A and no ripple cap; the firmware aims at 9.85 A.
+SU_FINE = (9.939, 10.132, 10.113)
+assert max(SU_FINE) * 0.985 <= I_IN
+for v, nm in zip(SU_FINE, "ABC"):
+    mac("SuFine" + nm, 0.985 * v, "%.2f", "one board, fine lead grid, x 0.985, A rms")
+C_FAR = 13.7e-6 / 2                                          # two low 60 V banks in series
+mac("SuFres", 1e-3 / (2 * math.pi * math.sqrt(0.37e-6 * C_FAR)), "%.0f", "hand check: they resonate with 0.37 uH at, kHz")
+mac("SuCmin", 150 * 0.8, "%.0f", "150 uF less 20 % tolerance, uF")
+C_SER = 13.7e-6 * 282e-6 / (13.7e-6 + 282e-6)               # low 60 V bank in series with the PDS output capacitor
+X_RES = (2 * math.pi * F_PWM) ** 2 * C_SER
+mac("RipLres", 1e6 / X_RES, "%.2f", "hand check: lead that resonates with them at 50 kHz, uH")
+mac("RipGain", 1 / (X_RES * L_LEAD_MIN * 1e-6 - 1), "%.2f", "  gain at 50 kHz of a lead of L_LEAD_MIN")
+mac("RipHand", 0.25 / (X_RES * L_LEAD_MIN * 1e-6 - 1), "%.2f", "  x 0.25 A rms per A at 50 kHz (cos phi 0, M 1.0)")
 
 # =====================================================================================================================
 # 3. Bus voltage ripple and resonance
@@ -659,7 +753,7 @@ for vb, nm in ((V_NOM, "FortyEight"), (54.0, "FiftyFour"), (V_MAX, "Sixty")):
 mac("IonLong", ion_at(V_MAX), "%.0f", "phase amplitude at which ripple peak reaches 66.7 V at 60 V, 1-2 m, A")
 mac("IonShort", ion_at(V_MAX, q=Q_S), "%.0f", "  same, 0.3 m lead, A")
 # The earlier scaling (P2 derivation, verify_pwr 13 Dec 2026): dV/I = VpaLong x C48 / C(V), nominal C and damping.
-I_CLAMP_FW = 51.0     # firmware hard clamp on the amplitude command, firmware/src/config/params.h P_I_CLAMP_A @ c8ca438
+I_CLAMP_FW = 37.0     # firmware hard clamp on the amplitude command (P_I_CLAMP_A), block 04 csIcmd since D37 (24 Dec 2026); was 51
 
 
 def ion_old(vb):
@@ -692,6 +786,7 @@ mac("VfiftyOne", v51, "%.2f", "design case: bus above which Ion < 51 A clamp, V"
 # amplitude would be sqrt(2) larger; both readings are compared.
 _n01 = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", open(os.path.join(OUT, "01_numbers.tex"),
                                                                     encoding="utf-8").read()))
+assert I_CLAMP_FW == float(_n01["psIlimViasHalfFortyEight"]), "firmware clamp differs from block 01"
 DER = {V_NOM: (float(_n01["psIlimViasNineFortyEight"]), float(_n01["psIlimViasHalfFortyEight"])),
        V_MAX: (float(_n01["psIlimViasNineSixty"]), float(_n01["psIlimViasHalfSixty"]))}
 

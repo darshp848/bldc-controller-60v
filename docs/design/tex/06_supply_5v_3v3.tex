@@ -16,34 +16,36 @@ measured.
 
 \textbf{Owner decisions of 11 Dec 2026 that this revision follows} (\dec):
 \begin{itemize}
-\item The rail feeding U2 is now +16V (net \texttt{+12V} in \texttt{design.py} today): \rlVinSetLo--\rlVinMax\ V worst
+\item The rail feeding U2 is now +16V (net \texttt{+16V}; it was \texttt{+12V} on the first board): \rlVinSetLo--\rlVinMax\ V worst
 case above a 21.8 V bus, falling to about \rlVinLo\ V worst case at a 12 V bus (block 05). Overshoot and ripple come
 on top.
 \item U2, the TPS62163 (17 V recommended maximum), is replaced by a 5 V buck rated for at least 28 V, sized for at
 least \rlIrate\ A. This note picks the part and works the full circuit (sections~\ref{sec:cand}--\ref{sec:bom}).
 \item The AUX 5 V port gets a TI TPS2552 current limiter set to \rlIauxLimLo--\rlIauxLim\ mA (block 08).
 \end{itemize}
-The U3, C14, +3V3A damper and via changes of the previous revision stand.
+The U3, C14, +3V3A damper and via changes of the previous revision stand. \textbf{All of these are on the board now}: U2 is the
+TPS62932DRLR and U3 the TLV75733PDBVR. Sections that describe the earlier parts are kept as the reasoning.
 
-\section{The circuit (as on the board today)}
+\section{The circuit}
 
 \begin{center}
 \includegraphics[width=0.92\textwidth]{fig/06_sch_a.png}\\[0.4em]
 \includegraphics[width=0.62\textwidth]{fig/06_sch_b.png}
 \end{center}
 
-Sheet \texttt{regulators}. Top: U2 (TPS62163, to be replaced) with C12, L2 and C13; U3. Bottom: C14, C15, the ferrite
+Sheet \texttt{regulators}. The drawings show the board now. The table lists the first board's parts, which this note
+checks, and what became of each. Top: U2 (TPS62932; it was the TPS62163) with C12, L2 and C13; U3. Bottom: C14, C15, the ferrite
 FB1, and C16, C17 on +3V3A. C65, C66 (sheet \texttt{mcu}) and C47 (sheet \texttt{gate\_driver}) also sit on +3V3A. The
-proposed U2 circuit is listed pin by pin in section~\ref{sec:bom}.
+U2 circuit now fitted is listed pin by pin in section~\ref{sec:bom}.
 
 \begin{center}
 \small
 \begin{longtable}{>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.4cm}}
 \toprule
-Ref & Part (today) & Nets (BOARD line) & Job; this revision \\
+Ref & Part (first board) & Nets (BOARD line) & Job; this revision \\
 \midrule
-U2 & TI TPS62163DSGT, 5 V, 1 A, 17 V max & +12V in, +5V out (l.128--132) & 5 V buck; \textbf{replaced by TPS62932DRLR} \\
-C12 & 10 $\mu$F 25 V X7R 0805, Cal-Chip GMC21X7R106K25NT & +12V to GND (l.133) & U2 input capacitor; kept \\
+U2 & TI TPS62163DSGT, 5 V, 1 A, 17 V max & +16V in, +5V out (l.128--132) & 5 V buck; \textbf{replaced by TPS62932DRLR} \\
+C12 & 10 $\mu$F 25 V X7R 0805, Cal-Chip GMC21X7R106K25NT & +16V to GND (l.133) & U2 input capacitor; kept \\
 L2 & 2.2 $\mu$H, Murata DFE252012F-2R2M & SW5 to +5V (l.135) & \textbf{becomes 3.3 $\mu$H WE-MAPI 3020} \\
 C13 & 22 $\mu$F 10 V X7R 0805, Cal-Chip GMC21X7R226M10NT & +5V to GND (l.137) & output capacitor; kept, a second one added \\
 U3 & TI TLV75533PDBVR & +5V in, +3V3 out (l.139--141) & 3.3 V LDO; \textbf{becomes TLV75733PDBVR} \\
@@ -397,9 +399,9 @@ $^\circ$C. The curves include their own inductor; L2's DCR loss is \rlPL\ mW. \t
 5 V load: \rlIinMax\ mA at \rlVinMax\ V, \rlIinSet\ mA at \rlVinSetLo\ V, \rlIinLo\ mA at \rlVinLo\ V
 (about \rlIinNorm\ mA at the normal load). This is block 05's load from this block.
 
-\section{Proposed U2 circuit}\label{sec:bom}
+\section{U2 circuit (applied)}\label{sec:bom}
 
-Replaces U2, L2 and the U2 pin map of \texttt{design.py} l.128--138. Net \texttt{+12V} is the +16V rail.
+Replaced the first board's U2, L2 and U2 pin map in \texttt{design.py}.
 
 {\footnotesize
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{1.6cm}}
@@ -407,17 +409,17 @@ Replaces U2, L2 and the U2 pin map of \texttt{design.py} l.128--138. Net \texttt
 Ref & Value & Footprint & MPN & Nets & DigiKey \\
 \midrule
 \endhead
-U2 & TPS62932 & Package\_TO\_\allowbreak SOT\_SMD: SOT-583-8 & TI TPS62932DRLR & 1 RT, 4 GND = GND; 2 EN = EN5; 3 VIN = +12V; 5 SW = SW5; 6 BST = BST5; 7 SS = SS5; 8 FB = FB5 & \rlstockTps \\
+U2 & TPS62932 & Package\_TO\_\allowbreak SOT\_SMD: SOT-583-8 & TI TPS62932DRLR & 1 RT, 4 GND = GND; 2 EN = EN5; 3 VIN = +16V; 5 SW = SW5; 6 BST = BST5; 7 SS = SS5; 8 FB = FB5 & \rlstockTps \\
 L2 & 3.3 $\mu$H & Inductor\_SMD: L\_Wuerth\_MAPI-3020 & Würth 74438336033 & SW5 -- +5V & \rlstockLtwo \\
-C12 & 10 $\mu$F 25 V & C\_0805 & Cal-Chip GMC21X7R106K25NT (unchanged) & +12V -- GND & \rlstockCtwelve \\
-C18 & 100 nF 50 V & C\_0402 & Murata GRM155R71H104\-KE14J & +12V -- GND, at pins 3/4 & \rlstockHf \\
+C12 & 10 $\mu$F 25 V & C\_0805 & Cal-Chip GMC21X7R106K25NT (unchanged) & +16V -- GND & \rlstockCtwelve \\
+C18 & 100 nF 50 V & C\_0402 & Murata GRM155R71H104\-KE14J & +16V -- GND, at pins 3/4 & \rlstockHf \\
 C19 & 100 nF 16 V & C\_0402 & Murata GRM155R71C104KA88J & BST5 -- SW5 & \rlstockBst \\
 C20 & 10 nF 50 V & C\_0402 & Murata GRM155R71H103KA88D & SS5 -- GND & \rlstockSs \\
 C13 & 22 $\mu$F 10 V & C\_0805 & Cal-Chip GMC21X7R226M10NT (unchanged) & +5V -- GND & \rlstockCthirteen \\
 C21 & 22 $\mu$F 10 V & C\_0805 & Cal-Chip GMC21X7R226M10NT & +5V -- GND & \rlstockCthirteen \\
 R9 & 52.3 k$\Omega$ 1 \% & R\_0402 & Panasonic ERJ-2RKF5232X & +5V -- FB5 & \rlstockRfbt \\
 R10 & 10.0 k$\Omega$ 1 \% & R\_0402 & Vishay CRCW040210K0FKED & FB5 -- GND & \rlstockRfbb \\
-R11 & \rlRone\ k$\Omega$ 1 \% & R\_0402 & Panasonic ERJ-2RKF3833X & +12V -- EN5 & \rlstockRone \\
+R11 & \rlRone\ k$\Omega$ 1 \% & R\_0402 & Panasonic ERJ-2RKF3833X & +16V -- EN5 & \rlstockRone \\
 R12 & \rlRtwo\ k$\Omega$ 1 \% & R\_0402 & Vishay CRCW040269K8FKED & EN5 -- GND & \rlstockRtwo \\
 \bottomrule
 \end{longtable}
@@ -448,10 +450,11 @@ included, is at most \rlCoutTot\ $\mu$F, under \rlCoutMax\ $\mu$F.
 P_{U3} = (V_{IN} - V_{OUT})(I_{OUT}+I_{GND}) = (\rlVfiveHi - \rlVthreeLo)\times \rlIthree\unit{mA} = \rlPUthree\unit{W},\\
 T_J = \rlTjUthreeJedec\ ^\circ\mathrm{C}\ (\theta_{JA}\ \rlthJedec),\ \rlTjUthreeEvm\ ^\circ\mathrm{C}\ (\rlthEvm).
 \end{gather*}
-The JEDEC board has no vias to its planes; this board has four ground planes and U3's GND pin has a via
-\rldViaUthree\ mm away, and the budget is a bound (\rlTjUthreeJedecRaw\ $^\circ$C without the margin). Still
-\textbf{marginal} against 125 $^\circ$C on the JEDEC figure (ambient limit \rlTaMaxJedec\ $^\circ$C); more GND copper
-and vias at U3 pin 2 are the cheap fix. Current limit \rlIclSeven\ A minimum; a short is held near \rlIscSeven\ mA
+The JEDEC board has no vias to its planes; this board has four ground planes and U3's GND pin has two vias
+\rldViaUthree\ and \rldViaUthreeB\ mm away (centre to centre), and the budget is a bound (\rlTjUthreeJedecRaw\ $^\circ$C without the
+margin). Still \textbf{marginal} against 125 $^\circ$C on the JEDEC figure (ambient limit \rlTaMaxJedec\ $^\circ$C). Until 22 Dec 2026 the
+nearest via was 3.39 mm away on a 0.3 mm track; the pin now has a solid pad and 0.8 and 0.5 mm tracks (change list D26). The figure
+above takes no credit for that. Current limit \rlIclSeven\ A minimum; a short is held near \rlIscSeven\ mA
 (\rlPshortSeven\ W) until thermal shutdown cycles the part.
 
 \textbf{PSRR.} The +5V ripple is at most \rlrippFive\ mV p-p and sits at 0.2--1.4 MHz. The lowest PSRR on SBVS320D

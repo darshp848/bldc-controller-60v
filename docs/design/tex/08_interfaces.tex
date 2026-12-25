@@ -121,9 +121,9 @@ AksIM-2 supply with its line load & $\ioAksimtot\unit{mA}$ & $\ioIaux\unit{mA}$ 
 \multicolumn{4}{@{}l}{\emph{Encoder U7 (section \ref{s:enc})}} \\
 3.3 V mode wiring & VDD = VDD3V3 & datasheet Fig.~3 & \ok \\
 Nearest decoupling to VDD (pin 11), board now & C72 at $\ioDcsevennow\unit{mm}$ (as found: C71 at $\ioDcsevone$, C72 at $\ioDcseven\unit{mm}$) & 100 nF within about 2 mm & \marg{} (closest spot free, change list \S 11) \\
-SPI clock, mode 1, read budget & needs $\ge\ioTclkreq\unit{ns}$ period & 10 MHz planned & \bad \\
-SPI at $\ioFfive\unit{MHz}$ & margin $\ioMfive\unit{ns}$ & $>0$ & \ok \\
-Magnet field, reference magnet, gap $\ioGap\pm\ioGaptol\unit{mm}$ & $\ioBzfarhot$--$\ioBznearcold\unit{mT}$ & $\ioBzmin$--$\ioBzmax\unit{mT}$ & \ok\ (\asm) \\
+SPI at 10 MHz, mode 1, read budget (first plan) & needs $\ge\ioTclkreq\unit{ns}$ period & 100 ns & \bad\ (not used) \\
+SPI at $\ioFfive\unit{MHz}$ (what the firmware runs) & margin $\ioMfive\unit{ns}$ & $>0$ & \ok \\
+Magnet field, $\ioDmag\times\ioHmag\unit{mm}$ magnet, gap $\ioGap\pm\ioGaptol\unit{mm}$, N35H & $\ioBzfarhot$--$\ioBznearcold\unit{mT}$ & $\ioBzmin$--$\ioBzmax\unit{mT}$ & \ok\ (grade \asm) \\
 Angle error at $\ioFe\unit{Hz}$ electrical, DAEC on & $\ioDaee$\textdegree\ el. & & \ok \\
 Same with DAEC off & $\ioThetanodae$\textdegree\ el. & & keep DAEC on \\
 \multicolumn{4}{@{}l}{\emph{AUX ports (section \ref{s:aux})}} \\
@@ -204,8 +204,9 @@ AksIM-2 driver swing into R76 & 3.0 V & \asm & for its supply current only \\
 AS5147P & VDD 3.0--3.6 V; IDD $\le\ioIdd\unit{mA}$; $t_{clk}\ge\ioTclkmin\unit{ns}$; $t_{MISO}\le\ioTmiso\unit{ns}$; $C_L\le\ioClimit\unit{pF}$ & \ds & AS Tables 4, 9 \\
 AS5147P magnet, delay & $B_z$ $\ioBzmin$--$\ioBzmax\unit{mT}$ at 1.1 mm; $t_{delay}\le\ioTdelay\unit{\mu s}$; $t_{delay\_DAEC}\le\ioTdaec\unit{\mu s}$ & \ds & AS Tables 5, 6 \\
 AS5147P die depth & $\ioDie\pm\ioDietol\unit{mm}$ below the top & \ds & AS Fig.~17 (same as AS47 Fig.~44) \\
-Magnet (N35H, 8 mm $\times$ 3 mm, Br) & $\ioBr\unit{T}$, $-\ioKtemp\,\%/K$ & \asm & datasheet reference magnet \\
-Magnet gap to the package top & $\ioGap\pm\ioGaptol\unit{mm}$ & \asm & docs/architecture.md claim \\
+Magnet size, diametric & $\ioDmag\unit{mm}$ dia.\ $\times$ $\ioHmag\unit{mm}$ & \pub & MAB docs, ``Auxiliary Encoders'', axial configuration, read 22 Dec 2026 \\
+Magnet gap to the package top & $\ioGap\pm\ioGaptol\unit{mm}$; $\ioGappcb\unit{mm}$ to the PCB & \pub & same page; axis offset $\le$ 0.5 mm, tilt $\le$ 0.2\textdegree \\
+Magnet grade N35H, Br & $\ioBr\unit{T}$, $-\ioKtemp\,\%/K$ & \asm & MAB does not give the grade; N35H is the AS5147P datasheet's reference \\
 TPS2552 current limit & eq.~1--3 & \ds & TPS p.16--17 \\
 TPS62163 forward current limit & $\ioIlimflo$--$\ioIlimfhi\unit{A}$ & \ds & TPS6 p.6 \\
 AUX cable & $Z_0$ $\ioZcab\unit{\Omega}$, $\ioLcab\unit{m}$, 5 ns/m, device $\ioCdev\unit{pF}$ & \asm & no cable defined \\
@@ -213,7 +214,7 @@ GPIO output resistance, typical & $\ioRouttyp\unit{\Omega}$ & \asm & \\
 NCU18XH103F60RB / NCP18XH103F03RB & 10 k$\Omega$ $\pm$1 \%, B25/50 $\ioBfifty\unit{K}$ $\pm$1 \%, B25/85 $\ioBeightyfive\unit{K}$ & \ds & NCU p.2, NCP p.2 \\
 B25/100 & $\ioBhundred\unit{K}$ typ & \ds & Murata (DigiKey listing of NCU18XH103F60RB) \\
 NTC dissipation constant & 1.0 mW/K (unmounted) & \ds & NCU p.2 \\
-Motor thermistor type & same 10 k / 3380 K family & \asm & MAB does not publish it \\
+Motor thermistor type & 10 k$\Omega$ $\pm$1 \%, B 3380 K & \ds & MAB's manual, read 24 Dec 2026. The 100 k$\Omega$ part (NTCMHP100K) is only for MD80 boards older than 2.2 \\
 FR-4 $\varepsilon_r$, fringe factor & $\ioEps$, $\ioFringe$ & \asm & coupling estimates \\
 \bottomrule
 \end{longtable}
@@ -602,9 +603,9 @@ t_{clk} \ge 2\,(\ioTmiso + \ioTtrace + \ioTsu + \ioDuty) = \ioTclkreq\unit{ns}\ 
 \item $t_{MISO}\le\ioTmiso\unit{ns}$: clock edge to valid data, AS Table 9. $t_{su(MI)}=\ioTsu\unit{ns}$: the STM32 master
 input set-up (MCU Table 83). $\Delta_{duty}=\ioDuty\unit{ns}$: the SCK high/low time error (MCU Table 83).
 $t_{trace}$: $\ioLspi\unit{mm}$ of SPI3\_MISO at 6.7 ps/mm (\asm).
-\item docs/firmware.md plans ``up to 10 MHz''. From a 160 MHz APB clock the SPI prescaler gives $\ioFten\unit{MHz}$
+\item The first firmware plan was ``up to 10 MHz''. From a 160 MHz APB clock the SPI prescaler gives $\ioFten\unit{MHz}$
 (/16) or $\ioFfive\unit{MHz}$ (/32). At 10 MHz the margin is $\ioMten\unit{ns}$: \textbf{fail}. At $\ioFfive\unit{MHz}$ it is
-$\ioMfive\unit{ns}$: pass. Run SPI3 at 5 MHz. (The AS5147P's own 10 MHz maximum is a clock limit; it does not include the
+$\ioMfive\unit{ns}$: pass. The firmware runs SPI3 at 5 MHz. (The AS5147P's own 10 MHz maximum is a clock limit; it does not include the
 master's set-up time.)
 \item A pipelined angle read is one 16-bit frame plus $t_L$, $t_H$ and $t_{CSn}$ (350, 100, 350 ns): $\ioTframe\unit{ns}$
 at 5 MHz, $\ioFrameshare$ \% of the $\ioTctrl\unit{\mu s}$ torque-loop period.
@@ -618,28 +619,34 @@ and the same 35--70 mT range, so if the MD80 uses an AS5047P-class TSSOP-14 at t
 the package and height match; the MD80's part is \asm), the actuator's magnet gives the AS5147P exactly the field it
 gave the MD80.
 
-To put a number on it without the actuator's magnet data, Figure \ref{f:mag} computes $B_z$ for the datasheet's
-reference magnet (N35H, 8 mm $\times$ 3 mm, diametric; \asm\ as the actuator's), from the surface-charge model of a
+\textbf{Specification} (\pub, MAB documentation, ``Auxiliary Encoders'' page, axial configuration, which covers the on-board encoder;
+read 22 Dec 2026): diametric magnet $\ioDmag\unit{mm}$ dia.\ $\times$ $\ioHmag\unit{mm}$, $\ioGap\pm\ioGaptol\unit{mm}$ from the magnet to the
+IC and $\ioGappcb\unit{mm}$ to the PCB, axis offset at most 0.5 mm, tilt at most 0.2\textdegree. MAB does not give the grade. Until this date the
+note used the datasheet's reference magnet (8 mm $\times$ 3 mm) at 1.0 mm.
+
+Figure \ref{f:mag} computes $B_z$ for MAB's size, with the grade taken as N35H (\asm), from the surface-charge model of a
 uniformly magnetised cylinder:
 \[
 B_z(r_0, z) = \frac{B_r}{4\pi}\int_{-h}^{0}\!\!\int_0^{2\pi}
 \frac{\cos\varphi\,(z - z')}{\left[(r_0 - a\cos\varphi)^2 + a^2\sin^2\varphi + (z-z')^2\right]^{3/2}}\,a\,d\varphi\,dz'
 \]
 \begin{itemize}
-\item $a$ = 4 mm, $h$ = 3 mm: magnet radius and height. $r_0$ = 1.1 mm: the Hall circle. $z$: height above the
+\item $a$ = 3 mm, $h$ = $\ioHmag\unit{mm}$: magnet radius and height. $r_0$ = 1.1 mm: the Hall circle. $z$: height above the
 magnet's top face. $B_r$ = $\ioBr\unit{T}$: remanence (\asm). Checked against the far field of the same magnet as a point dipole: $\ioBzcheck\unit{mT}$ against $\ioBzdipole\unit{mT}$ at 20 mm.
-\item With the gap \asm\ at $\ioGap\pm\ioGaptol\unit{mm}$ (docs/architecture.md; not measured) the die sits
-$\ioZlo$--$\ioZhi\unit{mm}$ from the magnet: $B_z$ = $\ioBzfar$--$\ioBznear\unit{mT}$, and $\ioBzfarhot$--$\ioBznearcold\unit{mT}$
+\item With the gap at $\ioGap\pm\ioGaptol\unit{mm}$ the die sits
+$\ioZlo$--$\ioZhi\unit{mm}$ from the magnet: $B_z$ = $\ioBznom\unit{mT}$ nominal, $\ioBzfar$--$\ioBznear\unit{mT}$, and $\ioBzfarhot$--$\ioBznearcold\unit{mT}$
 over $-40$ to $125$ \textdegree C with $-\ioKtemp$ \%/K for NdFeB (\asm). Inside 35--70 mT.
-\item The curve peaks at $\ioBzpeak\unit{mT}$ near $\ioZpeak\unit{mm}$ and never reaches 70 mT, so this magnet cannot
-saturate the sensor at any gap. It falls to 35 mT at $\ioZthirtyfive\unit{mm}$: the gap may grow to $\ioGapmax\unit{mm}$
+\item \textbf{Which grades fit.} $B_z$ scales with $B_r$. At the smallest gap 70 mT is reached with $B_r$ = $\ioBrmaxroom\unit{T}$ at
+25 \textdegree C, or $\ioBrmax\unit{T}$ (25 \textdegree C value) at $-40$ \textdegree C. At the largest gap and 125 \textdegree C, 35 mT needs at
+least $\ioBrmin\unit{T}$. A grade stronger than about N38 can therefore pass 70 mT when cold and at the smallest gap.
+\item The curve peaks at $\ioBzpeak\unit{mT}$ near $\ioZpeak\unit{mm}$, closer than the gap allows. It falls to 35 mT at $\ioZthirtyfive\unit{mm}$: the gap may grow to $\ioGapmax\unit{mm}$
 at 25 \textdegree C or $\ioGapmaxhot\unit{mm}$ at 125 \textdegree C (deepest die).
 \end{itemize}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{fig/08_magnet.png}
-\caption{$B_z$ on the 1.1 mm Hall circle against magnet-to-die distance, datasheet reference magnet (\asm). Shaded:
+\caption{$B_z$ on the 1.1 mm Hall circle against magnet-to-die distance, $\ioDmag\times\ioHmag\unit{mm}$ magnet (\pub), N35H (\asm). Shaded:
 the sensor's range and this board's distance band.}\label{f:mag}
 \end{figure}
 
@@ -658,12 +665,12 @@ $\le\ioTdaec\unit{\mu s}$: $\ioThetadaec^\circ$ electrical. AS Table 6 also give
 28 000 rpm; scaled to $\ioRpm$ rpm that is $\ioDaem^\circ$ mechanical, $\ioDaee^\circ$ electrical.
 \item Effect: torque falls by $1-\cos\theta = \ioCosloss$ \% and $\sin\theta = \ioSincross$ \% of the torque current
 appears on the d axis. Negligible.
-\item \textbf{Firmware}: keep DAEC on above 100 rpm (AS p.13). The firmware adds its own delay, from the SPI read to the
-PWM update: one loop period is $\ioThetaloop^\circ$ electrical at $\ioFe\unit{Hz}$, so the angle must be extrapolated
-with the speed ($\theta + \omega\,\Delta t$).
+\item \textbf{Firmware}: keep DAEC on above 100 rpm (AS p.13). The firmware adds its own delay, from the encoder
+reading to the middle of the voltage it leads to: \ioNang\ PWM periods, $\ioTang\unit{\mu s}$ (block 07). That is $\ioThetaloop^\circ$ electrical at
+$\ioFe\unit{Hz}$, so the firmware extrapolates the angle with the speed ($\theta + \omega\,\Delta t$).
 \item Noise: $\ioOnl^\circ$ rms mechanical (ONL) is $\ioOnle^\circ$ rms electrical at 21 pole pairs. The non-linearity
-with a 0.5 mm displaced magnet, $\pm\ioInl^\circ$ mechanical, is $\pm\ioInle^\circ$ electrical: the firmware's encoder
-calibration table must remove it, as MAB's does.
+with a 0.5 mm displaced magnet, $\pm\ioInl^\circ$ mechanical, is $\pm\ioInle^\circ$ electrical: an encoder
+calibration table must remove it, as MAB's does. \textbf{The firmware does not have this table yet} (23 Dec 2026), so the magnet has to be centred well.
 \item Speed: $\ioRpm$ rpm against the sensor's $\ioRpmmax$ rpm.
 \end{itemize}
 
@@ -734,13 +741,14 @@ R73 = $\ioRsevthreenew\unit{\Omega}$ limits the clamp current to $\ioIinjnew\uni
 encoder now drives SPI3\_MISO through 470 $\Omega$: $\tau = \ioTaumiso\unit{ns}$, counted in the round trip above.
 Panasonic ERJ-2RKF4700X: Active, $\ioSrseventhree$ in stock. Even with R73, an AUX1 device should be a 3.3 V-logic part:
 the MCU drives SCK, MOSI and nCS at 3.3 V, which a 5 V CMOS input ($V_{IH}=3.5\unit{V}$) does not reliably read. MAB
-does not publish the AUX1 logic level; this is a new open item.
+publishes the level of its AUX pins: 5 V tolerant, 3.3 V recommended (MD80 60V page, read 24 Dec 2026). This board's AUX1 is not 5 V tolerant.
 
 \subsection{5 V tolerance of the MCU pins}
 
 PB4 (AUX MISO) and PB6 (GPIO1) are FT\_c: 5 V operating, 5.5 V absolute (MCU Tables 17 and 14). PB3, PB5, PB7, PB9 are FT /
 FT\_f: up to $\min(V_{DD}+3.6, 5.5)\unit{V}$ while powered, only $V_{DD}+4$ (4 V) while unpowered. AUX devices are powered
-from the board's own +5V, so they are off whenever the MCU is. Pass. Positive injection is not possible on these pins
+from the board's own +5V, so they are off whenever the MCU is. The +5V rail can be up to $\ioVfivehi\unit{V}$ (block 06). That is over the 5 V
+operating value of PB4 and PB6 and under their 5.5 V absolute maximum: no damage, but not a clean pass for a 5 V device. \marg\ Positive injection is not possible on these pins
 (MCU Table 15, note 3): the series resistors protect against shorts, not against more than 5.5 V. PB4 and PB6 are also
 UCPD1\_CC2/CC1: their dead-battery pull-downs are on until firmware sets UCPD1\_DBDIS (REVIEW; block 07), so AUX
 GPIO1 reads a pull-down after reset.
@@ -752,7 +760,7 @@ is no current limit. A short at either connector:
 \begin{itemize}
 \item U2 limits its high-side current at $\ioIlimflo$--$\ioIlimfhi\unit{A}$ and restarts when the low-side current falls
 below about $\ioIlimvalley\unit{A}$ (TPS6 p.6, p.9). It does not hiccup: it keeps $\approx\ioIlimvalley$--$\ioIlimfhi\unit{A}$ flowing into the short.
-\item +5V collapses, so +3V3 (TLV75533 from +5V) collapses: the MCU resets, U6 loses VCC and the node drops off CAN.
+\item +5V collapses, so +3V3 (the LDO U3, from +5V) collapses: the MCU resets, U6 loses VCC and the node drops off CAN.
 The DRV8353's ENABLE pull-down (R42) turns the bridge off, so the motor coasts.
 \item $\ioIlimvalley$--$\ioIlimfhi\unit{A}$ through a PicoBlade contact rated about $\ioPicoamp\unit{A}$ (\asm; Molex rates it by wire gauge).
 \end{itemize}
@@ -873,7 +881,8 @@ DigiKey lists NCP18XH103F03RB as Not For New Designs (\ioSthold\ in stock, 11 De
 likewise. Murata's NCU18 series replaces it: \textbf{NCU18XH103F60RB}, 0603, 10 k$\Omega$ $\pm$1 \%, B25/50
 $\ioBfifty\unit{K}$ $\pm$1 \%, B25/85 $\ioBeightyfive\unit{K}$ typ, $-55$ to $+125$ \textdegree C, 100 mW (NCU p.2): the
 same curve, so nothing in this section changes. DigiKey: Active, $\ioSthone$ in stock. The thermal question (TH1 is
-about 17 s from the FET junctions, REVIEW item 3) belongs to block 01.
+a poor view of the FET junctions) belongs to block 01: its local lag to the copper beside it is 0.23 s, and a 2 s peak is over before it
+shows the junction rise.
 
 \section{Layout and review findings}\label{s:review}
 
@@ -957,7 +966,7 @@ C75.2. The capacitors are moved on the board now (C72 $\ioDcsevennow\unit{mm}$, 
 Firmware (for docs/firmware.md):
 \begin{itemize}
 \item FDCAN: TDC on, TDCO = $\ioTdcotq$ mtq at $\ioFker\unit{MHz}$, data sample point $\ioSpdata$ \%, TDCF a few mtq below the SSP.
-\item SPI3 at $\ioFfive\unit{MHz}$, not 10 MHz. Keep the AS5147P's DAEC on; extrapolate the angle over the loop delay.
+\item SPI3 at $\ioFfive\unit{MHz}$, not 10 MHz (done). Keep the AS5147P's DAEC on; extrapolate the angle over the loop delay.
 \item Thermistors sampled at $\le$1 kHz; codes $>$ about 4000 = open sensor, $<$ about 30 = shorted sensor.
 \item CAN\_TERM\_EN (PB12) push-pull high to terminate: it sources $\le\ioIfnmax\unit{mA}$.
 \end{itemize}
@@ -967,7 +976,8 @@ Owner decisions (new open items):
 \item \textbf{CAN fault claim.} The bus pins are rated $\pm\ioVfault\unit{V}$. Either state ``CAN survives a short to the
 bus up to 58 V'' or give up 8 Mbit/s for a higher-rated transceiver. A lost node ground at 60 V leaves only
 $\ioMlog\unit{V}$ margin.
-\item \textbf{AUX1 logic level.} Which logic level MAB's AUX1 encoders use; this board drives 3.3 V.
+\item \textbf{AUX1 logic level.} Answered 24 Dec 2026: MAB's AUX pins are 5 V tolerant and MAB recommends 3.3 V. This board drives 3.3 V and
+takes 3.3 V. Use 3.3 V devices on AUX1.
 \item \textbf{AUX 5 V rating.} MAB publishes $\ioIaux\unit{mA}$; an AksIM-2 needs about $\ioAksimtot\unit{mA}$. The proposed
 limit ($\ge\ioIosmin\unit{mA}$) supports it.
 \item \textbf{U8 temperature.} If O2/O3 put the board above 85 \textdegree C at U8, fit SN65HVD30MDREP ($\ioSrsep$ in
@@ -979,7 +989,7 @@ stock) instead of MAX3490EESA+ and drop the bias pair.
 \begin{itemize}
 \item No simulation or measurement. CAN signal quality on a real chain (cable, number of nodes, stub lengths) is
 judged from per-node capacitance only.
-\item The actuator's magnet: size, grade and gap are \asm\ (the datasheet's reference magnet and a $\ioGap\unit{mm}$ gap). Measure
+\item The actuator's magnet: size and gap are MAB's published figures, the grade is \asm\ (N35H). Measure
 $B_z$ with the AS5147P's AGC/MAG registers on the first build; the AGC reading tells whether the field is in range.
 \item The board temperature at U8, U6, K1 and U7 (open items O2, O3).
 \item ESD protection on the AUX lines: the MCU and AS5147P pins are rated only to component-level HBM (AS5147P

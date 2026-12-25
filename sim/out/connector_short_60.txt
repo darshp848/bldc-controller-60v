@@ -1,0 +1,17 @@
+60 kHz, two-shunt shift, buses 24, 30, 36, 48, 60 V. Calculated, not measured.
+Largest lead ripple, A rms per A of phase amplitude
+  uH     0 or 180 deg   any angle
+  0.30       0.97         2.34
+  0.36       1.01         2.43
+  0.40       1.02         2.44
+  0.50       0.87         2.08
+  0.60       0.57         1.33
+  0.64       0.43         0.99
+  0.70       0.31         0.70
+  0.80       0.21         0.46
+  1.00       0.14         0.27
+  1.20       0.12         0.20
+  1.60       0.10         0.14
+Setting 0.3 uH and more, k0 0.00, kv 2.05, kq 1.325 (needed 0.392): 0 of 311040 cases above the estimate; connector 7.24 A at most; bus peak 63.2 V (60 V, M 1.03, 120 deg; TVS from 66.7 V); bank 0.59 A per part (limit 1.45 A)
+Setting 0.5 uH and more, k0 0.00, kv 0.85, kq 1.425 (needed 1.233): 2 of 246240 cases above the estimate; connector 10.13 A at most; bus peak 64.2 V (60 V, M 1.03, 150 deg; TVS from 66.7 V); bank 0.71 A per part (limit 1.45 A)
+Setting 1.2 uH and more, k0 0.11, kv 0.00, kq 0.330 (needed 0.088): 4 of 19440 cases above the estimate; connector 10.02 A at most; bus peak 64.7 V (60 V, M 1.03, 90 deg; TVS from 66.7 V); bank 0.77 A per part (limit 1.45 A)

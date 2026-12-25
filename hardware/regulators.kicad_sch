@@ -4334,7 +4334,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100n 50V"
+		(property "Value" "2.2n 50V"
 			(at 162.56 85.725 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4378,7 +4378,7 @@
 				)
 			)
 		)
-		(property "MPN" "Murata GRM155R71H104KE14J"
+		(property "MPN" "Murata GRM155R71H222KA01D"
 			(at 160.02 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -4389,7 +4389,7 @@
 				)
 			)
 		)
-		(property "Note" "Cac; ~15 V DC across it. 50 V part: the 25 V GRM155R71E104KE14J had no DigiKey stock (12 Dec 2026)"
+		(property "Note" "Cac; ~15 V DC across it. 2.2 nF, not TI's 100 nF: with R6 = 576k, 100 nF slows the rail's start to about 0.2 s and pulls FB below -0.3 V when the rail falls (block 05, Ripple injection)"
 			(at 160.02 83.82 0)
 			(hide yes)
 			(show_name no)

@@ -7,7 +7,8 @@ import json
 import os
 
 PRO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hardware", "better-md80.kicad_pro")
-HV = ["VBUS", "VDRAIN", "PH*", "SW12", "BST12", "GH*", "CPH", "CPL", "VCP", "SNUB*"]
+# RON12: R5 ties it to VBUS, and TI does not say where U1's RON pin sits while it is off (22 Dec 2026)
+HV = ["VBUS", "VDRAIN", "PH*", "SW12", "BST12", "GH*", "CPH", "CPL", "VCP", "SNUB*", "RON12"]
 
 d = json.load(open(PRO))
 rules = d.setdefault("board", {}).setdefault("design_settings", {}).setdefault("rules", {})
