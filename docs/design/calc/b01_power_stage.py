@@ -153,7 +153,10 @@ VSD_25C_MAX = [(10, 0.894), (30, 0.959), (40, 0.981), (50, 1.000), (60, 1.017), 
 VSD_175C_TYP = [(10, 0.489), (30, 0.547), (60, 0.594), (80, 0.618), (113, 0.653), (200, 0.729)]
 
 # ---- gate driver and firmware (block 02 owns these; values from docs/firmware.md lines 53, 69-76)
-IDRV_P, IDRV_N = 0.150, 0.300          # A, IDRIVEP / IDRIVEN
+IDRV_P, IDRV_N = 0.100, 0.100          # A, IDRIVEP / IDRIVEN (D37, 24 Dec 2026; was 150 / 300 mA)
+IDRV_P_OLD, IDRV_N_OLD = 0.150, 0.300  # A, until D37, for comparison only
+IG_TOL = 0.30                          # ASSUMED: SLVSFV1B gives IDRIVE as a typical value only, no minimum or maximum
+IG_K = 1.0                             # factor on both gate currents: 1 nominal, 1 - IG_TOL in the slow-gate corner
 T_DEAD_DRV, T_DEAD_MCU = 100e-9, 150e-9
 VGS_CASES = (10.0, 8.0, 7.5)           # block 02 decides which the driver guarantees
 
@@ -378,6 +381,7 @@ def qgd_v(v, c="typ"):
 
 def energies(v, i, c="typ", ip=IDRV_P, inn=IDRV_N):
     """Turn-on and turn-off energy of the hard-switched FET (J). Returns dict of parts."""
+    ip, inn = ip * IG_K, inn * IG_K
     k = CORNERS[c]
     e_ir = v * k["ciss"] / ip * int_idv(i)
     e_vf = i * k["kq"] * jv(v) / ip
@@ -406,14 +410,21 @@ for i, nm in ((20, "Twenty"), (28.3, "TwentyEight"), (80, "Eighty"), (113.1, "Hu
     put("IntId" + nm, int_idv(i), "%.1f", "A V")
 put("VplTwentyFiveCheck", vpl(25), "%.2f", "vs Vplateau 4.4 V")
 put("TvfSixty", qgd_v(60) / IDRV_P * 1e9, "%.0f", "ns, Miller time at turn-on")
+put("DidtRatio", IDRV_P / IDRV_P_OLD, "%.2f", "new over old turn-on gate current: scales the model di/dt")
 put("TvrSixty", qgd_v(60) / IDRV_N * 1e9, "%.0f")
 # current-rise time and di/dt, 10-90 %, against the STUDY double-pulse di/dt
 for i, nm, case in ((80, "Eighty", "60V_80A_I150"), (20, "Twenty", "60V_20A_I150")):
-    dt = CORNERS["typ"]["ciss"] * (vpl(0.9 * i) - vpl(0.1 * i)) / IDRV_P
-    put("Didt" + nm, 0.8 * i / dt / 1e9, "%.2f", "A/ns, model")
+    dt = CORNERS["typ"]["ciss"] * (vpl(0.9 * i) - vpl(0.1 * i)) / IDRV_P_OLD   # the STUDY runs are at 150 mA
+    put("Didt" + nm, 0.8 * i / dt / 1e9, "%.2f", "A/ns, model at 150 mA")
+    put("DidtNew" + nm, 0.8 * i / dt / 1e9 * IDRV_P / IDRV_P_OLD, "%.2f", "A/ns, model at IDRV_P")
     put("DidtStudyMin" + nm, min(dp[(ph, e, case)][2] for ph in "ABC" for e in ("best", "high")), "%.2f")
     put("DidtStudyMax" + nm, max(dp[(ph, e, case)][2] for ph in "ABC" for e in ("best", "high")), "%.2f")
-T_DD = T_DEAD_MCU + T_DEAD_DRV + QGTH[0] / IDRV_P
+def t_dd(ip=IDRV_P):
+    """Diode conduction per edge (ASSUMED composition): MCU and driver dead time and the charge to the threshold."""
+    return T_DEAD_MCU + T_DEAD_DRV + QGTH[0] / (ip * IG_K)
+
+
+T_DD = t_dd()
 put("Tdd", T_DD * 1e9, "%.0f", "ns diode conduction per edge")
 put("TgthOn", QGTH[0] / IDRV_P * 1e9, "%.0f")
 put("QrrScaleEighty", 80 / IF_QRR, "%.1f")
@@ -473,11 +484,11 @@ def rds_c(vgs, i, tj):
 
 def sw_run(irms, v, c, ip=IDRV_P, inn=IDRV_N, f=F_PWM):
     """Cycle-average switching and dead-time loss of one FET (independent of Tj in this model)."""
-    k = (round(irms, 3), v, c, ip, inn, f)
+    k = (round(irms, 3), v, c, ip, inn, f, IG_K)
     if k not in _SWC:
         ia = math.sqrt(2) * irms * np.sin(TH)
         esum = np.mean([energies(v, x, c, ip, inn)["tot"] for x in ia])
-        _SWC[k] = (0.5 * f * esum, 0.5 * f * 2 * T_DD * np.mean([vsd(x) * x for x in ia]))
+        _SWC[k] = (0.5 * f * esum, 0.5 * f * 2 * t_dd(ip) * np.mean([vsd(x) * x for x in ia]))
     return _SWC[k]
 
 
@@ -494,7 +505,7 @@ _EC = {}
 
 
 def e_tot(v, i, c):
-    k = (v, round(i, 3), c)
+    k = (v, round(i, 3), c, IG_K)
     if k not in _EC:
         _EC[k] = energies(v, i, c)["tot"]
     return _EC[k]
@@ -505,7 +516,7 @@ def p_lr(i, v, tj, d, role, vgs=10.0, c="typ"):
     r = rds_c(vgs, i, tj)
     if role == "act":
         return d * i ** 2 * r, F_PWM * e_tot(v, i, c), 0.0
-    return (1 - d) * i ** 2 * r, 0.0, F_PWM * 2 * T_DD * vsd(i) * i
+    return (1 - d) * i ** 2 * r, 0.0, F_PWM * 2 * t_dd() * vsd(i) * i
 
 
 # Gate drive: everything the DRV8353 draws from VM and VDRAIN, which covers the driver itself and the gate resistors.
@@ -616,6 +627,20 @@ put("PregSixty", p_reg(60.0), "%.2f", "W, at 60 V")
 put("PoneFortyEightCond", r["fets"]["hot"][0], "%.2f"); put("PoneFortyEightSw", r["fets"]["hot"][1], "%.2f")
 put("PoneFortyEightDead", r["fets"]["hot"][2], "%.2f")
 put("PoneFortyEightSwShare", 100 * r["fets"]["hot"][1] / r["hot"], "%.0f")
+# D37: the same P1 row with the gate currents used until 24 Dec 2026, and with both gate currents IG_TOL low
+put("IgP", IDRV_P * 1e3, "%.0f", "mA"); put("IgN", IDRV_N * 1e3, "%.0f", "mA"); put("IgTol", IG_TOL * 100, "%.0f", "% ASSUMED")
+for v, vn in ((V_NOM, "FortyEight"), (V_MAX, "Sixty")):
+    _c = p_run_fet(I_CONT, v, TJ_LIM)[0]
+    _s, _d = sw_run(I_CONT, v, "typ")
+    put("SwNew" + vn, _s, "%.2f", "W switching per FET, 20 A rms"); put("DeadNew" + vn, _d, "%.2f")
+    _so, _do = sw_run(I_CONT, v, "typ", IDRV_P_OLD, IDRV_N_OLD)
+    put("SwOld" + vn, _so, "%.2f", "W, 150/300 mA"); put("DeadOld" + vn, _do, "%.2f"); put("HotOld" + vn, _c + _so + _do, "%.2f")
+    IG_K = 1 - IG_TOL
+    _sl, _dl = sw_run(I_CONT, v, "typ")
+    IG_K = 1.0
+    put("SwLow" + vn, _sl, "%.2f", "W, 70/70 mA"); put("HotLow" + vn, _c + _sl + _dl, "%.2f")
+    put("HotNew" + vn, _c + _s + _d, "%.2f")
+    put("BoardOld" + vn, 6 * (_c + _so + _do) + sum(nonfet_run(I_CONT, v)), "%.1f", "W board, 150/300 mA")
 r = LOSS[("A", "PthreeANine", V_MAX)]
 put("PthreeANineSixtyCond", r["fets"]["hot"][0], "%.1f"); put("PthreeANineSixtySw", r["fets"]["hot"][1], "%.1f")
 put("PthreeANineSixtySyn", sum(r["fets"]["syn"]), "%.1f")
@@ -904,25 +929,105 @@ for key, nm in (("PthreeAHalf", "AHalf"), ("PthreeANine", "ANine"), ("PthreeRHal
             put("TjEnd" + nm + sn + tn, TR[(key, V_MAX, sheet, T0)][1], "%.0f")
 
 # largest locked-rotor DC current held 2 s with Tj <= 150 C from 40 C
+# D37: the limit is the lower of two rules: (a) nominal gate current, Tj <= TJ_LIM; (b) gate current IG_TOL low,
+# Tj <= TJ_ABS. Until D37 only (a) was asked for; the old 45.0 / 42.4 A met (b) by chance (175 / 176 C).
 print("  2 s current limits:")
+
+
+def tj_2s(i, v, d, T0, sheet="vias", ig=1.0, c="typ", vgs=10.0):
+    global IG_K
+    IG_K = ig
+    try:
+        _t, Tj, _x = transient(lr_powers(i, v, d, vgs, c), sheet, T0, t_end=2.0, dt=8e-3)
+    finally:
+        IG_K = 1.0
+    return float(Tj.max())
+
+
+def lim_2s(v, d, T0, sheet="vias", rule="both"):
+    def ok(i):
+        return (rule == "low" or tj_2s(i, v, d, T0, sheet) <= TJ_LIM) and (
+            rule == "nom" or tj_2s(i, v, d, T0, sheet, 1 - IG_TOL) <= TJ_ABS)
+    lo_, hi_ = 5.0, 120.0
+    for _ in range(14):
+        mid = (lo_ + hi_) / 2
+        lo_, hi_ = (mid, hi_) if ok(mid) else (lo_, mid)
+    return lo_
+
+
 ILIM = {}
 for sheet in ("built", "vias"):
     for d in D_LR:
         for v in (V_NOM, V_MAX):
-            lo_, hi_ = 5.0, 120.0
-            for _ in range(14):
-                mid = (lo_ + hi_) / 2
-                t, Tj, _x = transient(lr_powers(mid, v, d), sheet, T_AMB, t_end=2.0, dt=8e-3)
-                if Tj.max() <= TJ_LIM:
-                    lo_ = mid
-                else:
-                    hi_ = mid
-            ILIM[(sheet, d, v)] = lo_
-            print("    %s d %.1f %2.0f V: %.1f A" % (sheet, d, v, lo_))
+            ILIM[(sheet, d, v)] = lim_2s(v, d, T_AMB, sheet)
+            print("    %s d %.1f %2.0f V: %.1f A" % (sheet, d, v, ILIM[(sheet, d, v)]))
+for d, dn in ((0.5, "Half"), (0.9, "Nine")):
+    for v, vn in ((V_NOM, "FortyEight"), (V_MAX, "Sixty")):
+        put("IlimNom" + dn + vn, lim_2s(v, d, T_AMB, rule="nom"), "%.1f", "A, rule (a) alone, vias")
+        put("IlimLow" + dn + vn, lim_2s(v, d, T_AMB, rule="low"), "%.1f", "A, rule (b) alone, vias")
 for sheet, sn in (("built", "Built"), ("vias", "Vias")):
     for d, dn in ((0.5, "Half"), (0.9, "Nine")):
         for v, vn in ((V_NOM, "FortyEight"), (V_MAX, "Sixty")):
-            put("Ilim" + sn + dn + vn, ILIM[(sheet, d, v)], "%.0f")
+            put("Ilim" + sn + dn + vn, math.floor(ILIM[(sheet, d, v)]), "%.0f", "A, rounded down")
+# The same limit from a warmer board, and the firmware's scale on TH1 (CALC). Specification: hottest junction <= TJ_LIM
+# at 2 s from any board temperature T0 from T_AMB to 95 C, 5 K under the TH1 shutdown (T_OFF). Scale s(T0) = 1 - k (T0 - T_AMB); the
+# smallest k that keeps s at or under I_lim(T0) / I_lim(T_AMB) is k(T0) = (1 - ratio) / (T0 - T_AMB). PK_SLOPE is the
+# largest k(T0) over both buses, rounded up. The base currents are the firmware's 45.0 / 42.4 A. The T_OFF row is a check.
+print("  2 s limit against the board temperature at the start (vias, d 0.9):")
+# D37: both rules of the 40 C limit hold at every T0 as well. PK_BASE is the 40 C limit at d 0.9 rounded down to 0.1 A; the slope is
+# taken against PK_BASE, the number the firmware multiplies.
+PK_SLOPE = 0.0075
+PK_BASE = {v: math.floor(ILIM[("vias", 0.9, v)] * 10) / 10 for v in (V_NOM, V_MAX)}
+PK_BASE_OLD = {V_NOM: 45.0, V_MAX: 42.4}
+for v, vn in ((V_NOM, "FortyEight"), (V_MAX, "Sixty")):
+    put("PkBase" + vn, PK_BASE[v], "%.1f", "A, the firmware's 2 s limit at 40 C")
+    put("PkBaseLow" + vn, tj_2s(PK_BASE[v], v, 0.9, T_AMB, ig=1 - IG_TOL), "%.0f", "C, both gate currents IG_TOL low")
+    put("PkBaseMax" + vn, tj_2s(PK_BASE[v], v, 0.9, T_AMB, c="max"), "%.0f", "C, every charge at its maximum")
+    put("PkBaseWorst" + vn, tj_2s(PK_BASE[v], v, 0.9, T_AMB, ig=1 - IG_TOL, c="max", vgs=9.0), "%.0f", "C, both, and 9 V gate")
+    put("PkOldNow" + vn, tj_2s(PK_BASE_OLD[v], v, 0.9, T_AMB), "%.0f", "C, the old limit with the new gate currents")
+    put("PkOldNowLow" + vn, tj_2s(PK_BASE_OLD[v], v, 0.9, T_AMB, ig=1 - IG_TOL), "%.0f")
+
+
+def tj_end(i, v, T0):
+    return tj_2s(i, v, 0.9, T0)
+
+
+kneed, srows = [], []
+for T0, tn in ((T_AMB, "Forty"), (60.0, "Sixty"), (80.0, "Eighty"), (95.0, "NinetyFive"), (T_OFF, "Hundred")):
+    s_ = min(1.0, max(0.0, 1 - PK_SLOPE * (T0 - T_AMB)))
+    lim_, end_, raw_ = {}, {}, {}
+    for v, vn in ((V_NOM, "FortyEight"), (V_MAX, "Sixty")):
+        lo_ = lim_2s(v, 0.9, T0)
+        lim_[v] = lo_
+        put("Pk" + tn + "Low" + vn, tj_2s(s_ * PK_BASE[v], v, 0.9, T0, ig=1 - IG_TOL), "%.0f", "C with the scale, gate current low")
+        end_[v], raw_[v] = tj_end(s_ * PK_BASE[v], v, T0), tj_end(PK_BASE[v], v, T0)
+        put("Pk" + tn + "Lim" + vn, lo_, "%.1f", "A held 2 s from %.0f C" % T0)
+        put("Pk" + tn + "Set" + vn, s_ * PK_BASE[v], "%.1f", "A with the scale")
+        put("Pk" + tn + "Tj" + vn, end_[v], "%.0f", "C after 2 s with the scale")
+        put("Pk" + tn + "Raw" + vn, raw_[v], "%.0f", "C after 2 s without the scale")
+        if T0 > T_AMB:
+            kneed.append((1 - lo_ / PK_BASE[v]) / (T0 - T_AMB))
+            put("Pk" + tn + "K" + vn, kneed[-1], "%.4f", "1/K, smallest slope for this start")
+    put("Pk" + tn + "S", s_, "%.3f", "scale")
+    srows.append("%.0f & %.1f / %.1f & %s & %.3f & %.1f / %.1f & %.0f / %.0f & %.0f / %.0f \\\\" % (
+        T0, lim_[V_NOM], lim_[V_MAX], "--" if T0 == T_AMB else "%.4f / %.4f" % tuple(kneed[-2:]), s_,
+        s_ * PK_BASE[V_NOM], s_ * PK_BASE[V_MAX], end_[V_NOM], end_[V_MAX], raw_[V_NOM], raw_[V_MAX]))
+put_raw("TabPkScale", "\n".join(srows))
+# hand check of one row: 48 V, 80 C, kernels at 2 s times the end-of-pulse losses (both return legs taken at 10 mm)
+ih_ = (1 - PK_SLOPE * 40) * PK_BASE[V_NOM]
+th_ = float(MAC["psPkEightyTjFortyEight"])
+pa_, ps_ = sum(p_lr(ih_, V_NOM, th_, 0.9, "act")), sum(p_lr(ih_, V_NOM, th_, 0.9, "syn"))
+pn_ = 2 * (sum(p_lr(ih_ / 2, V_NOM, 100.0, 0.9, "act")) + sum(p_lr(ih_ / 2, V_NOM, 100.0, 0.9, "syn")))
+put("PkHandPa", pa_, "%.1f", "W hard-switched FET"); put("PkHandPs", ps_, "%.1f", "W its leg partner")
+put("PkHandPn", pn_, "%.1f", "W four FETs of the return legs")
+put("PkHandTj", 80 + pa_ * (float(MAC["psFdSelfVias"]) + RTHJC) + ps_ * float(MAC["psFdLegVias"])
+    + pn_ * float(MAC["psFdNextVias"]), "%.0f", "C, hand sum")
+put("RthJC", RTHJC, "%.2f", "K/W")
+K95 = max(kneed[:-2])                    # the last two are the T_OFF row
+put("PkSlopeMax", K95, "%.5f", "1/K, largest slope needed up to 95 C")
+put("PkSlope", PK_SLOPE, "%.4f", "1/K, slope used")
+put("PkTzero", T_AMB + 1 / PK_SLOPE, "%.0f", "C where the scale would reach 0")
+assert K95 <= PK_SLOPE, "peak scale slope too small"
 # what the board side would have to be: Zth(case to board) at 2 s for the hottest FET at P3, 80 A
 for d, dn in ((0.5, "Half"), (0.9, "Nine")):
     ph_ = sum(p_lr(80.0, V_MAX, TJ_LIM, d, "act"))
@@ -1190,7 +1295,7 @@ ax.set_ylabel("phase current, sinusoidal [A rms]")
 ax.set_xlim(2, 1500)
 ax.grid(alpha=0.3, which="both")
 ax.legend(fontsize=7.5)
-ax.set_title("48 V, 50 kHz, IDRIVE 150/300 mA, VGS 10 V, typical switching charges", fontsize=9)
+ax.set_title("48 V, 50 kHz, IDRIVE 100/100 mA, VGS 10 V, typical switching charges", fontsize=9)
 plt.tight_layout()
 plt.savefig(os.path.join(FIG, "01_derating.png"), dpi=150)
 plt.close()
@@ -1239,8 +1344,8 @@ for dT, dn in ((10, "Ten"), (20, "Twenty"), (30, "Thirty")):
 # neck widths: the second check's runs and this note's re-measurements (below); every layer is 70 um now (O5)
 NECKS = [("VBUS, J1 to Q1/Q3/Q5", 3.0, T_CU["F.Cu"]), ("PHA, Q1 to J10", 4.0, T_CU["F.Cu"]),
          ("PHB, Q3 to J11 (re-measured)", 3.2, T_CU["F.Cu"]), ("PHC, Q5 to J12", 3.0, T_CU["F.Cu"]),
-         ("LSA, Q2 to RS1 (re-measured)", 2.0, T_CU["In2.Cu"]), ("LSC, Q6 to RS3", 3.0, T_CU["In2.Cu"]),
-         ("GND, Q4 to bulk capacitors", 2.0, T_CU["In1.Cu"])]
+         ("LSA, Q2 to RS1 (20 Dec board)", 2.8, T_CU["In2.Cu"]), ("LSC, Q6 to RS3 (20 Dec board)", 3.2, T_CU["In2.Cu"]),
+         ("GND, Q4 to bulk capacitors (20 Dec board)", 1.5, T_CU["In1.Cu"])]
 rho_hot = RHO_CU20 * (1 + ALPHA_CU * (100 - 20))
 put("RhoHot", rho_hot * 1e8, "%.2f")
 rows = []
@@ -1257,14 +1362,29 @@ for lab, w, t_c in NECKS:
 put_raw("TabNeck", "\n".join(rows))
 put("NeckEq", (3.2e-3) ** 2 / (math.pi ** 2 * K_CU / RHO_C_CU) * 1e3, "%.0f", "ms, neck thermal time constant")
 
-# Known layout limitation: phase A low-side copper (Q2 -> RS1) is worse than phase C's (Q6 -> RS3).
-# STUDY: DC copper solve of the board at c8ca438 (review check of 13 Dec 2026, finding P3): every layer on a 0.025 mm
-# grid, sheet resistance rho20 / 70 um, via barrels 20 um wall, saved zone fills; source = FET pins 1-3, sink = shunt
-# pad 1, 20 C. The two values bracket how the current enters the pins (all pins at one potential / injected evenly).
-# Geometry behind it (same check): source pad to shunt pad 5.92 mm on A, 4.75 mm on C; A has 6 transfer vias, C 4.
-R_LS_A = (0.299e-3, 0.328e-3)           # ohm, Q2 pins 1-3 -> RS1 pad 1
-R_LS_C = (0.182e-3, 0.218e-3)           # ohm, Q6 pins 1-3 -> RS3 pad 1
-LS_DIST_A, LS_DIST_C = 5.92, 4.75       # mm, source pad to shunt pad (same check)
+# Low-side source copper, phase A (Q2 -> RS1) against phase C (Q6 -> RS3), after the 20 Dec 2026 rebuild (change list
+# section 14, D15).
+# STUDY: DC copper solve of the board of 22 Dec 2026, before D36, file sha256 51050e2f: every layer on a 0.025 mm grid, sheet
+# resistance rho20 / 70 um, via barrels 20 um wall (ASSUMED) joined to each layer at the drill wall, refilled zones;
+# source = FET pins 1-3, sink = shunt pad 1, 20 C. The two values bracket how the current enters the pins (all pins at
+# one potential / injected evenly).
+# The board of 20 Dec 2026 (c99b64d0) gave 0.2608-0.2874 (A) and 0.1628-0.2026 (C) mOhm with the same solver. The FET
+# footprint of 22 Dec 2026 (D27) is why it moved: a larger source land, 0.15 mm further from the shunt.
+# Until 20 Dec 2026 this held 0.299-0.328 (A) and 0.182-0.218 (C) mOhm for the board at c8ca438, from a solve that
+# joined each barrel over the whole via pad. With the barrel joined at the drill, that board gives 0.358-0.388 (A) and
+# 0.203-0.242 (C) mOhm, so compare the new values with those.
+# Geometry (BOARD, pin 2 centre to shunt pad 1 centre): 5.97 mm on A, 4.82 mm on C; A has 7 transfer vias, C 4.
+R_LS_A = (0.2642e-3, 0.3005e-3)         # ohm, Q2 pins 1-3 -> RS1 pad 1
+R_LS_C = (0.1642e-3, 0.2129e-3)         # ohm, Q6 pins 1-3 -> RS3 pad 1
+R_LS_A_TW = (0.2608e-3, 0.2874e-3)      # ohm, the board of 20 Dec 2026, same solver and contact
+R_LS_C_TW = (0.1628e-3, 0.2026e-3)
+put("RlsATwLo", R_LS_A_TW[0] * 1e3, "%.3f"); put("RlsATwHi", R_LS_A_TW[1] * 1e3, "%.3f")
+put("RlsCTwLo", R_LS_C_TW[0] * 1e3, "%.3f"); put("RlsCTwHi", R_LS_C_TW[1] * 1e3, "%.3f")
+R_LS_A_OLD = (0.3581e-3, 0.3879e-3)     # ohm, the board before the rebuild, same solver and contact
+R_LS_C_OLD = (0.2033e-3, 0.2418e-3)
+put("RlsAOldLo", R_LS_A_OLD[0] * 1e3, "%.3f"); put("RlsAOldHi", R_LS_A_OLD[1] * 1e3, "%.3f")
+put("RlsCOldLo", R_LS_C_OLD[0] * 1e3, "%.3f"); put("RlsCOldHi", R_LS_C_OLD[1] * 1e3, "%.3f")
+LS_DIST_A, LS_DIST_C = 5.97, 4.82       # mm, source pin 2 to shunt pad 1, centres (BOARD, final board)
 K_CU100 = 1 + ALPHA_CU * (100 - 20)     # copper at 100 C
 put("LsDistA", LS_DIST_A, "%.2f"); put("LsDistC", LS_DIST_C, "%.2f")
 put("RlsALo", R_LS_A[0] * 1e3, "%.3f"); put("RlsAHi", R_LS_A[1] * 1e3, "%.3f")
@@ -1363,6 +1483,135 @@ put("FdCells", len(np.concatenate([np.linspace(0, R0, 7), R0 + np.geomspace(0.1e
 put("FdRout", R_OUT_FD * 1e3, "%.0f")
 put("ThDistCLo", min(th1_d[4:]) * 1e3, "%.0f"); put("ThDistCHi", max(th1_d[4:]) * 1e3, "%.0f")
 put("StageDepth", (T_CU["F.Cu"] + T_DIEL[0]) * 1e3, "%.2f")
+
+# TH1 against the FETs in steady state, and holding still against rotating. Redone 24 Dec 2026 (D37) with this script's own
+# losses (p_lr's terms at d 0.5 and 150 C) on the influence matrices of the board's heat solve.
+# STUDY calc/heat_matrix.json: 1 W in each FET in turn, all copper layers and vias of the board (file sha256 65b37ddf, before D22 and D27; the
+# drain tabs are the same), 0.4 / 0.3 / 0.2 mm grids, still air 12 W/m2K, FR4 0.30 W/mK, via wall 20 um (ASSUMED). Key "grid / sink": sink in K/W spread
+# over B.Cu under the bridge, or none. Rows Q1-Q6 tab, TH1, board mean. T = T_AMB + Z P + board mean x other losses; junction + RTHJC P.
+print("\n== heat solve: TH1, holding still")
+with open(os.path.join(HERE, "heat_matrix.json"), encoding="utf-8") as _f:
+    HM = json.load(_f)
+HS_SINKS, HS_GRIDS = ("3.75", "3.0", "2.5", "2.0", "1.5", "1.0"), ("0.4", "0.3", "0.2")
+HI = np.arange(0.0, 60.01, 0.5)                                      # A, table of leg losses
+HT = np.linspace(0, 2 * np.pi, 181)[:-1]
+HPH = np.stack([np.cos(HT), np.cos(HT - 2 * np.pi / 3), np.cos(HT + 2 * np.pi / 3)])
+HA = np.arange(0.5, 60, 0.1)
+
+
+def hs_table(v, ip, inn, ig):
+    """Loss of the hard-switched FET of a leg and of its partner against the leg current (W), 150 C, d 0.5."""
+    global IG_K
+    IG_K = ig
+    cnd = np.array([0.5 * x ** 2 * rds_c(10.0, x, TJ_LIM) for x in HI])
+    hard = cnd + F_PWM * np.array([energies(v, x, "typ", ip, inn)["tot"] for x in HI])
+    soft = cnd + F_PWM * 2 * t_dd(ip) * np.array([vsd(x) * x for x in HI])
+    IG_K = 1.0
+    return hard, soft
+
+
+def hs_power(i, tab):
+    h, q = np.interp(np.abs(i), HI, tab[0]), np.interp(np.abs(i), HI, tab[1])
+    p = np.zeros((6,) + i.shape[1:])
+    p[0::2], p[1::2] = np.where(i >= 0, h, q), np.where(i >= 0, q, h)
+    return p
+
+
+def hs_temps(Z, p, v):
+    T = T_AMB + Z @ p + Z[7].mean() * sum(nonfet_run(I_CONT, v))
+    return (T[:6] + RTHJC * p).max(0), T[:6].max(0), T[6]
+
+
+def hs_case(v, sink, ip, inn, ig=1.0):
+    """Worst of the grids. Currents are amplitudes; holding = hottest over all rotor angles."""
+    tab, out = hs_table(v, ip, inn, ig), []
+    for gr in HS_GRIDS:
+        Z = np.array(HM[gr + "/" + sink])
+        rot = lambda a: hs_temps(Z, hs_power(a * HPH, tab).mean(1), v)
+        held = lambda a: hs_temps(Z, hs_power(a * HPH, tab), v)
+        r = np.array([rot(a) for a in HA])
+        h = np.array([held(a)[0].max() for a in HA])
+        at = lambda y, lim: float(np.interp(lim, y, HA))
+        x, w = rot(math.sqrt(2) * I_CONT), held(math.sqrt(2) * I_CONT)
+        k = int(w[0].argmax())
+        out.append(dict(tj=x[0], tab=x[1], th=x[2], htj=w[0][k], hth=w[2][k], i150=at(r[:, 0], TJ_LIM), i175=at(r[:, 0], TJ_ABS), ith=at(r[:, 2], T_OFF),
+                        h150=at(h, TJ_LIM), h175=at(h, TJ_ABS), ratio=min(at(h, L) / at(r[:, 0], L) for L in (125.0, TJ_LIM)),
+                        gheld=max(((q[1] - q[2]).max() / a) for a in (5, 10, 15, 20) for q in (held(a),)),
+                        gturn=max((q[1] - q[2]) / (0.95 * a) for a in (8, 17, 28.3) for q in (rot(a),))))
+    lo = ("i150", "i175", "ith", "h150", "h175", "ratio")
+    return {k: (min if k in lo else max)(o[k] for o in out) for k in out[0]}
+
+
+HS = {}
+for tag, ip, inn, ig in (("old", IDRV_P_OLD, IDRV_N_OLD, 1.0), ("new", IDRV_P, IDRV_N, 1.0), ("low", IDRV_P, IDRV_N, 1 - IG_TOL)):
+    for v in (V_NOM, V_MAX):
+        for sk in HS_SINKS:
+            HS[(tag, v, sk)] = c_ = hs_case(v, sk, ip, inn, ig)
+            print("  %s %2.0f V sink %-4s K/W: 20 A rms Tj %.0f TH1 %.0f | A rms at Tj 150 %.1f, at TH1 100 %.1f | hold/turn %.3f | "
+                  "gap/I held %.2f, turning %.2f | held 28.3 A Tj %.0f" % (tag, v, sk, c_["tj"], c_["th"], c_["i150"] / math.sqrt(2),
+                                                                      c_["ith"] / math.sqrt(2), c_["ratio"], c_["gheld"], c_["gturn"], c_["htj"]))
+# largest solved sink with which 20 A rms turning meets, at 48 and 60 V: Tj <= 150 C, Tj <= 175 C with the gate current low, TH1 < 100 C
+SINK_OK = next(sk for sk in HS_SINKS if all(HS[("new", v, sk)]["tj"] <= TJ_LIM and HS[("new", v, sk)]["th"] < T_OFF
+                                            and HS[("low", v, sk)]["tj"] <= TJ_ABS for v in (V_NOM, V_MAX)))
+put("SinkOk", float(SINK_OK), "%.1f", "K/W, largest solved sink that carries 20 A rms")
+HX = [HS[("new", v, SINK_OK)] for v in (V_NOM, V_MAX)]
+put("ThLowSink", max(h["tab"] - h["th"] for h in HX), "%.0f", "K, hottest tab above TH1, turning at 20 A rms, that sink")
+put("ThSinkLo", min(h["th"] for h in HX), "%.0f", "C, TH1 turning at 20 A rms"); put("ThSinkHi", max(h["th"] for h in HX), "%.0f")
+put("TjSinkLo", min(h["tj"] for h in HX), "%.0f", "C, junction turning at 20 A rms"); put("TjSinkHi", max(h["tj"] for h in HX), "%.0f")
+put("TjSinkLow", max(HS[("low", v, SINK_OK)]["tj"] for v in (V_NOM, V_MAX)), "%.0f", "C, gate current low")
+put("HoldTjLo", min(h["htj"] for h in HX), "%.0f", "C, junction, holding 28.3 A"); put("HoldTjHi", max(h["htj"] for h in HX), "%.0f")
+put("HoldThLo", min(h["hth"] for h in HX), "%.0f", "C, TH1 at the same time"); put("HoldThHi", max(h["hth"] for h in HX), "%.0f")
+put("HoldIlow", min(h["h150"] for h in HX), "%.1f", "A, lowest holding current that reaches 150 C")
+for v, vn in ((V_NOM, "FortyEight"), (V_MAX, "Sixty")):       # the sink the record used until D37, old against new
+    for tag, tn in (("old", "Old"), ("new", "New"), ("low", "Low")):
+        h = HS[(tag, v, "3.75")]
+        put("Hs" + tn + "Tj" + vn, h["tj"], "%.0f", "C, 20 A rms, 3.75 K/W"); put("Hs" + tn + "Th" + vn, h["th"], "%.0f")
+        put("Hs" + tn + "Icont" + vn, min(h["i150"], h["ith"]) / math.sqrt(2), "%.1f", "A rms turning, Tj 150 and TH1 100, 3.75 K/W")
+    put("HsThree" + vn, HS[("new", v, "3.0")]["tj"], "%.0f", "C, 20 A rms, 3.0 K/W: against the two-node model")
+    put("HsThreeOld" + vn, HS[("old", v, "3.0")]["tj"], "%.0f")
+    put("NodeThree" + vn, steady(20.0, v, 3.0, T_AMB)[2], "%.0f", "C, two-node model, 3.0 K/W")
+# largest continuous setting (amplitude) by sink: turning Tj 150, Tj 175 with the gate current low, TH1 100
+put_raw("TabSink", "\n".join("%s & %s \\\\" % (sk, " & ".join("%.1f & %.1f & %.0f" % (
+    min(HS[("new", v, sk)]["i150"], HS[("low", v, sk)]["i175"], HS[("new", v, sk)]["ith"]) / math.sqrt(2),
+    min(HS[("new", v, sk)]["i150"], HS[("low", v, sk)]["i175"], HS[("new", v, sk)]["ith"]), HS[("new", v, sk)]["tj"])
+    for v in (V_NOM, V_MAX))) for sk in HS_SINKS))
+_new = [HS[("new", v, sk)]["ratio"] for v in (V_NOM, V_MAX) for sk in HS_SINKS]
+_low = [HS[("low", v, sk)]["ratio"] for v in (V_NOM, V_MAX) for sk in HS_SINKS]
+_old = [HS[("old", v, sk)]["ratio"] for v in (V_NOM, V_MAX) for sk in HS_SINKS]
+put("HoldRatLo", min(_new), "%.3f", "holding / turning current for the same junction, all sinks"); put("HoldRatHi", max(_new), "%.3f")
+put("HoldRatLowIg", min(_low), "%.3f", "the same, gate current low"); put("HoldRatOld", min(_old), "%.3f", "the same, 150/300 mA")
+K_HOLD = math.floor(min(_new + _low) * 20) / 20    # rule: the smallest solved ratio, gate current low included, rounded down to 0.05
+put("Khold", K_HOLD, "%.2f"); put("IholdMax", K_HOLD * math.sqrt(2) * I_CONT, "%.1f", "A, at the 20 A rms setting")
+put("HoldAtMaxTj", max(float(np.interp(K_HOLD * math.sqrt(2) * I_CONT, HA, [
+    hs_temps(np.array(HM[g_ + "/" + SINK_OK]), hs_power(a * HPH, tb), V_MAX)[0].max() for a in HA])) for tb in (hs_table(V_MAX, IDRV_P, IDRV_N, 1.0),)
+    for g_ in HS_GRIDS), "%.0f", "C, junction at that current, 60 V")
+# firmware constants of the leg heat estimate: h = K_ABS LP|i| + K_DC |LP i|, turning 0.95 I, holding I / K_HOLD
+LEG_ABS, LEG_DC = 0.95 * math.pi / 2, 1 / K_HOLD - 0.95 * math.pi / 2
+put("LegAbs", LEG_ABS, "%.7f"); put("LegDc", LEG_DC, "%.7f")
+# TH1 below the hottest tab per ampere of h
+for tag, tn in (("old", "Old"), ("new", "New"), ("low", "Low")):
+    gh = max(HS[(tag, v, sk)]["gheld"] for v in (V_NOM, V_MAX) for sk in HS_SINKS)
+    gt = max(HS[(tag, v, sk)]["gturn"] for v in (V_NOM, V_MAX) for sk in HS_SINKS)
+    put("GapHeldI" + tn, gh, "%.2f", "K per A held"); put("GapHeld" + tn, gh * K_HOLD, "%.2f", "K per A of h"); put("GapTurn" + tn, gt, "%.2f")
+GAP = math.ceil(float(MAC["psGapHeldLow"]) * 10) / 10
+put("GapSet", GAP, "%.1f", "K/A, firmware: largest with the gate current low, rounded up")
+assert GAP >= float(MAC["psGapTurnLow"]) and LEG_DC > 0
+# without a sink (5 A amplitude)
+_z = [hs_temps(np.array(HM[g_ + "/none"]), hs_power(5.0 * HPH, hs_table(v, IDRV_P, IDRV_N, 1.0)).mean(1), v) for g_ in HS_GRIDS for v in (V_NOM, V_MAX)]
+put("ThLowFree", max(q[1] - q[2] for q in _z), "%.0f", "K, hottest tab above TH1 without a sink, 5 A amplitude")
+
+# low-bus mode, 38 kHz (block 02's limits: R of the hot high side at the lowest gate voltage, command 0.62 of the clamp)
+_B2 = _macros("02_numbers.tex")
+I_LB = max(math.floor(x) for x in ILIM.values()) * float(_B2["gdDerateBusW"])    # as blocks 04 and 02 form it
+R_LB = float(_B2["gdRhotLb"]) * 1e-3
+F_LB, V_LB = 38e3, float(_B2["gdVlbSw"])
+p_lb = 0.9 * I_LB ** 2 * R_LB + F_LB * energies(V_LB, I_LB)["tot"]
+p_ref = sum(p_lr(PK_BASE[V_NOM], V_NOM, TJ_LIM, 0.9, "act"))
+put("LbHot", p_lb, "%.1f", "W, hot FET held at the low-bus limit, top of its bus range, gate voltage of a 12 V bus")
+put("LbRef", p_ref, "%.1f", "W, hot FET at the 48 V 2 s limit"); put("LbI", I_LB, "%.1f"); put("LbV", V_LB, "%.0f")
+put("LbSw", F_LB * energies(V_LB, I_LB)["tot"], "%.1f", "W switching part")
+assert p_lb < p_ref, "low-bus limit hotter than the 48 V limit"
+put("IcontAmp", math.sqrt(2) * I_CONT, "%.1f", "A amplitude")
 
 # =====================================================================================================================
 # write macros

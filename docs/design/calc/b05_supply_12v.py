@@ -768,19 +768,28 @@ put("ImaxCOTToday", ILIM[0] - TOD.di60 / 2, "%.3f")
 section("start-up model (cycle by cycle): rail voltage against time")
 
 
-def startup(vin, ron, kk, ind, lf, ilim, c, vset, p_in, v_en=TPS_UVLO_ON, ls_on=True, t_end=5e-3):
+# C9 (DS Cac). 100 nF is TI's example value for a 6.98k / 1k divider (SNVS783K eq. 16, sec. 8.2.1.2.2). With R6 =
+# 576k it makes the rail follow C9 (R6 + R8) = 61 ms, found by the re-review of 21 Dec 2026; the model below had no C9
+# until then. 2.2 nF since 21 Dec 2026 (owner).
+CAC_OLD, CAC_NEW = 100e-9, 2.2e-9
+
+
+def startup(vin, ron, kk, ind, lf, ilim, c, vset, p_in, net, v_en=TPS_UVLO_ON, ls_on=True, t_end=12e-3):
     """Cycle-by-cycle start-up of the LM5017 from a 60 V bus, no soft-start. On-timer (K RON / VIN), minimum off-time
     144 ns, peak current limit with 150 ns response and the eq. 4 forced off-time. During the forced off-time the sync
     switch either stays on (ls_on, the reading of DS 7.3.1: no diode emulation) or acts as a diode (current held at
     zero). Load: the 5 V buck at constant input power p_in once the rail passes v_en (below 5.4 V it passes the 5 V
-    loads' current), DRV8353 idle current above 8.5 V. Inductance: nominal x lf x its L(I) curve."""
+    loads' current), DRV8353 idle current above 8.5 V. Inductance: nominal x lf x its L(I) curve.
+    net = (R6, R7, R8, C8, C9): the feedback node is solved, with a = V - V(RIPL12) across C8 and b = V(RIPL12) - FB
+    across C9, both empty at the start. The comparator and eq. 4 use that FB."""
     dt = 4e-9
     t, i, v = 0.0, 0.0, 0.0
     state, timer, trip, ton_end = "off", 0.0, None, 0.0
-    g = vset / VREF[1]
+    r6, r7, r8, c8, c9 = net
+    g67, a, b, fb = 1 / r6 + 1 / r7, 0.0, 0.0, 0.0
     rs = 1.3
     ts_, vs_ = [], []
-    n = 0
+    n, t_stop = 0, None
     k_dec = int(5e-6 / dt)
     i5 = p_in * ETA5 / 5.0
     l0 = ind["L"] * lf
@@ -799,25 +808,62 @@ def startup(vin, ron, kk, ind, lf, ilim, c, vset, p_in, v_en=TPS_UVLO_ON, ls_on=
             if trip is None and i >= ilim:
                 trip = t
             if trip is not None and t - trip >= T_RES:
-                state, timer, trip = "ilim", 0.07e-6 * vin / (v / g + 0.2), None
+                state, timer, trip = "ilim", 0.07e-6 * vin / (max(fb, 0.0) + 0.2), None
             elif t >= ton_end:
                 state, timer = "off", TOFF_MIN_TYP
         else:
             di = (-v - i * rs) / l
         if state != "on":
             timer -= dt
-            if timer <= 0 and v < vset:
+            if timer <= 0 and fb < VREF[1]:
                 state, ton_end = "on", t + kk * ron / vin
         i += di * dt
         if not ls_on and state != "on" and i < 0:
             i = 0.0
         v = max(v + (i - il) / c * dt, 0.0)
+        sw = vin if state == "on" else (0.0 if ls_on or i > 0 else v)
+        fb = v - a - b
+        i9 = fb * g67 - v / r6                     # through C9 into FB
+        a += (i9 - (sw - v + a) / r8) / c8 * dt    # KCL at RIPL12: C8 current = C9 current - R8 current
+        b += i9 / c9 * dt
         t += dt
         n += 1
         if n % k_dec == 0:
             ts_.append(t)
             vs_.append(v)
+            if v >= 0.95 * vset and t_stop is None:
+                t_stop = t + 0.5e-3          # started: 0.5 ms more for the plot, then stop
+            if t_stop is not None and t > t_stop:
+                break
     return np.array(ts_), np.array(vs_)
+
+
+def envelope(c9, d, slope, v0=0.0, v1=None, marks=()):
+    """Averaged feedback network (SW average = rail). Rising (v1 None): the loop holds FB at the reference unless the
+    rail would pass `slope` (V/s); returns the times (s) at which the rail passes `marks`. Falling: the rail ramps from
+    v0 to v1 at `slope`; returns the lowest FB (V), with no clamp at the pin."""
+    dt = min(1e-6, 2e-3 * c9 * (d.r6 * d.r7 / (d.r6 + d.r7)))
+    v, a, t, lo, out = v0, 0.0, 0.0, 9.0, {}
+    b = 0.0 if v1 is None else v0 - VREF[1]
+    while t < 1.0:
+        fb = v - a - b
+        i9 = fb / d.r7 - (v - fb) / d.r6
+        a += (i9 - a / d.rr) / d.cr * dt
+        b += i9 / c9 * dt
+        t += dt
+        if v1 is None:
+            v += slope * dt if fb < VREF[1] else 0.0
+            for m in marks:
+                if v >= m:
+                    out.setdefault(m, t)
+            if len(out) == len(marks):
+                return [out[m] for m in marks]
+        else:
+            lo = min(lo, fb)
+            if v <= v1:
+                return lo
+            v -= slope * dt
+    return [out.get(m) for m in marks] if v1 is None else lo
 
 
 # Effective +16V capacitance in the start-up model, from the parts fitted on the rail (tools/design.py; review S4,
@@ -839,7 +885,7 @@ for k_, v_ in C_SIM_PARTS.items():
     put("sim" + k_, v_ * 1e6, "%.2f")
 put("CVMsixteen", C_VM16 * 1e6, "%.2f")
 put("Csim", C_SIM * 1e6, "%.1f"); put("Csimold", C_SIM_OLD * 1e6, "%.1f"); put("Csimhi", C_SIM_HI * 1e6, "%.1f")
-# STUDY: what this model gave for design B with C_SIM_OLD (calc/out/05_numbers.tex at commit c8ca438), worst / typ
+# STUDY: what the model without C9 gave for design B with C_SIM_OLD (05_numbers.tex at commit c8ca438), worst / typ
 put("srBoldworst", "1.22 ms"); put("srBoldtyp", "0.42 ms")
 put("Lalt", ALT82["L"] * 1e6, "%.0f"); put("Ltest", L68["L"] * 1e6, "%.0f")
 CONFIGS = [
@@ -848,11 +894,14 @@ CONFIGS = [
     ("C", "82 uH, R5 130k", dict(ron=REC.ron, vset=REC.vnom48, ind=ALT82)),
     ("D", "68 uH, R5 130k", dict(ron=REC.ron, vset=REC.vnom48, ind=L68)),
 ]
+NETS = {"A": (TOD.r6, TOD.r7, TOD.rr, TOD.cr, CAC_NEW)}        # A with the new C9 too: only the power path differs
+NET_B = (REC.r6, REC.r7, REC.rr, REC.cr, CAC_NEW)
 runs = []
 for cid, lab, kw in CONFIGS:
     for ls_on in (True, False):
         for corner, kk, lf, il in [("w", K(60, 2), 0.8, ILIM[0]), ("t", K(60, 1), 1.0, ILIM[1])]:
-            tt, vv = startup(VBUS_MAX, kk=kk, lf=lf, ilim=il, c=C_SIM, p_in=P5IN, ls_on=ls_on, **kw)
+            tt, vv = startup(VBUS_MAX, kk=kk, lf=lf, ilim=il, c=C_SIM, p_in=P5IN, ls_on=ls_on,
+                             net=NETS.get(cid, NET_B), **kw)
             ok = bool(np.any(vv >= 0.95 * kw["vset"]))
             tr = tt[np.argmax(vv >= 0.95 * kw["vset"])] if ok else None
             print("  %s %-32s LS %-5s %s: end %.2f V, 95 %% %s" % (cid, lab, "on" if ls_on else "diode", corner,
@@ -865,13 +914,26 @@ for cid, lab, kw in CONFIGS:
 _kwB = CONFIGS[1][2]
 for ls_on in (True, False):
     for corner, kk, lf, il in [("w", K(60, 2), 0.8, ILIM[0]), ("t", K(60, 1), 1.0, ILIM[1])]:
-        tt, vv = startup(VBUS_MAX, kk=kk, lf=lf, ilim=il, c=C_SIM_HI, p_in=P5IN, ls_on=ls_on, **_kwB)
+        tt, vv = startup(VBUS_MAX, kk=kk, lf=lf, ilim=il, c=C_SIM_HI, p_in=P5IN, ls_on=ls_on,
+                         net=NET_B, **_kwB)
         ok = bool(np.any(vv >= 0.95 * _kwB["vset"]))
         tr = tt[np.argmax(vv >= 0.95 * _kwB["vset"])] if ok else None
         nm = "Bhi" + ("on" if ls_on else "dio") + ("worst" if corner == "w" else "typ")
         print("  B at C_SIM_HI LS %-5s %s: 95 %% %s" % ("on" if ls_on else "diode", corner,
                                                        "%.2f ms" % (tr * 1e3) if ok else "never"))
         put("sr" + nm, ("%.2f ms" % (tr * 1e3)) if ok else "stalls at %.1f V" % vv[-1])
+# C9: old against new on the averaged network. Rise: the current limit less the load leaves 0.70 - 0.10 A for the
+# rail; the 0.10 A is a round figure (ASSUMED) and does not matter for the old part, which is limited by C9 alone.
+put("tauCacOld", CAC_OLD * (REC.r6 + REC.rr) * 1e3, "%.0f"); put("tauCacNew", CAC_NEW * (REC.r6 + REC.rr) * 1e3, "%.1f")
+put("tauFbNew", CAC_NEW * RP * 1e6, "%.0f"); put("CacNew", CAC_NEW * 1e9, "%.1f")
+put("XcacNew", 1 / (2 * math.pi * REC.fsw_min * CAC_NEW), "%.0f")
+for nm_, c9_ in (("Old", CAC_OLD), ("New", CAC_NEW)):
+    t9, t15 = envelope(c9_, REC, (ILIM[0] - 0.10) / C_SIM, marks=(9.0, 15.0))
+    put("cacNine" + nm_, t9 * 1e3, "%.1f"); put("cacFifteen" + nm_, t15 * 1e3, "%.1f")
+    # falls: a bus dip to 12 V (rail to 10.6 V in 2 ms); bus off (rail to 8.9 V in 1.6 ms, about 3 W on C_SIM);
+    # rail to 0 V in 50 ms. Times ASSUMED
+    for tag_, v1_, tf_ in (("Dip", 10.6, 2e-3), ("Off", 8.9, 1.6e-3), ("Slow", 0.0, 50e-3)):
+        put("cacFb" + tag_ + nm_, envelope(c9_, REC, (15.4 - v1_) / tf_, 15.4, v1_), "%.2f")
 fig, axs = plt.subplots(1, 4, figsize=(7.4, 2.7), sharey=True)
 for ax, (cid, lab, kw) in zip(axs, CONFIGS):
     for c2, ls_on, corner, tt, vv in runs:
@@ -981,7 +1043,7 @@ w([65.2, 98], [RAIL, RAIL]); ax.text(97, RAIL + 1.2, "+12V net (rename +16V)\nto
 dot(57, RAIL); w([57, 57, 58.8], [RAIL, 44, 44]); hpart(61, 44, "R8 Rr"); w([63.2, 78, 78], [44, 44, 40.2])
 dot(70, 44); ax.text(70, 45.0, "RIPL", fontsize=5.6, ha="center")
 w([70, 70], [44, 40.2]); vpart(70, 38, "C8 Cr 3.3n"); w([70, 70], [35.8, RAIL]); dot(70, RAIL)
-vpart(78, 38, "C9 Cac 100n"); w([78, 78], [35.8, 20]); dot(78, 20)
+vpart(78, 38, "C9 Cac 2.2n", True); w([78, 78], [35.8, 20]); dot(78, 20)
 # feedback divider
 dot(84, RAIL); w([84, 84], [RAIL, 26.7]); vpart(84, 24.5, "R6"); w([84, 84], [22.3, 14.2])
 dot(84, 20); vpart(84, 12, "R7 49.9k"); w([84, 84], [9.8, GND]); dot(84, GND)

@@ -74,12 +74,12 @@ BW_TORQUE = inp("torque_bw_max", 2.5e3, "Hz", "PUBLISHED", MAB + ": torque bandw
 # Usable modulation (O12, closed 11 Dec 2026). Phases A and C are measured by low-side shunts, so each PWM period must
 # leave the low-side FET on for at least the window block 04 needs to sample settled current. Block 04 runs after this
 # script and reads M_MAX back, so the window is copied here by hand: update it if block 04's \cswinFw changes.
-T_WIN_LS = inp("t_ls_window_min", 1843e-9, "s", "STUDY",
-               "block 04, calc/out/04_numbers.tex \\cswinFw = 1843 ns: shortest low-side window that still samples "
+T_WIN_LS = inp("t_ls_window_min", 2800e-9, "s", "STUDY",
+               "block 04, calc/out/04_numbers.tex \\cswinFw = 2800 ns (D37, was 1843): shortest low-side window that still samples "
                "settled current, late trigger, G = 20 (also firmware params.h P_LS_WINDOW_MIN_NS)")
-# m = 1 - t_win x f_pwm = 1 - 1843 ns x 50 kHz = 0.90785, block 04's A/C duty cap (\cscapFw = 90.8 %). Was 0.95 ASSUMED.
+# m = 1 - t_win x f_pwm = 1 - 2800 ns x 50 kHz = 0.860, block 04's A/C duty cap (\cscapFw = 86.0 %). Was 0.908 until D37 (24 Dec 2026).
 M_MAX = inp("m_svpwm_usable", 1 - T_WIN_LS * F_PWM, "", "CALC",
-            "m = 1 - t_win f_pwm = 1 - 1843 ns x 50 kHz: block 04's duty cap on phases A and C (O12; was 0.95 ASSUMED)")
+            "m = 1 - t_win f_pwm = 1 - 2800 ns x 50 kHz: block 04's duty cap on phases A and C (O12; was 0.95 ASSUMED)")
 
 # ---------------- R5 interfaces ----------------
 inp("can_fd_rate", 8e6, "bit/s", "PUBLISHED", MAB + ": FDCAN 1/2/5/8 Mbps")
@@ -123,7 +123,7 @@ R["I_leg_lr_if_rms"] = I_PK * SQ2
 R["I_leg_lr_cont"] = R["I_cont_amp"]
 
 # Largest phase voltage (fundamental amplitude) an SVPWM inverter can make: V_dc / sqrt(3); usable fraction M_MAX
-#   V_ph = V_bus / sqrt(3) x 0.90785: 6.29 V at 12 V, 25.16 V at 48 V, 31.45 V at 60 V
+#   V_ph = V_bus / sqrt(3) x 0.860: 5.96 V at 12 V, 23.83 V at 48 V, 29.79 V at 60 V
 for v, k in ((V_MIN, "min"), (V_NOM, "nom"), (V_MAX, "max")):
     R["V_ph_amp_" + k] = v / SQ3 * M_MAX
 
@@ -185,6 +185,22 @@ for name, d in mot.items():
     print("  " + name)
     for k, v in d.items():
         print("      %-26s %10.3f" % (k, v))
+
+# R1, power the firmware's connector rule leaves at unity power factor (D18; block 03, Connector current). Print only.
+# I_DC = 0.75 M I, I_ripple = I (k0 + kv M / 2), sqrt(I_DC^2 + I_ripple^2) <= I_IN, and I_DC <= 8.4 A. Coefficients
+# (lead setting in uH, k0, kv) and the 8.4 A are block 03's (dlSlA.. / dlSlB.. / dlSlC.., dlIinLim).
+print("\nCONNECTOR RULE (R1, D18), unity power factor")
+for lead, k0, kv in ((0.3, 0.0, 4.10), (0.5, 0.0, 1.70), (1.2, 0.11, 0.0)):
+    if k0 == 0:
+        c = I_IN / math.hypot(0.75, kv / 2)
+        idc = min(0.75 * c, 8.4)
+        print("  %.1f uH: I <= %.2f / M A, I_DC <= %.2f A" % (lead, c, idc), end="")
+        m20 = c / (SQ2 * I_CONT)
+    else:
+        idc = 8.4
+        print("  %.1f uH: I_DC <= %.2f A" % (lead, idc), end="")
+        m20 = min(8.4 / (0.75 * SQ2 * I_CONT), math.sqrt((I_IN / (SQ2 * I_CONT)) ** 2 - k0 ** 2) / 0.75)
+    print(", %.0f W at 48 V, %.0f W at 60 V; 20 A rms up to M = %.2f" % (idc * V_NOM, idc * V_MAX, m20))
 
 # ---------------- write ----------------
 json.dump({"inputs": {k: dict(value=v, unit=u, tag=t, source=s) for k, (v, u, t, s) in INPUTS.items()},

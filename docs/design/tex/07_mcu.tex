@@ -21,8 +21,6 @@ The main datasheet is ST DS13122 Rev 4 (STM32G491xC/xE), written DS below. The o
 \item ST AN5093 Rev 2, Getting started with STM32G4 hardware development (AN5093).
 \item ST AN2867 Rev 25, oscillator design guide for STM32 (AN2867).
 \item ST RM0440 Rev 9, STM32G4 reference manual (RM0440).
-\item ST AN5325 Rev 9 (October 2026), How to use the CORDIC to perform mathematical functions on STM32 MCUs (AN5325),
-read from st.com on 11 Dec 2026.
 \item ECS ECX-32 SMD crystal datasheet, Rev.2021.
 \item Kingbright APTD1608LZGCK (DSAN8410 V.10B) and APTD1608LSURCK (DSAO7433 V.6A).
 \item TI DRV8353F (SLVSFV1B) and TI TLV755P (SBVS320D).
@@ -96,12 +94,17 @@ PC15 high level into DRV ENABLE & $\ge$ \mcVohPc\,V at \mcIPcFifteen\,\textmu A 
 ADC channels on the pins used & SOA ADC2\_IN1, SOC ADC1\_IN3 & dual simultaneous needs SOA, SOC on different ADCs & \ok \\
 Source impedance, VBUS / temps & kick \mcKickLsbVbus, \mcKickLsbTf\,LSB & $\le$ a few LSB & \ok \\
 Current-sample timing at 90\,\% duty & margin \mcTmarg\,ns & $\ge$ 0 & \marg \\
-UCPD dead-battery pull-downs & on PB4, PB6 when PA9, PA10 high & firmware sets UCPD1\_DBDIS before PWM & \bad{} until firmware does it \\
+UCPD dead-battery pull-downs & on PB4, PB6 when PA9, PA10 high & firmware sets UCPD1\_DBDIS before PWM & \ok{} (firmware does it at start-up) \\
 Temperature grade (suffix 6) & local limit \mcTlocSix\,$^\circ$C at U5 & board rise at U5 $\le$ \mcRiseSix\,K over a \mcTamb\,$^\circ$C ambient (O2) & \marg \\
 SWD pinout & matches TC2030-CTX & Tag-Connect & \ok \\
-Current loop every PWM period (O14): one iteration, budgeted & \mcTloop\,\textmu s (\mcCyLoop\ cycles), \mcLoadFifty\,\% CPU & \mcTdeadline\,\textmu s to the next CCR load (\mcUseDeadline\,\% used) & \marg{} until measured \\
+Control step, every second PWM period (O14): longest, by count & \mcUseOff\,\% expected with field weakening off, \mcUseExp\,\% with it allowed (\mcTexp\,\textmu s), \mcUseCut\,\% when the second fast interrupt cuts in, \mcUseHigh\,\% at the high bound & \mcTdeadline\,\textmu s from the sample's interrupt to the CCR load & \marg{} until measured \\
+CPU load of the interrupts, by count & \mcLoadLo--\mcLoadHi\,\%, \mcLoadMost\,\% at most & 65\,\% aimed at & \marg{} until measured \\
 \bottomrule
 \end{longtable}
+
+The track rows for C60, C61 and C66 are the first board's (85cb311). All three have moved since. Pad centre to pad centre on the
+board of 22 Dec 2026: U5.36 to C60 0.97\,mm, U5.24 to C61 1.59\,mm, U5.20 and U5.21 to C66 0.71\,mm. C60, C61 and C66 now sit on the
+bottom side, so each path includes a via. The section ``Changes'' asked for these moves.
 
 ``Marginal'' here means no datasheet limit is broken but the margin is small, or it depends on a value that only a
 bench measurement or another block can give.
@@ -113,7 +116,7 @@ bench measurement or another block can give.
 Quantity & Value & Tag & Source \\
 \midrule
 \endhead
-\texttt{+3V3} = \texttt{+3V3A} nominal & 3.3 V & \brd & U3 TLV75533 (\mcLnUThree) \\
+\texttt{+3V3} = \texttt{+3V3A} nominal & 3.3 V & \brd & U3 TLV75733 (\mcLnUThree) \\
 LDO accuracy & $\pm$\mcAccEightyfive\,\% ($T_J\le85\,^\circ$C), $\pm$\mcAccFull\,\% full & \ds & TI SBVS320D sec.\ 5.5, p.\ 5 \\
 VDD range used here & \mcVddMin--\mcVddMax\,V & \calc & $3.3\times(1\pm0.015)$ \\
 Decoupling scheme & $n\times$100 nF + 4.7 \textmu F; VDDA 10 nF + 1 \textmu F; VREF+ 100 nF + 1 \textmu F & \ds & DS Fig.\ 16, p.\ 70 \\
@@ -147,10 +150,8 @@ Ambient around the board & \mcTamb\,$^\circ$C & \asm & requirements O2 \\
 LQFP48 $\Theta_{JA}$ & \mcThja\,K/W & \ds & DS Table 100, p.\ 189 \\
 Supply current bound & \mcIddCore\,mA core (170 MHz, 105\,$^\circ$C max) + 278 \textmu A/MHz peripherals & \ds & DS Table 21 p.\ 78, Table 34 p.\ 98 \\
 MD80 torque-loop rate; top torque bandwidth & \mcFloopMD\,kHz; \mcFbw\,kHz & \pub & MAB MD80 documentation (00\_requirements R4) \\
-CORDIC sine + cosine, float in and out & \mcCcordic\ cycles (math.h \texttt{sinf}+\texttt{cosf}: \mcCsinfF) & \ds & AN5325 Rev 9, Table 2, p.\ 9: NUCLEO-G474RE, 170 MHz from flash with ART, IAR high/speed \\
-Cortex-M4F costs: 1-cycle FPU op, VMLA, VDIV/VSQRT, load/store, branch, exception entry/exit, FP stacking & 1, 3, 14, 2, 3, 12/10, 17 words & \asm & Arm Cortex-M4 TRM timing tables, not re-read for this note \\
-Peripheral register access & 4 cycles & \asm & bus-bridge wait, not specified per register \\
-Compiler and stall overhead on the counted cycles & $\times$\mcKc & \asm & to be replaced by the measurement \\
+Run times and CPU load of the firmware's interrupts & section \ref{sec:loop} & \study & count on the compiled firmware, 23 Dec 2026 (firmware notes); to be replaced by the measurement \\
+Highest and default current-loop bandwidth & \mcBwFw, \mcBwDef\,Hz & \brd & firmware, 23 Dec 2026 \\
 Late trigger, A/C duty cap & block 04 (\texttt{04\_numbers.tex}) & \calc & block 04, settling section \\
 \bottomrule
 \end{longtable}
@@ -245,7 +246,7 @@ limit, and the board has room to do better. \marg. The fix is a layout change (s
 \item C61: move it beside pin 24.
 \item C66: move it to the corner of pins 19--21, so 100 nF sits across VDDA/VREF+ and VSSA.
 \end{itemize}
-Review finding (U5.24--C61 4.87 mm, U5.36--C60 5.17 mm, VDDA--C17 4.48 mm): \textbf{confirmed}. The distances match
+These moves are done (distances under the results table). Review finding (U5.24--C61 4.87 mm, U5.36--C60 5.17 mm, VDDA--C17 4.48 mm): \textbf{confirmed}. The distances match
 to 0.01 mm.
 
 \textbf{VBAT.} C63 is noted ``VBAT'' in design.py, but it sits between pins 24 and 36. Its track to pin 1 is 17 mm long. Pin 1
@@ -464,7 +465,7 @@ D61 red, now (R62 \mcRSixTwoNow\ k, Changes) & 1.5 / 1.75 / 2.1 & \mcRedNewMin &
 
 The green LED's $V_F$ can reach 3.1 V on a 3.25 V rail, so its current varies about eightfold between parts. Even at
 the minimum it gives roughly \mcIvGrnMin\,mcd (250 mcd minimum at 2 mA, scaled linearly). That is visible indoors.
-design.py's comment ``(3.3 $-$ $\sim$2 V)/1k = 1.3 mA'' holds for the red LED, not the green one.
+Until 22 Dec 2026 design.py gave (3.3 $-$ 2)/1k = 1.3 mA for both LEDs. That holds for the red one only.
 
 \subsection{PC15 driving DRV ENABLE}
 
@@ -475,7 +476,7 @@ PC15 drives the DRV8353 ENABLE pin high and sources current into two loads:
 \mcIEn\,\textmu A.
 \end{itemize}
 That is \mcIPcFifteen\,\textmu A in all, through the power switch. VOH $\ge$ VDD $-$ 0.45 = \mcVohPc\,V, well above
-the ENABLE VIH of 1.5 V. ENABLE needs only slow edges, and its 8--40 \textmu s fault-reset pulse is far inside the
+the ENABLE VIH of 1.5 V. ENABLE needs only slow edges, and its 5--40 \textmu s fault-reset pulse (SLVSFV1B p.\ 8, $t_{RST}$) is far inside the
 2 MHz limit. \ok.
 
 \subsection{The 3 mA limit}
@@ -562,7 +563,7 @@ SOA, SOC & CSA output & 470 pF & -- & \mcKickLsbSo & 50 kHz & \mcAvgLsbSo \\
 \begin{itemize}
 \item \textbf{VBUS\_SENSE.} $R_s = R_1\parallel R_2$. Without C4 it would need \mcRainVbusCyc\ cycles
 (\mcRainVbusUs\,\textmu s at 40 MHz). With C4 the error is the kick, \mcKickVbus\,mV, plus a \mcAvgVbus\,mV shift if
-sampled every PWM period. That shift is \mcAvgVbusBus\,V of bus, negligible against the 56/63 V thresholds. A short
+sampled every PWM period. That shift is \mcAvgVbusBus\,V of bus, negligible against the 61.9 V (braking ramp) and 63.0 V (trip) thresholds. A short
 $t_s$ (12.5 cycles) is enough. If block 03 changes R2 to 4.3 k\ensuremath{\Omega}, $R_s$ becomes \mcRsVbusAlt\,k\ensuremath{\Omega}\ and
 nothing here changes. \ok.
 \item \textbf{Thermistors.} $R_s$ is the 10 k pull-up in parallel with the NTC, so at most 10 k\ensuremath{\Omega}. TEMP\_MOTOR adds
@@ -583,7 +584,7 @@ PWM mode 1:
 t_{LS} = (1-D)\,T - t_{dead} = (1-0.9)\times20\unit{\mu s} - \mcTdt\unit{ns} = \mcTls\unit{\mu s}\quad\text{at 90\,\% duty}.
 \]
 This section checks the timing at 90\,\% duty with TI's typical settling. \textbf{The duty cap that governs is block
-04's 90.8\,\%}, with the trigger placed 1668\,ns after the low-side window opens at $G$ = 20 (block 04, O12; change
+04's 86.0\,\%} (90.8\,\% until D37), with the trigger placed 2625\,ns after the low-side window opens at $G$ = 20 (block 04, O12; change
 list §9 and §10 item 4). Block 04 derives the settling for this board's 470\,pF load and 0.8\,V step.
 
 In that time the CSA has to settle, and then the ADC has to see the trigger and sample:
@@ -600,6 +601,11 @@ The margin is \mcTmarg\,ns, and the largest A/C duty that still samples settled 
 busy for \mcClsBudget\,\% of each period. \marg: $t_{SET}$ is a typical figure for a 0.5 V step into TI's test load,
 while the board has 470 pF on the output and an 80 A step is 0.8 V. Block 04 owns that settling time. Place the
 trigger (TIM1 OC4REF or OC6 to TRGO2) $t_{SET}$ after the low-side turn-on, not at the counter peak.
+
+This sum counts \mcTdt\,ns of dead time (100\,ns driver setting + 150\,ns MCU). Block 02 works out 304\,ns typical and 614\,ns worst for the
+driver with its gate handshake, and the MCU's time falls inside that. The margin at 90\,\% duty is then
+\mcTmarg\ $-$ (304 $-$ \mcTdt) = 305\,ns typical and \mcTmarg\ $-$ (614 $-$ \mcTdt) = $-5$\,ns worst (22 Dec 2026). Block 04 has the full sum; it is a
+bench item (O18).
 
 \textbf{Firmware note.} docs/firmware.md says ``sample at the counter underflow (all low-side FETs on)''. That is true
 only with PWM mode 2 or inverted polarity. With PWM mode 1 (OCxREF high while CNT $<$ CCR), the high sides are on at the
@@ -631,7 +637,8 @@ stay off. Once PWM runs, both Rd switch on and off at 50 kHz:
 \end{itemize}
 
 \textbf{Firmware requirement:} set PWR\_CR3.UCPD1\_DBDIS = 1 right after clock set-up, and before TIM1 MOE is set. In
-the ST HAL the call is \texttt{HAL\_PWREx\_DisableUCPDDeadBattery()}. Until the firmware does this, the item stays FAIL.
+the ST HAL the call is \texttt{HAL\_PWREx\_DisableUCPDDeadBattery()}. \textbf{Done}: the firmware calls the LL version of this at start-up, before
+TIM1 can drive PA9 or PA10. Any other firmware for this board has to do the same.
 
 \section{Temperature grade}
 
@@ -714,89 +721,114 @@ Pin & DS name & Net & Used as & p. & Pin & DS name & Net & Used as & p. \\
 \end{center}
 Review finding ``all 48 STM32G491 LQFP pins match'': \textbf{confirmed}.
 
-\section{Current-loop rate and CPU budget (O14)}
+\section{Interrupt rates and CPU load (O14)}
 \label{sec:loop}
 
-MAB runs the MD80's torque loop at \mcFloopMD\,kHz (\pub). This board's PWM is \mcFpwm\,kHz. A current loop is only
-useful in step with the PWM, so the choices are every period (\mcFpwm\,kHz) or every second period (25 kHz); 40 kHz
-is not one of them. The question is whether one FOC iteration fits in a 20\,\textmu s period at \mcSysclk\,MHz.
+\textbf{Changed 23 Dec 2026.} The first plan of 11 Dec 2026 ran the whole current loop in every PWM period and estimated
+\mcCyHand\ cycles, \mcThand\,\textmu s, for it: a hand count of the arithmetic times an assumed factor of 2. That was far too low.
+Counted on the compiled code the loop took \mcCyOneLo\ to \mcCyOneHi\ cycles. A PWM period has \mcCyPeriod. The firmware is
+therefore split into three interrupts. PWM stays at \mcFpwm\,kHz, because the ripple results of block 03 rest on it.
 
-\textbf{What one iteration does.} It runs from the ADC end-of-conversion interrupt of the injected pair (SOA on ADC2,
-SOC on ADC1, block 04), in single-precision float on the FPU, with the CORDIC for sine and cosine. The cycle count is
-built line by line from the operations each step needs:
-\[
-C_{step} = n_{F}\cdot1 + n_{MLA}\cdot3 + n_{DIV}\cdot14 + n_{mem}\cdot2 + n_{per}\cdot4 + n_{br}\cdot3 + C_{other}.
-\]
-The per-operation costs are the Cortex-M4F timings (\asm: from Arm's TRM, not re-read here). The only published figure
-used is the CORDIC's: \mcCcordic\ cycles for sine and cosine with float conversion both ways (AN5325 Table 2,
-170 MHz from flash with the ART cache; \texttt{sinf}+\texttt{cosf} from math.h take \mcCsinfF).
-
-\begin{center}
-\footnotesize
-\begin{longtable}{p{7.6cm}p{5.6cm}r}
-\toprule
-Step & Operations & Cycles \\
-\midrule
-\endhead
-\mcOfourteenRows
-\midrule
-Counted & & \mcCySum \\
-\bottomrule
-\end{longtable}
-\end{center}
-
-\[
-C_{loop} = k_c\,C_{counted} = \mcKc\times\mcCySum = \mcCyLoop\ \text{cycles},\qquad
-t_{loop} = \frac{\mcCyLoop}{\mcSysclk\unit{MHz}} = \mcTloop\unit{\mu s}.
-\]
-$k_c = \mcKc$ (\asm) covers what a hand count misses: register spills, pipeline stalls, function calls, and running
-from flash. Keep the interrupt handler and its data in SRAM (CCM SRAM if the linker places it there) so that flash wait
-states at \mcSysclk\,MHz do not add to it.
-
-\textbf{CPU load.} $t_{loop}\,f$ = \mcLoadFifty\,\% at \mcFpwm\,kHz (\mcCyPeriod\ cycles per period); \mcLoadForty\,\%
-at 40 kHz. The velocity (5 kHz) and position (1 kHz) loops, CAN-FD and the encoder reads run in what is left.
-
-\textbf{Deadline.} The new duties should load at the next timer update after the sample, not one period later. With
-TIM1 centre-aligned and RCR = 0 the compare preload loads at every update, so at the underflow half a period after the
-counter peak. The sample is late in the low-side window, which is centred on the peak (block 04): the window at the
-\mcTwinCap\,ns cap opens $T_{win}/2$ before the peak, the trigger comes $t_{pre}$ later, and the conversion takes
-$t_{lat}+t_s$:
-\[
-t_{end} = -\frac{T_{win}}{2} + t_{pre} + t_{lat} + t_s = \mcTsampEnd\unit{ns},\qquad
-t_{deadline} = \frac{T_{PWM}}{2} - t_{end} = \mcTdeadline\unit{\mu s}\ (\mcCyDeadline\ \text{cycles}).
-\]
-The budgeted iteration uses \mcUseDeadline\,\% of it. A counted total above \mcCyMaxCount\ cycles (at $k_c$ =
-\mcKc) would miss it.
-
-\textbf{Why the deadline matters.} The delay from sample to applied voltage is about half a period of computation plus
-half a period of PWM hold, $1\,T_{PWM}$; missing the half-period update makes it $1.5\,T_{PWM}$. At the MD80's top torque
-bandwidth (\mcFbw\,kHz) the phase lag $360^\circ f_{bw}\tau$ is:
 \begin{center}
 \small
-\begin{tabular}{lcc}
+\begin{tabular}{p{2.6cm}p{7.6cm}p{2.0cm}p{2.0cm}}
 \toprule
-Loop rate & update at the next underflow & update one period later \\
+Interrupt & What it does & Rate & Period \\
 \midrule
-\mcFpwm\,kHz & \mcDelayHalfFifty\,\textmu s, \mcPhaseHalfFifty$^\circ$ & \mcDelayFullFifty\,\textmu s, \mcPhaseFullFifty$^\circ$ \\
-40 kHz (MD80, for comparison) & \mcDelayHalfForty\,\textmu s, \mcPhaseHalfForty$^\circ$ & \mcDelayFullForty\,\textmu s, \mcPhaseFullForty$^\circ$ \\
+Fast & current samples, over-current and over-voltage trips, nFAULT, encoder read, loading the compare values & \mcFpwm\,kHz & 20\,\textmu s \\
+Control step & current loop: angle, current controller, modulator, bridge state & \mcFctl\,kHz & \mcTctl\,\textmu s \\
+Slow step & motion modes, current limits & \mcFslow\,kHz & \mcTslow\,\textmu s \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\textbf{Decision (O14).} Run the current loop \textbf{every PWM period, \mcFpwm\,kHz}, with the compare registers loaded at
-the underflow after each sample. It is above the MD80's \mcFloopMD\,kHz and gives less delay at the same bandwidth. If
-the measured iteration exceeds the \mcTdeadline\,\textmu s deadline but stays well inside the period, keep \mcFpwm\,kHz and
-accept the $1.5\,T_{PWM}$ delay. Only if it exceeds about 80\,\% of the period, run the loop every second period
-(25 kHz, RCR = 3). \marg: the budget rests on an assumed overhead factor, so it must be measured.
+A higher row interrupts a lower one. The position loop, the supervisor and CAN run in the main loop, at 1 kHz. MAB runs the MD80's torque
+loop at \mcFloopMD\,kHz (\pub), so this board's current loop is slower than the MD80's. The over-current, over-voltage and nFAULT trips are still checked in every PWM period.
 
-\textbf{To measure on the first board.}
+\textbf{Deadline.} The new duties load at the second timer underflow after the sample. All times are in timer counts, which are CPU
+cycles at \mcSysclk\,MHz. The low-side window at the duty cap opens \mcNhalf\ counts before the counter peak (block 04: \mcTickNs\,ns
+per count). The ADC trigger comes \mcNpre\ counts after that, and the conversion with its sampling takes 27.5 ADC clocks, \mcNconv\ counts. So
+the interrupt is requested at most
+\[
+n_{req} = \mcNpre - \mcNhalf + \mcNconv = \mcNreq\ \text{counts}
+\]
+after the peak. With the timer's top value $ARR = \mcArr$ the first underflow is $ARR - n_{req} = \mcCyDeadOne$ cycles away, too soon for the control step. The second is
+\[
+C_{deadline} = 2\,ARR + ARR - n_{req} = \mcCyDeadline\ \text{cycles},\qquad
+t_{deadline} = \frac{\mcCyDeadline}{\mcSysclk\unit{MHz}} = \mcTdeadline\unit{\mu s}.
+\]
+In the low-bus mode ($ARR = \mcArrLb$, \mcFpwmLb\,kHz) it is \mcCyDeadLb\ cycles.
+
+\textbf{Run time, by count.} These numbers come from the compiled firmware, instruction by instruction, with the cycle rules of
+ST's and Arm's manuals (firmware notes, 24 Dec 2026). \emph{Nothing here has been measured.} The high bound takes every instruction, flash and bus access at its slowest.
+
+\begin{center}
+\small
+\begin{tabular}{p{8.6cm}p{2.7cm}p{2.7cm}}
+\toprule
+ & Expected & High bound \\
+\midrule
+Control step in ordinary FOC & \mcTfoc\,\textmu s & \\
+Longest control step in random drives, of the deadline, field weakening off & \mcUseOff\,\% & \mcUseOffHigh\,\% \\
+The same with field weakening allowed & \mcUseExp\,\% & \mcUseHigh\,\% \\
+Field weakening allowed, the second fast interrupt cuts into the step & \mcUseCut\,\% & (included) \\
+Trip in the first 0.6\,ms of a drive that starts with a weakened field (the drive is ending) & \mcUseTrip\,\% & \mcUseTripHigh\,\% \\
+Fast interrupt in a running drive & \mcCyFastLo--\mcCyFastHi\ cycles, \mcCyFastMost\ at most & \\
+Fast interrupt in the run that trips & up to \mcCyFastTrip\ cycles & \mcCyFastTripHigh\ cycles \\
+CPU load of all interrupts while driving & \mcLoadLo--\mcLoadHi\,\%, \mcLoadMost\,\% at most & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{The board does not rely on the count.} Each control step times itself with the CPU's cycle counter. If one ends later than
+$\mcCyDeadline - \mcNentry = \mcCyGuard$ cycles (\mcCyGuardLb\ in the low-bus mode), the firmware sets a fault, stops the drive and refuses the next
+start. The \mcNentry\ cycles cover the way into the interrupt.
+
+\textbf{How close the count comes to that limit.} The table counts from the interrupt request. The firmware's own clock starts later, by
+\mcLateExp\ cycles at the expected timing and \mcLateHigh\ at the slowest. With field weakening allowed the longest step can also jump. The second fast interrupt comes
+\mcCyPeriod\ cycles after the first, and a step that has not finished by then has to wait for it. With field weakening off no step in the count came near \mcCyPeriod\ cycles.
+\begin{center}
+\small
+\begin{tabular}{p{6.6cm}p{3.6cm}p{3.6cm}}
+\toprule
+Longest step & Counted from the request & Read by the firmware \\
+\midrule
+Field weakening off & \mcCyOff\ cycles & about \mcRdOff \\
+Field weakening allowed & \mcCyExp & about \mcRdExp \\
+The same, second fast interrupt cuts in & about \mcCyCut & about \mcRdCut \\
+High bound & \mcCyHigh & about \mcRdHigh \\
+\bottomrule
+\end{tabular}
+\end{center}
+The jump is \mcUseCut\,\% of the deadline, over the 75\,\% aimed at. The high bound stays \mcRdHighMarg\ cycles under the limit: almost nothing to
+spare. So \texttt{docs/bringup.md} step 24 has the longest step read before every raise of speed or current, and stops over 3500 cycles (a choice).
+
+\textbf{What the split costs.} The new voltage acts from 1.5 to 3.5 PWM periods after the sample, so its middle is \mcDelayPer\ periods,
+\mcDelayUs\,\textmu s, after the sample. In the first plan that was one period, 20\,\textmu s. The phase lag is $360^\circ f_{bw}\,\tau$:
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Bandwidth & now, \mcDelayUs\,\textmu s & first plan, 20\,\textmu s \\
+\midrule
+\mcBwDef\,Hz (the firmware's default) & \mcPhaseDef$^\circ$ & \mcPhaseOneDef$^\circ$ \\
+\mcBwFw\,Hz (the most the firmware sets) & \mcPhaseFw$^\circ$ & \mcPhaseOneFw$^\circ$ \\
+\mcFbw\,kHz (the MD80's most, for comparison) & \mcPhaseMD$^\circ$ & \mcPhaseOneMD$^\circ$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+This is why the firmware stops at \mcBwFw\,Hz. The encoder angle is one period older than the current sample, so it is extrapolated over
+\mcDelayAngPer\ periods, \mcDelayAngUs\,\textmu s (block 08).
+
+\textbf{Decision (O14).} Samples and trips at \mcFpwm\,kHz, current loop at \mcFctl\,kHz, slow step at \mcFslow\,kHz. \marg: the run times are a count and must be
+measured before a motor is connected.
+
+\textbf{To measure on the first board} (\texttt{docs/bringup.md}, steps 24 and 27).
 \begin{itemize}
-\item Set a spare GPIO high at the entry of the current-loop interrupt and low at its exit. PB7 (AUX GPIO B, on the
-AUX2 connector) can be probed without touching the board; do not use PC13--PC15 (2 MHz, LEDs and DRV\_EN). Scope it
-with INLA and the TIM1 TRGO2 trigger: the pulse width is $t_{loop}$, and its end must come before the underflow.
-\item Read the DWT cycle counter (DWT\_CYCCNT) at entry and exit and keep the maximum over a run with CAN traffic at
-8 Mbit/s and the encoder running; that maximum, not the average, is what the deadline needs.
-\item Pass: the maximum under \mcTdeadline\,\textmu s; CPU load at \mcFpwm\,kHz noted for the outer loops.
+\item The firmware drives PB7 (AUX GPIO B, on the AUX2 connector) high from the sample's interrupt until the new compare values are ready:
+one pulse every \mcTctl\,\textmu s. It can be probed without touching the board.
+\item Read the firmware's own longest time and its CPU load over CAN, after a run with the CAN traffic you will use.
+\item Pass: the longest time under 75\,\% of the deadline and no late step reported. A reading of about \mcRdCut\ cycles fits the jump above, but only with field weakening allowed. With it off it counts as a fault. It is reported in both cases.
 \end{itemize}
 
 \section{Changes this note calls for}
@@ -816,7 +848,7 @@ U5 & STM32G491CCT6 $\to$ STM32G491CCT3 when stocked & $T_J$ 105 $\to$ 130\,$^\ci
 firmware & UCPD1\_DBDIS = 1 before PWM & DS note 5; RM0440 p.\ 255 (UCPD) & -- \\
 firmware & ADC trigger $t_{SET}$ after low-side turn-on; PWM-mode-1 peak, not underflow & sampling plan & -- \\
 firmware & IRH\_EN = 1; die-temperature stop at 100\,$^\circ$C; no LSE / RTC on PC13--15 & Reset, Temperature, GPIO & -- \\
-firmware & current loop every PWM period (\mcFpwm\,kHz), CCR load at the next underflow (RCR = 0); handler in SRAM; measure with a GPIO toggle and DWT\_CYCCNT & O14 (Current-loop rate) & -- \\
+firmware & samples and trips every PWM period (\mcFpwm\,kHz), current loop every second one (\mcFctl\,kHz), CCR load at the second underflow after the sample; handlers in SRAM; measure on PB7 and with the CPU's cycle counter (done in the firmware, not measured) & O14 (Interrupt rates) & -- \\
 docs & design.py note ``VBAT'' on C63; LED current comment & C62 serves VBAT; green is 0.65 mA typ & -- \\
 \bottomrule
 \end{longtable}

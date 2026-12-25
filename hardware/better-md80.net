@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "hardware/better-md80.kicad_sch")
-		(date "2026-12-13T15:20:53")
+		(date "2026-12-24T08:23:14")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -1857,7 +1857,7 @@
 				(field
 					(name "MPN") "Littelfuse 5.0SMDJ60A")
 				(field
-					(name "Note") "5 kW TVS, VRWM 60 V, VC 96.8 V @ 51.6 A; sized by sim/bus_surge.py")
+					(name "Note") "5 kW TVS, VRWM 60 V, VC 96.8 V @ 51.7 A; sized by sim/bus_surge.py")
 				(field
 					(name "Footprint") "Diode_SMD:D_SMC")
 				(field
@@ -1877,7 +1877,7 @@
 			)
 			(property
 				(name "Note")
-				(value "5 kW TVS, VRWM 60 V, VC 96.8 V @ 51.6 A; sized by sim/bus_surge.py")
+				(value "5 kW TVS, VRWM 60 V, VC 96.8 V @ 51.7 A; sized by sim/bus_surge.py")
 			)
 			(property
 				(name "Sheetname")
@@ -2654,14 +2654,14 @@
 		)
 		(comp
 			(ref "C9")
-			(value "100n 50V")
+			(value "2.2n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor, small symbol")
 			(fields
 				(field
-					(name "MPN") "Murata GRM155R71H104KE14J")
+					(name "MPN") "Murata GRM155R71H222KA01D")
 				(field
-					(name "Note") "Cac; ~15 V DC across it. 50 V part: the 25 V GRM155R71E104KE14J had no DigiKey stock (12 Dec 2026)")
+					(name "Note") "Cac; ~15 V DC across it. 2.2 nF, not TI's 100 nF: with R6 = 576k, 100 nF slows the rail's start to about 0.2 s and pulls FB below -0.3 V when the rail falls (block 05, Ripple injection)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -2677,11 +2677,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Murata GRM155R71H104KE14J")
+				(value "Murata GRM155R71H222KA01D")
 			)
 			(property
 				(name "Note")
-				(value "Cac; ~15 V DC across it. 50 V part: the 25 V GRM155R71E104KE14J had no DigiKey stock (12 Dec 2026)")
+				(value "Cac; ~15 V DC across it. 2.2 nF, not TI's 100 nF: with R6 = 576k, 100 nF slows the rail's start to about 0.2 s and pulls FB below -0.3 V when the rail falls (block 05, Ripple injection)")
 			)
 			(property
 				(name "Sheetname")
@@ -4762,6 +4762,72 @@
 			)
 		)
 		(comp
+			(ref "C25")
+			(value "220n 100V")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Murata GRM21AR72A224KAC5L")
+				(field
+					(name "Note") "Change list 18 (D36): VBUS to the low-side source before the shunt, in series with 47 mohm; X7R, about 0.12 uF at 60 V (ASSUMED)")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM21AR72A224KAC5L")
+			)
+			(property
+				(name "Note")
+				(value "Change list 18 (D36): VBUS to the low-side source before the shunt, in series with 47 mohm; X7R, about 0.12 uF at 60 V (ASSUMED)")
+			)
+			(property
+				(name "Sheetname")
+				(value "Three-phase bridge, shunts, motor pads")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_stage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Three-phase bridge, shunts, motor pads/")
+				(tstamps "/ff6b1fce-46c4-570a-b2e6-d0ca4008a8e6/")
+			)
+			(tstamps "1436701d-8607-51b2-963e-89720cb7b6ca")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "C26")
 			(value "100n 100V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
@@ -5092,6 +5158,72 @@
 			)
 		)
 		(comp
+			(ref "C33")
+			(value "220n 100V")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(description "Unpolarized capacitor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Murata GRM21AR72A224KAC5L")
+				(field
+					(name "Note") "Change list 18 (D36): VBUS to the low-side source before the shunt, in series with 47 mohm; X7R, about 0.12 uF at 60 V (ASSUMED)")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Murata GRM21AR72A224KAC5L")
+			)
+			(property
+				(name "Note")
+				(value "Change list 18 (D36): VBUS to the low-side source before the shunt, in series with 47 mohm; X7R, about 0.12 uF at 60 V (ASSUMED)")
+			)
+			(property
+				(name "Sheetname")
+				(value "Three-phase bridge, shunts, motor pads")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_stage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Three-phase bridge, shunts, motor pads/")
+				(tstamps "/ff6b1fce-46c4-570a-b2e6-d0ca4008a8e6/")
+			)
+			(tstamps "5316abd5-7a5a-53cb-8ed8-49e1f70a88ff")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "J10")
 			(value "Phase A")
 			(footprint "better_md80:MD80_Phase_Pad")
@@ -5265,15 +5397,15 @@
 		(comp
 			(ref "Q1")
 			(value "ISC022N10NM6")
-			(footprint "Package_TO_SOT_SMD:TDSON-8-1")
+			(footprint "better_md80:Infineon_PG-TSON-8")
 			(description "N-MOSFET transistor, source (pins 1-3)/gate/drain (pin 5), SO-8/SO-8F/SO-8FL/SON-8/PowerPAK-8/TDSON-8/VSON-8")
 			(fields
 				(field
 					(name "MPN") "Infineon ISC022N10NM6ATMA1")
 				(field
-					(name "Note") "100 V, 2.2 mOhm, SuperSO8")
+					(name "Note") "100 V, 2.2 mOhm, PG-TSON-8")
 				(field
-					(name "Footprint") "Package_TO_SOT_SMD:TDSON-8-1")
+					(name "Footprint") "better_md80:Infineon_PG-TSON-8")
 				(field
 					(name "Datasheet")
 				)
@@ -5291,7 +5423,7 @@
 			)
 			(property
 				(name "Note")
-				(value "100 V, 2.2 mOhm, SuperSO8")
+				(value "100 V, 2.2 mOhm, PG-TSON-8")
 			)
 			(property
 				(name "Sheetname")
@@ -5336,13 +5468,13 @@
 		(comp
 			(ref "Q2")
 			(value "ISC022N10NM6")
-			(footprint "Package_TO_SOT_SMD:TDSON-8-1")
+			(footprint "better_md80:Infineon_PG-TSON-8")
 			(description "N-MOSFET transistor, source (pins 1-3)/gate/drain (pin 5), SO-8/SO-8F/SO-8FL/SON-8/PowerPAK-8/TDSON-8/VSON-8")
 			(fields
 				(field
 					(name "MPN") "Infineon ISC022N10NM6ATMA1")
 				(field
-					(name "Footprint") "Package_TO_SOT_SMD:TDSON-8-1")
+					(name "Footprint") "better_md80:Infineon_PG-TSON-8")
 				(field
 					(name "Datasheet")
 				)
@@ -5401,15 +5533,15 @@
 		(comp
 			(ref "Q3")
 			(value "ISC022N10NM6")
-			(footprint "Package_TO_SOT_SMD:TDSON-8-1")
+			(footprint "better_md80:Infineon_PG-TSON-8")
 			(description "N-MOSFET transistor, source (pins 1-3)/gate/drain (pin 5), SO-8/SO-8F/SO-8FL/SON-8/PowerPAK-8/TDSON-8/VSON-8")
 			(fields
 				(field
 					(name "MPN") "Infineon ISC022N10NM6ATMA1")
 				(field
-					(name "Note") "100 V, 2.2 mOhm, SuperSO8")
+					(name "Note") "100 V, 2.2 mOhm, PG-TSON-8")
 				(field
-					(name "Footprint") "Package_TO_SOT_SMD:TDSON-8-1")
+					(name "Footprint") "better_md80:Infineon_PG-TSON-8")
 				(field
 					(name "Datasheet")
 				)
@@ -5427,7 +5559,7 @@
 			)
 			(property
 				(name "Note")
-				(value "100 V, 2.2 mOhm, SuperSO8")
+				(value "100 V, 2.2 mOhm, PG-TSON-8")
 			)
 			(property
 				(name "Sheetname")
@@ -5472,13 +5604,13 @@
 		(comp
 			(ref "Q4")
 			(value "ISC022N10NM6")
-			(footprint "Package_TO_SOT_SMD:TDSON-8-1")
+			(footprint "better_md80:Infineon_PG-TSON-8")
 			(description "N-MOSFET transistor, source (pins 1-3)/gate/drain (pin 5), SO-8/SO-8F/SO-8FL/SON-8/PowerPAK-8/TDSON-8/VSON-8")
 			(fields
 				(field
 					(name "MPN") "Infineon ISC022N10NM6ATMA1")
 				(field
-					(name "Footprint") "Package_TO_SOT_SMD:TDSON-8-1")
+					(name "Footprint") "better_md80:Infineon_PG-TSON-8")
 				(field
 					(name "Datasheet")
 				)
@@ -5537,15 +5669,15 @@
 		(comp
 			(ref "Q5")
 			(value "ISC022N10NM6")
-			(footprint "Package_TO_SOT_SMD:TDSON-8-1")
+			(footprint "better_md80:Infineon_PG-TSON-8")
 			(description "N-MOSFET transistor, source (pins 1-3)/gate/drain (pin 5), SO-8/SO-8F/SO-8FL/SON-8/PowerPAK-8/TDSON-8/VSON-8")
 			(fields
 				(field
 					(name "MPN") "Infineon ISC022N10NM6ATMA1")
 				(field
-					(name "Note") "100 V, 2.2 mOhm, SuperSO8")
+					(name "Note") "100 V, 2.2 mOhm, PG-TSON-8")
 				(field
-					(name "Footprint") "Package_TO_SOT_SMD:TDSON-8-1")
+					(name "Footprint") "better_md80:Infineon_PG-TSON-8")
 				(field
 					(name "Datasheet")
 				)
@@ -5563,7 +5695,7 @@
 			)
 			(property
 				(name "Note")
-				(value "100 V, 2.2 mOhm, SuperSO8")
+				(value "100 V, 2.2 mOhm, PG-TSON-8")
 			)
 			(property
 				(name "Sheetname")
@@ -5608,13 +5740,13 @@
 		(comp
 			(ref "Q6")
 			(value "ISC022N10NM6")
-			(footprint "Package_TO_SOT_SMD:TDSON-8-1")
+			(footprint "better_md80:Infineon_PG-TSON-8")
 			(description "N-MOSFET transistor, source (pins 1-3)/gate/drain (pin 5), SO-8/SO-8F/SO-8FL/SON-8/PowerPAK-8/TDSON-8/VSON-8")
 			(fields
 				(field
 					(name "MPN") "Infineon ISC022N10NM6ATMA1")
 				(field
-					(name "Footprint") "Package_TO_SOT_SMD:TDSON-8-1")
+					(name "Footprint") "better_md80:Infineon_PG-TSON-8")
 				(field
 					(name "Datasheet")
 				)
@@ -6057,7 +6189,7 @@
 				(field
 					(name "MPN") "Vishay CRCW12062R20FKEAHP")
 				(field
-					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
+					(name "Note") "DNP; fit with C23, C27, C31 only for the first double-pulse comparison; 0.40 W at 60 V, 50 kHz")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -6077,7 +6209,7 @@
 			)
 			(property
 				(name "Note")
-				(value "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
+				(value "DNP; fit with C23, C27, C31 only for the first double-pulse comparison; 0.40 W at 60 V, 50 kHz")
 			)
 			(property
 				(name "Sheetname")
@@ -6126,7 +6258,7 @@
 				(field
 					(name "MPN") "Vishay CRCW12062R20FKEAHP")
 				(field
-					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
+					(name "Note") "DNP; fit with C23, C27, C31 only for the first double-pulse comparison; 0.40 W at 60 V, 50 kHz")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -6146,7 +6278,7 @@
 			)
 			(property
 				(name "Note")
-				(value "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
+				(value "DNP; fit with C23, C27, C31 only for the first double-pulse comparison; 0.40 W at 60 V, 50 kHz")
 			)
 			(property
 				(name "Sheetname")
@@ -6195,7 +6327,7 @@
 				(field
 					(name "MPN") "Vishay CRCW12062R20FKEAHP")
 				(field
-					(name "Note") "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
+					(name "Note") "DNP; fit with C23, C27, C31 only for the first double-pulse comparison; 0.40 W at 60 V, 50 kHz")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -6215,7 +6347,7 @@
 			)
 			(property
 				(name "Note")
-				(value "RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), part rated 0.75 W")
+				(value "DNP; fit with C23, C27, C31 only for the first double-pulse comparison; 0.40 W at 60 V, 50 kHz")
 			)
 			(property
 				(name "Sheetname")
@@ -6301,6 +6433,138 @@
 				(tstamps "/ff6b1fce-46c4-570a-b2e6-d0ca4008a8e6/")
 			)
 			(tstamps "b25bfcb3-67fe-51f0-b98a-a785476b3941")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R34")
+			(value "47m")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Vishay WSLP0603R0470FEA")
+				(field
+					(name "Note") "Change list 18 (D36): damps the 220 nF beside it; 0.4 W metal strip for the pulse at every edge (1.1 uJ, 23 A at 45 A)")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Vishay WSLP0603R0470FEA")
+			)
+			(property
+				(name "Note")
+				(value "Change list 18 (D36): damps the 220 nF beside it; 0.4 W metal strip for the pulse at every edge (1.1 uJ, 23 A at 45 A)")
+			)
+			(property
+				(name "Sheetname")
+				(value "Three-phase bridge, shunts, motor pads")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_stage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Three-phase bridge, shunts, motor pads/")
+				(tstamps "/ff6b1fce-46c4-570a-b2e6-d0ca4008a8e6/")
+			)
+			(tstamps "654f5ab0-4a58-54ec-986b-6820a0b66cf1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R36")
+			(value "47m")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Vishay WSLP0603R0470FEA")
+				(field
+					(name "Note") "Change list 18 (D36): damps the 220 nF beside it; 0.4 W metal strip for the pulse at every edge (1.1 uJ, 23 A at 45 A)")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Vishay WSLP0603R0470FEA")
+			)
+			(property
+				(name "Note")
+				(value "Change list 18 (D36): damps the 220 nF beside it; 0.4 W metal strip for the pulse at every edge (1.1 uJ, 23 A at 45 A)")
+			)
+			(property
+				(name "Sheetname")
+				(value "Three-phase bridge, shunts, motor pads")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_stage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Three-phase bridge, shunts, motor pads/")
+				(tstamps "/ff6b1fce-46c4-570a-b2e6-d0ca4008a8e6/")
+			)
+			(tstamps "e951d90b-3c43-52c0-a6fc-bf8a8c3b4c2d")
 			(units
 				(unit
 					(name "A")
@@ -8677,7 +8941,7 @@
 				(field
 					(name "MPN") "Kingbright APTD1608LZGCK")
 				(field
-					(name "Note") "Active low: PC13 sinks")
+					(name "Note") "Active low: PC13 sinks about 0.65 mA (forward voltage 2.65 V typical at 2 mA)")
 				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
 				(field
@@ -8697,7 +8961,7 @@
 			)
 			(property
 				(name "Note")
-				(value "Active low: PC13 sinks")
+				(value "Active low: PC13 sinks about 0.65 mA (forward voltage 2.65 V typical at 2 mA)")
 			)
 			(property
 				(name "Sheetname")
@@ -8808,6 +9072,8 @@
 			(description "Tag-Connect ARM Cortex SWD JTAG connector, 6 pin, no legs")
 			(fields
 				(field
+					(name "Note") "Cable: Tag-Connect TC2030-CTX-NL. Pin 1 senses +3V3 only; the probe must not supply it.")
+				(field
 					(name "Footprint") "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical")
 				(field
 					(name "Datasheet") "https://www.tag-connect.com/wp-content/uploads/bsk-pdf-manager/TC2030-CTX_1.pdf")
@@ -8818,6 +9084,10 @@
 				(lib "Connector")
 				(part "Conn_ARM_SWD_TagConnect_TC2030-NL")
 				(description "Tag-Connect ARM Cortex SWD JTAG connector, 6 pin, no legs")
+			)
+			(property
+				(name "Note")
+				(value "Cable: Tag-Connect TC2030-CTX-NL. Pin 1 senses +3V3 only; the probe must not supply it.")
 			)
 			(property
 				(name "Sheetname")
@@ -9128,7 +9398,7 @@
 				(field
 					(name "MPN") "ST STM32G491CCT6")
 				(field
-					(name "Note") "170 MHz M4F, 256 KB flash, FDCAN, CORDIC / FMAC, ADC1-3; uses TIM1, TIM4, ADC1 / ADC2, FDCAN1, SPI1, SPI3, USART3")
+					(name "Note") "170 MHz M4F, 256 KB flash, FDCAN, CORDIC / FMAC; uses TIM1, ADC1-3, FDCAN1, SPI1, SPI3, USART3")
 				(field
 					(name "Footprint") "Package_QFP:LQFP-48_7x7mm_P0.5mm")
 				(field
@@ -9147,7 +9417,7 @@
 			)
 			(property
 				(name "Note")
-				(value "170 MHz M4F, 256 KB flash, FDCAN, CORDIC / FMAC, ADC1-3; uses TIM1, TIM4, ADC1 / ADC2, FDCAN1, SPI1, SPI3, USART3")
+				(value "170 MHz M4F, 256 KB flash, FDCAN, CORDIC / FMAC; uses TIM1, ADC1-3, FDCAN1, SPI1, SPI3, USART3")
 			)
 			(property
 				(name "Sheetname")
@@ -11262,6 +11532,204 @@
 				(tstamps "/4eb7cc94-686c-5ae3-a8d5-737095406497/")
 			)
 			(tstamps "9bfacb07-ffb3-5fb9-ae06-d28308d33759")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R86")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERJ-2RKF1003X")
+				(field
+					(name "Note") "Holds U8 DI high (idle) until USART3 runs")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF1003X")
+			)
+			(property
+				(name "Note")
+				(value "Holds U8 DI high (idle) until USART3 runs")
+			)
+			(property
+				(name "Sheetname")
+				(value "CAN-FD, onboard encoder, AUX encoder ports, motor thermistor")
+			)
+			(property
+				(name "Sheetfile")
+				(value "comms_sensors.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CAN-FD, onboard encoder, AUX encoder ports, motor thermistor/")
+				(tstamps "/4eb7cc94-686c-5ae3-a8d5-737095406497/")
+			)
+			(tstamps "ca4f9fa2-2ce7-56b0-a1fc-227fdbff2d6e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R87")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERJ-2RKF1003X")
+				(field
+					(name "Note") "Holds U7 CLK low until SPI3 runs")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF1003X")
+			)
+			(property
+				(name "Note")
+				(value "Holds U7 CLK low until SPI3 runs")
+			)
+			(property
+				(name "Sheetname")
+				(value "CAN-FD, onboard encoder, AUX encoder ports, motor thermistor")
+			)
+			(property
+				(name "Sheetfile")
+				(value "comms_sensors.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CAN-FD, onboard encoder, AUX encoder ports, motor thermistor/")
+				(tstamps "/4eb7cc94-686c-5ae3-a8d5-737095406497/")
+			)
+			(tstamps "0bd2028d-c432-5739-8b49-3a04c2878075")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R88")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor, small symbol")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERJ-2RKF1003X")
+				(field
+					(name "Note") "Holds U7 MOSI low until SPI3 runs")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor, small symbol")
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERJ-2RKF1003X")
+			)
+			(property
+				(name "Note")
+				(value "Holds U7 MOSI low until SPI3 runs")
+			)
+			(property
+				(name "Sheetname")
+				(value "CAN-FD, onboard encoder, AUX encoder ports, motor thermistor")
+			)
+			(property
+				(name "Sheetfile")
+				(value "comms_sensors.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CAN-FD, onboard encoder, AUX encoder ports, motor thermistor/")
+				(tstamps "/4eb7cc94-686c-5ae3-a8d5-737095406497/")
+			)
+			(tstamps "4049ab9c-4e92-535d-9108-e3cf9cb8a448")
 			(units
 				(unit
 					(name "A")
@@ -13484,6 +13952,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R86")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U3")
 				(pin "5")
 				(pinfunction "OUT_5")
@@ -14130,6 +14603,36 @@
 		)
 		(net
 			(code "26")
+			(name "DMPA")
+			(class "Default")
+			(node
+				(ref "C25")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R34")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "27")
+			(name "DMPC")
+			(class "Default")
+			(node
+				(ref "C33")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R36")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "28")
 			(name "DRV_EN")
 			(class "Default")
 			(node
@@ -14151,7 +14654,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "29")
 			(name "DRV_MISO")
 			(class "Default")
 			(node
@@ -14173,7 +14676,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "30")
 			(name "DRV_MOSI")
 			(class "Default")
 			(node
@@ -14190,7 +14693,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "31")
 			(name "DRV_SCK")
 			(class "Default")
 			(node
@@ -14207,7 +14710,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "32")
 			(name "DRV_nCS")
 			(class "Default")
 			(node
@@ -14224,7 +14727,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "33")
 			(name "DRV_nFAULT")
 			(class "Default")
 			(node
@@ -14246,7 +14749,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "34")
 			(name "DVDD")
 			(class "Default")
 			(node
@@ -14262,7 +14765,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "35")
 			(name "EN5")
 			(class "Default")
 			(node
@@ -14283,7 +14786,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "36")
 			(name "ENC_V3")
 			(class "Default")
 			(node
@@ -14299,7 +14802,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "37")
 			(name "ENC_nCS")
 			(class "Default")
 			(node
@@ -14316,7 +14819,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "38")
 			(name "FB5")
 			(class "Default")
 			(node
@@ -14337,7 +14840,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "39")
 			(name "FB12")
 			(class "Default")
 			(node
@@ -14363,7 +14866,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "40")
 			(name "GHA")
 			(class "HV_60V")
 			(node
@@ -14379,7 +14882,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "41")
 			(name "GHA_G")
 			(class "HV_60V")
 			(node
@@ -14395,7 +14898,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "42")
 			(name "GHB")
 			(class "HV_60V")
 			(node
@@ -14411,7 +14914,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "43")
 			(name "GHB_G")
 			(class "HV_60V")
 			(node
@@ -14427,7 +14930,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "44")
 			(name "GHC")
 			(class "HV_60V")
 			(node
@@ -14443,7 +14946,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "45")
 			(name "GHC_G")
 			(class "HV_60V")
 			(node
@@ -14459,7 +14962,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "46")
 			(name "GLA")
 			(class "Default")
 			(node
@@ -14475,7 +14978,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "47")
 			(name "GLA_G")
 			(class "Default")
 			(node
@@ -14491,7 +14994,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "48")
 			(name "GLB")
 			(class "Default")
 			(node
@@ -14507,7 +15010,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "49")
 			(name "GLB_G")
 			(class "Default")
 			(node
@@ -14523,7 +15026,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "50")
 			(name "GLC")
 			(class "Default")
 			(node
@@ -14539,7 +15042,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "51")
 			(name "GLC_G")
 			(class "Default")
 			(node
@@ -14555,7 +15058,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "52")
 			(name "GND")
 			(class "Default")
 			(node
@@ -15077,6 +15580,16 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R87")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R88")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "RS1")
 				(pin "4")
 				(pintype "passive")
@@ -15231,7 +15744,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "53")
 			(name "HSE_IN")
 			(class "Default")
 			(node
@@ -15253,7 +15766,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "54")
 			(name "HSE_OUT")
 			(class "Default")
 			(node
@@ -15269,7 +15782,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "55")
 			(name "HSE_OUT_X")
 			(class "Default")
 			(node
@@ -15290,7 +15803,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "56")
 			(name "ILIM_AUX")
 			(class "Default")
 			(node
@@ -15306,7 +15819,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "57")
 			(name "INHA")
 			(class "Default")
 			(node
@@ -15323,7 +15836,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "58")
 			(name "INHB")
 			(class "Default")
 			(node
@@ -15340,7 +15853,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "59")
 			(name "INHC")
 			(class "Default")
 			(node
@@ -15357,7 +15870,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "60")
 			(name "INLA")
 			(class "Default")
 			(node
@@ -15374,7 +15887,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "61")
 			(name "INLB")
 			(class "Default")
 			(node
@@ -15391,7 +15904,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "62")
 			(name "INLC")
 			(class "Default")
 			(node
@@ -15408,7 +15921,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "63")
 			(name "LED_GREEN")
 			(class "Default")
 			(node
@@ -15424,7 +15937,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "64")
 			(name "LED_G_K")
 			(class "Default")
 			(node
@@ -15440,7 +15953,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "65")
 			(name "LED_RED")
 			(class "Default")
 			(node
@@ -15456,7 +15969,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "66")
 			(name "LED_R_K")
 			(class "Default")
 			(node
@@ -15472,7 +15985,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "67")
 			(name "LSA")
 			(class "Default")
 			(node
@@ -15494,13 +16007,18 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R34")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "RS1")
 				(pin "1")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "66")
+			(code "68")
 			(name "LSC")
 			(class "Default")
 			(node
@@ -15522,13 +16040,18 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R36")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "RS3")
 				(pin "1")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "67")
+			(code "69")
 			(name "NRST")
 			(class "Default")
 			(node
@@ -15550,7 +16073,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "70")
 			(name "PHA")
 			(class "HV_60V")
 			(node
@@ -15596,7 +16119,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "71")
 			(name "PHB")
 			(class "HV_60V")
 			(node
@@ -15642,7 +16165,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "72")
 			(name "PHC")
 			(class "HV_60V")
 			(node
@@ -15688,7 +16211,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "73")
 			(name "RIPL12")
 			(class "Default")
 			(node
@@ -15708,9 +16231,9 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "74")
 			(name "RON12")
-			(class "Default")
+			(class "HV_60V")
 			(node
 				(ref "R5")
 				(pin "2")
@@ -15724,7 +16247,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "75")
 			(name "RS422_A")
 			(class "Default")
 			(node
@@ -15751,7 +16274,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "76")
 			(name "RS422_B")
 			(class "Default")
 			(node
@@ -15778,7 +16301,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "77")
 			(name "RS422_RX")
 			(class "Default")
 			(node
@@ -15795,9 +16318,14 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "78")
 			(name "RS422_TX")
 			(class "Default")
+			(node
+				(ref "R86")
+				(pin "2")
+				(pintype "passive")
+			)
 			(node
 				(ref "U5")
 				(pin "22")
@@ -15812,7 +16340,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "79")
 			(name "RS422_Y")
 			(class "Default")
 			(node
@@ -15829,7 +16357,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "80")
 			(name "RS422_Z")
 			(class "Default")
 			(node
@@ -15846,7 +16374,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "81")
 			(name "SNA")
 			(class "Default")
 			(node
@@ -15862,7 +16390,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "82")
 			(name "SNC")
 			(class "Default")
 			(node
@@ -15878,7 +16406,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "83")
 			(name "SNUBA")
 			(class "HV_60V")
 			(node
@@ -15893,7 +16421,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "84")
 			(name "SNUBB")
 			(class "HV_60V")
 			(node
@@ -15908,7 +16436,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "85")
 			(name "SNUBC")
 			(class "HV_60V")
 			(node
@@ -15923,7 +16451,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "86")
 			(name "SOA")
 			(class "Default")
 			(node
@@ -15944,7 +16472,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "87")
 			(name "SOA_DRV")
 			(class "Default")
 			(node
@@ -15960,7 +16488,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "88")
 			(name "SOB")
 			(class "Default")
 			(node
@@ -15981,7 +16509,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "89")
 			(name "SOB_DRV")
 			(class "Default")
 			(node
@@ -15997,7 +16525,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "90")
 			(name "SOC")
 			(class "Default")
 			(node
@@ -16018,7 +16546,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "91")
 			(name "SOC_DRV")
 			(class "Default")
 			(node
@@ -16034,7 +16562,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "92")
 			(name "SPA")
 			(class "Default")
 			(node
@@ -16050,7 +16578,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "93")
 			(name "SPC")
 			(class "Default")
 			(node
@@ -16066,7 +16594,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "94")
 			(name "SPI3_MISO")
 			(class "Default")
 			(node
@@ -16088,11 +16616,16 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "95")
 			(name "SPI3_MOSI")
 			(class "Default")
 			(node
 				(ref "R74")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R88")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -16110,11 +16643,16 @@
 			)
 		)
 		(net
-			(code "94")
+			(code "96")
 			(name "SPI3_SCK")
 			(class "Default")
 			(node
 				(ref "R72")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R87")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -16132,7 +16670,7 @@
 			)
 		)
 		(net
-			(code "95")
+			(code "97")
 			(name "SS5")
 			(class "Default")
 			(node
@@ -16148,7 +16686,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "98")
 			(name "SW5")
 			(class "Default")
 			(node
@@ -16170,7 +16708,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "99")
 			(name "SW12")
 			(class "HV_60V")
 			(node
@@ -16197,7 +16735,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "100")
 			(name "SWCLK")
 			(class "Default")
 			(node
@@ -16214,7 +16752,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "101")
 			(name "SWDIO")
 			(class "Default")
 			(node
@@ -16231,7 +16769,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "102")
 			(name "TEMP_FET")
 			(class "Default")
 			(node
@@ -16257,7 +16795,7 @@
 			)
 		)
 		(net
-			(code "101")
+			(code "103")
 			(name "TEMP_MOTOR")
 			(class "Default")
 			(node
@@ -16278,7 +16816,7 @@
 			)
 		)
 		(net
-			(code "102")
+			(code "104")
 			(name "TEMP_MOTOR_C")
 			(class "Default")
 			(node
@@ -16299,7 +16837,7 @@
 			)
 		)
 		(net
-			(code "103")
+			(code "105")
 			(name "TERM_LED")
 			(class "Default")
 			(node
@@ -16314,7 +16852,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "106")
 			(name "TERM_MID")
 			(class "Default")
 			(node
@@ -16329,7 +16867,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "107")
 			(name "UVLO12")
 			(class "Default")
 			(node
@@ -16350,7 +16888,7 @@
 			)
 		)
 		(net
-			(code "106")
+			(code "108")
 			(name "VBUS")
 			(class "HV_60V")
 			(node
@@ -16484,12 +17022,22 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C25")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "C26")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
 				(ref "C30")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C33")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -16584,7 +17132,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "109")
 			(name "VBUS_SENSE")
 			(class "Default")
 			(node
@@ -16610,7 +17158,7 @@
 			)
 		)
 		(net
-			(code "108")
+			(code "110")
 			(name "VCC12")
 			(class "Default")
 			(node
@@ -16626,7 +17174,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "111")
 			(name "VCP")
 			(class "HV_60V")
 			(node
@@ -16642,7 +17190,7 @@
 			)
 		)
 		(net
-			(code "110")
+			(code "112")
 			(name "VDRAIN")
 			(class "HV_60V")
 			(node
@@ -16668,7 +17216,7 @@
 			)
 		)
 		(net
-			(code "111")
+			(code "113")
 			(name "VGLS")
 			(class "Default")
 			(node
@@ -16684,7 +17232,7 @@
 			)
 		)
 		(net
-			(code "112")
+			(code "114")
 			(name "unconnected-(J6-SWO-Pad6)")
 			(class "Default")
 			(node
@@ -16695,7 +17243,7 @@
 			)
 		)
 		(net
-			(code "113")
+			(code "115")
 			(name "unconnected-(U3-NC-Pad4)")
 			(class "Default")
 			(node
@@ -16706,7 +17254,7 @@
 			)
 		)
 		(net
-			(code "114")
+			(code "116")
 			(name "unconnected-(U7-A-Pad7)")
 			(class "Default")
 			(node
@@ -16717,7 +17265,7 @@
 			)
 		)
 		(net
-			(code "115")
+			(code "117")
 			(name "unconnected-(U7-B-Pad6)")
 			(class "Default")
 			(node
@@ -16728,7 +17276,7 @@
 			)
 		)
 		(net
-			(code "116")
+			(code "118")
 			(name "unconnected-(U7-I{slash}PWM-Pad14)")
 			(class "Default")
 			(node
@@ -16739,7 +17287,7 @@
 			)
 		)
 		(net
-			(code "117")
+			(code "119")
 			(name "unconnected-(U7-U-Pad10)")
 			(class "Default")
 			(node
@@ -16750,7 +17298,7 @@
 			)
 		)
 		(net
-			(code "118")
+			(code "120")
 			(name "unconnected-(U7-V-Pad9)")
 			(class "Default")
 			(node
@@ -16761,7 +17309,7 @@
 			)
 		)
 		(net
-			(code "119")
+			(code "121")
 			(name "unconnected-(U7-W{slash}PWM-Pad8)")
 			(class "Default")
 			(node
@@ -16772,7 +17320,7 @@
 			)
 		)
 		(net
-			(code "120")
+			(code "122")
 			(name "unconnected-(U9-~{FAULT}-Pad4)")
 			(class "Default")
 			(node

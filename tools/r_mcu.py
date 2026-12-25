@@ -54,8 +54,8 @@ R60GV = (159.6, 82.0)      # GND: stitches the top-side fill island that holds R
 C67GV = (157.3, 98.8)      # NRST cap return
 R41V = (156.64, 99.3)      # +3V3 onto R41.1 from pin 24's In4 lane
 U7X = 154.0                # encoder SPI via column beside U7's east pad ends
-RXV = (168.0, 90.235)      # RS-422 logic vias under U8's body, west of the In4 +5V_AUX lane (x 168.6)
-TXV = (168.0, 88.965)
+RXV = (168.0, 90.595)      # RS-422 logic vias under U8's body, west of the In4 +5V_AUX lane (x 168.6)
+TXV = (168.0, 89.325)
 U8GV = (165.4, 87.85)      # GND: U8.4 (B.Cu) and C64.2 (F.Cu)
 UGV = (169.3, 93.2)        # GND: C74 / C73 (B.Cu), R84 (F.Cu)
 C75GV = (167.85, 100.95)   # GND: C75 (motor NTC filter)
@@ -90,15 +90,20 @@ def place(B):
     mv("C69", S(157.15), 97.6, 270, "B")
     # VDD decoupling on B.Cu: pins 1 / 48 at C62, pins 24 / 36 at C60 / C63 (+3V3 pads north, inside the ring)
     mv("C62", S(154.1), 89.6, 180, "B")
-    mv("C64", S(163.4), 88.6, 90, "F")     # 4.7 uF bulk
+    mv("R86", 167.35, 89.5, 90, "F")         # RS422_TX pull-up: +3V3 pad south beside C64.1, TX pad north at TXV
+    # SPI3 pull-downs on the B.Cu lanes under L1: signal pads on the lanes, GND pads in the bottom fill
+    mv("R87", 152.2, 82.82, 90, "B")
+    mv("R88", 152.0, 86.38, 270, "B")
+    mv("C64", S(163.4), 88.98, 90, "F")    # 4.7 uF bulk; GND pad top y 87.755, 3.255 mm from the (165.5, 84.5) screw
     mv("C60", S(161.2), 92.3, 270, "B")
     mv("C63", S(161.2), 94.6, 270, "B")
-    # RS-422 group north-east of U5 (U8 1 mm north of the first issue's spot, its west pins 1.4 mm east of U5's
-    # moved right ring); decoupling C74 / C73 south of pin 1, series resistors R77 / R78 west of J4.3 / J4.4 (pad 2
-    # straight onto the pin), termination R76 on F.Cu beside J4's A / B pins
-    mv("U8", 168.2, 89.6, 0, "B")
-    mv("C74", 167.75, 92.85, 0, "B")
-    mv("C73", 167.75, 93.95, 0, "B")
+    # RS-422 group north-east of U5 (U8 0.64 mm north of the first issue's spot, its west pins 1.4 mm east of U5's
+    # moved right ring; its pin 4 pad top at y 87.755 is 3.255 mm from the (165.5, 84.5) screw: standoff radius 2.4
+    # + M2.5 shift 0.35 + 0.5 mm margin = 3.25); decoupling C74 / C73 south of pin 1, series resistors R77 / R78
+    # west of J4.3 / J4.4 (pad 2 straight onto the pin), termination R76 on F.Cu beside J4's A / B pins
+    mv("U8", 168.2, 89.96, 0, "B")
+    mv("C74", 167.75, 93.2, 0, "B")
+    mv("C73", 167.75, 94.2, 0, "B")
     mv("R78", 168.0, 98.85, 0, "B")
     mv("R77", 168.0, 100.1, 0, "B")
     mv("R76", 167.9, 94.475, 90, "F")
@@ -194,18 +199,18 @@ def local(B):
     # +3V3 hub J3V3 (top-right corner, north of the In3 INH rows): pin 48's In3 lane, C64 on F.Cu, V36 on B.Cu
     B.via("+3V3", *J3V3, **VS)
     B.via("+3V3", *V36, **VS)                                       # in pin 36's pad
-    B.trk("+3V3", [J3V3, ("C64", "1")], 0.25)
+    B.trk("+3V3", [J3V3, (164.655, 89.755), ("C64", "1")], 0.25)
     B.trk("+3V3", [J3V3, V36], 0.25, b)
     B.trk("+3V3", [V36, (164.23, V36[1])], 0.25, b)                 # into C60.1
     B.trk("+3V3", [V36, (164.6, 91.95), (164.6, 93.85), (164.35, 94.1), ("C63", "1")], 0.2, b)
     B.trk("GND", [("C60", "2"), (S(160.6), 92.78), (S(160.0), 92.18), GND_UNDER[2]], 0.25, b)
     B.trk("GND", [("C63", "2"), (S(160.4), 95.98), GND_UNDER[5]], 0.25, b)
     # U8 supply: V36 -> U8.1 -> C74 (100 nF) -> C73 (1 uF) south of pin 1; their returns to one GND via (UGV)
-    B.trk("+3V3", [V36, (164.545, 91.505), ("U8", "1")], 0.25, b)
-    B.trk("+3V3", [("U8", "1"), (166.9, 91.505), (167.27, 91.875), ("C74", "1"), ("C73", "1")], 0.25, b)
+    B.trk("+3V3", [V36, (165.725, V36[1])], 0.25, b)                # straight east into U8.1 (pad y 91.565-92.165)
+    B.trk("+3V3", [("U8", "1"), (166.9, 91.865), (167.27, 92.235), ("C74", "1"), ("C73", "1")], 0.25, b)
     B.via("GND", *UGV, **VS)
-    B.trk("GND", [("C74", "2"), (168.58, 93.2), UGV], 0.25, b)
-    B.trk("GND", [("C73", "2"), (168.98, 93.2)], 0.25, b)
+    B.trk("GND", [("C74", "2"), UGV], 0.25, b)
+    B.trk("GND", [("C73", "2"), (169.23, 93.2)], 0.25, b)
     # pin 24 (VDD): far via -> F.Cu to FB1 / C61; In4 north to C63 (V24B) and west to R41's +3V3 via
     B.trk("+3V3", [VIA[24], (S(160.75), 101.2), ("FB1", "1")], 0.3)
     B.trk("GND", [("C61", "2"), (S(160.75), 97.2), GND_UNDER[5]], 0.25, b)   # straight north beside pins 23/24
@@ -245,7 +250,6 @@ def so_lines(B):
     B.trk("GND", [("C49", "2"), (150.7, 97.55)], 0.2)
     for v in (C48GV, (150.7, 97.55), C50GV):
         B.via("GND", *v, **VS)
-    B.solid("C48", pads={"2"})
 
 
 def driver_side(B):
@@ -420,7 +424,8 @@ def can_bus(B):
     B.trk("GND", [("K1", "2"), (134.65, 90.65)], 0.25, "B.Cu")
     # CAN_TX (In3): pin 34's via north beside U8's pin column, west north of J3V3, north past MECH1's hole to a via
     # at U6.1's east end
-    B.trk("CAN_TX", [VIA[34], (166.05, 88.45), (163.55, 88.45), (163.55, 83.95), (162.6, 83.0)], WS, "In3.Cu")
+    # (x 163.2 keeps it 0.62 mm from the wall of the hole)
+    B.trk("CAN_TX", [VIA[34], (166.05, 88.45), (163.2, 88.45), (163.2, 83.6), (162.6, 83.0)], WS, "In3.Cu")
     B.via("CAN_TX", 162.6, 83.0, **VS)
     B.trk("CAN_TX", [(162.6, 83.0), (162.3, 82.7), ("U6", "1")], WS, "B.Cu")
     # CAN_RX (In2): pin 33's via north, west under U8's west pins to a via south-east of U6.4, B.Cu into the pad
@@ -429,7 +434,9 @@ def can_bus(B):
     B.trk("CAN_RX", [CRXV, (163.25, 86.7), (161.9, 86.7)], WS, "B.Cu")        # into U6.4
     # CAN_TERM_EN (In4): pin 26's via north inside the right pad row, west along y 87.0 north of the encoder rows
     # under U6 and L1 (no via there) to the termination parts
-    B.trk("CAN_TERM_EN", [VIA[26], (165.3, 96.0), (165.3, 90.6), (164.9, 90.2), (164.9, 87.0), (143.2, 87.0),
+    # (y 87.14 east of x 163.6: room for the +5V lane between it and MECH1's hole)
+    B.trk("CAN_TERM_EN", [VIA[26], (165.3, 96.0), (165.3, 90.6), (164.9, 90.2), (164.9, 87.14), (163.6, 87.14),
+                          (163.46, 87.0), (143.2, 87.0),
                           (142.0, 88.2), (140.6, 88.2), (140.6, 92.3), (135.85, 92.3), (135.4, 91.85),
                           (135.4, 89.9), (134.95, 89.45), CTE_V], WS, "In4.Cu")
     B.via("CAN_TERM_EN", *CTE_V, **VS)
@@ -440,7 +447,8 @@ def aux_gpio(B):
     """AUX_GPIO1 / 2 (pins 43 / 44) on In2: north off the top ring, east between U6 / MECH1's hole and U8, south
     between the right ring and U8's RS-422 vias to vias at the series resistors R77 / R78 (B.Cu)."""
     w = WS
-    B.trk("AUX_GPIO2", [VIA[44], (160.0, 86.7), (167.45, 86.7), (167.45, 98.2)], w, "In2.Cu")
+    # (GPIO2 at y 86.78: 0.6 mm from the hole wall, 0.17 mm from GPIO1)
+    B.trk("AUX_GPIO2", [VIA[44], (160.0, 86.78), (167.45, 86.78), (167.45, 98.2)], w, "In2.Cu")
     B.trk("AUX_GPIO1", [VIA[43], (160.5, 87.1), (167.0, 87.1), (167.0, 99.65)], w, "In2.Cu")
     B.via("AUX_GPIO2", 167.45, 98.2, **VS)
     B.via("AUX_GPIO1", 167.0, 99.65, **VS)
@@ -479,13 +487,16 @@ def east(B):
     B.trk("RS422_RX", [VIA[25], (166.95, 96.8), (168.0, 95.75), RXV], w, "In3.Cu")
     B.via("RS422_RX", *RXV, **VS)
     B.trk("RS422_RX", [RXV, ("U8", "2")], w, b)
-    B.trk("RS422_TX", [VIA[22], (163.0, 100.75), (166.9, 100.75), (168.45, 99.2), (168.45, 89.415), TXV], w,
+    B.trk("RS422_TX", [VIA[22], (163.0, 100.75), (166.9, 100.75), (168.45, 99.2), (168.45, 89.775), TXV], w,
           "In3.Cu")
     B.via("RS422_TX", *TXV, **VS)
     B.trk("RS422_TX", [TXV, ("U8", "3")], w, b)
+    # R86 (100k, holds U8's driver input high) between TXV and C64's +3V3 pad
+    B.trk("RS422_TX", [TXV, (167.68, 89.005), ("R86", "2")], w)
+    B.trk("+3V3", [("R86", "1"), (166.4, 90.01)], 0.2)
     # U8 GND pin 4 and C64's GND pad on one via (F.Cu stub to C64.2)
     B.via("GND", *U8GV, **VS)
-    B.trk("GND", [("C64", "2"), U8GV], 0.25)
+    B.trk("GND", [("C64", "2"), (165.795, 87.85), U8GV], 0.25)
     # RS-422 lines to J4, nested on B.Cu east of U8 (Y outermost); B on F.Cu through a via (it crosses A)
     a, z, y_ = B.P("U8", "8")[1], B.P("U8", "6")[1], B.P("U8", "5")[1]
     B.trk("RS422_A", [("U8", "8"), (172.3, a), (172.3, 94.6), (171.8, 95.1), ("J4", "7")], 0.2, b)
@@ -504,7 +515,7 @@ def east(B):
     B.trk("TEMP_MOTOR", [(S(161.75), 101.6), (S(161.75), 100.49), ("R80", "2"), ("C75", "1")], 0.2)
     B.via("GND", *C75GV, **VS)           # C75 return (block 08)
     B.trk("GND", [("C75", "2"), (167.69, 100.95), C75GV], 0.25)
-    B.solid("C75", pads={"2"})
+    B.solid("C75", pads={"2"})            # one thermal spoke only without it (starved_thermal, 22 Dec 2026)
     B.trk("TEMP_MOTOR_C", [("R80", "1"), ("R79", "2")], 0.2)
     B.trk("TEMP_MOTOR_C", [("R79", "2"), (165.8, 101.95)], 0.2)            # onto the In3 lane's via (r_pwr)
 

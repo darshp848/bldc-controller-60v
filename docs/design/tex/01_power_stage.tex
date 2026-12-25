@@ -16,7 +16,10 @@ MD80's 80\,A for 2\,s. From a 40\,\textdegree C start the hard-switched FET pass
 \psTrAHalfBuiltForty\,s at 80\,A locked rotor (60\,V). Held for 2\,s with $T_j \le 150$\,\textdegree C, the largest
 locked-rotor current is \psIlimBuiltNineSixty--\psIlimBuiltHalfFortyEight\,A as built and
 \psIlimViasNineSixty--\psIlimViasHalfFortyEight\,A with via-in-pad arrays. For 20\,A continuous, the power stage
-needs a heat path of \psRoutSsThSixty\,K/W or less to the outside world.
+needs a heat path of \psSinkOk\,K/W or less to the outside world (\psRoutSsThSixty\,K/W by the older one-temperature model).
+
+\textbf{Changed 24 Dec 2026 (D37):} the gate currents are 100\,mA on and 100\,mA off, they were 150 and 300\,mA. Every loss,
+limit and temperature here is for the new ones. \S\ref{sec:slow} sets old and new side by side.
 
 \section*{The circuit}
 
@@ -54,7 +57,7 @@ J10--J12 & motor pads, line 178 & phase outputs \\
 
 \section*{Result}
 
-Losses are at $T_j = 150$\,\textdegree C, 50\,kHz, IDRIVE 150/300\,mA, $V_{GS}$ 10\,V and typical switching charges
+Losses are at $T_j = 150$\,\textdegree C, 50\,kHz, IDRIVE 100/100\,mA, $V_{GS}$ 10\,V and typical switching charges
 unless the row says otherwise. ``Hot FET'' is the hottest single FET.
 
 \begin{center}
@@ -76,14 +79,18 @@ P3 80\,A, time to $T_j = 150$\,\textdegree C from 40\,\textdegree C, as built & 
 Same with via-in-pad arrays & \psTrAHalfViasForty\,s & 2\,s & \bad \\
 P3 80\,A from 80\,\textdegree C, as built & \psTrAHalfBuiltEighty\,s & 2\,s & \bad \\
 P2 80\,A amplitude (56.6\,A rms) from 40\,\textdegree C, as built / vias & \psTrTwoABuiltForty\ / \psTrTwoAViasForty\,s & 2\,s & \bad \\
-Largest 2\,s locked-rotor current, $T_j \le 150$\,\textdegree C from 40\,\textdegree C, as built & \psIlimBuiltNineSixty--\psIlimBuiltHalfFortyEight\,A & \reqIpk\,A (\reqIpkAmpRms\,A) & \bad \\
+Largest 2\,s locked-rotor current from 40\,\textdegree C, two rules of \S\ref{sec:slow}, as built & \psIlimBuiltNineSixty--\psIlimBuiltHalfFortyEight\,A & \reqIpk\,A (\reqIpkAmpRms\,A) & \bad \\
 Same with via-in-pad arrays & \psIlimViasNineSixty--\psIlimViasHalfFortyEight\,A & \reqIpk\,A & \bad \\
+2\,s at the firmware peak (\psPkBaseFortyEight\ / \psPkBaseSixty\,A) from an 80\,\textdegree C board, no temperature scale & \psPkEightyRawFortyEight\ / \psPkEightyRawSixty\,\textdegree C & 150\,\textdegree C (175 abs.\ max) & \bad \\
+Same with the TH1 scale of \S\ref{sec:pkscale}, start 40 to 95\,\textdegree C & at most \psPkNinetyFiveTjSixty\,\textdegree C & 150\,\textdegree C & \ok\ (bench) \\
 Board-side $Z_{th}$ at 2\,s needed for P3 80\,A, $d$ 0.5, from 40\,\textdegree C & \psZneedHalf\,K/W & built \psFdSelfBuilt, vias \psFdSelfVias\,K/W & \bad \\
 R3: TH1 reaches 100\,\textdegree C no sooner than the MD80 (22--30\,A, 42\,V) & needs $R_{out} \le$ \psRoutRthree\,K/W & free air only & \bad\ until O3 \\
 R3 at MAB's 78\,A / 3\,s point & TH1 at 100\,\textdegree C in \psMabSevenEightThHundred\,s & 3\,s & \bad \\
 20\,A rms continuous, 40\,\textdegree C air, 60\,V, $T_j \le 150$\,\textdegree C & needs $R_{out} \le$ \psRoutSsTjSixty\,K/W & & open (O3) \\
 Same, without reaching the 100\,\textdegree C TH1 shutdown & needs $R_{out} \le$ \psRoutSsThSixty\,K/W & & open (O3) \\
+Same by the heat solve of the real copper (\S\ref{sec:slow}) & needs $R_{out} \le$ \psSinkOk\,K/W & & open (O3), \textbf{governs} \\
 Same, free air only, 48\,V (no heat path yet) & \psContFree\,A rms continuous (\psContFreeOld\,A with the old 0.5\,W regulator allocation) & 20\,A & \bad\ until O3 \\
+Holding still with a \psSinkOk\,K/W sink at \psIcontAmp\,A, the amplitude of 20\,A rms & \psHoldTjLo--\psHoldTjHi\,\textdegree C, TH1 reads \psHoldThLo--\psHoldThHi & 150\,\textdegree C & \bad: at most \psKhold\ of it (\S\ref{sec:th1}) \\
 Thermal vias in the drain tabs (BOARD) & 16 per tab since the first issue; no B.Cu tab land & & \marg\ (\S\ref{sec:vias}) \\
 TH1 sees the 2\,s peak in time & reads \psThAtTjOneFifty\,\textdegree C when $T_j$ = 150\,\textdegree C & & \bad\ (firmware model needed) \\
 Phase/bus necks, IPC long-trace chart, 20\,A, one layer & \S\ref{sec:cu} & & \bad \\
@@ -123,7 +130,8 @@ $Q_{rr}$ & 325/488\,nC (25\,A, 1000\,A/$\mu$s); 70/105\,nC at 100\,A/$\mu$s & \d
 Transfer curve $I_D(V_{GS})$ & curve, 25\,\textdegree C & \ds & Diagram 7, p.\,7, traced \\
 Diode forward voltage & '25\,\textdegree C, max' curve & \ds & Diagram 12, p.\,8, traced; 1.0\,V at 50\,A in Table 7 \\
 $Z_{thJC}$, $R_{thJC}$ & single-pulse curve; 0.59\,K/W max & \ds & Diagram 4, p.\,6, traced; Table 3, p.\,3 \\
-IDRIVEP / IDRIVEN & 150 / 300\,mA & \study & docs/firmware.md lines 69--70 (block 02 decides) \\
+IDRIVEP / IDRIVEN & \psIgP\ / \psIgN\,mA & \dec & D37, 24 Dec 2026 (was 150 / 300); codes 0010b / 0000b, SLVSFV1B p.\,11 and register tables, typical only \\
+Gate-current tolerance & $\pm$\psIgTol\,\% & \asm & TI gives none \\
 Dead time: MCU + DRV8353 DEAD\_TIME & 150 + 100\,ns & \study & docs/firmware.md lines 53, 76 (block 02) \\
 Gate voltage cases & 10, 8, 7.5\,V & \asm & block 02 sets which one the driver guarantees \\
 FET positions, drain-tab area & Fig.\,above; \psRzero\,mm equivalent radius (20.07\,mm$^2$) & \brd & better-md80.kicad\_pcb \\
@@ -216,7 +224,7 @@ Case (IDRIVEP/IDRIVEN; 60\,V, 80\,A unless stated) & Low-side turn-off, A/B/C [V
 \end{tabular}
 \end{center}
 
-At the firmware setting of 150/300\,mA the worst case is the vendor model's \psPkOneFiftyVendor\,V at low-side
+At 150/300\,mA (the setting until D37) the worst case is the vendor model's \psPkOneFiftyVendor\,V at low-side
 turn-off, \psMarginOneFiftyVendor\,V under the 25\,\textdegree C minimum. Shifting that overshoot onto the
 \psVov\,V over-voltage trip gives \psPkAtOv\,V, \psMarginAtOvCold\,V under the $-20$\,\textdegree C breakdown. The
 slow-recovery bracket on phase B (\psPkOneFiftyTT\,V) leaves \psMarginOneFiftyTT\,V, which is marginal; it is a
@@ -229,7 +237,8 @@ hot, and both move down when cold. The FET is avalanche rated ($E_{AS}$ 1535\,mJ
 overruns the TVS by a few volts is shared, not fatal; a repeated one is. Block 03 owns the TVS and the pre-charge.
 
 \textbf{Verdict.} 100\,V is the right class for a 60\,V bus at 150/300\,mA. It is not enough at 300/600\,mA with
-80\,A. Keep IDRIVE at 150/300\,mA whenever the current can exceed about 40\,A.
+80\,A. The 100/100\,mA of D37 switches more slowly than either row, so these peaks are upper bounds for it. It was chosen for the
+driver's SHx pin, which goes too far below ground at 300\,mA turn-off, not for the FET.
 
 \section{On-resistance}
 \label{sec:rds}
@@ -289,8 +298,8 @@ supply leaves the FETs short of 10\,V is confirmed in consequence here; the gate
 \section{Switching loss}
 \label{sec:sw}
 
-The DRV8353 drives a constant gate current $I_G$ for the whole transition (IDRIVEP $I_P$ = 150\,mA on, IDRIVEN
-$I_N$ = 300\,mA off; the 1000\,ns TDRIVE outlasts $Q_g/I_P$ = \psTqgOn\,ns). With a current source the gate voltage moves
+The DRV8353 drives a constant gate current $I_G$ for the whole transition (IDRIVEP $I_P$ = \psIgP\,mA on, IDRIVEN
+$I_N$ = \psIgN\,mA off; the 2000\,ns TDRIVE outlasts $Q_g/I_P$ = \psTqgOn\,ns). With a current source the gate voltage moves
 at $I_G/C$ and every interval follows from a charge. Per hard-switched transition at bus voltage $V$ and current $I$:
 \begin{align*}
 E_{on} &= \underbrace{V\,\frac{C_{iss}'}{I_P}\int i_D(v_{GS})\,dv_{GS}}_{E_{ir}\text{: current rise}}
@@ -370,7 +379,7 @@ Per point and bus voltage: the hottest FET split into conduction, switching and 
 (``phase'', both FETs); all six FETs; everything else on the board (shunts, phase copper, gate drive, regulators, bus
 capacitors); and the board total. For running points the hot FET is any FET, averaged over an electrical cycle. For
 P3 it is the hard-switched FET of the loaded leg, and ``phase'' is the loaded leg. $T_j$ = 150\,\textdegree C for
-every FET (an upper bound); 50\,kHz; IDRIVE 150/300\,mA. Block 03 and the thermal work can take these numbers as they
+every FET (an upper bound); 50\,kHz; IDRIVE 100/100\,mA. Block 03 and the thermal work can take these numbers as they
 stand.
 
 \begin{table}[htbp]
@@ -502,8 +511,135 @@ with via-in-pad arrays & \psIlimViasHalfFortyEight\,A & \psIlimViasHalfSixty\,A 
 \end{tabular}
 \end{center}
 
-Switching is half the P3 loss. Dropping the PWM frequency to 20\,kHz while stalled takes the hot FET from
+Switching is more than half the P3 loss. Dropping the PWM frequency to 20\,kHz while stalled takes the hot FET from
 \psPthreeAHalfSixtyHot\ to \psPhotFTwentyHalf\,W ($d$ 0.5, 60\,V); that alone does not rescue 80\,A either.
+
+\subsection{Slower gate currents: old and new (D37, 24 Dec 2026)}
+\label{sec:slow}
+
+\textbf{Requirement.} No current limit may leave a junction hotter than it is allowed to be with the gate currents of D37.
+
+\textbf{Specification.} Two rules, and the lower current wins:
+\begin{itemize}
+\item (a) at the nominal \psIgP/\psIgN\,mA the hottest junction is at or under 150\,\textdegree C at the end of the 2\,s (the project's own limit);
+\item (b) with a gate current \psIgTol\,\% lower it is at or under 175\,\textdegree C, the FET's absolute maximum. TI gives IDRIVE
+as a typical value without a tolerance, so \psIgTol\,\% is ASSUMED.
+\end{itemize}
+Rule (b) is new. The old 45.0 / 42.4\,A met it by chance (175 / 176\,\textdegree C).
+
+\textbf{Equation.} The four charge terms of \S\ref{sec:sw} go with $1/I_G$; $E_{oss}$, conduction and recovery do not change. The dead-time
+diode loss grows with block 02's longer dead time. Hot FET at 20\,A rms, 50\,kHz, $T_j$ = 150\,\textdegree C (CALC):
+\begin{center}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+48 / 60\,V & 150/300\,mA (old) & 100/100\,mA & 100/100\,mA $-$\psIgTol\,\% \\
+\midrule
+Switching, per FET [W] & \psSwOldFortyEight\ / \psSwOldSixty & \psSwNewFortyEight\ / \psSwNewSixty & \psSwLowFortyEight\ / \psSwLowSixty \\
+Dead-time diode, per FET [W] & \psDeadOldFortyEight\ / \psDeadOldSixty & \psDeadNewFortyEight\ / \psDeadNewSixty & \\
+Hot FET, all [W] & \psHotOldFortyEight\ / \psHotOldSixty & \psHotNewFortyEight\ / \psHotNewSixty & \psHotLowFortyEight\ / \psHotLowSixty \\
+Whole board [W] & \psBoardOldFortyEight\ / \psBoardOldSixty & \psSsPowerFortyEight\ / \psSsPowerSixty & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{The 2\,s limit} from 40\,\textdegree C (via arrays):
+\begin{center}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+ & $d$ 0.5, 48\,V & $d$ 0.5, 60\,V & $d$ 0.9, 48\,V & $d$ 0.9, 60\,V \\
+\midrule
+Rule (a) [A] & \psIlimNomHalfFortyEight & \psIlimNomHalfSixty & \psIlimNomNineFortyEight & \psIlimNomNineSixty \\
+Rule (b) [A] & \psIlimLowHalfFortyEight & \psIlimLowHalfSixty & \psIlimLowNineFortyEight & \psIlimLowNineSixty \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rule (b) binds everywhere. The firmware peak is the $d$ = 0.9 pair: \textbf{\psPkBaseFortyEight\,A at 48\,V, \psPkBaseSixty\,A at 60\,V}
+(were 45.0 / 42.4). At these the junction is \psPkFortyTjFortyEight\ / \psPkFortyTjSixty\,\textdegree C nominal and \psPkBaseLowFortyEight\ /
+\psPkBaseLowSixty\,\textdegree C with the weak gate current. With the FET's largest charges as well as nominal gate current it is \psPkBaseMaxFortyEight\ / \psPkBaseMaxSixty, with
+everything at its worst together \psPkBaseWorstFortyEight\ / \psPkBaseWorstSixty\,\textdegree C: not covered.
+\textbf{The old 45.0 / 42.4\,A would now reach \psPkOldNowFortyEight\ / \psPkOldNowSixty\,\textdegree C} (\psPkOldNowLowFortyEight\ / \psPkOldNowLowSixty\ with
+the weak gate current).
+
+\textbf{Continuous current and the sink.} The two-node model of \S\ref{sec:r3} takes the whole power stage as one temperature. It leaves out
+the tab, the FR4 and the spreading between one FET and the sink. The heat solve of the real copper (\S\ref{sec:th1}) has them. At
+3\,K/W, 48\,V and 20\,A rms the two-node model gives a junction of \psNodeThreeFortyEight\,\textdegree C and the solve \psHsThreeFortyEight\,\textdegree C
+(\psHsThreeOldFortyEight\ with the old gate currents); at 60\,V \psNodeThreeSixty\ and \psHsThreeSixty\,\textdegree C. \textbf{The solve governs.} With the
+3.75\,K/W that this note asked for until D37:
+\begin{center}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+48 / 60\,V, 3.75\,K/W & 150/300\,mA (old) & 100/100\,mA & 100/100\,mA $-$\psIgTol\,\% \\
+\midrule
+Junction at 20\,A rms [\textdegree C] & \psHsOldTjFortyEight\ / \psHsOldTjSixty & \psHsNewTjFortyEight\ / \psHsNewTjSixty & \psHsLowTjFortyEight\ / \psHsLowTjSixty \\
+TH1 at 20\,A rms [\textdegree C] & \psHsOldThFortyEight\ / \psHsOldThSixty & \psHsNewThFortyEight\ / \psHsNewThSixty & \psHsLowThFortyEight\ / \psHsLowThSixty \\
+Continuous, TH1 $\le$ 100, $T_j \le$ 150 [A rms] & \psHsOldIcontFortyEight\ / \psHsOldIcontSixty & \psHsNewIcontFortyEight\ / \psHsNewIcontSixty & \psHsLowIcontFortyEight\ / \psHsLowIcontSixty \\
+\bottomrule
+\end{tabular}
+\end{center}
+Continuous current against the sink, 100/100\,mA; $T_j$ is for 20\,A rms:
+\begin{center}
+\footnotesize
+\begin{tabular}{ccccccc}
+\toprule
+Sink & \multicolumn{3}{c}{48\,V} & \multicolumn{3}{c}{60\,V} \\
+{[K/W]} & A rms & A ampl. & $T_j$ [\textdegree C] & A rms & A ampl. & $T_j$ [\textdegree C] \\
+\midrule
+\psTabSink
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{20\,A rms needs \psSinkOk\,K/W or less} (was 3.75): junction \psTjSinkLo\ / \psTjSinkHi\,\textdegree C at 48 / 60\,V, \psTjSinkLow\,\textdegree C
+with the weak gate current. A board without a sink keeps the firmware's 2.5\,A default; there TH1 follows the tabs and stops it at 100\,\textdegree C.
+
+\textbf{Low bus.} Under \psLbV\,V the firmware runs at 38\,kHz with a clamp of \psLbI\,A. The hot FET then takes \psLbHot\,W (\psLbSw\,W of it
+switching), against the \psLbRef\,W it takes at the 48\,V limit. The clamp is set by block 02's gate voltage, not by this.
+
+\subsection{The 2\,s limit from a warmer board}
+\label{sec:pkscale}
+
+The limits above start at 40\,\textdegree C. A board in use is warmer: idle in still air it settles at
+\psSsZeroFreeToneTest\,\textdegree C in a 25\,\textdegree C room (\S\ref{sec:r3}). Added 22 Dec 2026 (review); \calc, not measured.
+
+\textbf{Specification.} Both rules of \S\ref{sec:slow} hold at the end of 2\,s, from any board
+temperature $T_0$ between 40 and 95\,\textdegree C. TH1 stops the bridge at 100\,\textdegree C.
+
+\textbf{Rule.} The firmware multiplies its peak limit, \psPkBaseFortyEight\,A at 48\,V falling to \psPkBaseSixty\,A at 60\,V, by
+\[
+s = \mathrm{clamp}\big(1 - k\,(T_{TH1} - 40),\ 0,\ 1\big),\qquad k = \psPkSlope\,\mathrm{K^{-1}} .
+\]
+
+\textbf{Where $k$ comes from.} $I_{lim}(T_0)$ is bisected on the model of this section (via arrays, $d$ = 0.9). The
+scale must not pass $I_{lim}(T_0)/I_{lim}(40)$, so each start temperature needs
+\[
+k(T_0) = \frac{1 - I_{lim}(T_0)/I_{lim}(40)}{T_0 - 40}.
+\]
+The largest value up to 95\,\textdegree C is \psPkSlopeMax\,K$^{-1}$ (95\,\textdegree C, 60\,V), rounded up to \psPkSlope.
+\begin{center}
+\footnotesize
+\begin{tabular}{cccccc@{\hspace{1.2em}}c}
+\toprule
+$T_0$ & $I_{lim}(T_0)$ [A] & $k(T_0)$ [K$^{-1}$] & $s$ & $s \times I_{peak}$ [A] & $T_j$ at 2\,s & $T_j$ without $s$ \\
+{[\textdegree C]} & 48 / 60\,V & 48 / 60\,V & & 48 / 60\,V & [\textdegree C] & [\textdegree C] \\
+\midrule
+\psTabPkScale
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item Above 175\,\textdegree C the last column shows only the trend: the part would be outside its rating.
+\item At 100\,\textdegree C and 60\,V the rule gives \psPkHundredSetSixty\,A against \psPkHundredLimSixty\,A. The TH1 trip acts there, so $k$ is not raised for it.
+\item Hand check, 48\,V from 80\,\textdegree C, \psPkEightySetFortyEight\,A. The hot FET takes \psPkHandPa\,W, its leg partner
+\psPkHandPs\,W and the four return FETs \psPkHandPn\,W together. With this section's impedances at 2\,s:
+$80 + \psPkHandPa(\psFdSelfVias + \psRthJC) + \psPkHandPs \times \psFdLegVias + \psPkHandPn \times \psFdNextVias
+= \psPkHandTj$\,\textdegree C. It is above the model's \psPkEightyTjFortyEight\,\textdegree C because it holds the final loss for the whole 2\,s.
+\item The rule takes TH1's reading as the temperature under every FET. Without a heat sink that holds within
+\psThLowFree\,K in steady state. With a \psSinkOk\,K/W sink a tab can start up to \psThLowSink\,K hotter than TH1 reads
+(\S\ref{sec:th1}). That error is not included, so the slope must be derived again when the sink is designed (O3).
+\item Bench check: a stall pulse from a board pre-heated to 80\,\textdegree C, with a thermocouple on the drain tab.
+\end{itemize}
 
 \section{Thermal resistance to the outside world (R3)}
 \label{sec:r3}
@@ -615,7 +751,7 @@ R_{via} = \frac{L}{k_{Cu}\,\pi\big(r^2-(r-t)^2\big)} = \frac{\psLboard\,\mathrm{
 2\,s current limit rises by about \psIlimGain\,A (\S\ref{sec:tj}). The vias are thin compared with the heat they would have
 to move.
 \item For the continuous case, the array is what makes any bottom-side heat path possible: \psViaRsix\,K/W for the
-six tabs to B.Cu, against \psRoutSsThSixty\,K/W allowed in total. A path through bare FR4 could not meet R3. This
+six tabs to B.Cu, against \psSinkOk\,K/W allowed in total. A path through bare FR4 could not meet R3. This
 needs the B.Cu tab lands above.
 \item Layout cost: the HS tabs are VBUS and the LS tabs PHx; B.Cu under them must be that net, and an insulating
 thermal pad is then needed between B.Cu and the housing.
@@ -625,7 +761,8 @@ thermal pad is then needed between B.Cu and the housing.
 \label{sec:th1}
 
 \textbf{Where it is} (BOARD): on B.Cu at (144.9, 120.8), not under a FET but between the phase A and B low sides,
-\psThDistQtwo\,mm from Q2 and \psThDistQfour\,mm from Q4, \psThDistQone--\psThDistQthree\,mm from the high sides,
+\psThDistQtwo\,mm from Q2 and \psThDistQfour\,mm from Q4 (centre to centre; its pads are 3.2 and 3.4\,mm from the edges of their
+drain tabs), \psThDistQone--\psThDistQthree\,mm from the high sides,
 \psThDistCLo--\psThDistCHi\,mm from phase C. Its GND pad has four GND vias 1.25\,mm away, which tie it to the In1 ground plane \psStageDepth\,mm
 under the top copper.
 
@@ -642,12 +779,32 @@ location within a fraction of a second. The real delay is the lateral spreading 
 2\,s, by which time its rise is only \psThRiseShare\,\% of the modelled junction rise. At MAB's 78\,A / 42\,V test it
 reaches 100\,\textdegree C at \psMabSevenEightThHundred\,s, long after the junction passed 150\,\textdegree C
 (\psMabSevenEightTr\,s). TH1 cannot protect a peak.
-\item Over minutes the board is close to isothermal and TH1 tracks node 1 of \S\ref{sec:r3}; it protects continuous
-overload, as on the MD80.
+\item \textbf{Continuous load without a heat sink:} the board is close to one temperature. TH1 reads within
+\psThLowFree\,K of the hottest tab (\study, below), so it protects a continuous overload, as on the MD80.
+\item \textbf{Continuous load with a heat sink:} it does not. The heat leaves under each FET, so TH1 sits in a cooler spot.
+With \psSinkOk\,K/W under the bridge and the motor turning at 20\,A rms, TH1 reads \psThSinkLo--\psThSinkHi\,\textdegree C.
+Turning or holding, it reads up to \psThLowSink\,K less than the hottest tab. Per ampere of the continuous setting (amplitude, not rms) the gap is \psGapHeldNew\,K when holding at the allowed share and \psGapTurnNew\,K
+when turning (\psGapHeldOld\ and \psGapTurnOld\ before D37), \psGapHeldLow\,K held with a gate current \psIgTol\,\% low. The firmware uses \psGapSet\,K/A.
+\item \textbf{Holding still is worse.} One leg then carries the whole amplitude all the time. Specification: junction at or
+under 150\,\textdegree C. With the same sink, a joint that holds \psIcontAmp\,A (the amplitude of 20\,A rms) reaches a junction
+of \psHoldTjLo--\psHoldTjHi\,\textdegree C while TH1 reads only \psHoldThLo--\psHoldThHi\,\textdegree C. Phase C is the
+worst: Q6 is \psThDistQsix\,mm from TH1. For the same junction temperature the holding current is
+\psHoldRatLo--\psHoldRatHi\ of the rotating one. \textbf{Rule: at standstill, or so slow that one phase carries the current for
+seconds, at most \psKhold\ of the continuous setting} (0.60 before D37; with the gate current \psIgTol\,\% low the ratio is \psHoldRatLowIg): $\psKhold\times\psIcontAmp = \psIholdMax$\,A at the 20\,A rms setting, under
+the \psHoldIlow\,A that reach 150\,\textdegree C in the worst solved case. The firmware limits a held or
+slow motor to this by a heat estimate for each leg, and lowers the 2\,s peak after a load, never under its 2.5\,A default. This has run
+in simulation only, not on a board. The check that confirms it is step 36 of the bring-up: a thermocouple on Q6's drain tab while holding, with TH1 read at the same time (\texttt{docs/bringup.md}).
 \item Peak protection has to come from firmware: a junction model driven by the measured phase currents and bus
 voltage, using the loss equations of \S\ref{sec:sw} and the impedances of \S\ref{sec:tj}, started from TH1's
-reading.
+reading. That model is not written. The firmware uses the peak limit of \S\ref{sec:tj}, a 2\,s timer, and TH1's reading at
+the start through the scale of \S\ref{sec:pkscale}.
 \end{itemize}
+The heat solve behind the second to fourth points (22 Dec 2026): all six copper layers and the vias of the board before its
+last copper changes (D22, D27; the drain tabs did not change), 0.4, 0.3 and 0.2\,mm grids (holding: the first two), still air at 12\,W/m$^2$K, FR4 0.30\,W/mK and a
+20\,$\mu$m via wall (ASSUMED), 40\,\textdegree C air, and this note's P1 losses scaled with the current: conduction with $I^2$,
+switching and dead time with $I$. $R_{DS(on)}$ is not raised further for the hottest cases, so their junctions are
+on the low side. For D37 the solve was turned into influence factors (kelvin at each tab per watt in each FET, \texttt{calc/heat\_matrix.json}), which
+reproduce the results of 22 Dec exactly and allow other losses. Not measured.
 
 \begin{figure}[h]
 \centering
@@ -678,7 +835,9 @@ board. For 20\,A a single long trace needs
 
 \textbf{Necks.} The second check's neck runs (\texttt{neck\_check.py}) give the narrowest width at which each path
 still joins, tested one layer at a time (parallel layers are not added); the table takes the lower end of each bracket. Re-measured here: PHB Q3$\to$J11 joins at
-3.2\,mm and is cut at 3.4\,mm; LSA Q2$\to$RS1 joins at 2.0\,mm and is cut at 2.1\,mm. The necks are short sections
+3.2\,mm and is cut at 3.4\,mm. Measured again on the board of 20 Dec 2026, after the low-side source copper was rebuilt:
+LSA Q2$\to$RS1 joins at 2.8\,mm and is cut at 3.0\,mm (it was 2.0 / 2.1\,mm), LSC Q6$\to$RS3 joins at 3.2\,mm and is
+cut at 3.4\,mm. The necks are short sections
 between wide pours, so the long-trace chart is the wrong model; a short neck of length $L$ heated by $q = \rho J^2$
 and held at both ends by the pours rises
 \[
@@ -704,25 +863,33 @@ derated 2\,s limits with the via arrays (\psIlimViasNineSixty--\psIlimViasHalfFo
 20\,A. On a short neck with $L = w$ the rise does not depend on the width. On the first issue's 35\,$\mu$m inner layers
 the LSA/LSC and GND necks reached \psNeckLsEightyOld--\psNeckLsHundredThirteenOld\,K; 2\,oz inner copper removes that.
 The second check's ``necks pass IPC for 20\,A'' still holds only on the short-neck model: on the IPC long-trace chart
-the 2.0\,mm LSA neck rises \psIpcDtLsa\,K at 20\,A on one 70\,$\mu$m layer (\psIpcDtLsaOld\,K on 35\,$\mu$m). The necks
+the 2.8\,mm LSA neck rises \psIpcDtLsa\,K at 20\,A on one 70\,$\mu$m layer (\psIpcDtLsaOld\,K on 35\,$\mu$m). The necks
 are a few millimetres long between wide pours, so the short-neck figure is the one that applies; measuring the neck
 lengths would confirm it.
 
-\textbf{Known layout limitation: phase A low side} (\study, DC copper solve of the board at c8ca438 in the 13 Dec 2026
-review, finding P3: every layer on a 0.025\,mm grid, sheet resistance $\rho_{20}/70\,\mu$m, via barrels with a
-20\,$\mu$m wall, saved zone fills, 20\,\textdegree C). From the FET source pins to the shunt pad, Q2$\to$RS1 is
+\textbf{Low-side source copper, phase A against phase C} (\study, DC copper solve of the board of 22 Dec 2026, before change
+list D36, file sha256 \texttt{51050e2f}: every layer on a 0.025\,mm grid, sheet resistance $\rho_{20}/70\,\mu$m, via barrels with a
+20\,$\mu$m wall (ASSUMED) joined to each layer at the drill wall, refilled zones, 20\,\textdegree C). The copper was
+rebuilt on 20 Dec 2026 (change list \S14, D15) and the FET lands changed on 22 Dec (D27). From the FET source pins to the
+shunt pad, Q2$\to$RS1 is now
 \psRlsALo--\psRlsAHi\,m$\Omega$ and Q6$\to$RS3 \psRlsCLo--\psRlsCHi\,m$\Omega$, phase A \psRlsRatioLo--\psRlsRatioHi\
-times phase C (the range is how the current enters the pins: one potential, or spread evenly). The cause is the
-geometry: \psLsDistA\,mm from source pad to shunt pad on A against \psLsDistC\,mm on C, and the LSA neck above. With the whole
+times phase C (the range is how the current enters the pins: one potential, or spread evenly). The board of 20 Dec gave
+\psRlsATwLo--\psRlsATwHi\ and \psRlsCTwLo--\psRlsCTwHi\,m$\Omega$. Before the rebuild the
+same solver gave \psRlsAOldLo--\psRlsAOldHi\ and \psRlsCOldLo--\psRlsCOldHi\,m$\Omega$; the lower figures this note
+quoted until then (0.299--0.328 and 0.182--0.218\,m$\Omega$) joined each via barrel over the whole via pad. The rest of
+the difference is geometry: \psLsDistA\,mm from source pin 2 to the shunt pad (centres) on A against \psLsDistC\,mm on C. With the whole
 current on the path and copper at 100\,\textdegree C ($P = I^2 R\,k_{100}$, $k_{100}$ = \psKcuHundred, the higher
 resistance; an upper bound, since the low side conducts only part of each period when running):
 \psPlsATwenty\ against \psPlsCTwenty\,W at 20\,A, \psPlsDiffTwenty\,W more on phase A; \psPlsAForty\ against
 \psPlsCForty\,W at 40\,A, \psPlsDiffForty\,W more (\psElsDiffForty\,J over a 2\,s peak). The extra 20\,A loss is
 \psLsShareTwenty\,\% of the P1 board loss at 60\,V and raises node 1 by $\Delta P\,\partial T_1/\partial P_1$ =
 \psPlsDiffTwenty\,W $\times$ \psDtOneDpOne\,K/W = \psDtLsDiffTwenty\,K at the $R_{out}$ of \S\ref{sec:r3}
-($\partial T_1/\partial P_1 = 1/(G_{1a} + 1/R_{out} + G_{12}G_{2a}/(G_{12}+G_{2a}))$). It decides no rating, and
-the board is not changed for it; widening F.Cu north of Q2 and bringing the LSA In2/In3 pours closer to the RS1 pad
-is the fix for a later layout pass.
+($\partial T_1/\partial P_1 = 1/(G_{1a} + 1/R_{out} + G_{12}G_{2a}/(G_{12}+G_{2a}))$). It decides no rating.
+The local temperature rise of this copper over a 45\,A, 2\,s peak, which is why it was rebuilt, is 9.99\,K on phase A and
+8.69\,K on phase C on the final board (change list \S17; 0.1\,mm grid, 20\,$\mu$m wall; 9.62 and 8.28\,K on a 0.05\,mm grid). It was
+9.86 and 8.88\,K on 20 Dec and 19.39 and 12.60\,K before the rebuild. The margin to the 10\,K floor is
+gone if the via wall is 18\,$\mu$m (O16). D36 (24 Dec 2026, board file sha256 \texttt{dd4a6b4c}) adds copper beside it: 9.83 and 8.56\,K at 45\,A on
+the 0.1\,mm grid. 45\,A was the peak until D37; at \psPkBaseFortyEight\,A the rise is $(\psPkBaseFortyEight/45)^2$ = 0.60 of these figures.
 
 \section{Snubbers}
 \label{sec:snub}
@@ -740,7 +907,7 @@ without and \psSnubPeakOff\,V with them; the diode-recovery peak drops from \psN
 $\tfrac12 L I^2 f$ = \psSnubRing\,W of ring energy at 80\,A. The CRCW-HP 1206 is rated 0.75\,W at 70\,\textdegree C,
 derating linearly to 155\,\textdegree C (ASSUMED shape): \psSnubDerate\,W at a 100\,\textdegree C board. Marginal.
 \end{itemize}
-\textbf{Decision proposed:} keep them DNP. At 150/300\,mA they do not lower the governing peak and they add
+\textbf{Decision proposed:} keep them DNP. At 150/300\,mA (and so at the slower D37 setting) they do not lower the governing peak and they add
 \psSnubBoardSixty\,W to a board that already has no heat path. Keep the footprints for the first double-pulse
 measurement, and give C23/C27/C31 an MPN so they can be fitted.
 
@@ -748,7 +915,7 @@ measurement, and give C23/C27/C31 an MPN so they can be fitted.
 \label{sec:rg}
 
 With a current-source driver, the series resistor does not set the switching speed: IDRIVE does, as long as the
-driver has headroom. 2.2\,$\Omega$ drops \psGateDrop\,V at 150\,mA, which costs nothing. What the resistor does is damp
+driver has headroom. 2.2\,$\Omega$ drops \psGateDrop\,V at 100\,mA, which costs nothing. What the resistor does is damp
 the gate loop, its inductance $L_g$ against the gate capacitance ($C_{iss}$ = 5.4\,nF), during the low-impedance
 hold and strong pull-down phases and against ringing coupled in from the drain:
 \[
@@ -781,12 +948,12 @@ The high-side loops were not extracted; their length is the reason the 31\,mm ca
 Finding (hardware/review/second\_check\_2026-12-11.md) & Verdict & Evidence \\
 \midrule
 3: no via in any FET drain tab & confirmed & KiCad API: 0 vias in pad 5 of Q1--Q6 (16 per tab added since, \S\ref{sec:vias}) \\
-3: about 12\,W for the six FETs at 20\,A rms, 48\,V, 50\,kHz, 150/300\,mA & confirmed & \psPoneFortyEightBoardFetsHundred\,W at $T_j$ 100\,\textdegree C, \psPoneFortyEightBoardFets\,W at 150\,\textdegree C (Table A) \\
-3: about 14\,W per board & confirmed, slightly higher & \psPoneFortyEightBoard\,W at 150\,\textdegree C with every item \\
+3: about 12\,W for the six FETs at 20\,A rms, 48\,V, 50\,kHz, 150/300\,mA & confirmed then; higher since D37 & at 100/100\,mA: \psPoneFortyEightBoardFetsHundred\,W at $T_j$ 100\,\textdegree C, \psPoneFortyEightBoardFets\,W at 150\,\textdegree C (Table A) \\
+3: about 14\,W per board & superseded by D37 & \psPoneFortyEightBoard\,W at 150\,\textdegree C with every item \\
 3: docs budget 9\,W used 40\,kHz and 300/600\,mA & confirmed & those settings give \psPoneFortyEightBoardFetsFast\,W for the six FETs at 150\,\textdegree C here; docs/thermal\_layout.md is stale \\
 3: 30--40\,W in the hard-switching FET at 80\,A locked rotor & confirmed & \psPthreeAHalfFortyEightHot--\psPthreeANineSixtyHot\,W (Table A), up to \psPthreeANineSixtyHotB\,W (Table B) \\
 3: free air 15--21\,K/W & confirmed & \psRfree\,K/W \\
-3: needs 5\,K/W or better to the housing & confirmed, refined & \psRoutSsThSixty--\psRoutSsThFortyEight\,K/W for 20\,A without shutdown; \psRoutRthreeFortyEight--\psRoutRthree\,K/W for R3 timing \\
+3: needs 5\,K/W or better to the housing & superseded: \psSinkOk\,K/W (\S\ref{sec:slow}) & two-node model: \psRoutSsThSixty--\psRoutSsThFortyEight\,K/W for 20\,A without shutdown; \psRoutRthreeFortyEight--\psRoutRthree\,K/W for R3 timing \\
 3: TH1 about 17\,s from the FETs & refuted (the time), confirmed (the conclusion) & GND vias give \psThTau\,s; TH1 still misses the peak because it is 5\,mm away (\S\ref{sec:th1}) \\
 13: fit 2.2\,$\Omega$ in R20--R25 & confirmed & \S\ref{sec:rg} \\
 Minor: no MPN on C23/C27/C31 & confirmed & MPN proposed below \\
@@ -802,10 +969,13 @@ Fine: copper necks pass IPC for 20\,A & partly refuted & passes the short-neck m
 \begin{enumerate}
 \item \textbf{Peak current rating.} As built the board cannot hold 80\,A (either reading) for 2\,s: the 2\,s
 locked-rotor limit from 40\,\textdegree C is \psIlimBuiltNineSixty--\psIlimBuiltHalfFortyEight\,A
-(\S\ref{sec:tj}). Until the power stage changes, the firmware peak limit must be derated to that, and a firmware
-junction-temperature model (\S\ref{sec:th1}) must guard peaks; TH1 cannot. Matching the MD80 needs a different
+(\S\ref{sec:tj}); with the via arrays now fitted, \psIlimViasNineSixty--\psIlimViasHalfFortyEight\,A. The firmware peak
+limit must be derated to that and scaled down on a board warmer than 40\,\textdegree C (\S\ref{sec:pkscale}). A firmware
+junction-temperature model (\S\ref{sec:th1}) would guard peaks better; TH1 alone cannot. Matching the MD80 needs a different
 power stage (lower loss per FET, parallel FETs, or a package cooled from the top into the housing). Owner decision.
-\item \textbf{Heat path (O3).} Specify $R_{out} \le$ \psRoutSsThSixty\,K/W from the power stage to the housing for
+\item \textbf{Holding still.} Limit the current at standstill to \psKhold\ of the continuous setting (\S\ref{sec:th1}). The
+firmware does this in simulation, not yet on a board; bring-up step 36 confirms it.
+\item \textbf{Heat path (O3).} Specify $R_{out} \le$ \psSinkOk\,K/W from the power stage to the housing for
 20\,A continuous at 40\,\textdegree C and 60\,V (\psRoutRthreeFortyEight\,K/W meets the R3 timing at 48\,V).
 \item \textbf{Via-in-pad arrays} in the Q1--Q6 drain tabs: \psViaN\ vias of \psViaD\,mm, \psViaPitch\,mm pitch, epoxy filled
 and capped; set the board's via filling and capping to match. Needed for any bottom-side heat path
@@ -814,8 +984,8 @@ and capped; set the board's via filling and capping to match. Needed for any bot
 11 Dec 2026). Equation in \S\ref{sec:rg}.
 \item \textbf{C23, C27, C31:} add MPN TDK C1608C0G2A222J080AA (2.2\,nF 100\,V C0G 0603; DigiKey stock 2\,505,
 11 Dec 2026; the Murata GRM1885C2A222JA01D had none). Keep them and R30--R32 DNP (\S\ref{sec:snub}).
-\item \textbf{Firmware:} keep IDRIVE at 150\,mA source and 300\,mA sink whenever the current can exceed about 40\,A (300/600\,mA fails
-at 80\,A and 60\,V). A lower PWM frequency while stalled cuts the P3 switching loss in proportion.
+\item \textbf{Firmware (D37):} IDRIVE 100\,mA source and 100\,mA sink, always. Peak \psPkBaseFortyEight\ / \psPkBaseSixty\,A at 48 / 60\,V, scale
+\psPkSlope\,K$^{-1}$, clamp \psIlimViasHalfFortyEight\,A, held share \psKhold, TH1 gap \psGapSet\,K/A. A lower PWM frequency while stalled cuts the P3 switching loss in proportion.
 \item \textbf{docs/thermal\_layout.md:} replace the 9\,W loss budget with Table A.
 \end{enumerate}
 

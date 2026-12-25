@@ -121,16 +121,16 @@
    "source": "mabrobotics.github.io/MD80-x-CANdle-Documentation, MD80.html (read 11 Dec 2026): torque bandwidth 50 Hz - 2.5 kHz"
   },
   "t_ls_window_min": {
-   "value": 1.843e-06,
+   "value": 2.8e-06,
    "unit": "s",
    "tag": "STUDY",
-   "source": "block 04, calc/out/04_numbers.tex \\cswinFw = 1843 ns: shortest low-side window that still samples settled current, late trigger, G = 20 (also firmware params.h P_LS_WINDOW_MIN_NS)"
+   "source": "block 04, calc/out/04_numbers.tex \\cswinFw = 2800 ns (D37, was 1843): shortest low-side window that still samples settled current, late trigger, G = 20 (also firmware params.h P_LS_WINDOW_MIN_NS)"
   },
   "m_svpwm_usable": {
-   "value": 0.90785,
+   "value": 0.86,
    "unit": "",
    "tag": "CALC",
-   "source": "m = 1 - t_win f_pwm = 1 - 1843 ns x 50 kHz: block 04's duty cap on phases A and C (O12; was 0.95 ASSUMED)"
+   "source": "m = 1 - t_win f_pwm = 1 - 2800 ns x 50 kHz: block 04's duty cap on phases A and C (O12; was 0.95 ASSUMED)"
   },
   "can_fd_rate": {
    "value": 8000000.0,
@@ -239,9 +239,9 @@
   "I_leg_lr_if_amp": 80.0,
   "I_leg_lr_if_rms": 113.13708498984761,
   "I_leg_lr_cont": 28.284271247461902,
-  "V_ph_amp_min": 6.289769302605622,
-  "V_ph_amp_nom": 25.15907721042249,
-  "V_ph_amp_max": 31.44884651302811,
+  "V_ph_amp_min": 5.958254778036938,
+  "V_ph_amp_nom": 23.833019112147753,
+  "V_ph_amp_max": 29.79127389018469,
   "P_in_max_min": 120.0,
   "P_in_max_nom": 480.0,
   "P_in_max_max": 600.0,

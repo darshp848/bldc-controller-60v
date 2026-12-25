@@ -40,9 +40,10 @@ Checks before use:
   Cgdmax 1.5n, Cjo 11.5n). Body diode at VR 50 V, IF 25 A, 1000 A/us: Qrr 379 nC, trr 35 ns
   (325 / 28 typ, 488 / 42 max).
 - **Second MOSFET model.** Infineon's own LTspice model of the BSC027N10NS5 (OptiMOS 5, SuperSO8,
-  100 V, 2.7 mOhm, the closest part in a vendor library on hand). Its body diode has no
-  reverse-recovery charge, so it is a lower bound on the diode-recovery spike, and an independent
-  check on turn-off.
+  100 V, 2.7 mOhm, the closest part in a vendor library on hand). It is an independent check on turn-off.
+  **Corrected 24 Dec 2026:** this page said that its body diode has no recovery charge. It has: 333 nC in 32 ns, simulated at the test
+  conditions of the fit above. (Recovery charge is what a diode still carries backwards for a moment when it is switched off.) So its
+  diode-recovery spike is a second estimate, not a lower bound.
 
 ### Loop inductance (FastHenry, 100 MHz)
 
@@ -64,6 +65,10 @@ B 18.6 nH, 0.27 nH; C 21.7 nH, 1.14 nH. Phase B's low-side source goes straight 
 plane, so almost none of its power loop is in its gate loop. Its turn-on edge is therefore the fastest.
 
 ### Double pulse, 60 V, 80 A (the 2 s peak), worst of the best and high estimates
+
+> **Note, 24 Dec 2026.** These runs were made with the board before change list D36 and with the gate currents named in each row. The setting is
+> now **100 / 100 mA** (D37). The 2 s peak is 34.8 A at 48 V and 31.8 A at 60 V, not 80 A. The runs look at the FET's own voltage. The voltages at the
+> driver's pins, which decided D36 and D37, are in change list section 18.
 
 | IDRIVEP / IDRIVEN | High-side spike at low-side turn-on (diode recovery), A / B / C | Low-side turn-off, A / B / C | Vendor model turn-off, A / B / C |
 |---|---|---|---|
@@ -87,6 +92,9 @@ Sensitivity:
 
 ### What this means
 
+> **Note, 24 Dec 2026.** Superseded by change list D37: the gate currents are 100 / 100 mA. The text below is kept as it was, for 150 / 300 mA. At
+> 20 A rms and 48 V the hottest FET now loses 2.4 W in switching (2.9 W at 60 V), and the six FETs 21.8 W.
+>
 > **Note, 11 Dec 2026.** Blocks 01 and 02 adopt IDRIVE 150 / 300 mA from this section. Two points below are
 > superseded:
 > - The switching-loss cost was estimated with the old docs/thermal_layout.md method (40 kHz). Block 01
@@ -102,23 +110,24 @@ Sensitivity:
     real body diode recovers, which no model here captures.
   - The vendor model puts low-side turn-off at 99-101 V.
   - At 20 A it is fine.
-- **Start at IDRIVEP 150 mA / IDRIVEN 300 mA** (docs/firmware.md).
+- **Start at IDRIVEP 150 mA / IDRIVEN 300 mA** (docs/firmware.md; until D37, now 100 / 100 mA).
   - The worst 80 A case is then 72-78 V at turn-off (80-87 V with the vendor model) and 60-70 V at
     turn-on. Only the slow-recovery bracket on phase B reaches 88-98 V.
   - With the snubbers fitted, the spike is 58-68 V.
-  - Fit the snubbers on the first boards.
+  - Snubbers: do not fit them (DNP). Fit them only for the first double-pulse comparison (blocks 01, 02; this line said
+    "fit on the first boards" until 22 Dec 2026).
 - **Cost: switching loss.** Slower edges roughly double it. By the docs/thermal_layout.md method
   (48 V, 20 A rms, 40 kHz) it goes from about 1.2 W to about 2.4 W per phase, about +3.5 W for the
   board. This is a hand estimate, not simulated.
 - IDRIVE can be changed over SPI while running, so firmware could use 300 / 600 mA below about 40 A and
-  drop to 150 / 300 mA above it. Not modelled.
+  drop to 150 / 300 mA above it. Not modelled, and out of the question since D37.
 - **Measure before trusting any of this.** Run a double pulse at 60 V on a built board, with a short
   ground spring on the probe, at phase B's high side. Raise IDRIVE only if the measured spike leaves
   margin.
 
 Not covered: temperature (hot R_DS(on), hot recovery charge), the high-side turn-on / low-side
 recovery event (the mirror case, assumed similar), DRV8353 output resistance beyond the Thevenin
-IDRIVE model, the DRV8353 pin stresses (SHx / VDRAIN to the pins the datasheet names, guard D9),
+IDRIVE model, the DRV8353 pin stresses (SHx / VDRAIN to the pins the datasheet names, guard D9; simulated on 24 Dec 2026, change list section 18),
 one-element LTspice checks of Coss and R_DS(on) (checked by hand only), and Infineon's OptiMOS 6
 model (not on hand; worth downloading for a recovery-accurate check if Infineon models recovery for
 this family). The turn-on gate current returning through ground is an inference: the DRV8353
@@ -235,8 +244,36 @@ At 48 kHz, the motors other than the AK10-9 stay at or below 2.2 V on 1-2 m lead
   see 2.6-7.4 V.
 - **Avoid 20-32 kHz:** 2 fsw lands on the short-lead modes. It also breaks the tone floor and the
   10x rule for the AK70-10.
-- **Wiring rule:** do not feed one board through a 0.3 m lead straight from a stiff low-ESR supply.
-  Use 1 m or more, or a chain. Damping (an RC damper at the supply or on the board) was not studied.
+- **Wiring rule** (D18, 22 Dec 2026; it was "1 m or more", and no 0.3 m lead on a stiff supply):
+  - The lead needs at least 0.3 µH loop inductance. That is 0.23 m at 1.30 µH/m or 0.6 m at 0.50 µH/m.
+  - The firmware's lead setting (0.3, 0.5 or 1.2 µH) must not be above the lead's real value. It lowers the motor current for a short
+    lead (block 03, Connector current).
+  - Each board gets its own lead to the supply. No board gets its power through another board's J2.
+  - The supply end is a battery, or has 150 µF or more of low-impedance capacitance (100 µF calculated, 150 for tolerance and bias
+    loss). Never a small ceramic or film capacitor alone. The 1.2 µH setting needs that capacitance whenever more than one board
+    shares the supply.
+  - The reason: a small capacitor at the far end, such as another board's bank, sits in series with this board's bank and
+    resonates with the lead near 100 kHz, twice the PWM frequency.
+
+  Largest connector current when the firmware holds its limit, A rms (limit 10). `sim/connector_supply_end.py`, 22 Dec 2026, least
+  damping, calculated, not measured:
+
+  | Supply end | 0.3 µH setting | 0.5 µH | 1.2 µH |
+  |---|---|---|---|
+  | Own lead, bare battery, 0 / 1 / 3 / 6 other boards | 4.30 / 4.90 / 5.88 / 6.38 | 6.96 / 7.89 / 8.85 / 9.52 | 8.55 / **11.05** / 9.54 / 9.09 |
+  | Own lead, bench supply, 0 to 6 others | 9.41 | 9.70 | 9.78 |
+  | Own lead, 282 µF distribution board, 0 to 6 others | 7.04 | 9.63 | 8.94 |
+  | Battery and one 22 / 47 / 68 µF capacitor | **32.2** / **15.4** / **10.2** | **10.5** / 9.07 / 9.36 | **20.4** / **11.5** / 9.45 |
+  | Battery and one 100 / 150 / 470 µF capacitor | 8.49 / 7.77 / 7.13 | 9.55 / 9.79 / 9.83 | 9.17 / 9.04 / 8.92 |
+  | Fed through another board's J2, 2 / 3 boards | **33.3** / **11.5** | **14.6** / 7.81 | **12.1** / **15.7** |
+
+  The 11.05 A is the worst of 4 cases over the limit out of 3360: a bare 3 µH battery with exactly one other board on a 0.3 µH lead, at
+  60 V, braking at top speed (9.61 A with nominal damping). The capacitor's resistance was 1 and 5 mΩ; 150 µF at 20, 50 and 100 mΩ also
+  holds. The J2 row is from the script's short grid, the others from the full grid. The model has ideal switches, sinusoidal phase current, equal banks and one board
+  switching at a time. Several boards switching at once on one supply were not run.
+  Results: `sim/out/connector_supply_end.txt` (short grid) and `connector_supply_end_full.txt`.
+
+  Damping (an RC damper at the supply or on the board) was not studied.
   The MD80 height envelope leaves no room for one on the board, and the earlier study found that damping at the
   far end fails when the lead inductance sits outside it.
 
@@ -275,7 +312,7 @@ B's low side returns straight into the GND plane.
 The shorter loop raises the ringing frequency (about 70 -> 95 MHz) but does not lower the 80 A
 peak, which is set by the body-diode recovery of the ISC022N10NM6 at this gate drive. The
 100 V FETs keep about 14 V of margin at the worst case; keep IDRIVEP at 300 mA and fit the
-snubbers on the first boards. (Superseded by the rev C section above: this netlist returned the
+snubbers on the first boards. (Superseded by the rev C section above, which used 150 / 300 mA with the snubbers left off, and since 24 Dec 2026 by the 100 / 100 mA of change list D37: this netlist returned the
 gate drive through 60 % of the loop inductance and used a MOSFET fit with a 3.35 V plateau, both of
 which slowed the edges.)
 
@@ -293,6 +330,9 @@ in `sim/`; plots and numbers land in `sim/out/`.
 | `sim/loop_inductance.py` | Commutation-loop inductance of a half-bridge from the routed copper |
 | `sim/double_pulse.py` | Switch-node overshoot and ringing at 48/60 V, 20/80 A |
 | `sim/bus_surge.py` | Hot-plug overshoot and regenerative pump-up of the DC bus |
+| `sim/connector_ripple.py` | Lead ripple current at every power factor (D18) |
+| `sim/connector_short_leads.py` | The firmware's ripple coefficients for each lead setting |
+| `sim/connector_supply_end.py` | What must stand at the supply end for the 10 A rule to hold. Short grid in 40 s, `--full` for the whole grid |
 | `sim/foc_current_loop.m` | Current-loop margins, bandwidth and noise with the real sensing chain |
 
 ## 1. Commutation loop inductance (FastHenry2)
@@ -332,7 +372,7 @@ The critical event is not turn-off but the body-diode recovery of the opposite F
 With IDRIVE capped at 300 mA source the worst case keeps 17 V of margin on the 100 V
 parts; faster drive leaves under 5 V. Recommendation: keep IDRIVEP at or below 300 mA
 in firmware, and fit the DNP snubbers (R30-R32, C23/C27/C31) on the first boards until
-the ringing is measured. Ringing is 60-80 MHz; snubber loss at 40 kHz is about
+the ringing is measured. (Superseded: they stay DNP except for the first double-pulse comparison, blocks 01 and 02.) Ringing is 60-80 MHz; snubber loss at 40 kHz is about
 0.5 x 2.2 nF x 60^2 x 2 x 40 kHz = 0.32 W per phase in the 0805 resistor, which is at its limit, so
 use a 1206 or 2x 0805 if the snubbers stay.
 
@@ -369,12 +409,14 @@ Findings that change the design or its operating rules:
 
 1. **D1 should be a Littelfuse 5.0SMDJ60A** (5 kW, SMC/DO-214AB, 2.3 mm tall, fits the
    MD80 height envelope). The SMBJ60A cannot hold a 60 V hot-plug through a 2 m cable
-   below 100 V. This needs the D1 footprint changed from SMB to SMC in the next layout
-   pass. Until then, do not hot-plug above 48 V (peak scales with the bus: about 85 V at 48 V).
+   below 100 V. The D1 footprint is SMC now. **Never mate a power connector with the supply side live, at any
+   voltage** (change list D13). This page used to allow a hot plug up to 48 V with a peak of about 85 V. Block 03
+   gives 108.1 V at 48 V, so that is withdrawn.
 2. **At 60 V the bus must be able to absorb regenerative energy.** 20 uF of ceramics
    charge 3 V in 12 us at only 5 A of braking current, far faster than a 40 kHz control
-   loop can react. Run 60 V systems from a battery, or put at least 470 uF on the bus
-   near the actuators (the MAB PDS or an equivalent power board), or add a brake chopper.
+   loop can react. Run 60 V systems from a battery, or put at least 31.1 uF per amp of braking current on the bus
+   near the actuators (623 uF at 20 A; block 03: 115.2 us / (66.7 - 63.0 V); this said 470 uF until 22 Dec 2026), or
+   add a brake chopper.
    Firmware regen limiting (docs/firmware.md) still matters, but it is not sufficient alone.
 
 ![bus surge](../sim/out/bus_surge.png)
@@ -384,7 +426,7 @@ Findings that change the design or its operating rules:
 > **Note, 11 Dec 2026.** The sampling remark at the end of this section is superseded by blocks 04 and 07:
 > the board has two shunts, the all-low-side state sits at the counter peak in PWM mode 1, and the CSA at
 > gain 20 needs 1668 ns to settle, which caps the A/C duty at 90.8 % with a late trigger (83.3 % centred) at
-> 50 kHz. The +/-165 A here is the ADC full scale; the amplifier's linear range is +/-140 A nominal,
+> 50 kHz. (Since change list D37, 24 Dec 2026: 2625 ns and 86.0 %, because slower gates open the window later.) The +/-165 A here is the ADC full scale; the amplifier's linear range is +/-140 A nominal,
 > +/-125 A worst case (block 04).
 
 Discrete PI at 40 kHz, 1.5-sample delay, 0.5 mOhm shunt, CSA gain 20, 12-bit ADC
@@ -396,7 +438,9 @@ R = 0.20 Ohm, L = 90 uH (assumed 8108-class actuator motor; replace with measure
 | 1.0 kHz | 76.5 deg | 16.5 dB | 1.36 kHz | 7 mA rms |
 | 2.5 kHz (MD80 maximum) | 56.3 deg | 8.5 dB | 5.97 kHz | 52 mA rms |
 
-The sensing chain supports the MD80's full 2.5 kHz torque bandwidth with healthy margin.
+The sensing chain supports the MD80's 2.5 kHz torque bandwidth with healthy margin. The firmware allows 1500 Hz at most (23 Dec 2026).
+This table is for a loop at the MD80's rate. The firmware runs its current loop at 25 kHz, with more delay (block 07). The phase margin in its
+own simulation is 61 deg at the default 500 Hz and 46 deg at 1500 Hz, worst of an inductance recorded right, 0.7 and 1.5 times.
 Three-shunt sampling at the PWM valley needs about 1 us of CSA settling, which caps the
 modulation at 92 % duty; above that, reconstruct the third phase from the other two.
 
@@ -414,7 +458,7 @@ modulation at 92 % duty; above that, reconstruct the third phase from the other 
 ## 6. Copper loss in the power path (by calculation)
 
 > **Note, 11 Dec 2026, updated 13 Dec.** The "~9 W semiconductor loss" this section compares against is
-> superseded: block 01 puts the six FETs at 15.5 W and the board at 18.6 W (20 A rms, 48 V, 50 kHz, Tj 150 C).
+> superseded: block 01 puts the six FETs at 21.8 W and the board at 24.8 W (20 A rms, 48 V, 50 kHz, Tj 150 C; 15.5 and 18.6 W until change list D37).
 > Block 01 counts the phase copper at 0.39 W at that point. All six layers are now 2 oz.
 
 Sheet resistance: 2 oz outer 0.25 mOhm/sq, 1 oz inner 0.49 mOhm/sq.
@@ -428,8 +472,10 @@ Negligible next to the ~9 W semiconductor loss in docs/thermal_layout.md.
 
 ## Changes these results call for
 
-> **Note, 11 Dec 2026.** Row 2 is superseded by IDRIVEP 150 / IDRIVEN 300 mA (rev C section; blocks 01, 02).
-> Row 5 is confirmed by block 03 (20.3 uF per amp of braking current) and joined by the pre-charge
+> **Note, 11 Dec 2026.** Row 2 is superseded by IDRIVEP 150 / IDRIVEN 300 mA (rev C section; blocks 01, 02), and that by 100 / 100 mA on
+> 24 Dec 2026 (change list D37).
+> Row 3 is superseded: the snubbers stay DNP (blocks 01, 02).
+> Row 5 is replaced by block 03's 31.1 uF per amp of braking current (623 uF at 20 A) and joined by the pre-charge
 > requirement. The current list of board changes is `docs/design/09_change_list.md`.
 
 | # | Change | Why |

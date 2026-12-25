@@ -1267,7 +1267,7 @@
 		)
 		(uuid "a5d46e49-ba4c-5e00-b7fd-d5b165e59d20")
 	)
-	(text "VC 96.8 V at 51.6 A"
+	(text "VC 96.8 V at 51.7 A"
 		(exclude_from_sim no)
 		(at 140.97 74.93 0)
 		(effects
@@ -3485,7 +3485,7 @@
 				)
 			)
 		)
-		(property "Note" "5 kW TVS, VRWM 60 V, VC 96.8 V @ 51.6 A; sized by sim/bus_surge.py"
+		(property "Note" "5 kW TVS, VRWM 60 V, VC 96.8 V @ 51.7 A; sized by sim/bus_surge.py"
 			(at 147.32 49.53 0)
 			(hide yes)
 			(show_name no)

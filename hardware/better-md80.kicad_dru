@@ -20,11 +20,12 @@
 	(layer outer)
 	(condition "A.NetClass == 'HV_60V' && (A.intersectsArea('BUCK_HV') || A.intersectsArea('TVS_HV')) && !(A.memberOfFootprint('U1') && B.memberOfFootprint('U1')) && !(A.memberOfFootprint('C7') && B.memberOfFootprint('C7'))")
 	(constraint clearance (min 0.6mm)))
-# Only tracks and vias that lie wholly inside the U4 fan-out box, and the FETs' own pads, get 0.15 mm. The first
+# Only tracks and vias that lie wholly inside the U4 fan-out box get 0.15 mm. The FETs' pads had it too until 22 Dec 2026,
+# which hid a GND via 0.15 mm from Q5's drain pad, under its body; they now keep the class's 0.2 mm. The first
 # version used intersectsArea, which is true for any object touching the box: the VBUS In4 plane and the VBUS pour
 # at D1 then got 0.15 mm everywhere on the board (second check, 11 Dec 2026).
 (rule "HV at fine-pitch fan-out"
-	(condition "A.NetClass == 'HV_60V' && (((A.Type == 'Track' || A.Type == 'Via') && A.enclosedByArea('FINEPITCH_U4')) || A.memberOfFootprint('Q*'))")
+	(condition "A.NetClass == 'HV_60V' && (A.Type == 'Track' || A.Type == 'Via') && A.enclosedByArea('FINEPITCH_U4')")
 	(constraint clearance (min 0.15mm)))
 # D5 at the input connectors (11 Dec 2026): J1 / J2 (Micro-Fit, VBUS / GND / CAN) sit in the uncoated input area.
 # On the outer layers, 60 V copper keeps 0.6 mm (IPC-2221B B2) from every other-net pad of J1 / J2, and J1 / J2's
@@ -39,7 +40,7 @@
 # The same at the other parts hardware/fab/README.md masks from the coating (review 13 Dec 2026, F3): the phase-wire
 # pads J10-J12 and the motor thermistor connector J5. 'J1?' matches J10-J19 only. U7 (encoder) is masked too, but a
 # PHC via sits 0.425 mm from its unused pin 9 and cannot move without re-routing U4's fan-out, so U7's west pad row
-# (pins 8-10) stays coated (owner, 13 Dec 2026; hardware/fab/README.md step 5) and U7 is not in this rule.
+# (pins 8-10) stays coated (owner, 13 Dec 2026; hardware/fab/README.md step 8) and U7 is not in this rule.
 (rule "60 V uncoated: phase pads and J5 (D5)"
 	(layer outer)
 	(condition "A.NetClass == 'HV_60V' && A.Net != B.Net && (A.memberOfFootprint('J1?') || A.memberOfFootprint('J5') || B.memberOfFootprint('J1?') || B.memberOfFootprint('J5'))")

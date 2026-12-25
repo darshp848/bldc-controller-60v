@@ -18,7 +18,7 @@ FP = dict(
     C1206="Capacitor_SMD:C_1206_3216Metric",
     C1210="Capacitor_SMD:C_1210_3225Metric",
     LED0603="LED_SMD:LED_0603_1608Metric",
-    FET="Package_TO_SOT_SMD:TDSON-8-1",
+    FET="better_md80:Infineon_PG-TSON-8",
     SHUNT="better_md80:R_Shunt_Bourns_CSS2H-2512_Kelvin",
     GH2="Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal",
     GH6="Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal",
@@ -84,7 +84,7 @@ sheet("power_input", "Power input, protection, bulk capacitance", [
     Part("J2", "Connector_Generic:Conn_02x03_Odd_Even", "Micro-Fit 2x3",
          MICROFIT_PINS, FP["MICROFIT"], "Molex 0430450600"),
     Part("D1", "Device:D_Zener", "5.0SMDJ60A", {"1": "VBUS", "2": "GND"}, "Diode_SMD:D_SMC",
-         "Littelfuse 5.0SMDJ60A", note="5 kW TVS, VRWM 60 V, VC 96.8 V @ 51.6 A; sized by sim/bus_surge.py"),
+         "Littelfuse 5.0SMDJ60A", note="5 kW TVS, VRWM 60 V, VC 96.8 V @ 51.7 A; sized by sim/bus_surge.py"),
 ] + [C("C%d" % (100 + k), "2.2u 100V", "VBUS", "GND", "1206", BULK_MPN,
         note="DC-link row, 12 top + 12 bottom as on MD80" if k == 0 else "") for k in range(24)] + [
     R("R1", "100k", "VBUS", "VBUS_SENSE", "0603", "Vishay CRCW0603100KFKEA",
@@ -132,8 +132,9 @@ sheet("regulators", "Auxiliary supplies: 60V->16V->5V->3.3V", [
       note="Block 05 sec. 4.6, eq. 7: type 3 ripple, >= 25 mV at FB from a 16 V bus. At U1's SW pin. Up to 60 V "
            "across it; 0603 is 75 V"),
     C("C8", "3.3n", "RIPL12", "+16V", mpn="Murata GRM1555C1H332JE01D", note="Cr"),
-    C("C9", "100n 50V", "RIPL12", "FB12", mpn="Murata GRM155R71H104KE14J",
-      note="Cac; ~15 V DC across it. 50 V part: the 25 V GRM155R71E104KE14J had no DigiKey stock (12 Dec 2026)"),
+    C("C9", "2.2n 50V", "RIPL12", "FB12", mpn="Murata GRM155R71H222KA01D",
+      note="Cac; ~15 V DC across it. 2.2 nF, not TI's 100 nF: with R6 = 576k, 100 nF slows the rail's start to "
+           "about 0.2 s and pulls FB below -0.3 V when the rail falls (block 05, Ripple injection)"),
     C("C10", "10u 35V", "+16V", "GND", "1206", "Samsung CL31B106KLHNNNE",
       note="Block 05 sec. 4.8: X7R 1.8 mm max; top side since the L1 re-layout (4.0 mm top envelope, R6), beside L1 pad 2"),
     C("C11", "1u 25V", "+16V", "GND", "0603", MLCC_1U_25V),
@@ -190,7 +191,7 @@ for i, ph in enumerate("ABC"):
     stage += [
         Part("Q%d" % (n + 1), "Transistor_FET:Q_NMOS_SSSGD_AvalancheRated", "ISC022N10NM6",
              {"4": "GH%s_G" % ph, "5": "VBUS", "1": "PH%s" % ph, "2": "PH%s" % ph, "3": "PH%s" % ph},
-             FP["FET"], "Infineon ISC022N10NM6ATMA1", note="100 V, 2.2 mOhm, SuperSO8"),
+             FP["FET"], "Infineon ISC022N10NM6ATMA1", note="100 V, 2.2 mOhm, PG-TSON-8"),
         Part("Q%d" % (n + 2), "Transistor_FET:Q_NMOS_SSSGD_AvalancheRated", "ISC022N10NM6",
              {"4": "GL%s_G" % ph, "5": "PH%s" % ph, "1": ls, "2": ls, "3": ls},
              FP["FET"], "Infineon ISC022N10NM6ATMA1"),
@@ -200,14 +201,23 @@ for i, ph in enumerate("ABC"):
         C("C%d" % (22 + i * 4), "100n 100V", "VBUS", "GND", "0603", "Murata GRM188R72A104KA35D",
           note="Place across HS drain / LS source"),
         R("R%d" % (30 + i), "2.2", "PH%s" % ph, "SNUB%s" % ph, "1206", "Vishay CRCW12062R20FKEAHP", dnp=True,
-          note="RC snubber; fit on first boards (sim/double_pulse.py); dissipates 0.32 W (2.2n, 60 V, 40 kHz), "
-               "part rated 0.75 W"),
+          note="DNP; fit with C23, C27, C31 only for the first double-pulse comparison; 0.40 W at 60 V, 50 kHz"),
         C("C%d" % (23 + i * 4), "2.2n 100V", "SNUB%s" % ph, "GND", "0603", "TDK C1608C0G2A222J080AA", dnp=True,
           note="Block 01 snubbers: C0G, still DNP; orderable if fitted"),
         Part("J%d" % (10 + i), "Connector_Generic:Conn_01x01", "Phase %s" % ph, {"1": "PH%s" % ph}, FP["PHASE"],
              "", note="Motor lead solder pad"),
     ]
     if ph in SHUNTED:
+        # D36 (24 Dec 2026): from the high-side drain to the low-side source BEFORE the shunt, so the fast current at
+        # high-side turn-off does not cross the shunt and pull SHx (U4) under its -10 V rating. C25 / R34, C33 / R36.
+        stage += [
+            C("C%d" % (25 + i * 4), "220n 100V", "VBUS", "DMP%s" % ph, "0805", "Murata GRM21AR72A224KAC5L",
+              note="Change list 18 (D36): VBUS to the low-side source before the shunt, in series with 47 mohm; "
+                   "X7R, about 0.12 uF at 60 V (ASSUMED)"),
+            R("R%d" % (34 + i), "47m", "DMP%s" % ph, ls, "0603", "Vishay WSLP0603R0470FEA",
+              note="Change list 18 (D36): damps the 220 nF beside it; 0.4 W metal strip for the pulse at every edge "
+                   "(1.1 uJ, 23 A at 45 A)"),
+        ]
         stage.append(Part("RS%d" % (i + 1), "Device:R_Shunt", "0.5m",
                           {"1": "LS%s" % ph, "4": "GND", "2": "SP%s" % ph, "3": "SN%s" % ph}, FP["SHUNT"],
                           "Bourns CSS2H-2512R-L500FE",
@@ -296,8 +306,7 @@ mcu_pins = {
 sheet("mcu", "STM32G491 MCU, clock, debug, status LEDs", [
     Part("U5", "MCU_ST_STM32G4:STM32G491CCTx", "STM32G491CCT6", mcu_pins,
          "Package_QFP:LQFP-48_7x7mm_P0.5mm", "ST STM32G491CCT6",
-         note="170 MHz M4F, 256 KB flash, FDCAN, CORDIC / FMAC, ADC1-3; uses TIM1, TIM4, ADC1 / ADC2, FDCAN1, "
-              "SPI1, SPI3, USART3"),
+         note="170 MHz M4F, 256 KB flash, FDCAN, CORDIC / FMAC; uses TIM1, ADC1-3, FDCAN1, SPI1, SPI3, USART3"),
     C("C60", "100n", "+3V3", "GND", mpn=MLCC_100N),
     C("C61", "100n", "+3V3", "GND", mpn=MLCC_100N),
     C("C62", "100n", "+3V3", "GND", mpn=MLCC_100N),
@@ -318,13 +327,14 @@ sheet("mcu", "STM32G491 MCU, clock, debug, status LEDs", [
       note="Block 07 clock, AN2867 sec. 3.5: footprint for a drive-level resistor REXT in series with OSC_OUT"),
     Part("J6", "Connector:Conn_ARM_SWD_TagConnect_TC2030-NL", "TC2030-NL",
          {"1": "+3V3", "5": "GND", "3": "NRST", "4": "SWCLK", "2": "SWDIO"},
-         "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical", "", nc=["6"]),
+         "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical", "", nc=["6"],
+         note="Cable: Tag-Connect TC2030-CTX-NL. Pin 1 senses +3V3 only; the probe must not supply it."),
     # PC13-PC15 sink at most 3 mA and must not source current (STM32G491 datasheet, pinout note 2): both LEDs sink
-    # into their pins, active low, (3.3 - ~2 V) / 1k = 1.3 mA. PC15 drives DRV_EN, a logic input with a 100k
-    # pull-down (33 uA), at low speed.
+    # into their pins, active low. Green: 2.65 V typical at 2 mA, so about (3.3 - 2.65 V) / 1k = 0.65 mA. PC15
+    # drives DRV_EN, a logic input with a 100k pull-down (33 uA), at low speed.
     R("R61", "1k", "LED_GREEN", "LED_G_K", mpn="Panasonic ERJ-2RKF1001X"),
     Part("D60", "Device:LED", "Green", {"1": "LED_G_K", "2": "+3V3"}, FP["LED0603"], "Kingbright APTD1608LZGCK",
-         note="Active low: PC13 sinks"),
+         note="Active low: PC13 sinks about 0.65 mA (forward voltage 2.65 V typical at 2 mA)"),
     # PC14 likewise sinks the red LED (active low)
     R("R62", "1.5k", "LED_RED", "LED_R_K", mpn="Panasonic ERJ-2RKF1501X",
       note="Block 07 GPIO: PC13-PC15 total 3.11 -> 2.49 mA (limit 3 mA)"),
@@ -387,6 +397,11 @@ sheet("comms_sensors", "CAN-FD, onboard encoder, AUX encoder ports, motor thermi
          {"1": "+3V3", "4": "GND", "2": "RS422_RX", "3": "RS422_TX", "8": "RS422_A", "7": "RS422_B",
           "6": "RS422_Z", "5": "RS422_Y"}, "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "Analog MAX3490EESA+",
          note="Full-duplex RS-422 for AksIM-2 / Orbis"),
+    # Pulls for inputs that float while the MCU is in reset, blank or has no AksIM-2 configured (22 Dec 2026): the
+    # MAX3490's driver has no enable, and the AS5147P's digital inputs must not float.
+    R("R86", "100k", "+3V3", "RS422_TX", mpn="Panasonic ERJ-2RKF1003X", note="Holds U8 DI high (idle) until USART3 runs"),
+    R("R87", "100k", "SPI3_SCK", "GND", mpn="Panasonic ERJ-2RKF1003X", note="Holds U7 CLK low until SPI3 runs"),
+    R("R88", "100k", "SPI3_MOSI", "GND", mpn="Panasonic ERJ-2RKF1003X", note="Holds U7 MOSI low until SPI3 runs"),
     C("C74", "100n", "+3V3", "GND", mpn=MLCC_100N),
     R("R76", "120", "RS422_A", "RS422_B", "0603", "Panasonic ERJ-PA3F1200V",
       note="RX termination; 0.33 W part: a 3 V differential idle line is 75 mW"),

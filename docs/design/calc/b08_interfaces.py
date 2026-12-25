@@ -63,8 +63,10 @@ V_TVS = put("Vtvs", 96.8, "%.1f", "V D1 5.0SMDJ60A clamp at 51.6 A (BOARD note, 
 V3_LO = put("Vthreelo", 3.250, "%.3f", "V +3V3 min (block 06, TLV755 +/-1.5 %)")
 V3_HI = put("Vthreehi", 3.350, "%.3f", "V +3V3 max (block 06)")
 V3_NOM = 3.3
-V5_LO = put("Vfivelo", 4.825, "%.3f", "V +5V min (block 06)")
-V5_HI = put("Vfivehi", 5.20, "%.2f", "V +5V max (block 06)")
+_B6 = dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^{}]*)\}",
+                      open(os.path.join(OUTD, "06_numbers.tex"), encoding="utf-8").read()))
+V5_LO = put("Vfivelo", float(_B6["rlVfiveLo"]), "%.2f", "V +5V min (block 06; 4.825 until 22 Dec 2026)")
+V5_HI = put("Vfivehi", float(_B6["rlVfiveHi"]), "%.2f", "V +5V max (block 06; 5.20 until 22 Dec 2026)")
 
 # =========================================================================== U6 CAN transceiver
 section("U6 TCAN1044AEV-Q1 supply (SLLSFN9 6.6 p.5)")
@@ -371,7 +373,11 @@ DAE_E = put("Daee", DAE_MAX * (F_MECH * 60) / 28000 * PP, "%.2f", "deg elec, DAE
 put("Daem", DAE_MAX * (F_MECH * 60) / 28000, "%.3f", "deg mech")
 put("Cosloss", (1 - math.cos(math.radians(DAE_E))) * 100, "%.3f", "% torque loss")
 put("Sincross", math.sin(math.radians(DAE_E)) * 100, "%.1f", "% of Iq appearing as Id")
-put("Thetaloop", 360 * F_E * T_LOOP_CTRL, "%.1f", "deg elec in one loop period")
+N_ANG = 3.5                                       # PWM periods, encoder angle to the middle of the voltage (block 07)
+T_ANG = N_ANG / RI["f_pwm"]["value"]
+put("Nang", N_ANG, "%.1f", "PWM periods from the encoder angle to the middle of the voltage")
+put("Tang", T_ANG * 1e6, "%.0f", "us, the same")
+put("Thetaloop", 360 * F_E * T_ANG, "%.0f", "deg elec in that time")
 put("Onl", 0.068, "%.3f", "deg rms noise mech")
 put("Onle", 0.068 * PP, "%.2f", "deg rms elec")
 put("Inl", 1.2, "%.1f", "deg INL mech (0.5 mm displacement)")
@@ -380,11 +386,17 @@ put("Rpmmax", 28000, "%.0f", "rpm AS5147P max")
 
 # Magnet: diametrically magnetised cylinder, surface-charge model, Bz at the Hall radius.
 section("magnet")
-A_MAG, H_MAG = 4.0e-3, 3.0e-3          # m: datasheet reference magnet, N35H 8 mm x 3 mm (ASSUMED as the motor's)
+# PUBLISHED: MAB documentation, "Auxiliary Encoders" page, axial configuration (all MD variants), read 22 Dec 2026:
+# magnet 6 mm dia. x 2.5 mm, diametric; magnet to IC 1.2 +/-0.2 mm; magnet to PCB 2.4 mm; axis offset 0.5 mm max;
+# tilt 0.2 deg max. The grade is not given. Until 22 Dec 2026: 8 x 3 mm reference magnet, 1.0 mm gap (ASSUMED).
+A_MAG, H_MAG = 3.0e-3, 2.5e-3          # m, radius and height
+put("Dmag", 2 * A_MAG * 1e3, "%.0f", "mm magnet diameter, PUBLISHED")
+put("Hmag", H_MAG * 1e3, "%.1f", "mm magnet height, PUBLISHED")
 BR = put("Br", 1.19, "%.2f", "T Br N35H mid, ASSUMED")
 R_HALL = 1.1e-3
-GAP = put("Gap", 1.0, "%.1f", "mm magnet to package top, ASSUMED (docs/architecture.md)")
-GAP_TOL = put("Gaptol", 0.2, "%.1f", "mm gap tolerance ASSUMED")
+GAP = put("Gap", 1.2, "%.1f", "mm magnet to package top, PUBLISHED")
+GAP_TOL = put("Gaptol", 0.2, "%.1f", "mm gap tolerance, PUBLISHED")
+put("Gappcb", 2.4, "%.1f", "mm magnet to PCB, PUBLISHED (= gap 1.2 + package 1.2)")
 DIE = put("Die", 0.306, "%.3f", "mm package top to die surface (Fig. 17)")
 DIE_TOL = put("Dietol", 0.1, "%.1f", "mm")
 
@@ -422,11 +434,15 @@ KT = 0.0012
 put("Ktemp", KT * 100, "%.2f", "%/K Br tempco ASSUMED")
 put("Bzfarhot", B_LO * (1 - KT * (125 - 25)), "%.0f", "mT far, 125 C")
 put("Bznearcold", B_HI * (1 + KT * (25 + 40)), "%.0f", "mT near, -40 C")
-zs = np.linspace(0.6e-3, 3.0e-3, 49)
+# Bz is proportional to Br: the remanence that just meets each end of 35-70 mT
+put("Brmax", BR * 70e-3 / (bz(Z_LO) * (1 + KT * 65)), "%.2f", "T largest Br (25 C value) for 70 mT, nearest, -40 C")
+put("Brmaxroom", BR * 70e-3 / bz(Z_LO), "%.2f", "T largest Br for 70 mT, nearest, 25 C")
+put("Brmin", BR * 35e-3 / (bz(Z_HI) * (1 - KT * 100)), "%.2f", "T smallest Br (25 C value) for 35 mT, farthest, 125 C")
+zs = np.linspace(0.2e-3, 3.0e-3, 57)
 bzs = np.array([bz(z) for z in zs]) * 1e3
 # distances where Bz = 70 and 35 mT
 ipk = int(np.argmax(bzs))
-put("Bzpeak", bzs[ipk], "%.0f", "mT highest Bz on the curve (never reaches 70 mT)")
+put("Bzpeak", bzs[ipk], "%.0f", "mT highest Bz on the curve")
 put("Zpeak", zs[ipk] * 1e3, "%.2f", "mm where it peaks")
 tail = slice(ipk, None)
 z35 = float(np.interp(-35, -bzs[tail], zs[tail])) * 1e3
@@ -438,7 +454,7 @@ put("Bzmin", 35, "%.0f", "mT")
 put("Bzmax", 70, "%.0f", "mT")
 
 fig, ax = plt.subplots(figsize=(6.4, 3.4))
-ax.plot(zs * 1e3, bzs, color="#2a6fb0", lw=2, label="reference magnet, Br %.2f T" % BR)
+ax.plot(zs * 1e3, bzs, color="#2a6fb0", lw=2, label="MAB's 6 x 2.5 mm magnet, Br %.2f T" % BR)
 ax.axhspan(35, 70, color="#2a6fb0", alpha=0.10, label="AS5147P Bz range, 35-70 mT")
 ax.axvspan(Z_LO * 1e3, Z_HI * 1e3, color="#d08020", alpha=0.18, label="this board, gap and die tolerance")
 ax.axvline(Z_NOM * 1e3, color="#d08020", lw=1)
@@ -528,9 +544,7 @@ put("Vdropls", 0.135 * I_LOAD_AUX, "%.0f", "mV drop at the AUX load")
 put("Pshortls", V5_HI * I_OS_MAX / 1e3, "%.2f", "W in the switch, output shorted")
 # U2 is the TPS62932 now (block 06, owner decision D3), rated 2 A; the +5V design current is block 06's. Both are read
 # from calc/out/06_numbers.tex (build.sh runs block 06 first). Until 13 Dec 2026 this used the TPS62163's 1 A and an
-# older 399 mA (review N4).
-_B6 = dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^{}]*)\}",
-                      open(os.path.join(OUTD, "06_numbers.tex"), encoding="utf-8").read()))
+# older 399 mA (review N4). _B6 is read at the top (rails).
 I_U2 = put("Ifiverate", float(_B6["rlTpsIout"]), "%.0f", "A TPS62932 rating (block 06)")
 put("Ifiveratema", I_U2 * 1e3, "%.0f", "mA same")
 I5_B6 = put("Ifivesix", float(_B6["rlIfive"]), "%.0f", "mA +5V design current (block 06)")

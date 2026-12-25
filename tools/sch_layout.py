@@ -47,7 +47,7 @@ def power_input(L):
     L.P("#FLG01", x0 + 10.16, top - 5.08)
     L.P("#FLG02", x0 + 10.16, bot + 5.08)
     L.T(x0 - 6.35, 71.12, "D1: 5 kW TVS, VRWM 60 V,")
-    L.T(x0 - 6.35, 74.93, "VC 96.8 V at 51.6 A")
+    L.T(x0 - 6.35, 74.93, "VC 96.8 V at 51.7 A")
     L.T(x0 - 6.35, 78.74, "(sized by sim/bus_surge.py)")
     caps = ["C%d" % (100 + k) for k in range(24)]
     for row, ys in enumerate((49.53, 105.41)):
@@ -234,7 +234,7 @@ def power_stage(L):
     L.BOX(12.7, 27.94, 254, 127, "Three-phase bridge: 6 x ISC022N10NM6 (100 V, 2.2 mOhm), shunts on phases A and C",
           RED)
     L.PWR((22.86, rail), net="VBUS")
-    L.W((22.86, rail), (50.8 + 2 * 71.12 + 17.78, rail))
+    L.W((22.86, rail), (50.8 + 2 * 71.12 + 38.1, rail))
     for i, ph in enumerate("ABC"):
         x0 = 50.8 + i * 71.12
         hi, lo = "Q%d" % (2 * i + 1), "Q%d" % (2 * i + 2)
@@ -253,16 +253,16 @@ def power_stage(L):
             L.L("%s.1" % r, color=C_GATE)
             L.L((x0 - 8.89, y), net=L.net("%s.4" % q), angle=90)
         # bus decoupling at the high-side drain
-        L.P(cdec, x0 + 17.78, rail + 2.54)
+        L.P(cdec, x0 + 38.1, rail + 2.54)
         L.PWR("%s.2" % cdec)
         # phase node: snubber (DNP), motor pad, label
         L.W((x0 + 2.54, 73.66), (x0 + 33.02, 73.66), color=C_PWM)
-        L.P(rsn, x0 + 22.86, 78.74)
-        L.W("%s.1" % rsn, (x0 + 22.86, 73.66))
-        L.P(csn, x0 + 22.86, 88.9)
+        L.P(rsn, x0 + 25.4, 78.74)
+        L.W("%s.1" % rsn, (x0 + 25.4, 73.66))
+        L.P(csn, x0 + 25.4, 88.9)
         L.W("%s.2" % rsn, "%s.1" % csn)
         L.PWR("%s.2" % csn)
-        tap(L, (x0 + 22.86, 83.82), 5.08, 0, "SNUB%s" % ph)
+        tap(L, (x0 + 25.4, 83.82), 5.08, 0, "SNUB%s" % ph)
         L.P(pad, x0 + 38.1, 73.66)
         L.L((x0 + 30.48, 73.66), net="PH%s" % ph, angle=90)
         # low side: shunt or ground
@@ -271,6 +271,15 @@ def power_stage(L):
             L.P(rs, x0 + 2.54, 99.06, f=(-3.81, -0.635, "right"))
             L.W("%s.1" % lo, "%s.1" % rs)
             L.L((x0 + 2.54, 91.44), net="LS%s" % ph, angle=180)
+            # D36: capacitor and damping resistor from the high-side drain to the low-side source, before the shunt.
+            # The branch crosses the phase wire (y 73.66) without a dot.
+            xd, cd, rd = x0 + 20.32, "C%d" % (25 + 4 * i), "R%d" % (34 + i)
+            L.P(cd, xd, 48.26)
+            L.P(rd, xd, 58.42)
+            L.W((xd, rail), "%s.1" % cd)
+            L.W("%s.2" % cd, "%s.1" % rd)
+            tap(L, (xd, 53.34), 5.08, 0, "DMP%s" % ph)
+            L.W("%s.2" % rd, (xd, 91.44), (x0 + 2.54, 91.44))
             L.L("%s.2" % rs, stub=2.54, color=C_SENSE)
             L.L("%s.3" % rs, stub=2.54, color=C_SENSE)
             L.PWR("%s.4" % rs)
@@ -279,8 +288,10 @@ def power_stage(L):
     L.T(17.78, 113.03, "Two-shunt sensing (phases A and C, as on ODrive v3): both 0.5 mOhm shunts fit on the top side "
                        "between the high-side FETs, which halves the commutation loop.")
     L.T(17.78, 116.84, "Phase B's low side goes straight to GND; ib = -(ia + ic). RC snubbers R30-R32 / C23, C27, C31 "
-                       "are DNP (fit on first boards, sim/double_pulse.py).")
+                       "are DNP (fit only for the first double-pulse comparison).")
     L.T(17.78, 120.65, "Gate resistors 2.2 ohm: >= 1.43 ohm keeps the gate loop Q <= 1 (blocks 01, 02).")
+    L.T(17.78, 124.46, "C25 / R34 and C33 / R36 join VBUS to the low-side source before the shunt: less undershoot at the "
+                       "driver's SHx pin (change list 18, D36).")
 
     # ---------------------------------------------------------------- FET thermistor
     L.BOX(261.62, 27.94, 401.32, 101.6, "FET temperature (NTC on the power stage, ADC PB0)", GREEN)
@@ -439,7 +450,7 @@ def mcu(L):
         L.W("%s.1" % d, "%s.2" % r)
         L.end("%s.1" % r, -1)
         tap(L, (x, 179.07), -5.08, 0, L.net("%s.1" % d))
-    L.T(17.78, 201.93, "PC13-PC15 may sink at most 3 mA and must not source (DS13122): 1.3 mA and 1.0 mA here.")
+    L.T(17.78, 201.93, "PC13-PC15 may sink at most 3 mA and must not source (DS13122): about 0.65 mA and 1.0 mA here.")
 
 
 def comms_sensors(L):
@@ -530,6 +541,11 @@ def comms_sensors(L):
     L.PWR("J3.2", stub=25.4)
     L.T(198.12, 106.68, "470 ohm series resistors: a +5V short at the connector puts <= 3.5 mA into the encoder's input "
                         "clamp, <= 58 mW in the resistor.")
+    for r, x in (("R87", 261.62), ("R88", 276.86)):
+        L.P(r, x, 66.04)
+        L.L("%s.1" % r, color=C_SPI)
+        L.PWR("%s.2" % r)
+    L.T(254, 78.74, "Hold SCK and MOSI low until SPI3 runs.")
 
     # ---------------------------------------------------------------- RS-422
     L.BOX(210.82, 106.68 + d, 401.32, 200.66 + d, "AUX2: RS-422 encoder port (MAX3490, AksIM-2 / Orbis)", GREEN)
@@ -563,6 +579,10 @@ def comms_sensors(L):
         L.L("%s.2" % r)
     L.T(215.9, 168.91 + d, "R76 120 ohm RX termination; R83 / R84 680 ohm fail-safe bias (idle 0.258 V).")
     L.T(215.9, 172.72 + d, "AUX GPIO through 470 ohm: <= 11 mA per pin into a short.")
+    L.P("R86", 320.04, 180.34 + d)
+    L.PWR("R86.1")
+    L.L("R86.2")
+    L.T(327.66, 180.34 + d, "R86 holds the driver input high (idle) until USART3 runs.")
 
     # ---------------------------------------------------------------- motor thermistor
     L.BOX(12.7, 165.1 + d, 120.65, 215.9 + d, "Motor thermistor input (MAB motor NTC, ADC PB1)", RED)

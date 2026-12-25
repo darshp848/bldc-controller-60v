@@ -7,7 +7,8 @@
 \begin{document}
 \maketitle
 
-U1 makes the rail that feeds the DRV8353 VM pin (U4) and the 5\,V buck U2. The net is called \texttt{+12V}. This note
+U1 makes the rail that feeds the DRV8353 VM pin (U4) and the 5\,V buck U2. The net is called \texttt{+16V}
+(\texttt{+12V} until this note renamed it). This note
 derives every part around U1 from the 12--60\,V bus. Block~02 asked for \textbf{VM = \bkVMreq--\bkVMceil\,V at U4},
 because the DRV8353F gives $V_{GSH} \ge 9$\,V only at $V_{VM} = 15$\,V.
 
@@ -46,12 +47,15 @@ keep-out under the body; it fits the U1/L1 area only with U5 moved 2.75\,mm east
 re-placed. \textbf{The owner chose that} (\dec{} 11 Dec 2026, option 1), and the board now carries the Panasonic part
 (section~\ref{sec:Lrep}).
 \item The 82\,$\mu$H part (SDCHA1V8040-820-R, $I_{SAT}$ 1.6\,A) was checked at its $-$20\,\% tolerance, \bkLaltmin\,$\mu$H,
-as the coordinator asked. With block 06's \bkIfive\,mA +5V load (since 12 Dec 2026; the first issue used 370\,mA)
-it stalls in the worst start-up corner, and the current fall in the forced off-time is \bkIfallE\,A, over the
-0.70\,A rule. \textbf{It breaks the rule, so the 100\,$\mu$H part stays} (section~\ref{sec:Lalt}).
+as the coordinator asked. Its current fall in the forced off-time is \bkIfallE\,A, over the
+0.70\,A rule. \textbf{It breaks the rule, so the 100\,$\mu$H part stays} (section~\ref{sec:Lalt}). Until
+21 Dec 2026 the start-up model also stalled it in the worst corner; with C9 in the model it starts.
 \item With it the model starts at a 60\,V bus in every corner, whichever way the synchronous switch behaves during the
-forced off-time (section~\ref{sec:start}). The 82 and 68\,$\mu$H cases do not, so 100\,$\mu$H is the practical
-minimum at this load.
+forced off-time (section~\ref{sec:start}). The 68\,$\mu$H case stalls and 82\,$\mu$H breaks the
+forced-off-time rule, so 100\,$\mu$H is the practical minimum.
+\item \textbf{C9 is \bkCacNew\,nF, not 100\,nF} (\dec{} 21 Dec 2026). With R6 = \bkRsixR\,k$\Omega$, TI's 100\,nF made
+the rail take about \bkcacFifteenOld\,ms to reach 15\,V and would drive FB to $\bkcacFbOffOld$\,V when the rail falls,
+past its $-$0.3\,V rating (section~\ref{sec:cac}).
 \end{itemize}
 
 \clearpage
@@ -86,7 +90,8 @@ C3 & 1\,$\mu$F 25\,V (114) & bypass of VCC, U1's internal 7.6\,V supply. \\
 L1 & 22\,$\mu$H WE-MAPI 4020 (115) & output inductor (becomes 100\,$\mu$H, Panasonic ETQ-P4M101KVC, 10.7$\times$10.0\,mm). \\
 R6, R7 & 422\,k$\Omega$, 49.9\,k$\Omega$ (118, 120) & feedback divider: sets the output voltage. \\
 R8, C8, C9 & 56.2\,k$\Omega$, 3.3\,nF, 100\,nF (121--125) & ripple injection (DS type 3): R8 and C8 integrate
-the switch-node voltage into a triangle; C9 couples it onto FB. The comparator needs at least 25\,mV of ripple there. \\
+the switch-node voltage into a triangle; C9 couples it onto FB. The comparator needs at least 25\,mV of ripple there.
+C9 becomes \bkCacNew\,nF (section~\ref{sec:cac}). \\
 C10, C11 & 22\,$\mu$F 25\,V 1210, 1\,$\mu$F (126, 127) & output capacitors. C12 (10\,$\mu$F, U2 input), C40, C41
 (U4 VM) sit on the same net. \\
 \bottomrule
@@ -123,7 +128,9 @@ Peak inductor current, 60\,V, worst & \bkIpkR\,A & $<$ 0.70\,A & \ok \\
 Peak inductor current, 60\,V, worst, \emph{today} & \bkIpkT\,A & $<$ 0.70\,A & \bad \\
 Load the rail can carry before the limit, 60\,V & \bkImaxCOT\,A & load \bkIallR\,mA & \ok \\
 Current fall in the forced off-time at regulation & \bkIfallR\,A & $<$ 0.70\,A (no reversal) & \ok{} (\bkLfoldratio) \\
-Start-up at 60\,V, all corners, both sync-switch readings & \bksrBonworst{} (worst) & reaches VM & \ok{} (model) \\
+Start-up at 60\,V, all corners, both sync-switch readings & \bksrBonworst{} worst, \bksrBontyp{} typical & reaches VM & \ok{} (model) \\
+Lowest FB voltage as the rail falls, C9 = \bkCacNew\,nF & $\bkcacFbSlowNew$\,V & $\ge -$0.3\,V & \ok{} (model) \\
+Lowest FB voltage as the rail falls, C9 = 100\,nF & $\bkcacFbOffOld$\,V & $\ge -$0.3\,V & \bad{} (replaced) \\
 L1 footprint & 10.7$\times$10.0\,mm body; \bkCrtX$\times$\bkCrtY\,mm courtyard & $\le$ 6$\times$6\,mm (owner target)
 & \bad{} (none exists) \\
 L1 land pattern & Panasonic AGL0000C63 p.11 (12.065 / 5.187 / 3.251\,mm) & maker's pattern & \ok{} (custom
@@ -289,8 +296,10 @@ The shortest on-time also takes R5 at its low limit (ERJ-3EKF, $\pm$\bkRfiveTol\
 table gives no $K$, so $K_{min}$ is held at its 75\,V value, \bkKtvsmin$\times10^{-10}$ (an extrapolation):
 \[
 t_{ON,min} = \frac{K_{min}R_{ON}(1-0.01)}{V_{IN}}:\quad
-\frac{\bkKsixtymin\times10^{-10}\times\bkRonNew\unit{k\Omega}\times0.99}{60} = \bktonsixtyRlo\unit{ns};\qquad
-\frac{\bkKtvsmin\times10^{-10}\times\bkRonNew\unit{k\Omega}\times0.99}{\bkVtvs} = \bktontvsRlo\unit{ns}
+\frac{\bkKsixtymin\times10^{-10}\times\bkRonNew\unit{k\Omega}\times0.99}{60} = \bktonsixtyRlo\unit{ns}\ \text{(60\,V)},
+\]
+\[
+t_{ON,min} = \frac{\bkKtvsmin\times10^{-10}\times\bkRonNew\unit{k\Omega}\times0.99}{\bkVtvs} = \bktontvsRlo\unit{ns}\ \text{(\bkVtvs\,V)}
 \]
 At 60\,V that is \bktonsixtymarg\,\% above the 100\,ns recommended minimum. At the \bkVtvs\,V clamp it is
 \bktontvsshort\,\% short; a nominal R5 of at least $100\unit{ns}\times\bkVtvs/(\bkKtvsmin\times10^{-10}\times0.99)$ =
@@ -391,7 +400,7 @@ section~\ref{sec:Lrep}).
 
 \textbf{Requirement} (owner, 11 Dec 2026): 82--150\,$\mu$H; $I_{SAT} \ge 1.1$\,A (in fact 1.45\,A, see above); shielded;
 body as close to 4$\times$4\,mm as possible, at most about 6$\times$6\,mm; at most 4.0\,mm tall (top side, R6).
-82\,$\mu$H is also the floor from the start-up model (section~\ref{sec:start}).
+The start-up model stalls at 68\,$\mu$H and starts at 82\,$\mu$H (section~\ref{sec:start}).
 
 \textbf{Search} (DigiKey API v4, 11 Dec 2026, scratch scripts \texttt{dkparind.py} and \texttt{dkind.py}):
 \begin{itemize}
@@ -601,7 +610,9 @@ cycle-by-cycle model in the script covers:
 \begin{itemize}
 \item the on-timer, the 144\,ns minimum off-time, and the limit with 150\,ns response and eq.~4;
 \item $L(I)$ for each inductor and \bkCsim\,$\mu$F of effective rail capacitance (below);
-\item U2 as a constant-power load from a 2.9\,V rail, so the load arrives early and in full.
+\item U2 as a constant-power load from a 2.9\,V rail, so the load arrives early and in full;
+\item since 21 Dec 2026, the feedback network R6, R7, R8, C8 and C9 = \bkCacNew\,nF, solved with the power path. The
+comparator and eq.~4 use the FB voltage it gives. Until then the model scaled the rail straight to FB and had no C9.
 \end{itemize}
 The rail capacitance is that of the parts fitted on \texttt{+16V}: C10, C11 and C12 at 8\,V, the middle of the ramp
 (Samsung curves, proxies for C11 and C12), and C40, C77, C78 (Murata GRM31CD71H106KE11) at \bkCVMsixteen\,$\mu$F each,
@@ -611,7 +622,7 @@ lowers $C$, so the sum is a lower bound; C18 and C41 (2$\times$100\,nF) are left
 C_{SIM} = \bksimCten + \bksimCeleven + \bksimCtwelve + 3\times\bkCVMsixteen = \bkCsim\unit{\mu F}
 \]
 Until 13 Dec 2026 the model used \bkCsimold\,$\mu$F (C12 and the old 0805 C40 counted as 20\,$\mu$F of 0805), which
-gave \bksrBoldworst{} / \bksrBoldtyp{} (worst / typical) for the fitted design.
+gave \bksrBoldworst{} / \bksrBoldtyp{} (worst / typical) for the fitted design, both without C9.
 At a 60\,V bus it gives:
 
 \begin{center}
@@ -641,17 +652,19 @@ With 100\,$\mu$H the rail starts in every corner, whichever way the switch behav
 issue no longer decides the design. More capacitance only makes the ramp longer: with C40, C77, C78 at their 10\,$\mu$F
 nominal and C18, C41 added (\bkCsimhi\,$\mu$F, more than the rail can hold at 8\,V) design B reaches 95\,\% in
 \bksrBhionworst{} worst and \bksrBhiontyp{} typical, with the switch on or as a diode
-(\bksrBhidioworst{} / \bksrBhidiotyp). The conclusion holds over \bkCsim--\bkCsimhi\,$\mu$F. The 82 and 68\,$\mu$H cases
-stall at the same rail voltage as with \bkCsimold\,$\mu$F: the stall is a balance of the forced off-time against the
-load, not a matter of capacitance. With block 06's \bkIfive\,mA +5V load, 82 and 68\,$\mu$H stall in the worst
-corner (with the first issue's 370\,mA, 82\,$\mu$H still started). A bench start-up at a
-60\,V bus with U2 loaded remains the first test on the first board.
+(\bksrBhidioworst{} / \bksrBhidiotyp). The conclusion holds over \bkCsim--\bkCsimhi\,$\mu$F. Only 68\,$\mu$H
+stalls, in the worst corner with the switch on. 82\,$\mu$H starts, though without C9 the model stalled it: while the
+rail rises, C9 and C8 lift FB above the divider's share, and eq.~4 then gives a shorter forced off-time. The typical
+corner is a little slower than the worst one: near the setpoint C9 paces the ramp, not the current limit, and the
+larger ripple at $K_{max}$ puts the rail slightly higher.
+A bench start-up at a 60\,V bus with U2 loaded remains to be done on the first board, after the coating
+(\texttt{docs/bringup.md} step 33). An uncoated board stays at or below 30\,V.
 
-\subsection{Ripple injection (R8, C8, C9)}
+\subsection{Ripple injection (R8, C8, C9)}\label{sec:cac}
 
 During $t_{ON}$ the switch node sits at $V_{IN}$ and R8 charges C8 (whose other end is the rail) with
-$(V_{IN}-V_{OUT})/R_r$. C9 passes this triangle to FB unchanged: its 100\,nF is large against FB's
-$R_6\parallel R_7$ = \bkRp\,k$\Omega$ at the switching frequency. DS Table 7-1 eq.~7 in the form used here:
+$(V_{IN}-V_{OUT})/R_r$. C9 passes this triangle to FB: at the lowest switching frequency,
+\bkfminR\,kHz, its \bkCacNew\,nF is \bkXcacNew\,$\Omega$ against FB's $R_6\parallel R_7$ = \bkRp\,k$\Omega$. DS Table 7-1 eq.~7 in the form used here:
 \[
 \Delta V_{FB} = \frac{(V_{IN}-V_{OUT})\,t_{ON}}{R_r C_r} = \frac{(V_{IN}-V_{OUT})\,K R_{ON}}{V_{IN}\,R_rC_r}
 \]
@@ -663,6 +676,32 @@ the largest $R_rC_r$. With $C_r$ = 3.3\,nF kept, the largest E96 $R_r$ meeting i
 60\,V} \ (\bkdfbtvsR\unit{mV}\ \text{at the clamp})
 \]
 The FB peak, $1.25 + \bkdfbmaxR$\,mV = \bkfbpkR\,V, stays under the 1.62\,V over-voltage comparator.
+
+\textbf{C9 = \bkCacNew\,nF, not TI's 100\,nF} (re-review of 21 Dec 2026; \dec{} the same day). TI's 100\,nF (DS Table
+7-1) goes with its example divider of 6.98\,k$\Omega$ and 1\,k$\Omega$. Here, once FB reaches the reference, the
+converter can only raise the rail as fast as C9 charges through R6 and R8:
+\[
+\tau = C_9\,(R_6+R_8) = 100\unit{nF}\times(\bkRsixR+\bkRrR)\unit{k\Omega} = \bktauCacOld\unit{ms};\qquad
+\bkCacNew\unit{nF}:\ \bktauCacNew\unit{ms}
+\]
+When the rail falls, C9 holds its charge and carries FB down with it. An averaged model of the network gives:
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+& C9 = 100\,nF & C9 = \bkCacNew\,nF \\
+\midrule
+Rail reaches 9\,V / 15\,V (ms) & \bkcacNineOld{} / \bkcacFifteenOld & \bkcacNineNew{} / \bkcacFifteenNew \\
+Lowest FB, rail 15.4 to 10.6\,V in 2\,ms (V) & $\bkcacFbDipOld$ & $\bkcacFbDipNew$ \\
+Lowest FB, rail 15.4 to 8.9\,V in 1.6\,ms (V) & $\bkcacFbOffOld$ & $\bkcacFbOffNew$ \\
+Lowest FB, rail 15.4 to 0\,V in 50\,ms (V) & $\bkcacFbSlowOld$ & $\bkcacFbSlowNew$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+FB's absolute minimum is $-$0.3\,V (DS 6.1). The model has no clamp at the pin, so the 100\,nF column shows how far FB
+would be driven, not what a real pin would reach. The fall times are \asm. The smaller C9 costs no ripple: the period is
+at most 1.4\,$\mu$s against $C_9(R_6\parallel R_7)$ = \bktauFbNew\,$\mu$s, and it changes the triangle by about 0.2\,\%
+($T/8\tau$). Part: Murata GRM155R71H222KA01D, X7R 50\,V 0402, the same footprint.
 
 \textbf{Review finding 11 (under 25\,mV below about 16\,V).} With today's parts at 16\,V: eq.~3's $K$ gives
 \bkdfbsixteeneq\,mV, the table's typical $K$ \bkdfbsixteentyp\,mV, its minimum \bkdfbsixteenmin\,mV.
@@ -739,15 +778,14 @@ The 15.5\,V-nominal column (\bkVloG--\bkVhiG\,V) would trade the floor for the c
 recommended column (\dec, 11 Dec 2026)} and replaced the TPS62163, so the ceiling is set by the parts on the rail.
 Every part on \texttt{+16V} is rated 25\,V or more:
 \begin{itemize}
-\item C10 (new) 35\,V; C11 and C12 25\,V; C8, C9, C41 and C40 (with C77, C78) 50\,V. C9 and C41 were 25\,V
-parts until 12 Dec 2026, when the 25\,V part had no stock;
+\item C10 (new) 35\,V; C11 and C12 25\,V; C8, C9, C41 and C40 (with C77, C78) 50\,V;
 \item DRV8353 VM 75\,V;
 \item the new 5\,V buck at least 28\,V (block 06).
 \end{itemize}
 \bkVhiR\,V is \bkRatingpctR\,\% of 25\,V. C9 sees the rail less FB, at most about 15.4\,V.
 
 \textbf{Name of the rail.} The rail is \bkVnomR\,V typical at 48\,V and falls to \bkVtwelvewR\,V at a 12\,V bus.
-\textbf{Rename the net from \texttt{+12V} to \texttt{+16V}.} The old name invites a 16\,V-rated part, and every check on
+\textbf{Rename the net from \texttt{+12V} to \texttt{+16V}} (done). The old name invites a 16\,V-rated part, and every check on
 the net now has to use \bkVhiR\,V.
 
 \subsection{Output capacitors (C10, C11, and the net)}\label{sec:cout}
@@ -897,10 +935,10 @@ RTN end. Rotate C5 so its GND pad faces pin 1 and its VBUS pad faces pin 2.
 \item \textbf{L1 (10.7$\times$10.0\,mm):} pad 1 as close to U1 pin 8 (SW) as the body allows, and C10 at pad 2.
 Footprint from Panasonic's land pattern with its F.Cu keep-out: no F.Cu copper of other nets and no vias under the body
 (section~\ref{sec:Lrep}); tracks land on the pads' outer ends. Applied 11 Dec 2026 (same section).
-Keep FB, RIPL and the divider out from under the body; it is only semi-shielded.
+Keep FB, RIPL and the divider out from under the body. The fitted Panasonic part is magnetically shielded, but some field still leaks.
 \item \textbf{SW node:} today SW12 has \bkgeoSWlen\,mm of track (\bkgeoSWarea\,mm$^2$), including a \bkgeoSWbot\,mm,
 0.2\,mm track on B.Cu to R8. Move R8 next to the SW pin or L1 pad 1 so this track goes. SW must not join any pour.
-Review finding 4 measured 0.25\,mm from SW12 to a +12V via; the clearance fix is block 03's, but it is the same copper.
+Review finding 4 measured 0.25\,mm from SW12 to a +16V (then +12V) via; the clearance fix is block 03's, but it is the same copper.
 \item \textbf{FB:} keep FB12 short (it is on F.Cu only today) and away from L1 and SW. Keep R6, R7 and C9 on the FB side
 of U1.
 \item C10 GND pad: \bkgeoCtenGndVia\,mm to the nearest GND via today. Add one at the new 1206.
@@ -921,7 +959,7 @@ is superseded by the 15\,V contract: R6 = \bkRsixR\,k$\Omega$ (0.1\,\%) with R5 
 \bkRrNew\,k$\Omega$. \\
 VCC diode & refuted at the new rail & VCC would be \bkVccdiode\,V, over the 13\,V absolute maximum. \\
 L1 peak 0.69\,A; ``use 33\,$\mu$H'' & confirmed, worse & \bkIpkrevtyp\,A typical; \bkIpkT\,A worst case. 33\,$\mu$H
-would not be enough for start-up: the floor is 82\,$\mu$H. Fixed by L1 = \bkLnewnom\,$\mu$H (\bkIpkR\,A). \\
+would not be enough: 68\,$\mu$H already stalls at start-up. Fixed by L1 = \bkLnewnom\,$\mu$H (\bkIpkR\,A). \\
 DC bias of C40 & confirmed & \bkCfdcR\,$\mu$F effective at the new rail (block 02). \\
 4: SW12--via 0.25\,mm & not checked here & block 03 / layout. \\
 \bottomrule
@@ -953,7 +991,7 @@ R8 & 56.2\,k$\Omega$ 0603 & \bkRrNew\,k$\Omega$ 1\,\% 0603, Vishay CRCW060333K2F
 C10 & 22\,$\mu$F 25\,V 1210, 2.5\,mm & 10\,$\mu$F 35\,V X7R 1206, 1.8\,mm, Samsung CL31B106KLHNNNE & \bkstockCLten & R6
 height; sec.~\ref{sec:cout} \\
 new & --- & 100\,nF 100\,V X7R 0603 across U1 pins 2--1, Murata GRM188R72A104KA35D & \bkstockByp & DS 10.1 item 1 \\
-net & \texttt{+12V} & rename \texttt{+16V}; every part on it rated $\ge$ 25\,V & --- & sec.~\ref{sec:vout} \\
+net & \texttt{+12V} & renamed \texttt{+16V} (done); every part on it rated $\ge$ 25\,V & --- & sec.~\ref{sec:vout} \\
 layout & & L1 re-placed; GND vias at C3, C10 and the new bypass; R8 at the SW pin; rotate C5 & --- & DS 10.1 \\
 \bottomrule
 \end{longtable}

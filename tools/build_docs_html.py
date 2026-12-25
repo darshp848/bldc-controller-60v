@@ -46,6 +46,7 @@ PAGES = [
     ("thermal", "Thermal and layout", "docs/thermal_layout.md"),
     ("simulation", "Simulation", "docs/simulation.md"),
     ("mechanical", "Mechanical", "docs/mechanical.md"),
+    ("bringup", "Bring-up", "docs/bringup.md"),
 ]
 FAB = "hardware/fab/README.md"
 FIRMWARE = os.environ.get("FIRMWARE_REPO") or os.path.join(os.path.dirname(ROOT), "bldc-controller-60v-firmware")
@@ -202,7 +203,8 @@ def main():
                          for route, label, src in PAGES)
     label = {r: l for r, l, _s in PAGES}
     groups = [("", ["home"]), ("Hardware", ["schematic", "board", "bom"]),
-              ("Design", ["requirements", "architecture", "record", "changes", "thermal", "simulation", "mechanical"])]
+              ("Design", ["requirements", "architecture", "record", "changes", "thermal", "simulation", "mechanical",
+                          "bringup"])]
     label.update({"home": "Overview", "schematic": "Schematic", "board": "Board and fabrication",
                   "bom": "Bill of materials", "record": "Design record"})
     nav_html = ""
